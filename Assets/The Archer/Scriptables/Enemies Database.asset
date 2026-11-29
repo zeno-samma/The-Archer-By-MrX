@@ -409,3 +409,93 @@ MonoBehaviour:
           propertyType: 1
         chance: 100
       selectedZoneId: 0
+  - name: Skeleton Warrior
+    prefab: {fileID: 3921287104649002624, guid: 2d43a725d78b63144a5ee8f2ca529f19, type: 3}
+    enemyType: 106
+    isBoss: 1
+    bossChestRewards: {fileID: 11400000, guid: 6b0d4841ad297c1468688676fc27acd8, type: 2}
+    drops:
+    - dropType: 3
+      itemData: {fileID: 0}
+      hpZones:
+      - hp: 1
+        dropAmount:
+          value: 0
+          min: 12
+          max: 16
+          propertyType: 1
+        chance: 100
+      selectedZoneId: 0
+  - name: Skeleton Rogue
+    prefab: {fileID: 1321201911533793598, guid: 748bb4a9844c7274c8a3296459bfc14d, type: 3}
+    enemyType: 107
+    isBoss: 1
+    bossChestRewards: {fileID: 11400000, guid: e692604c7fd32e140933583f1aaa72d3, type: 2}
+    drops:
+    - dropType: 3
+      itemData: {fileID: 0}
+      hpZones:
+      - hp: 1
+        dropAmount:
+          value: 0
+          min: 12
+          max: 16
+          propertyType: 1
+        chance: 100
+      selectedZoneId: 0
+    - dropType: 4
+      itemData: {fileID: 11400000, guid: e1093f8aabc234e43ab790916cbb9b83, type: 2}
+      hpZones:
+      - hp: 1
+        dropAmount:
+          value: 1
+          min: 0
+          max: 0
+          propertyType: 0
+        chance: 100
+      selectedZoneId: 0
+  - name: Skeleton Mage
+    prefab: {fileID: 2547603375797176796, guid: 917adfbeebb63d44a8f3ef54e3c71ad4, type: 3}
+    enemyType: 108
+    isBoss: 1
+    bossChestRewards: {fileID: 11400000, guid: 0e14c36d888c1974bb158fb1f166a3c0, type: 2}
+    drops:
+    - dropType: 3
+      itemData: {fileID: 0}
+      hpZones:
+      - hp: 1
+        dropAmount:
+          value: 0
+          min: 12
+          max: 16
+          propertyType: 1
+        chance: 100
+      selectedZoneId: 0
+    - dropType: 4
+      itemData: {fileID: 11400000, guid: 05fc01e43df2b3641b29d22045226a30, type: 2}
+      hpZones:
+      - hp: 1
+        dropAmount:
+          value: 1
+          min: 0
+          max: 0
+          propertyType: 0
+        chance: 100
+      selectedZoneId: 0
+  - name: Skeleton Minion
+    prefab: {fileID: 3242762988774943110, guid: 5356c7ac212d1e64593f5a718e37b2ec, type: 3}
+    enemyType: 16
+    isBoss: 0
+    bossChestRewards: {fileID: 0}
+    drops:
+    - dropType: 3
+      itemData: {fileID: 0}
+      hpZones:
+      - hp: 1
+        dropAmount:
+          value: 0
+          min: 3
+          max: 4
+          propertyType: 1
+        chance: 100
+      selectedZoneId: 0

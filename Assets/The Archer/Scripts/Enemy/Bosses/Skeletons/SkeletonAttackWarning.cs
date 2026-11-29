@@ -1,0 +1,68 @@
+using UnityEngine;
+
+namespace MrX.Enemy
+{
+    public sealed class SkeletonAttackWarning : MonoBehaviour
+    {
+        private const int ArcSegments = 24;
+        private const float FloorOffset = 0.085f;
+
+        [SerializeField] private LineRenderer[] outlines;
+        [SerializeField] private Color color = new Color(1f, 0.28f, 0.12f, 1f);
+
+        private int visibleCount;
+
+        public void ShowCircle(Vector3 center, float radius)
+        {
+            var line = AddOutline(ArcSegments);
+            for (int i = 0; i < ArcSegments; i++)
+            {
+                float angle = i * 360f / ArcSegments;
+                line.SetPosition(i, OnFloor(center + Quaternion.Euler(0, angle, 0) * Vector3.forward * radius));
+            }
+        }
+
+        public void ShowSector(Vector3 origin, Vector3 direction, float radius, float halfAngle)
+        {
+            var line = AddOutline(ArcSegments + 2);
+            line.SetPosition(0, OnFloor(origin));
+            for (int i = 0; i <= ArcSegments; i++)
+            {
+                float angle = Mathf.Lerp(-halfAngle, halfAngle, i / (float)ArcSegments);
+                line.SetPosition(i + 1, OnFloor(origin + Quaternion.Euler(0, angle, 0) * direction * radius));
+            }
+        }
+
+        public void ShowLane(Vector3 origin, Vector3 end, float halfWidth)
+        {
+            var side = Vector3.Cross(Vector3.up, (end - origin).normalized) * halfWidth;
+            var line = AddOutline(4);
+            line.SetPosition(0, OnFloor(origin - side));
+            line.SetPosition(1, OnFloor(origin + side));
+            line.SetPosition(2, OnFloor(end + side));
+            line.SetPosition(3, OnFloor(end - side));
+        }
+
+        public void Hide()
+        {
+            while (visibleCount > 0)
+                outlines[--visibleCount].enabled = false;
+        }
+
+        private LineRenderer AddOutline(int pointCount)
+        {
+            var line = outlines[visibleCount++];
+            line.positionCount = pointCount;
+            line.startColor = color;
+            line.endColor = new Color(color.r, color.g, color.b, color.a * 0.68f);
+            line.enabled = true;
+            return line;
+        }
+
+        private static Vector3 OnFloor(Vector3 point)
+        {
+            point.y = FloorOffset;
+            return point;
+        }
+    }
+}

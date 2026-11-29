@@ -18,11 +18,15 @@
 		Trap = 13,
 		Candle = 14,
         Spike = 15,
+        SkeletonMinion = 16,
         QueenWasp = 100,
 		Cactus = 101,
 		Totem = 102,
 		IceSlime = 103,
 		Mask = 104,
 		Golem = 105,
+        SkeletonWarrior = 106,
+        SkeletonRogue = 107,
+        SkeletonMage = 108,
 	}
 }

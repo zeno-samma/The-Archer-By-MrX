@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MrX.StageData
   dataVersion: 1
   stageId: 0f095cd5-1575-441e-85d1-e6caad5bd666
-  layoutRevision: 0
-  previousRunLayout: {fileID: 0}
+  layoutRevision: 1
+  previousRunLayout: {fileID: 11400000, guid: 9c3cabcc33669c4479ff4b1be7fc20da, type: 2}
   stageImage: {fileID: 21300000, guid: 50abef1c431cd7f448f18bd2b6938ffd, type: 3}
   journeyMap: {fileID: 2800000, guid: 50abef1c431cd7f448f18bd2b6938ffd, type: 3}
-  journeyBossPrefab: {fileID: 446584557187707321, guid: fbb7e0c0d11c1d74c939f42597b58e31, type: 3}
+  journeyBossPrefab: {fileID: 9181060750625627784, guid: 6d710c2d94fed5449b6269d57d1562ce, type: 3}
   stageName: Haunted House
   energyCost: 0
   showStageObjective: 1
@@ -1522,7 +1522,7 @@ MonoBehaviour:
             min: 0
             max: 1
             propertyType: 0
-      - enemyType: 5
+      - enemyType: 16
         transformData:
           position: {x: -0, y: 0, z: -3.66}
           rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
@@ -1686,7 +1686,7 @@ MonoBehaviour:
         localScale: {x: 1, y: 1, z: 1}
     waves:
     - enemySpawns:
-      - enemyType: 101
+      - enemyType: 106
         transformData:
           position: {x: 0, y: 0, z: 3}
           rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
@@ -1708,7 +1708,7 @@ MonoBehaviour:
             min: 0
             max: 1
             propertyType: 0
-      - enemyType: 15
+      - enemyType: 16
         transformData:
           position: {x: -3.5, y: 0, z: -3.4}
           rotation: {x: 0, y: 1, z: 0, w: 0}
@@ -3432,7 +3432,7 @@ MonoBehaviour:
             min: 0
             max: 1
             propertyType: 0
-      - enemyType: 5
+      - enemyType: 16
         transformData:
           position: {x: 0, y: 0, z: 1}
           rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
@@ -3498,7 +3498,7 @@ MonoBehaviour:
             min: 0
             max: 1
             propertyType: 0
-      - enemyType: 15
+      - enemyType: 16
         transformData:
           position: {x: 3.3, y: 0, z: -7.1}
           rotation: {x: 0, y: 1, z: 0, w: 0}
@@ -3618,7 +3618,7 @@ MonoBehaviour:
         localScale: {x: 1, y: 1, z: 1}
     waves:
     - enemySpawns:
-      - enemyType: 104
+      - enemyType: 107
         transformData:
           position: {x: 0, y: 0, z: 3.79}
           rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
@@ -3640,7 +3640,7 @@ MonoBehaviour:
             min: 0
             max: 1
             propertyType: 0
-      - enemyType: 11
+      - enemyType: 16
         transformData:
           position: {x: -3.8, y: 0, z: -4.2}
           rotation: {x: 0, y: 1, z: 0, w: 0}
@@ -6477,7 +6477,7 @@ MonoBehaviour:
             min: 0
             max: 1
             propertyType: 0
-      - enemyType: 15
+      - enemyType: 16
         transformData:
           position: {x: 0, y: 0, z: -1}
           rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
@@ -6818,7 +6818,7 @@ MonoBehaviour:
             min: 0
             max: 1
             propertyType: 0
-      - enemyType: 15
+      - enemyType: 16
         transformData:
           position: {x: 3.4, y: 0, z: -2}
           rotation: {x: 0, y: 1, z: 0, w: 0}
@@ -6982,7 +6982,7 @@ MonoBehaviour:
         localScale: {x: 1, y: 1, z: 1}
     waves:
     - enemySpawns:
-      - enemyType: 103
+      - enemyType: 108
         transformData:
           position: {x: 0, y: 0, z: 3.72}
           rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
@@ -7004,7 +7004,7 @@ MonoBehaviour:
             min: 0
             max: 1
             propertyType: 0
-      - enemyType: 6
+      - enemyType: 16
         transformData:
           position: {x: -3.4, y: 0, z: -4.4}
           rotation: {x: 0, y: 1, z: 0, w: 0}

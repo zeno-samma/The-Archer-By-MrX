@@ -18,6 +18,8 @@ namespace MrX.UI
         private const string AndroidTestRewardedId = "ca-app-pub-3940256099942544/5224354917";
         private const string DailyUsageSaveKey = "Stage Reward Ad Daily Usage";
         private const int DefaultResetUtcOffsetHours = 7;
+        private const float InitialAdRetryDelay = 2f;
+        private const float MaxAdRetryDelay = 30f;
 
         [SerializeField] private Button watchAdButton;
         [SerializeField] private Button claimButton;
@@ -37,11 +39,13 @@ namespace MrX.UI
         private bool requestInProgress;
         private StageRewardAdDailySave dailyUsage;
         private float nextDailyCheck;
+        private float nextAdAttempt;
+        private float adRetryDelay = InitialAdRetryDelay;
 
         private int DailyLimit => Mathf.Max(1, dailyAdLimit);
         private int ResetUtcOffsetHours => GameController.DailyQuestsManager?.Database?.resetUtcOffsetHours
             ?? DefaultResetUtcOffsetHours;
-        private bool AdsSupported => Application.platform == RuntimePlatform.Android && Debug.isDebugBuild;
+        private bool AdsSupported => Application.platform == RuntimePlatform.Android;
         private bool CanOfferAd => isActiveAndEnabled && resultScreen.IsOpen && !isShowingAd && !rewardGranted
             && dailyUsage != null && dailyUsage.Remaining(DailyLimit) > 0 && CanGrantBonus();
 
@@ -71,20 +75,7 @@ namespace MrX.UI
             if (rewardGranted || isShowingAd) yield break;
 
             CaptureRewards();
-            if (!CanGrantBonus()) yield break;
-
-            if (!sdkInitialized && !sdkInitializing)
-            {
-                sdkInitializing = true;
-                MobileAds.Initialize(status => MobileAdsEventExecutor.ExecuteInUpdate(() =>
-                {
-                    sdkInitialized = status != null;
-                    sdkInitializing = false;
-                }));
-            }
-
-            yield return new WaitUntil(() => !sdkInitializing);
-            if (sdkInitialized) LoadAd();
+            TryPrepareAd();
         }
 
         private void Update()
@@ -92,7 +83,8 @@ namespace MrX.UI
             if (dailyUsage == null || !resultScreen.IsOpen || Time.unscaledTime < nextDailyCheck) return;
 
             nextDailyCheck = Time.unscaledTime + 1f;
-            if (RefreshDailyUsage() && AdsSupported && sdkInitialized) LoadAd();
+            RefreshDailyUsage();
+            if (AdsSupported) TryPrepareAd();
         }
 
         private bool RefreshDailyUsage()
@@ -188,7 +180,7 @@ namespace MrX.UI
             resultScreen.ShowDoubledRewards(awardedXp, equipmentAwarded);
         }
 
-        private void LoadAd()
+        private void TryPrepareAd()
         {
             if (!CanOfferAd)
             {
@@ -205,29 +197,86 @@ namespace MrX.UI
                 loadedAd = null;
             }
 
-            if (requestInProgress) return;
+            if (requestInProgress || Time.unscaledTime < nextAdAttempt) return;
 
-            requestInProgress = true;
-            RewardedAd.Load(AndroidTestRewardedId, new AdRequest(), (ad, error) =>
-                MobileAdsEventExecutor.ExecuteInUpdate(() =>
+            if (sdkInitialized)
+            {
+                LoadAd();
+                return;
+            }
+
+            if (sdkInitializing) return;
+            sdkInitializing = true;
+            try
+            {
+                MobileAds.Initialize(status => MobileAdsEventExecutor.ExecuteInUpdate(() =>
                 {
-                    if (this == null)
-                    {
-                        ad?.Destroy();
-                        return;
-                    }
+                    sdkInitialized = status != null;
+                    sdkInitializing = false;
+                    if (this == null) return;
 
-                    requestInProgress = false;
-                    if (ad == null || error != null)
-                    {
-                        ad?.Destroy();
-                        Debug.LogWarning($"[ArcBorn] Could not load x2 Rewards test ad: {error}");
-                        return;
-                    }
-
-                    loadedAd = ad;
-                    watchAdButton.interactable = CanOfferAd && ad.CanShowAd();
+                    if (sdkInitialized) TryPrepareAd();
+                    else RetryAd("Could not initialize Google Mobile Ads.");
                 }));
+            }
+            catch (Exception error)
+            {
+                sdkInitializing = false;
+                RetryAd($"Could not initialize Google Mobile Ads: {error.Message}");
+            }
+        }
+
+        private void LoadAd()
+        {
+            requestInProgress = true;
+            try
+            {
+                // Use Google's sample rewarded unit in both Android build configurations.
+                RewardedAd.Load(AndroidTestRewardedId, new AdRequest(), (ad, error) =>
+                    MobileAdsEventExecutor.ExecuteInUpdate(() => OnAdLoaded(ad, error)));
+            }
+            catch (Exception error)
+            {
+                requestInProgress = false;
+                RetryAd($"Could not load x2 Rewards test ad: {error.Message}");
+            }
+        }
+
+        private void OnAdLoaded(RewardedAd ad, LoadAdError error)
+        {
+            if (this == null)
+            {
+                ad?.Destroy();
+                return;
+            }
+
+            requestInProgress = false;
+            if (!CanOfferAd)
+            {
+                ad?.Destroy();
+                return;
+            }
+
+            if (error != null || ad == null || !ad.CanShowAd())
+            {
+                ad?.Destroy();
+                RetryAd($"Could not load x2 Rewards test ad: {error}");
+                return;
+            }
+
+            loadedAd = ad;
+            nextAdAttempt = 0f;
+            adRetryDelay = InitialAdRetryDelay;
+            watchAdButton.interactable = true;
+        }
+
+        private void RetryAd(string message)
+        {
+            watchAdButton.interactable = false;
+            // The results screen pauses gameplay, so retries use real elapsed time.
+            nextAdAttempt = Time.unscaledTime + adRetryDelay;
+            adRetryDelay = Mathf.Min(adRetryDelay * 2f, MaxAdRetryDelay);
+            Debug.LogWarning($"[ArcBorn] {message}");
         }
 
         private void ShowAd()
@@ -238,7 +287,7 @@ namespace MrX.UI
             if (loadedAd == null || !loadedAd.CanShowAd())
             {
                 watchAdButton.interactable = false;
-                LoadAd();
+                TryPrepareAd();
                 return;
             }
 
@@ -261,33 +310,41 @@ namespace MrX.UI
 
                 isShowingAd = false;
                 claimButton.interactable = claimWasInteractable;
-                if (!rewardGranted) LoadAd();
+                TryPrepareAd();
             }
 
             ad.OnAdFullScreenContentClosed += () => MobileAdsEventExecutor.ExecuteInUpdate(FinishAd);
             ad.OnAdFullScreenContentFailed += error => MobileAdsEventExecutor.ExecuteInUpdate(() =>
             {
-                Debug.LogWarning($"[ArcBorn] Could not show x2 Rewards test ad: {error}");
+                if (this != null) RetryAd($"Could not show x2 Rewards test ad: {error}");
                 FinishAd();
             });
 
-            ad.Show(_ => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+            try
             {
-                if (this == null || rewardGranted || !resultScreen.IsOpen) return;
-                if (!CanGrantBonus())
+                ad.Show(_ => MobileAdsEventExecutor.ExecuteInUpdate(() =>
                 {
-                    Debug.LogWarning("[ArcBorn] Cannot credit the result bonus because a reward balance would overflow.");
-                    return;
-                }
+                    if (this == null || rewardGranted || !resultScreen.IsOpen) return;
+                    if (!CanGrantBonus())
+                    {
+                        Debug.LogWarning("[ArcBorn] Cannot credit the result bonus because a reward balance would overflow.");
+                        return;
+                    }
 
-                dailyUsage.EnsureDay(DateTime.UtcNow, ResetUtcOffsetHours);
-                if (!dailyUsage.TryRecordReward(DailyLimit)) return;
+                    dailyUsage.EnsureDay(DateTime.UtcNow, ResetUtcOffsetHours);
+                    if (!dailyUsage.TryRecordReward(DailyLimit)) return;
 
-                rewardGranted = true;
-                watchAdButton.interactable = false;
-                UpdateDailyUsageDisplay();
-                GrantBonus();
-            }));
+                    rewardGranted = true;
+                    watchAdButton.interactable = false;
+                    UpdateDailyUsageDisplay();
+                    GrantBonus();
+                }));
+            }
+            catch (Exception error)
+            {
+                RetryAd($"Could not show x2 Rewards test ad: {error.Message}");
+                FinishAd();
+            }
         }
 
         private void OnDestroy()
