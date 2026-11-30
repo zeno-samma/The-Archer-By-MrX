@@ -52,10 +52,7 @@ namespace MrX.StageCreator
 
                 var obj = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab);
 
-                var dropOverride = obj.AddComponent<EnemyOverridesBehavior>();
-                dropOverride.Init(spawn.OverrideData);
-
-                while (ComponentUtility.MoveComponentUp(dropOverride)) { }
+                var dropOverride = GetOrAddOverrides(obj, spawn.OverrideData);
 
                 obj.transform.Set(spawn.TransformData);
                 Undo.ClearUndo(obj);
@@ -183,10 +180,26 @@ namespace MrX.StageCreator
             obj.transform.rotation = Quaternion.Euler(0, 180, 0); // Set default rotation to face the player
             Selection.activeGameObject = obj;
 
-            var dropOverride = obj.AddComponent<EnemyOverridesBehavior>();
-            while (ComponentUtility.MoveComponentUp(dropOverride)) { }
+            var dropOverride = GetOrAddOverrides(obj);
 
             Enemies.Add(new EnemyData { behavior = obj.GetComponent<EnemyBehavior>(), overrides = dropOverride });
+        }
+
+        private static EnemyOverridesBehavior GetOrAddOverrides(GameObject enemy, EnemyOverrideData data = null)
+        {
+            bool hasPrefabOverrides = enemy.TryGetComponent<EnemyOverridesBehavior>(out var overrides);
+            if (!hasPrefabOverrides)
+            {
+                overrides = enemy.AddComponent<EnemyOverridesBehavior>();
+                while (ComponentUtility.MoveComponentUp(overrides)) { }
+            }
+
+            if (data != null && (!hasPrefabOverrides || data.HasOverrides))
+            {
+                overrides.Init(data);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(overrides);
+            }
+            return overrides;
         }
 
         public virtual void SpawnChest(GameObject prefab)
@@ -229,7 +242,8 @@ namespace MrX.StageCreator
             {
                 var data = Enemies[i];
 
-                if (data == null || data.behavior == null || data.overrides == null)
+                if (data == null || data.behavior == null ||
+                    (data.overrides == null && !data.behavior.TryGetComponent<EnemyOverridesBehavior>(out data.overrides)))
                 {
                     Enemies.RemoveAt(i);
                     i--;

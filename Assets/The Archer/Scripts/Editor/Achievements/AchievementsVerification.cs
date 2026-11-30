@@ -37,11 +37,12 @@ namespace MrX.EditorTools
                 check(saves.SaveCalls == 0, "events batch persistence until flush");
                 manager.FlushPending(); check(saves.SaveCalls == 1 && !manager.enabled, "one flush then idle manager disabled");
                 var claimable = manager.ClaimableCount;
+                var firstReward = database.achievements[0].reward.Amount;
                 bool reentered = true;
                 wallets.Meta.OnAmountChanged += currency => reentered = manager.TryClaim("unique_stages_1");
-                check(manager.TryClaim("stage_clears_1") && !reentered && wallets.Meta.Amount == 100 && wallets.Gameplay.Amount == 0, "permanent wallet only and reentrant claims blocked");
+                check(manager.TryClaim("stage_clears_1") && !reentered && wallets.Meta.Amount == firstReward && wallets.Gameplay.Amount == 0, "permanent wallet only and reentrant claims blocked");
                 check(manager.ClaimableCount == claimable - 1 && manager.CompletedCount == 3, "claim preserves completion and decrements notification count");
-                check(!manager.TryClaim("stage_clears_1") && wallets.Meta.Amount == 100 && saves.SaveCalls == 2, "claim once and persist immediately");
+                check(!manager.TryClaim("stage_clears_1") && wallets.Meta.Amount == firstReward && saves.SaveCalls == 2, "claim once and persist immediately");
                 wallets.HasCurrency = false;
                 check(!manager.TryClaim("unique_stages_1") && !manager.Save.IsClaimed("unique_stages_1"), "missing currency does not consume reward");
                 wallets.HasCurrency = true; wallets.Meta.Deposit(int.MaxValue - wallets.Meta.Amount);
@@ -111,13 +112,14 @@ namespace MrX.EditorTools
             {
                 var wallets = new MemoryCurrencies(); var manager = root.AddComponent<AchievementsManager>();
                 manager.Initialize(Resources.Load<AchievementsDatabase>(AchievementsDatabase.ResourcePath), new MemorySaves(), wallets);
+                var firstReward = manager.Database.achievements.Find(definition => definition.id == "stage_clears_1").reward.Amount;
                 manager.RecordStageClear("test-stage"); manager.Record(AchievementMetric.RoomsCompleted, 2);
                 managerField.SetValue(page, manager); walletField.SetValue(page, wallets.Meta);
                 ResetView(page, type, flags); page.SelectCategory(AchievementCategory.Adventure);
                 var first = page.transform.Find("Achievements Sheet - ui_slot sliced/Body/Achievement List/Viewport/Content/Achievement Row 0/Claim").GetComponent<Button>();
                 if (!first.interactable) throw new Exception("Ready reward button disabled.");
                 first.onClick.Invoke(); first.onClick.Invoke();
-                if (wallets.Meta.Amount != 100 || first.interactable || !manager.Save.IsClaimed("stage_clears_1")) throw new Exception("Repeated click duplicated reward or rebound the row.");
+                if (wallets.Meta.Amount != firstReward || first.interactable || !manager.Save.IsClaimed("stage_clears_1")) throw new Exception("Repeated click duplicated reward or rebound the row.");
                 int before = page.GetComponentsInChildren<Button>(true).Length;
                 foreach (AchievementCategory category in Enum.GetValues(typeof(AchievementCategory)))
                 {

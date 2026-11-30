@@ -60,6 +60,7 @@ namespace MrX
 
         [SerializeField] protected int activeRoomId;
         [SerializeField] protected int activeWaveId;
+        [SerializeField] private bool waveRewardsPaid;
         [SerializeField] private int achievementRoomWatermark;
         public int AchievementRoomWatermark { get => achievementRoomWatermark; set => achievementRoomWatermark = value; }
 
@@ -79,8 +80,28 @@ namespace MrX
         public ArrayWrapper[] ShuffledWaveIndices => shuffledWavesIndices;
         public StageSave.ItemDropSaveData[] PickedUpItems => pickedUpItems;
 
-        public int ActiveRoomId { get => activeRoomId; set => activeRoomId = value; }
-        public int ActiveWaveId { get => activeWaveId; set => activeWaveId = value; }
+        public int ActiveRoomId
+        {
+            get => activeRoomId;
+            set
+            {
+                if (activeRoomId != value) waveRewardsPaid = false;
+                activeRoomId = value;
+            }
+        }
+
+        public int ActiveWaveId
+        {
+            get => activeWaveId;
+            set
+            {
+                if (activeWaveId != value) waveRewardsPaid = false;
+                activeWaveId = value;
+            }
+        }
+
+        internal bool WaveRewardsPaid => waveRewardsPaid;
+        internal void MarkWaveRewardsPaid() => waveRewardsPaid = true;
 
         public int XPLevel { get => xpLevel; set => xpLevel = value; }
         public float XP { get => xp; set => xp = value; }
@@ -129,6 +150,7 @@ namespace MrX
 
             ActiveRoomId = 0;
             ActiveWaveId = 0;
+            waveRewardsPaid = false;
             achievementRoomWatermark = 0;
 
             XPLevel = 0;

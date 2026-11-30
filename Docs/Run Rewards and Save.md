@@ -18,17 +18,16 @@ Cơ chế checkpoint khi ứng dụng mất focus trên thiết bị hoặc đó
 
 Save cũ đã có cờ `claimed` từ phiên bản cấp ngay được giữ nguyên, không phát thưởng lần nữa. Không cần xóa save để dùng bản mới.
 
-## Chỉnh tỉ lệ boss: tiếp tục dùng Stage Creator
+## Chỉnh tỉ lệ rơi trong từng phòng boss
 
-Đường đang dùng: **Tools → MrX Studio → Stage Creator → stage → room/wave → boss → Enemy Overrides → Drop Overrides**.
+Mở **Tools → MrX Studio → Stage Creator**, chọn stage, room và wave, rồi chọn boss trong Hierarchy. Trong Inspector, mở **Enemy Overrides Behavior → Drop Overrides**, chọn loại **Item** và chỉnh **Chance**. Lưu thay đổi của wave trong Stage Creator.
 
+- Mỗi boss của ba stage đang dùng có danh sách Item riêng tại spawn. Cấu hình này áp dụng cho đúng room và wave đang chỉnh, kể cả khi cùng prefab boss được dùng ở phòng khác.
 - Các dòng Item ở đây được đọc trực tiếp khi boss chết. Không sao chép lại sang bảng khác và không tự chia thành 70% trang bị / 30% mảnh.
-- Nhiều dòng Item dùng trọng số Chance theo HP Zone như logic boss cũ; tổng có thể khác 100. Dòng trùng cùng ItemData vẫn giữ trọng số cộng của từng dòng.
-- Một dòng Item giữ điều kiện Chance của dòng đó. Chance 0 không cho thưởng; nhiều dòng không có trọng số dương cũng không có thưởng.
+- Cộng Chance dương của các dòng Item theo HP Zone của người chơi. Tổng dưới 100 chừa phần xác suất không rơi rương. Ví dụ 15 và 20 cho 15% món thứ nhất, 20% món thứ hai và 65% không rơi. Tổng từ 100 trở lên cho tối đa một rương, chọn theo tỉ lệ tương đối giữa các dòng. Các dòng cùng ItemData cộng xác suất cho món đó.
+- Chance 0 bỏ qua dòng. Để tắt rơi trang bị ở một boss, giữ danh sách Item và đặt Chance bằng 0 ở mọi HP Zone. Trong cùng lượt, lần tiếp tục chơi giữ kết quả đã quay của boss, kể cả lượt quay không rơi rương.
 - Không có pool Item trong override thì dùng các dòng Item của EnemyData; chỉ khi không có pool Item cũ mới dùng BossChestRewards đã thêm trước đây cho trang bị/mảnh.
-- Khi dùng BossChestRewards dự phòng: ưu tiên bảng trên override, rồi bảng EnemyData, cuối cùng Crafting Database. Không chạy lại công cụ chuyển loot chỉ để đổi tỉ lệ.
-
-Không thay đổi các asset stage/rate người dùng đã cấu hình trong tác vụ này.
+- Khi dùng BossChestRewards dự phòng: ưu tiên bảng trên override, rồi bảng EnemyData, cuối cùng Crafting Database. Trường **Drop Chance** quyết định xác suất có rương. Các trọng số trong bảng quyết định phần thưởng khi rương đã rơi. Mục **Chances per boss** hiển thị xác suất thực của từng dòng và trường hợp không rơi.
 
 ## Bản đồ file
 

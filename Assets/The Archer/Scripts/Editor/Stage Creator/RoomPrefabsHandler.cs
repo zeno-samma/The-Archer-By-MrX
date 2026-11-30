@@ -191,9 +191,12 @@ namespace MrX.StageCreator
 
         protected virtual void OnHierarchyChanged()
         {
+            var scene = RoomScene;
+            if (!IsRoomLoaded || !scene.IsValid() || !scene.isLoaded) return;
+
             Prefabs.Clear();
 
-            var rootGameObjects = RoomScene.GetRootGameObjects();
+            var rootGameObjects = scene.GetRootGameObjects();
             for (int i = 0; i < rootGameObjects.Length; i++)
             {
                 var child = rootGameObjects[i];

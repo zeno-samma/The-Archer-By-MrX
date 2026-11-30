@@ -9,6 +9,7 @@ namespace MrX.Rewards
     {
         public string key, runToken;
         public LuckyGrant grant;
+        public bool missedDrop;
         // claimed is the old persisted grant flag. Never re-grant legacy receipts.
         public bool claimed, collected;
         public bool settlementRequested;
@@ -34,27 +35,85 @@ namespace MrX.Rewards
             foreach (var receipt in save.receipts) if (receipt != null && string.IsNullOrEmpty(receipt.runToken)) receipt.runToken = save.runToken;
         }
         public BossChestReceipt Prepare(string runToken, string key, BossChestRewards table, double roll, double quantity)
-        { return PreparePrize(runToken, key, table != null ? table.Pick(roll) : null, quantity); }
+        {
+            if (!CanPrepare(runToken, key, roll, quantity)) return null;
+            var previous = FindReceipt(runToken, key);
+            if (previous != null) return previous.missedDrop ? null : previous;
+            if (table == null || !(table.dropChance > 0) || table.dropChance > 100) return null;
 
-        // Uses the live Stage Creator drop pool, including repeated item entries.
-        // Multiple entries are weights, just as the original boss GetOverride path.
+            double chestChance = table.dropChance / 100d;
+            if (chestChance < 1 && roll >= chestChance)
+            {
+                if (table.IsValid(out _)) RecordMiss(runToken, key);
+                return null;
+            }
+            return PreparePrize(runToken, key, table.Pick(roll / chestChance), quantity);
+        }
+
+        // Stage Creator Chance is an absolute percentage until the total reaches 100.
+        // Above 100, normalize the weights and still create at most one chest.
         public BossChestReceipt PrepareFromDrops(string token, string key, List<EnemyDropData> drops, float hp, double roll, double quantity)
         {
-            if (drops == null || double.IsNaN(roll) || roll < 0 || roll > 1) return null;
-            double total = 0; int count = 0; EnemyDropData last = null;
-            foreach (var d in drops) if (d != null && d.DropType == Drop.DropType.Item && d.ItemData != null)
-            { count++; float chance = d.GetChance(hp); if (chance > 0 && !float.IsInfinity(chance) && !float.IsNaN(chance)) { total += chance; last = d; } }
-            if (last == null || total <= 0) return null;
-            if (count == 1 && total < 100 && roll * 100 >= total) return null;
-            double target = roll * total, sum = 0; var selected = last;
-            foreach (var d in drops) if (d != null && d.DropType == Drop.DropType.Item && d.ItemData != null)
-            { float chance = d.GetChance(hp); if (chance <= 0 || float.IsNaN(chance) || float.IsInfinity(chance)) continue; sum += chance; if (target < sum) { selected = d; break; } }
+            if (!CanPrepare(token, key, roll, quantity)) return null;
+            var previous = FindReceipt(token, key);
+            if (previous != null) return previous.missedDrop ? null : previous;
+            if (drops == null) return null;
+
+            double total = 0;
+            EnemyDropData last = null;
+            foreach (var drop in drops)
+            {
+                float chance = GetEquipmentChance(drop, hp);
+                if (chance <= 0) continue;
+                total += chance;
+                last = drop;
+            }
+            if (last == null) return null;
+
+            double target = roll * Math.Max(100d, total);
+            if (total < 100 && target >= total)
+            {
+                // The same boss can be fought again when resuming an unfinished wave.
+                // Store its miss so reloading cannot turn it into a new loot roll.
+                RecordMiss(token, key);
+                return null;
+            }
+
+            double sum = 0;
+            var selected = last;
+            foreach (var drop in drops)
+            {
+                float chance = GetEquipmentChance(drop, hp);
+                if (chance <= 0) continue;
+                sum += chance;
+                if (target < sum)
+                {
+                    selected = drop;
+                    break;
+                }
+            }
             return PreparePrize(token, key, new LuckyPrize { kind = LuckyRewardKind.Equipment, item = selected.ItemData }, quantity);
         }
+
+        private bool CanPrepare(string token, string key, double roll, double quantity) =>
+            !busy && !string.IsNullOrEmpty(token) && !string.IsNullOrEmpty(key) &&
+            roll >= 0 && roll <= 1 && quantity >= 0 && quantity <= 1;
+
+        private BossChestReceipt FindReceipt(string token, string key) =>
+            save.receipts.Find(receipt => receipt != null && receipt.runToken == token && receipt.key == key);
+
+        private void RecordMiss(string token, string key) =>
+            AddReceipt(new BossChestReceipt { key = key, runToken = token, missedDrop = true });
+
+        private static float GetEquipmentChance(EnemyDropData drop, float hp)
+        {
+            if (drop == null || drop.DropType != Drop.DropType.Item || drop.ItemData == null) return 0;
+            float chance = drop.GetChance(hp);
+            return chance > 0 && !float.IsInfinity(chance) ? chance : 0;
+        }
+
         private BossChestReceipt PreparePrize(string token, string key, LuckyPrize prize, double quantity)
         {
-            if (busy || string.IsNullOrEmpty(token) || string.IsNullOrEmpty(key) || double.IsNaN(quantity) || quantity < 0 || quantity > 1) return null;
-            var found = save.receipts.Find(r => r != null && r.key == key); if (found != null) return found;
             if (prize == null || prize.item == null || prize.minimumAmount < 1 || prize.maximumAmount < prize.minimumAmount || prize.maximumAmount > 1000000) return null;
             if (prize.kind != LuckyRewardKind.Equipment && prize.kind != LuckyRewardKind.Fragments) return null;
             if (armory != null && armory.GetItemData(prize.item.Id) != prize.item) return null;
@@ -63,19 +122,29 @@ namespace MrX.Rewards
             // Selection is run-local. Ownership/full-bag/MAX compensation is resolved
             // at settlement, not when the chest drops or is picked up.
             var grant = new LuckyGrant { kind = prize.kind, itemId = prize.item.Id, amount = amount, title = prize.item.ItemName + (prize.kind == LuckyRewardKind.Fragments ? " fragments" : "") };
-            if (save.runToken != token) { save.receipts.RemoveAll(r => r == null || r.runToken != token && (!r.collected || r.claimed)); save.runToken = token; }
             var receipt = new BossChestReceipt { key = key, runToken = token, grant = grant, maxLevelDuplicateGold = prize.maxLevelDuplicateGold };
-            save.receipts.Add(receipt); return receipt;
+            AddReceipt(receipt);
+            return receipt;
+        }
+
+        private void AddReceipt(BossChestReceipt receipt)
+        {
+            if (save.runToken != receipt.runToken)
+            {
+                save.receipts.RemoveAll(r => r == null || r.runToken != receipt.runToken && (!r.collected || r.claimed));
+                save.runToken = receipt.runToken;
+            }
+            save.receipts.Add(receipt);
         }
         public bool Claim(BossChestReceipt receipt)
         {
-            if (busy || receipt == null || receipt.claimed || receipt.collected || receipt.grant == null || !save.receipts.Contains(receipt)) return false;
+            if (busy || receipt == null || receipt.missedDrop || receipt.claimed || receipt.collected || receipt.grant == null || !save.receipts.Contains(receipt)) return false;
             receipt.collected = true; return true;
         }
         public List<LuckyGrant> GetCollected(string token)
         {
             var result = new List<LuckyGrant>();
-            foreach (var receipt in save.receipts) if (receipt != null && receipt.runToken == token && receipt.collected && receipt.grant != null) result.Add(receipt.grant);
+            foreach (var receipt in save.receipts) if (receipt != null && !receipt.missedDrop && receipt.runToken == token && receipt.collected && receipt.grant != null) result.Add(receipt.grant);
             return result;
         }
         public void CommitRun(string token)
@@ -85,7 +154,7 @@ namespace MrX.Rewards
             {
                 foreach (var receipt in save.receipts)
                 {
-                    if (receipt == null || receipt.runToken != token || !receipt.collected || receipt.claimed || receipt.grant == null) continue;
+                    if (receipt == null || receipt.missedDrop || receipt.runToken != token || !receipt.collected || receipt.claimed || receipt.grant == null) continue;
                     receipt.settlementRequested = true;
                     var prior = receipt.grant;
                     var p = new LuckyPrize { kind = prior.kind, item = !string.IsNullOrEmpty(prior.itemId) ? armory?.GetItemData(prior.itemId) : null, maxLevelDuplicateGold = receipt.maxLevelDuplicateGold };

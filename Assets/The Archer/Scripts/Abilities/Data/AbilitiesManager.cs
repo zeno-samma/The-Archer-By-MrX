@@ -16,6 +16,7 @@ namespace MrX.Abilities
 
         protected AbilitiesSave save;
         protected ContinuePlayingSave ContinuePlayingSave { get; set; }
+        internal bool IsRestoringSavedAbilities { get; private set; }
 
         protected virtual void Awake()
         {
@@ -64,12 +65,19 @@ namespace MrX.Abilities
         protected virtual void LoadAbilitiesFromSave()
         {
             var savedAbilities = save.GetSavedAbilities();
-            for (int i = 0; i < savedAbilities.Count; i++)
+            IsRestoringSavedAbilities = true;
+            try
             {
-                AbilityType type = savedAbilities[i];
-
-                AbilityData data = abilitiesDatabase.GetAbility(type);
-                AddAbility(data, save.GetAbilityLevel(type));
+                for (int i = 0; i < savedAbilities.Count; i++)
+                {
+                    AbilityType type = savedAbilities[i];
+                    AbilityData data = abilitiesDatabase.GetAbility(type);
+                    AddAbility(data, save.GetAbilityLevel(type));
+                }
+            }
+            finally
+            {
+                IsRestoringSavedAbilities = false;
             }
         }
 

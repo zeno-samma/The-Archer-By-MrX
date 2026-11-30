@@ -36,6 +36,9 @@ MonoBehaviour:
   intermediateHpFactor: 1.26
   hardDamageFactor: 1.5
   hardHpFactor: 1.62
+  nightmareEndless: 1
+  nightmareCycleHpStep: 0.15
+  nightmareCycleDamageStep: 0.08
   bossHpFactor: 1.9
   bossDamageFactor: 1.22
   waveRecoveryFactor: 0.3
@@ -48,7 +51,7 @@ MonoBehaviour:
   - rid: 6849199401245868227
   abilityRerollPrice:
     currencyId: gold
-    amount: 120
+    amount: 72
   nextAbilityRerollMultiplier: 2
   rooms:
   - prefabs:
@@ -273,10 +276,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 36
-      waveDropGold: 18
+      waveDropGold: 11
       rewards:
       - currencyId: gold
-        amount: 18
+        amount: 11
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -475,10 +478,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 34
-      waveDropGold: 20
+      waveDropGold: 12
       rewards:
       - currencyId: gold
-        amount: 20
+        amount: 12
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -677,10 +680,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 36
-      waveDropGold: 20
+      waveDropGold: 12
       rewards:
       - currencyId: gold
-        amount: 20
+        amount: 12
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -896,10 +899,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 38
-      waveDropGold: 22
+      waveDropGold: 13
       rewards:
       - currencyId: gold
-        amount: 22
+        amount: 13
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -934,10 +937,10 @@ MonoBehaviour:
           localScale: {x: 1, y: 1, z: 1}
       groupId: 0
       waveDropExpericence: 0
-      waveDropGold: 50
+      waveDropGold: 30
       rewards:
       - currencyId: gold
-        amount: 50
+        amount: 30
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 75d429118cd8b784892af7359e302742, type: 3}
       waveMusic: {fileID: 0}
@@ -1153,10 +1156,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 42
-      waveDropGold: 24
+      waveDropGold: 14
       rewards:
       - currencyId: gold
-        amount: 24
+        amount: 14
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -1372,10 +1375,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 42
-      waveDropGold: 24
+      waveDropGold: 14
       rewards:
       - currencyId: gold
-        amount: 24
+        amount: 14
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -1613,10 +1616,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 42
-      waveDropGold: 26
+      waveDropGold: 16
       rewards:
       - currencyId: gold
-        amount: 26
+        amount: 16
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -1694,7 +1697,150 @@ MonoBehaviour:
         overrideData:
           bossChestRewards: {fileID: 0}
           additionalDrop: []
-          dropOverrides: []
+          dropOverrides:
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 3147461ef96d2d24f85746adfcbaef36, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 08c949c12aad82946b69bc0cb17dc513, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: fbbf6a0246540094cbcf9c70c1f5f29e, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: e1093f8aabc234e43ab790916cbb9b83, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 05fc01e43df2b3641b29d22045226a30, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 1e4141be0563eb94ab5bdde2bda5db8a, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 055db092f857e844c8da9bb37241b531, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 99ecfef48e542bc428f246820f9c1a88, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 7d55e348da0b5bc4ab9feef578bc4553, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 0ef7171caaa209040b477bbd6aa697fc, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: f8118b1ecc1b3cc40b62961df49ec361, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 6df8965eb4702dd4a9fae96130e5a755, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 69bb4e8dde8db3746a42c3485b07c738, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 2.142857
+            selectedZoneId: 0
           removeDrop: 
           overrideHP: 0
           hp:
@@ -1777,10 +1923,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 76
-      waveDropGold: 120
+      waveDropGold: 72
       rewards:
       - currencyId: gold
-        amount: 120
+        amount: 72
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: ed6ade05153dc7c42a0e4023c705af01, type: 3}
       waveMusic: {fileID: 11400000, guid: d4ecab5b2d071fc4aa298f085174c5b7, type: 2}
@@ -2040,10 +2186,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 47
-      waveDropGold: 30
+      waveDropGold: 18
       rewards:
       - currencyId: gold
-        amount: 30
+        amount: 18
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -2281,10 +2427,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 47
-      waveDropGold: 30
+      waveDropGold: 18
       rewards:
       - currencyId: gold
-        amount: 30
+        amount: 18
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -2500,10 +2646,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 47
-      waveDropGold: 30
+      waveDropGold: 18
       rewards:
       - currencyId: gold
-        amount: 30
+        amount: 18
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -2773,10 +2919,10 @@ MonoBehaviour:
           localScale: {x: 1, y: 1, z: 1}
       groupId: 0
       waveDropExpericence: 47
-      waveDropGold: 50
+      waveDropGold: 30
       rewards:
       - currencyId: gold
-        amount: 50
+        amount: 30
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -3014,10 +3160,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 51
-      waveDropGold: 35
+      waveDropGold: 21
       rewards:
       - currencyId: gold
-        amount: 35
+        amount: 21
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -3260,10 +3406,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 51
-      waveDropGold: 35
+      waveDropGold: 21
       rewards:
       - currencyId: gold
-        amount: 35
+        amount: 21
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -3545,10 +3691,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 51
-      waveDropGold: 35
+      waveDropGold: 21
       rewards:
       - currencyId: gold
-        amount: 35
+        amount: 21
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -3626,7 +3772,18 @@ MonoBehaviour:
         overrideData:
           bossChestRewards: {fileID: 0}
           additionalDrop: []
-          dropOverrides: []
+          dropOverrides:
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: e1093f8aabc234e43ab790916cbb9b83, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 40
+            selectedZoneId: 0
           removeDrop: 
           overrideHP: 0
           hp:
@@ -3709,10 +3866,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 85
-      waveDropGold: 220
+      waveDropGold: 132
       rewards:
       - currencyId: gold
-        amount: 220
+        amount: 132
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: ed6ade05153dc7c42a0e4023c705af01, type: 3}
       waveMusic: {fileID: 11400000, guid: d4ecab5b2d071fc4aa298f085174c5b7, type: 2}
@@ -3950,10 +4107,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 34
-      waveDropGold: 34
+      waveDropGold: 20
       rewards:
       - currencyId: gold
-        amount: 34
+        amount: 20
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -4159,10 +4316,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 38
-      waveDropGold: 38
+      waveDropGold: 23
       rewards:
       - currencyId: gold
-        amount: 38
+        amount: 23
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -4400,10 +4557,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 34
-      waveDropGold: 34
+      waveDropGold: 20
       rewards:
       - currencyId: gold
-        amount: 34
+        amount: 20
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -4631,10 +4788,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 38
-      waveDropGold: 38
+      waveDropGold: 23
       rewards:
       - currencyId: gold
-        amount: 38
+        amount: 23
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -4894,10 +5051,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 34
-      waveDropGold: 34
+      waveDropGold: 20
       rewards:
       - currencyId: gold
-        amount: 34
+        amount: 20
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -5125,10 +5282,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 38
-      waveDropGold: 38
+      waveDropGold: 23
       rewards:
       - currencyId: gold
-        amount: 38
+        amount: 23
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -5163,10 +5320,10 @@ MonoBehaviour:
           localScale: {x: 1, y: 1, z: 1}
       groupId: 0
       waveDropExpericence: 0
-      waveDropGold: 50
+      waveDropGold: 30
       rewards:
       - currencyId: gold
-        amount: 50
+        amount: 30
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 75d429118cd8b784892af7359e302742, type: 3}
       waveMusic: {fileID: 0}
@@ -5492,10 +5649,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 42
-      waveDropGold: 42
+      waveDropGold: 25
       rewards:
       - currencyId: gold
-        amount: 42
+        amount: 25
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -5789,10 +5946,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 47
-      waveDropGold: 46
+      waveDropGold: 28
       rewards:
       - currencyId: gold
-        amount: 46
+        amount: 28
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -6096,10 +6253,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 42
-      waveDropGold: 42
+      waveDropGold: 25
       rewards:
       - currencyId: gold
-        amount: 42
+        amount: 25
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -6371,10 +6528,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 47
-      waveDropGold: 46
+      waveDropGold: 28
       rewards:
       - currencyId: gold
-        amount: 46
+        amount: 28
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -6656,10 +6813,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 42
-      waveDropGold: 42
+      waveDropGold: 25
       rewards:
       - currencyId: gold
-        amount: 42
+        amount: 25
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -6909,10 +7066,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 47
-      waveDropGold: 46
+      waveDropGold: 28
       rewards:
       - currencyId: gold
-        amount: 46
+        amount: 28
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
@@ -6990,7 +7147,18 @@ MonoBehaviour:
         overrideData:
           bossChestRewards: {fileID: 0}
           additionalDrop: []
-          dropOverrides: []
+          dropOverrides:
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 05fc01e43df2b3641b29d22045226a30, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 50
+            selectedZoneId: 0
           removeDrop: 
           overrideHP: 0
           hp:
@@ -7095,10 +7263,10 @@ MonoBehaviour:
       chestSpawns: []
       groupId: 0
       waveDropExpericence: 0
-      waveDropGold: 320
+      waveDropGold: 192
       rewards:
       - currencyId: gold
-        amount: 320
+        amount: 192
       customWaveEndDelay: -1
       icon: {fileID: 21300000, guid: ed6ade05153dc7c42a0e4023c705af01, type: 3}
       waveMusic: {fileID: 11400000, guid: d4ecab5b2d071fc4aa298f085174c5b7, type: 2}

@@ -550,41 +550,24 @@ namespace MrX.Enemy
             {
                 var data = Data.Drops[i];
                 if (data.DropType == DropType.Item || data.DropType == DropType.CraftingResource || data.DropType == DropType.BossChest) continue;
-                bool isWinnerFromPool = false; // Đánh dấu vật phẩm đã được quay trúng
 
                 if (OverrideData != null)
                 {
                     if (OverrideData.RemoveDrop.Contains(data.DropType)) continue;
 
                     var dropOverride = GetOverride(data.DropType);
-                    if (dropOverride != null)
-                    {
-                        data = dropOverride;
-
-                        // Nếu có nhiều cấu hình Item, đánh dấu để bỏ qua check tỉ lệ lần 2
-                        if (data.DropType == DropType.Item)
-                        {
-                            int itemCount = 0;
-                            for (int k = 0; k < OverrideData.DropOverrides.Count; k++)
-                            {
-                                if (OverrideData.DropOverrides[k].DropType == DropType.Item) itemCount++;
-                            }
-                            if (itemCount > 1) isWinnerFromPool = true;
-                        }
-                    }
+                    if (dropOverride != null) data = dropOverride;
                 }
 
                 var chance = data.GetChance(StageController.Player.NormalizedHP);
 
-                if (!isWinnerFromPool && chance <= 0) continue;
+                if (chance <= 0) continue;
                 if (data.DropType == DropType.XPGem && droppedExperience) continue;
 
-                // ÉP RỚT 100% nếu là vật phẩm thắng vòng quay, ngược lại dùng Random cũ
-                if (isWinnerFromPool || chance >= 100 || Random.value * 100 <= chance)
+                if (chance >= 100 || Random.value * 100 <= chance)
                 {
                     var amount = data.GetDropAmount(StageController.Player.NormalizedHP).Value;
 
-                    // ... (Phần for bên trong giữ nguyên hoàn toàn)
                     for (int j = 0; j < amount; j++)
                     {
                         var delay = counter * 0.1f;
@@ -596,10 +579,6 @@ namespace MrX.Enemy
                         {
                             gem.XPAmount = experience / amount;
                             droppedExperience = true;
-                        }
-                        else if (drop is ItemDropBehavior item)
-                        {
-                            item.ItemData = data.ItemData;
                         }
                     }
                 }
@@ -618,11 +597,6 @@ namespace MrX.Enemy
                     if (chance <= 0) continue;
 
                     if (data.DropType == DropType.XPGem && droppedExperience) continue;
-                    if (data.DropType == DropType.Item && !StageController.DropManager.CanDropItem(data))
-                    {
-                        continue;
-                    }
-
                     if (chance >= 100 || Random.value * 100 <= chance)
                     {
                         var amount = data.GetDropAmount(StageController.Player.NormalizedHP).Value;
@@ -642,10 +616,6 @@ namespace MrX.Enemy
                                     droppedExperience = true;
                                 }
                             }
-                            else if (drop is ItemDropBehavior item)
-                            {
-                                item.ItemData = data.ItemData;
-                            }
                         }
                     }
                 }
@@ -662,7 +632,6 @@ namespace MrX.Enemy
         {
             if (OverrideData == null) return null;
 
-            // 1. Gom tất cả Override cùng loại (Ví dụ: 4 loại Item phẩm chất khác nhau)
             var validOverrides = new List<EnemyDropData>();
             for (int i = 0; i < OverrideData.DropOverrides.Count; i++)
             {
@@ -675,7 +644,6 @@ namespace MrX.Enemy
             if (validOverrides.Count == 0) return null;
             if (validOverrides.Count == 1) return validOverrides[0];
 
-            // 2. Quay số chọn 1 vật phẩm duy nhất dựa trên tổng Chance
             float totalChance = 0;
             foreach (var drop in validOverrides)
             {
@@ -690,7 +658,7 @@ namespace MrX.Enemy
                 currentSum += drop.GetChance(StageController.Player.NormalizedHP);
                 if (roll <= currentSum)
                 {
-                    return drop; // Trả về vật phẩm trúng giải
+                    return drop;
                 }
             }
 

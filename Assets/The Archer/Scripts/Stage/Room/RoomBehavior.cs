@@ -237,7 +237,9 @@ namespace MrX
         protected virtual IEnumerator EndWave()
         {
             int endlessWave = StageController.CurrentEndlessWave;
-            bool applyWaveRewards = endlessWave == 0 || endlessWave > ContinuePlayingSave.LastEndlessWavePaid;
+            bool applyWaveRewards = endlessWave > 0
+                ? endlessWave > ContinuePlayingSave.LastEndlessWavePaid
+                : !ContinuePlayingSave.WaveRewardsPaid;
             float recovery = StageController.Player.Stats.HPRecoveryStat.Value * StageController.StageData.WaveRecoveryFactor;
             if (applyWaveRewards && CurrentWave.EnemySpawns.Count > 0 && recovery > 0)
                 StageController.Player.AddHP(recovery);
@@ -265,6 +267,7 @@ namespace MrX
             {
                 GrantWaveRewards();
                 if (endlessWave > 0) ContinuePlayingSave.MarkEndlessWavePaid(endlessWave);
+                else ContinuePlayingSave.MarkWaveRewardsPaid();
             }
 
             var xpLevel = StageController.ExperienceManager.XPLevel;
@@ -321,7 +324,7 @@ namespace MrX
                     hasContent = nextWave.EnemySpawns.Count + nextWave.ChestSpawns.Count > 0;
                 } while (!hasContent && CurrentWaveIndex != RoomData.Waves.Length - 1);
 
-                if (endlessWave > 0) ContinuePlayingSave.KilledAllEnemies = false;
+                ContinuePlayingSave.KilledAllEnemies = false;
                 if (nextWave != null)
                 {
                     float delay = Mathf.Max(0f, nextWaveDelay - (Time.time - startWaitingTime));

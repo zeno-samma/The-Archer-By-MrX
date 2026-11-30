@@ -7,11 +7,12 @@ namespace MrX.Rewards
     [CreateAssetMenu(menuName = "MrX Studio/Loot/Boss Chest Rewards")]
     public sealed class BossChestRewards : ScriptableObject
     {
+        [Range(0, 100)] public float dropChance = 100;
         public List<LuckyPrize> prizes = new List<LuckyPrize>();
         public bool IsValid(out double total)
         {
             total = 0; var ids = new HashSet<string>(StringComparer.Ordinal);
-            if (prizes == null) return false;
+            if (prizes == null || !(dropChance >= 0 && dropChance <= 100)) return false;
             foreach (var p in prizes)
             {
                 if (p == null || !p.enabled) continue;

@@ -419,7 +419,7 @@ Mục này thay thế mô tả profile loot và bốn nguyên liệu trước đ
 
 Mục này thay thế mô tả cấp/lưu ngay khi tạo/nhặt rương boss ở phần cập nhật loot trước. Hướng dẫn và đường dẫn đầy đủ: [Run Rewards and Save](Docs/Run%20Rewards%20and%20Save.md).
 
-- Item pool trong Stage Creator → boss → Drop Overrides là nguồn rate ưu tiên trực tiếp. Không tự chuyển trọng số hoặc chia 70/30 từ cấu hình này. Bảng BossChestRewards chỉ dự phòng khi không có pool Item cũ.
+- Quản lý tỉ lệ rơi trang bị theo từng boss trong từng room/wave tại **Stage Creator → Enemy Overrides Behavior → Drop Overrides → Item → Chance**. Mỗi boss trong stage đăng ký phải có cấu hình Item riêng trên spawn để có thể cân bằng một phòng độc lập. Khi sửa tỉ lệ, giữ cấu hình tương ứng của layout dùng để tiếp tục lượt cũ. Bảng `BossChestRewards` và các dòng Item trong `EnemyData` phục vụ dữ liệu chưa có cấu hình tại spawn. Tổng `Chance` dưới 100 để phần còn lại là xác suất không rơi.
 - Boss receipt tách collected (đã nhặt) và claimed (đã kết toán). Nhặt chỉ xếp thưởng và thông báo; cuối run cấp cùng tiền, gộp vật phẩm/mảnh trên màn thắng/thua và lưu một lần. Cờ claimed cũ không được grant lại.
 - SaveManager gom yêu cầu ghi thường trong Game scene đến FinalizeRunRewards; checkpoint lúc mất focus/đóng app vẫn giữ để resume, chưa kết toán loot. Nhiệm vụ/thành tựu vẫn cập nhật RAM khi giết quái.
 - Kết quả dùng Run Loot Reward Card.prefab; không tạo graphic runtime. Gem Wallet.prefab được đặt trong Armory/Upgrades/Forge/Daily Quests/Achievements; Stage giữ ví gem đã có.

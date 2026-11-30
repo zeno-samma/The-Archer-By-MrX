@@ -27,7 +27,7 @@ namespace MrX.Achievements
         public string title;
         [TextArea] public string description;
         [Min(1)] public int target = 1;
-        public Price reward = new Price("gold", 100);
+        public Price reward = new Price("gold", 30);
         public Sprite icon;
     }
 
@@ -136,7 +136,7 @@ namespace MrX.Achievements
             {
                 id = prefix + "_" + targets[i], category = category, metric = metric,
                 title = i == 0 ? firstTitle : tierTitle + " " + (i + 1),
-                description = string.Format(format, targets[i]), target = targets[i], reward = new Price("gold", 100 + i * 75)
+                description = string.Format(format, targets[i]), target = targets[i], reward = new Price("gold", 30 + i * 25)
             });
         }
     }

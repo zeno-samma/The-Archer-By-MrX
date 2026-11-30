@@ -22,10 +22,46 @@ namespace MrX
         {
             this.enemyType = enemyType;
             transformData = new TransformData(instanceTransform);
-            if (instanceTransform.TryGetComponent<EnemyOverridesBehavior>(out var enemyOverridebehavior))
+            var components = instanceTransform.GetComponents<EnemyOverridesBehavior>();
+            if (components.Length == 0)
             {
-                overrideData = new EnemyOverrideData(enemyOverridebehavior);
+                overrideData = new EnemyOverrideData();
             }
+            else if (components.Length == 1)
+            {
+                overrideData = new EnemyOverrideData(components[0]);
+            }
+            else
+            {
+                overrideData = ResolveDuplicateOverrides(components, instanceTransform.name);
+            }
+        }
+
+        private static EnemyOverrideData ResolveDuplicateOverrides(EnemyOverridesBehavior[] components, string enemyName)
+        {
+            var empty = new EnemyOverrideData();
+            var emptySettings = JsonUtility.ToJson(empty);
+            EnemyOverrideData configured = null;
+            string configuredSettings = null;
+            foreach (var component in components)
+            {
+                var settings = new EnemyOverrideData(component);
+                var serialized = JsonUtility.ToJson(settings);
+                if (serialized == emptySettings) continue;
+
+                if (configured == null)
+                {
+                    configured = settings;
+                    configuredSettings = serialized;
+                }
+                else if (serialized != configuredSettings)
+                {
+                    throw new System.InvalidOperationException(
+                        $"Cannot save {enemyName}: Enemy Overrides components have conflicting settings.");
+                }
+            }
+
+            return configured ?? empty;
         }
 
 #if UNITY_EDITOR
@@ -59,11 +95,11 @@ namespace MrX
         [SerializeField] protected Rewards.BossChestRewards bossChestRewards;
         public Rewards.BossChestRewards BossChestRewards => bossChestRewards;
         [Tooltip("This drop will spawn in addition to the main drop of the enemy")]
-        [SerializeField] protected List<EnemyDropData> additionalDrop;
+        [SerializeField] protected List<EnemyDropData> additionalDrop = new List<EnemyDropData>();
 
         [Tooltip("This drop will override the main drop of the eney on DropType basis " +
             "(if there is a 'Heal' drop in the main enemy drop, but no 'Heal' drop in Drop Overrides, the enemy will still drop 'Heal')")]
-        [SerializeField] protected List<EnemyDropData> dropOverrides;
+        [SerializeField] protected List<EnemyDropData> dropOverrides = new List<EnemyDropData>();
 
         [Tooltip("This drop will remove drop from the main enemy drop")]
         [SerializeField] protected List<DropType> removeDrop = new List<DropType>();
@@ -83,6 +119,11 @@ namespace MrX
         public Float HP => hp;
         public bool OverrideDamage => overrideDamage;
         public Float Damage => damage;
+
+        public bool HasOverrides => bossChestRewards != null || overrideHP || overrideDamage ||
+            additionalDrop?.Count > 0 || dropOverrides?.Count > 0 || removeDrop?.Count > 0;
+
+        public EnemyOverrideData() { }
 
         public EnemyOverrideData(EnemyOverridesBehavior overridesBehavior)
         {

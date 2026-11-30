@@ -4,15 +4,16 @@ using UnityEngine;
 
 namespace MrX
 {
+    [DisallowMultipleComponent]
     public class EnemyOverridesBehavior : MonoBehaviour
     {
         [SerializeField] protected Rewards.BossChestRewards bossChestRewards;
         public Rewards.BossChestRewards BossChestRewards => bossChestRewards;
-        [Tooltip("This drop will spawn in addition to the main drop of the enemy")]
+        [Tooltip("Adds to the enemy's regular drops. Use Drop Overrides for boss equipment.")]
         [SerializeField] protected List<EnemyDropData> additionalDrop = new List<EnemyDropData>();
 
-        [Tooltip("This drop will override the main drop of the eney on DropType basis " +
-            "(if there is a 'Heal' drop in the main enemy drop, but no 'Heal' drop in Drop Overrides, the enemy will still drop 'Heal')")]
+        [Tooltip("Replaces the enemy's drops of the same type. For boss equipment, each Item Chance sets its odds within the player's HP zone. " +
+            "If the total is below 100%, the remainder means no chest. A total above 100% is normalized to one chest.")]
         [SerializeField] protected List<EnemyDropData> dropOverrides = new List<EnemyDropData>();
 
         [Tooltip("This drop will remove drop from the main enemy drop")]

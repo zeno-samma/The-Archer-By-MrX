@@ -451,11 +451,8 @@ namespace MrX
             else
             {
                 // Debug.Log("Thoát khỏi phòng: " + CurrentRoomIndex);
-                if (IsEndlessRun)
-                {
-                    ContinuePlayingSave.ActiveWaveId = 0;
-                    ContinuePlayingSave.KilledAllEnemies = false;
-                }
+                ContinuePlayingSave.ActiveWaveId = 0;
+                ContinuePlayingSave.KilledAllEnemies = false;
                 GameScreen.FadeInOut(LoadNextRoom, null);
                 // 2. Dừng khi kết thúc phiên và lấy giá trị ra ngay
                 // float finalTime = ConsoleTimer.Instance.StopTimer("Wave_1");

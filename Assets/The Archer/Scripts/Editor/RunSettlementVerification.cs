@@ -52,6 +52,58 @@ namespace MrX.EditorTools
                 check(rate.PrepareFromDrops("rates","boundary",drops,1,.2,0).grant.itemId==other.Id&&rate.PrepareFromDrops("rates","repeat-item",drops,1,.5,0).grant.itemId==item.Id,"Exact stage weight boundaries and repeated item rows preserved");
                 check(rate.PrepareFromDrops("rates","miss",new List<EnemyDropData>{Drop(item,20)},1,.9,0)==null,"Single-entry chance gate preserved");
                 check(rate.PrepareFromDrops("rates","off",new List<EnemyDropData>{Drop(item,0)},1,0,0)==null,"Disabled pool gives no reward");
+                var scaledDrops = new List<EnemyDropData> { Drop(item, 15), Drop(other, 20), Drop(item, 0) };
+                var first = rate.PrepareFromDrops("rates", "scaled-first", scaledDrops, 1, .1499, 0);
+                var second = rate.PrepareFromDrops("rates", "scaled-second", scaledDrops, 1, .15, 0);
+                check(first != null && first.grant.itemId == item.Id && second != null && second.grant.itemId == other.Id,
+                    "Multiple rows below 100 retain their absolute chances");
+                check(rate.PrepareFromDrops("rates", "scaled-first", scaledDrops, 1, .9, 0) == first,
+                    "A saved winning roll survives a later miss");
+                check(rate.PrepareFromDrops("rates", "scaled-miss", scaledDrops, 1, .35, 0) == null &&
+                    rate.PrepareFromDrops("rates", "scaled-endpoint", scaledDrops, 1, 1, 0) == null,
+                    "Unused chance and the sub-100 endpoint give no reward");
+
+                var cappedDrops = new List<EnemyDropData> { Drop(item, 60), Drop(other, 60) };
+                var cappedBoundary = rate.PrepareFromDrops("rates", "capped-boundary", cappedDrops, 1, .5, 0);
+                var cappedEnd = rate.PrepareFromDrops("rates", "capped-endpoint", cappedDrops, 1, 1, 0);
+                check(cappedBoundary != null && cappedBoundary.grant.itemId == other.Id &&
+                    cappedEnd != null && cappedEnd.grant.itemId == other.Id,
+                    "Totals above 100 cap the drop rate and retain the final positive row at the endpoint");
+
+                var hpDrops = new List<EnemyDropData> { Drop(item, 30, 2), Drop(other, 5) };
+                check(rate.PrepareFromDrops("rates", "low-health", hpDrops, .25f, .20, 0)?.grant.itemId == item.Id &&
+                    rate.PrepareFromDrops("rates", "high-health", hpDrops, .75f, .20, 0) == null,
+                    "Each item's currently active player HP zone determines its chance");
+
+                var rateSave = rateSaves.GetSave<BossChestSave>("Boss Chests");
+                check(!rateSave.receipts.Exists(receipt => receipt.key == "off"), "An entirely disabled pool records no attempt");
+                var reloadedRates = new Saves();
+                reloadedRates.entries["Boss Chests"] = JsonUtility.FromJson<BossChestSave>(JsonUtility.ToJson(rateSave));
+                var reloadedRateService = new BossChestService(null, new Delivery(), reloadedRates);
+                var miss = reloadedRates.GetSave<BossChestSave>("Boss Chests").receipts.Find(receipt => receipt.key == "scaled-miss");
+                check(miss != null && miss.missedDrop && !reloadedRateService.Claim(miss) &&
+                    reloadedRateService.GetCollected("rates").Count == 0,
+                    "Serialized misses cannot be claimed or shown as loot");
+                check(reloadedRateService.PrepareFromDrops("rates", "scaled-miss", scaledDrops, 1, 0, 0) == null &&
+                    reloadedRateService.Prepare("rates", "scaled-miss", table, 0, 0) == null,
+                    "Resuming the same boss cannot reroll a stored miss through either table");
+                check(reloadedRateService.PrepareFromDrops("different-run", "scaled-first", scaledDrops, 1, 0, 0)?.runToken == "different-run",
+                    "A new run receives its own result for the same spawn key");
+
+                table.dropChance = 40;
+                var tableFirst = rate.Prepare("rates", "table-first", table, .099, 0);
+                var tableSecond = rate.Prepare("rates", "table-second", table, .10, 0);
+                check(table.Pick(.25) == table.prizes[1] && tableFirst != null && tableFirst.grant.kind == LuckyRewardKind.Equipment &&
+                    tableSecond != null && tableSecond.grant.kind == LuckyRewardKind.Fragments,
+                    "Fallback chest chance scales weighted selection without changing Pick");
+                check(rate.Prepare("rates", "table-miss", table, .40, 0) == null &&
+                    rate.Prepare("rates", "table-miss", table, 0, 0) == null,
+                    "Fallback chest miss is sticky at the configured probability boundary");
+                table.dropChance = 0;
+                check(rate.Prepare("rates", "table-off", table, 0, 0) == null &&
+                    !rateSave.receipts.Exists(receipt => receipt.key == "table-off"),
+                    "Fallback table at zero grants no chest and records no attempt");
+                table.dropChance = 100;
                 var delayed=service.Prepare("run","delayed",table,0,0);service.Claim(delayed);delivery.Valid=false;service.CommitRun("run");
                 check(!delayed.claimed&&delayed.grant.pendingDelivery&&saves.Calls==0,"Unresolvable settlement retained pending without extra writes");
                 delivery.Valid=true;service.RecoverPending();int totalAwarded=delivery.Total;service.RecoverPending();
@@ -61,10 +113,15 @@ namespace MrX.EditorTools
             }
             finally { UnityEngine.Object.DestroyImmediate(table); }
         }
-        private static EnemyDropData Drop(ItemData item,float chance)
+        private static EnemyDropData Drop(ItemData item, float chance, float? highHpChance = null)
         {
-            var d=JsonUtility.FromJson<EnemyDropData>("{\"dropType\":4,\"hpZones\":[{\"hp\":1,\"chance\":"+chance.ToString(System.Globalization.CultureInfo.InvariantCulture)+"}]}");
-            typeof(EnemyDropData).GetField("itemData",BindingFlags.Instance|BindingFlags.NonPublic).SetValue(d,item);return d;
+            var format = System.Globalization.CultureInfo.InvariantCulture;
+            var zones = highHpChance.HasValue
+                ? "{\"hp\":0.5,\"chance\":" + chance.ToString(format) + "},{\"hp\":0.5,\"chance\":" + highHpChance.Value.ToString(format) + "}"
+                : "{\"hp\":1,\"chance\":" + chance.ToString(format) + "}";
+            var drop = JsonUtility.FromJson<EnemyDropData>("{\"dropType\":4,\"hpZones\":[" + zones + "]}");
+            typeof(EnemyDropData).GetField("itemData", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(drop, item);
+            return drop;
         }
         public static string BeginLive()
         {

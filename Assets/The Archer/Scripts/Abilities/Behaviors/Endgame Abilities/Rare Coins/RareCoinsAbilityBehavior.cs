@@ -15,7 +15,7 @@
         {
             base.SetAbilityLevel(levelId);
 
-            if (goldCurrency != null)
+            if (goldCurrency != null && StageController.AbilitiesManager?.IsRestoringSavedAbilities != true)
             {
                 goldCurrency.Deposit(AbilityLevel.AmountOfCoins);
             }
