@@ -45,7 +45,8 @@ namespace MrX.UI
             leftDecorImage.rectTransform.SetAnchoredPositionX(halfWidth + leftOffset);
             rightDecorImage.rectTransform.SetAnchoredPositionX(halfWidth + rightOffset);
 
-            objectiveText.text = stageData.StageObjective;
+            objectiveText.text = StageController.IsEndlessRun
+                ? "Nightmare" : stageData.StageObjective;
 
             canvasGroup.alpha = 0;
             canvasGroup.DoAlpha(1, fadeInDuration);

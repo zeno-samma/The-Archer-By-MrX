@@ -38,7 +38,7 @@ namespace MrX.UI
             var nextWave = StageController.RoomsShuffler.GetNextWaveData();
             var nextNextWave = StageController.RoomsShuffler.GetNextWaveData(nextWave);
 
-            var currentIndex = StageController.RoomsShuffler.GetShuffledWaveIndex(currentWave);
+            var currentIndex = StageController.EndlessWaveOffset + StageController.RoomsShuffler.GetShuffledWaveIndex(currentWave);
 
             var currentWaveIndicator = waveIndicatorPool.GetEntity();
             currentWaveIndicator.RectTransform.anchoredPosition = Vector2.up * 5;

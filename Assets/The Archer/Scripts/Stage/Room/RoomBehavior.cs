@@ -236,8 +236,10 @@ namespace MrX
 
         protected virtual IEnumerator EndWave()
         {
+            int endlessWave = StageController.CurrentEndlessWave;
+            bool applyWaveRewards = endlessWave == 0 || endlessWave > ContinuePlayingSave.LastEndlessWavePaid;
             float recovery = StageController.Player.Stats.HPRecoveryStat.Value * StageController.StageData.WaveRecoveryFactor;
-            if (CurrentWave.EnemySpawns.Count > 0 && recovery > 0)
+            if (applyWaveRewards && CurrentWave.EnemySpawns.Count > 0 && recovery > 0)
                 StageController.Player.AddHP(recovery);
 
             onWaveEnded?.Invoke();
@@ -259,26 +261,10 @@ namespace MrX
                 }
             }
 
-            for (int i = 0; i < CurrentWave.Rewards.Count; i++)
+            if (applyWaveRewards)
             {
-                var reward = CurrentWave.Rewards[i];
-                if (reward.Amount == 0) continue;
-
-                var currency = GameController.CurrenciesManager.GetCurrency(reward.CurrencyId, true);
-
-                if (currency != null)
-                {
-                    currency.Deposit(reward.Amount);
-                }
-                else
-                {
-                    Debug.LogWarning($"Trying to deposit {reward.Amount} to a {reward.CurrencyId} currency that is not in the Currencies Database");
-                }
-            }
-
-            if (CurrentWave.EnemySpawns.Count == 0)
-            {
-                StageController.ExperienceManager.AddXP(CurrentWave.WaveDropExperience);
+                GrantWaveRewards();
+                if (endlessWave > 0) ContinuePlayingSave.MarkEndlessWavePaid(endlessWave);
             }
 
             var xpLevel = StageController.ExperienceManager.XPLevel;
@@ -311,6 +297,7 @@ namespace MrX
                 yield return new WaitUntil(() => !WaitForLevelUpToEnd);
             }
 
+            if (endlessWave > 0) ContinuePlayingSave.RecordEndlessWaveCleared(endlessWave);
             if (CurrentWaveIndex >= RoomData.Waves.Length - 1)
             {
                 StartCoroutine(ShowExitsOrLoadNextRoom());
@@ -334,6 +321,7 @@ namespace MrX
                     hasContent = nextWave.EnemySpawns.Count + nextWave.ChestSpawns.Count > 0;
                 } while (!hasContent && CurrentWaveIndex != RoomData.Waves.Length - 1);
 
+                if (endlessWave > 0) ContinuePlayingSave.KilledAllEnemies = false;
                 if (nextWave != null)
                 {
                     float delay = Mathf.Max(0f, nextWaveDelay - (Time.time - startWaitingTime));
@@ -350,6 +338,20 @@ namespace MrX
             }
         }
 
+        private void GrantWaveRewards()
+        {
+            foreach (var reward in CurrentWave.Rewards)
+            {
+                if (reward.Amount == 0) continue;
+                var currency = GameController.CurrenciesManager.GetCurrency(reward.CurrencyId, true);
+                if (currency != null) currency.Deposit(reward.Amount);
+                else Debug.LogWarning($"Trying to deposit {reward.Amount} to a {reward.CurrencyId} currency that is not in the Currencies Database");
+            }
+
+            if (CurrentWave.EnemySpawns.Count == 0)
+                StageController.ExperienceManager.AddXP(CurrentWave.WaveDropExperience);
+        }
+
         protected virtual void OnAbilitiesSelectorClosed()
         {
             StageController.GameScreen.AbiltiesSelector.onClosed -= OnAbilitiesSelectorClosed;
@@ -358,7 +360,7 @@ namespace MrX
 
         protected virtual IEnumerator ShowExitsOrLoadNextRoom()
         {
-            if (!StageController.IsLastRoom) StageController.GameScreen.WavePanel.Animate();
+            if (!StageController.IsLastRoom || StageController.IsEndlessRun) StageController.GameScreen.WavePanel.Animate();
 
             var time = Time.time;
             if (!StageController.DropManager.AllRoomDropPickedUp())
@@ -387,7 +389,8 @@ namespace MrX
 
         protected virtual void EndRoom()
         {
-            var completion = StageController.CurrentRoomIndex + 1;
+            var completion = StageController.CurrentNightmareCycle * StageController.StageData.RoomsCount +
+                StageController.CurrentRoomIndex + 1;
             if (ContinuePlayingSave.AchievementRoomWatermark < completion)
             {
                 ContinuePlayingSave.AchievementRoomWatermark = completion;
@@ -459,6 +462,7 @@ namespace MrX
 
             if (aliveEnemies.Remove(enemy))
             {
+                ContinuePlayingSave.RecordNightmareEnemyDefeat();
                 StageController.RegisterRageDefeat(enemy.Data != null && enemy.Data.IsBoss);
                 GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.DefeatEnemies);
                 GameController.AchievementsManager?.Record(Achievements.AchievementMetric.EnemiesDefeated);

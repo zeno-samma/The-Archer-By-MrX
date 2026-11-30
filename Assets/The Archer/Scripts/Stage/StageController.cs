@@ -37,6 +37,7 @@ namespace MrX
         public static bool IsLoaded => instance != null;
         public static bool IsResultFinalized { get; private set; }
         private static bool settlingResult;
+        private bool endlessCycleTransitionPending;
         private static double damageDealt;
         private static double statisticsStartedAt;
         private static double pausedAt;
@@ -45,6 +46,11 @@ namespace MrX
         public static int ResultProfileXp { get; private set; }
         public static double ResultDamage { get; private set; }
         public static double ResultDps { get; private set; }
+        public static int ResultEndlessWaves { get; private set; }
+        public static int ResultNightmareBestWave { get; private set; }
+        public static int ResultNightmareKills { get; private set; }
+        public static bool ResultWasEndless { get; private set; }
+        public static bool ResultUnlockedNightmare { get; private set; }
 
         private static void ResetResultStatistics()
         {
@@ -52,6 +58,8 @@ namespace MrX
             pausedAt = -1;
             pausedDuration = damageDealt = ResultDamage = ResultDps = 0;
             ResultProfileXp = 0;
+            ResultEndlessWaves = ResultNightmareBestWave = ResultNightmareKills = 0;
+            ResultWasEndless = ResultUnlockedNightmare = false;
         }
 
         internal static void RecordDamageDealt(float amount)
@@ -74,6 +82,11 @@ namespace MrX
 
         public static StageData StageData { get; private set; }
         public static StageDifficulty CurrentDifficulty { get; private set; }
+        public static bool IsEndlessRun => ContinuePlayingSave?.IsEndlessRun == true;
+        public static int CurrentNightmareCycle => ContinuePlayingSave?.EndlessCycle ?? 0;
+        public static int EndlessWaveOffset => ContinuePlayingSave?.EndlessWaveOffset ?? 0;
+        public static int CurrentEndlessWave => IsEndlessRun && Room != null && Room.IsLoaded
+            ? EndlessWaveOffset + RoomsShuffler.GetShuffledWaveIndex(Room.CurrentWave) + 1 : 0;
         public static IProjectilesManager ProjectilesManager { get; protected set; }
         public static PlayerBehavior Player { get; protected set; }
         public static EnemiesSpawner EnemiesSpawner { get; protected set; }
@@ -292,6 +305,8 @@ namespace MrX
             CameraManager.Init(Room.RoomData);
             EasingManager.DoNextFrame(() =>
             {
+                if (IsResultFinalized || settlingResult) return;
+
                 Player.StartPlaying(Room.RoomData.PlayerSpawnPoint);
                 runRage?.Begin(Player, GameController.ArmoryManager.EquippedHero);
                 CameraManager.TeleportCamera(Player.transform);
@@ -400,7 +415,14 @@ namespace MrX
 
         public static void OnExitReached(RoomExitBehavior roomExitBehavior)//người chơi đã đi đến cổng thoát
         {
-            if (IsResultFinalized || settlingResult || CurrentRoomIndex >= StageData.RoomsCount) return;
+            if (IsResultFinalized || settlingResult || instance.endlessCycleTransitionPending || CurrentRoomIndex >= StageData.RoomsCount) return;
+            if (IsEndlessRun && IsLastRoom)
+            {
+                instance.endlessCycleTransitionPending = true;
+                GameScreen.FadeInOut(LoadNextEndlessCycle, null);
+                return;
+            }
+
             CurrentRoomIndex++;
 
             if (CurrentRoomIndex >= StageData.RoomsCount)
@@ -409,7 +431,12 @@ namespace MrX
                 if (!registeredStage.UsesDifficulties)
                     StageSave.CompleteStage(registeredStage);
                 else if (instance.TestingData == null)
+                {
+                    bool firstHardClear = CurrentDifficulty == StageDifficulty.Hard &&
+                        !StageSave.IsDifficultyCompleted(registeredStage, StageDifficulty.Hard);
                     StageSave.CompleteDifficulty(registeredStage, CurrentDifficulty);
+                    ResultUnlockedNightmare = firstHardClear && StageSave.CanPlayDifficulty(registeredStage, StageDifficulty.Nightmare);
+                }
                 GameController.AchievementsManager?.RecordStageClear(registeredStage.StageId);
                 GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.ClearStages);
 
@@ -424,11 +451,25 @@ namespace MrX
             else
             {
                 // Debug.Log("Thoát khỏi phòng: " + CurrentRoomIndex);
+                if (IsEndlessRun)
+                {
+                    ContinuePlayingSave.ActiveWaveId = 0;
+                    ContinuePlayingSave.KilledAllEnemies = false;
+                }
                 GameScreen.FadeInOut(LoadNextRoom, null);
                 // 2. Dừng khi kết thúc phiên và lấy giá trị ra ngay
                 // float finalTime = ConsoleTimer.Instance.StopTimer("Wave_1");
                 // Debug.Log("Thời gian hoàn thành Wave 1: " + finalTime.ToString("F2") + "s");
             }
+        }
+
+        private static void LoadNextEndlessCycle()
+        {
+            if (IsResultFinalized || settlingResult) return;
+
+            ContinuePlayingSave.AdvanceEndlessCycle(RoomsShuffler.GetWaveCount());
+            LoadNextRoom();
+            instance.endlessCycleTransitionPending = false;
         }
 
         protected static void LoadNextRoom()
@@ -508,6 +549,15 @@ namespace MrX
             ResultDps = elapsed > 0 ? damageDealt / elapsed : 0;
             try
             {
+                ResultNightmareKills = ContinuePlayingSave.NightmareKills;
+                ResultWasEndless = IsEndlessRun;
+                if (ResultWasEndless)
+                {
+                    var registeredStage = instance.stageDatabase.GetStageData(StageIndex);
+                    ResultEndlessWaves = ContinuePlayingSave.EndlessWavesCleared;
+                    StageSave.RecordNightmareResult(registeredStage, ResultEndlessWaves, ResultNightmareKills);
+                    ResultNightmareBestWave = StageSave.GetNightmareBestWave(registeredStage);
+                }
                 DropManager.GrantPickedUpItems();
                 GameController.CurrenciesManager.ApplyGameplayAmounts();
                 ContinuePlayingSave.Disable();
@@ -530,7 +580,7 @@ namespace MrX
 
         public static void RecalculateEnemyMultipliers()//tính toán lại các hệ số nhân sát thương và máu của kẻ thù
         {
-            var multipliers = StageData.GetEnemyMultipliers(CurrentDifficulty, CurrentRoomIndex, Room.CurrentWaveIndex);
+            var multipliers = StageData.GetEnemyMultipliers(CurrentDifficulty, CurrentRoomIndex, Room.CurrentWaveIndex, CurrentNightmareCycle);
             EnemyDamageMultiplier = multipliers.x;
             EnemyHPMultiplier = multipliers.y;
         }

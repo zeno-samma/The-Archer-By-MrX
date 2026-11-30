@@ -533,6 +533,7 @@ namespace MrX.Enemy
                 var table = OverrideData?.BossChestRewards ?? Data.BossChestRewards ?? config?.defaultBossRewards;
                 var run = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
                 string key = run.RunToken + ":" + StageController.StageIndex + ":" + run.ActiveRoomId + ":" + run.ActiveWaveId + ":" + Data.EnemyType + ":" + lootSpawnIndex + ":" + Mathf.RoundToInt(lootSpawnPosition.x * 1000) + ":" + Mathf.RoundToInt(lootSpawnPosition.y * 1000) + ":" + Mathf.RoundToInt(lootSpawnPosition.z * 1000);
+                if (run.IsEndlessRun) key += ":endless:" + run.EndlessCycle;
                 var legacyDrops = OverrideData != null && OverrideData.DropOverrides.Exists(d => d.DropType == DropType.Item)
                     ? OverrideData.DropOverrides : Data.Drops;
                 bool hasStageItemPool = legacyDrops.Exists(d => d.DropType == DropType.Item);

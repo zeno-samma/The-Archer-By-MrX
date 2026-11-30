@@ -6,6 +6,7 @@ namespace MrX.StageCreator
 {
     public class StageCreatorWindow : EditorWindow
     {
+        private const string WindowTitle = "Stage Creator";
         public static StageCreatorWindow Instance { get; private set; }
 
         [SerializeField] protected Texture2D dragHandleTexture;
@@ -33,6 +34,7 @@ namespace MrX.StageCreator
 
         public bool IsTesting { get; set; }
         [SerializeField] private StageDatabase authoringDatabase;
+        [SerializeField] private int nightmarePreviewStageIndex;
         public bool IsChallengeAuthoring => authoringDatabase != null;
 
         #region Properties
@@ -115,7 +117,7 @@ namespace MrX.StageCreator
         public static void OpenWindow()
         {
             StageCreatorWindow wnd = GetWindow<StageCreatorWindow>();
-            var content = new GUIContent("MrX Studio | Stage Creator");
+            var content = new GUIContent(WindowTitle);
 
             Texture2D icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/The Archer/Sprites/Editor/editor_stage_creator.png");
             if (icon != null)
@@ -152,6 +154,7 @@ namespace MrX.StageCreator
         protected virtual void OnEnable()
         {
             Instance = this;
+            titleContent = new GUIContent(WindowTitle, titleContent?.image);
 
             if (StageDatabaseObject != null)
             {
@@ -208,7 +211,7 @@ namespace MrX.StageCreator
 
             if (Application.isPlaying)
             {
-                EditorGUILayout.LabelField("Disabled when playmod is active.");
+                DrawNightmarePlayPreview();
                 return;
             }
 
@@ -237,7 +240,8 @@ namespace MrX.StageCreator
                         if (GUILayout.Button("Open Game Scene"))
                         {
                             var path = AssetDatabase.GetAssetPath(sceneSettings.GameScene.Scene);
-                            EditorSceneManager.OpenScene(path, IsChallengeAuthoring ? OpenSceneMode.Additive : OpenSceneMode.Single);
+                            bool keepCurrentScenes = IsChallengeAuthoring || StageDifficultyPlaytest.CanStart;
+                            EditorSceneManager.OpenScene(path, keepCurrentScenes ? OpenSceneMode.Additive : OpenSceneMode.Single);
                         }
                     }
                 }
@@ -248,12 +252,6 @@ namespace MrX.StageCreator
             if (StageDatabase == null)
             {
                 EditorGUILayout.LabelField("Stage Database not assigned in Stage Controller.");
-                return;
-            }
-
-            if (Application.isPlaying)
-            {
-                EditorGUILayout.LabelField("You cannot edit stages while the game is running.");
                 return;
             }
 
@@ -289,6 +287,62 @@ namespace MrX.StageCreator
             }
 
             StageDatabaseObject.ApplyModifiedProperties();
+        }
+
+        private void DrawNightmarePlayPreview()
+        {
+            EditorGUILayout.LabelField("Play Mode Preview", HeaderTextStyle);
+            EditorGUILayout.HelpBox("Return to Edit Mode to change stage settings.", MessageType.Info);
+
+            var stage = StageController != null ? MrX.StageController.StageData : null;
+            if (stage != null)
+            {
+                EditorGUILayout.LabelField("Stage", stage.StageName);
+                EditorGUILayout.LabelField("Difficulty", MrX.StageController.CurrentDifficulty.ToString());
+                if (!MrX.StageController.IsResultFinalized && MrX.StageController.CurrentDifficulty == StageDifficulty.Nightmare)
+                {
+                    bool endlessRun = MrX.StageController.IsEndlessRun;
+                    EditorGUILayout.LabelField("Run", endlessRun ? "Endless" : "Ends after last room");
+                    if (endlessRun && MrX.StageController.CurrentEndlessWave > 0)
+                    {
+                        EditorGUILayout.LabelField("Cycle", (MrX.StageController.CurrentNightmareCycle + 1).ToString());
+                        EditorGUILayout.LabelField("Room", $"{MrX.StageController.CurrentRoomIndex + 1} / {stage.RoomsCount}");
+                        EditorGUILayout.LabelField("Wave", MrX.StageController.CurrentEndlessWave.ToString());
+                    }
+                }
+            }
+            else
+            {
+                var database = StageDatabase ?? AssetDatabase.LoadAssetAtPath<StageDatabase>(StageDifficultyTrial.SourceDatabasePath);
+                if (database == null || database.StagesAmount == 0) return;
+
+                var stages = database.Stages;
+                var trialStageId = SessionState.GetString(StageDifficultyTrial.StageKey, "");
+                var trialStage = System.Array.Find(stages, item => item != null && item.StageId == trialStageId);
+                if (trialStage != null)
+                {
+                    stage = trialStage;
+                    EditorGUILayout.LabelField("Trial Stage", stage.StageName);
+                }
+                else
+                {
+                    var names = System.Array.ConvertAll(stages, item => item != null ? item.StageName : "");
+                    nightmarePreviewStageIndex = Mathf.Clamp(nightmarePreviewStageIndex, 0, stages.Length - 1);
+                    nightmarePreviewStageIndex = EditorGUILayout.Popup("Stage", nightmarePreviewStageIndex, names);
+                    stage = stages[nightmarePreviewStageIndex];
+                }
+            }
+
+            if (stage == null || !stage.UsesDifficulties) return;
+
+            using (var stageObject = new SerializedObject(stage))
+            using (new EditorGUI.DisabledScope(true))
+                StageDatabasePage.DrawNightmareSettings(stageObject);
+        }
+
+        private void OnInspectorUpdate()
+        {
+            if (Application.isPlaying) Repaint();
         }
 
         public virtual void OpenPage(PageType pageType)

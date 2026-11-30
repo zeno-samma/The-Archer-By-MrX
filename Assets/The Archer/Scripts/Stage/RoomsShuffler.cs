@@ -224,6 +224,13 @@ namespace MrX
             return null;
         }
 
+        public int GetWaveCount()
+        {
+            int waveCount = 0;
+            foreach (var room in shuffledRooms) waveCount += shuffledWavesDictionary[room].Count;
+            return waveCount;
+        }
+
         public WaveData GetWaveData(int waveIndex)
         {
             var activeRoomData = GetActiveRoomData();
@@ -263,11 +270,12 @@ namespace MrX
                 return shuffledWavesDictionary[nextRoom][0];
             }
 
-            return null;
+            return ContinuePlayingSave.IsEndlessRun ? shuffledWavesDictionary[shuffledRooms[0]][0] : null;
         }
 
         public WaveData GetNextWaveData(WaveData waveData)
         {
+            if (waveData == null) return null;
             var foundCounter = 0;
             for (int i = 0; i < shuffledRooms.Count; i++)
             {
@@ -288,7 +296,8 @@ namespace MrX
                 }
             }
 
-            return null;
+            return ContinuePlayingSave.IsEndlessRun && foundCounter > 0
+                ? shuffledWavesDictionary[shuffledRooms[0]][0] : null;
         }
 
         public WaveData GetPrevWaveData()
@@ -307,7 +316,7 @@ namespace MrX
                 return shuffledWavesDictionary[prevRoom][^1];
             }
 
-            return null;
+            return ContinuePlayingSave.EndlessCycle > 0 ? shuffledWavesDictionary[shuffledRooms[^1]][^1] : null;
         }
 
         public int GetRealWaveIndex(RoomData roomData, WaveData waveData)

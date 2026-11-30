@@ -204,6 +204,7 @@ namespace MrX
                 OrbsManager.ResetTrails();
             });
 
+            onHPChanged -= SaveHP;
             onHPChanged += SaveHP;
 
             IsPlaying = true;

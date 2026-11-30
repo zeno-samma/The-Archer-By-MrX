@@ -25,6 +25,7 @@ namespace MrX.UI
 
         [Space]
         [SerializeField] protected Button continueButton;
+        [SerializeField] private Button tryNightmareButton;
 
         [SerializeField] protected SmallRewardCard coinsRewardCard;
         [SerializeField] private TMPro.TMP_Text experienceAmount;
@@ -49,6 +50,7 @@ namespace MrX.UI
 
         public bool IsOpen { get; protected set; } = false;
         protected bool isInitialized;
+        private bool isReturningToMenu;
 
         protected virtual void Init()
         {
@@ -64,6 +66,8 @@ namespace MrX.UI
             glowAlpha = titleGlow.color.a;
 
             continueButton.onClick.AddListener(OnContinueButtonClicked);
+            if (tryNightmareButton != null)
+                tryNightmareButton.onClick.AddListener(OnTryNightmareButtonClicked);
 
             isInitialized = true;
         }
@@ -106,6 +110,8 @@ namespace MrX.UI
             {
                 Init();
             }
+            if (tryNightmareButton != null)
+                tryNightmareButton.gameObject.SetActive(StageController.ResultUnlockedNightmare);
 
             GameController.AudioManager.PlayAudio(successSound);
 
@@ -172,6 +178,13 @@ namespace MrX.UI
             EasingManager.DoNextFrame(() =>
             {
                 gridRect.SetSizeDeltaY(rewardsGrid.preferredHeight);
+                var rewardsScroll = rewardsGrid.GetComponentInParent<ScrollRect>();
+                if (rewardsScroll != null)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    rewardsScroll.verticalNormalizedPosition = 1f;
+                    return;
+                }
                 // The grid owns the positions of Claim and x2 Gold.
                 var buttonGrid = continueButton.transform.parent.GetComponent<GridLayoutGroup>();
                 if (buttonGrid == null || !buttonGrid.isActiveAndEnabled)
@@ -228,6 +241,24 @@ namespace MrX.UI
 
         protected virtual void OnContinueButtonClicked()
         {
+            ReturnToMenu(false);
+        }
+
+        private void OnTryNightmareButtonClicked()
+        {
+            if (!IsOpen || !StageController.ResultUnlockedNightmare ||
+                !continueButton.isActiveAndEnabled || !continueButton.IsInteractable()) return;
+
+            ReturnToMenu(true);
+        }
+
+        private void ReturnToMenu(bool selectNightmare)
+        {
+            if (isReturningToMenu) return;
+            isReturningToMenu = true;
+            if (selectNightmare)
+                GameController.NightmareStageToSelect = StageController.StageData.StageId;
+
             GameController.AudioManager.PlayButtonClick();
 
             Clear();

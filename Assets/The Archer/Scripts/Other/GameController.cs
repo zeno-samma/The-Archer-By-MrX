@@ -32,6 +32,7 @@ namespace MrX
         public static Achievements.AchievementsManager AchievementsManager { get; private set; }
 
         public static MainMenuScreenBehavior MainMenuScreenBehavior { get; protected set; }
+        internal static string NightmareStageToSelect { get; set; }
 
         [SerializeField] protected SceneSettings sceneSettings;
         public static SceneSettings SceneSettings => instance.sceneSettings;
@@ -59,6 +60,7 @@ namespace MrX
             AchievementsManager = null;
 
             MainMenuScreenBehavior = null;
+            NightmareStageToSelect = null;
         }
 
         protected virtual void Awake()

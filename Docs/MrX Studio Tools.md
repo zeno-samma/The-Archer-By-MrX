@@ -135,6 +135,10 @@ Quy trình: chọn stage → room/wave → chỉnh prefab/transform/thông số 
 
 Khi cửa sổ yêu cầu Default Scene Loader, kiểm tra công tắc ở mục 12. Sau chỉnh nội dung, kiểm tra hoàn tất wave/room, exit, camera và NavMesh phù hợp; xem diff để nhận ra scene/asset ngoài ý muốn.
 
+Trong **Edit Mode**, chọn stage ở danh sách và cuộn đến mục **Nightmare**. Bật **Endless** để lặp bố cục stage sau phòng cuối hoặc tắt để kết thúc ở phòng cuối. **Enemy HP Step** và **Enemy Damage Step** cộng thêm theo tỷ lệ chỉ số Hard khi vào Nightmare và sau mỗi vòng, đến giới hạn hiển thị trong tooltip.
+
+Để chơi thử, giữ **Main Menu** và **Game** cùng mở, chọn **Start at Difficulty → Nightmare** rồi bấm **Play Difficulty Trial**. Bản thử dùng hồ sơ riêng và mở sẵn điều kiện của độ khó. Trong **Play Mode**, Stage Creator hiển thị cấu hình ở chế độ chỉ đọc. Khi đang chơi Endless, cửa sổ hiển thị vòng, phòng và số wave tính từ đầu lượt.
+
 ## 15. Tools Guide và Readme
 
 **Tools Guide** mở file Markdown này bằng ứng dụng mặc định của máy. **Readme** mở cửa sổ có tiêu đề MrX Studio, nút mở hướng dẫn dự án và phần tài liệu template gốc bên dưới. Link hướng dẫn mẫu, email và nguồn asset cũ chỉ là tài liệu tham khảo gốc.

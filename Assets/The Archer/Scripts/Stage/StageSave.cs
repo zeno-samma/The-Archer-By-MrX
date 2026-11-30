@@ -84,6 +84,11 @@ namespace MrX
             if (CanPlayDifficulty(stage, difficulty)) GetStageSave(stage).CompleteDifficulty(difficulty);
         }
 
+        public int GetNightmareBestWave(StageData stage) => GetStageSave(stage).NightmareBestWave;
+        public int? GetNightmareRecordKills(StageData stage) => GetStageSave(stage).NightmareRecordKills;
+
+        public void RecordNightmareResult(StageData stage, int wave, int kills) => GetStageSave(stage).RecordNightmareResult(wave, kills);
+
         public virtual void IncrementStageAttempts(StageData stageData)
         {
             GetStageSave(stageData).IncrementAttempts();
@@ -252,11 +257,26 @@ namespace MrX
             [SerializeField] protected bool isCompleted = false;
             [SerializeField] protected int attemptsCount = 0;
             [SerializeField] private int completedDifficultyMask;
+            [SerializeField] private int nightmareBestWave;
+            [SerializeField] private int nightmareRecordKills;
+            [SerializeField] private bool hasNightmareRecordKills;
 
             public string StageId => stageId;
             public bool IsUnlocked => isUnlocked;
             public bool IsCompleted => isCompleted;
             public int AttemptsCount => attemptsCount;
+            public int NightmareBestWave => nightmareBestWave;
+            public int? NightmareRecordKills => hasNightmareRecordKills ? nightmareRecordKills : (int?)null;
+
+            public void RecordNightmareResult(int wave, int kills)
+            {
+                if (wave < nightmareBestWave) return;
+                if (wave == nightmareBestWave && hasNightmareRecordKills && kills <= nightmareRecordKills) return;
+
+                nightmareBestWave = wave;
+                nightmareRecordKills = Mathf.Max(0, kills);
+                hasNightmareRecordKills = true;
+            }
 
             public StageSaveData(string stageId)
             {

@@ -4,7 +4,8 @@ namespace MrX
     {
         Basic = 0,
         Intermediate = 1,
-        Hard = 2
+        Hard = 2,
+        Nightmare = 3
     }
 
     public static class StageDifficultyTrial
@@ -47,15 +48,16 @@ namespace MrX
         }
 
         public static bool IsValid(StageDifficulty difficulty) =>
-            difficulty >= StageDifficulty.Basic && difficulty <= StageDifficulty.Hard;
+            difficulty >= StageDifficulty.Basic && difficulty <= StageDifficulty.Nightmare;
 
         public static StageDifficulty GetPreferredDifficulty(StageData stage, StageSave save, StageDifficulty fallback)
         {
 #if UNITY_EDITOR
-            if (IsActive && !string.IsNullOrEmpty(UnityEditor.SessionState.GetString(BalanceDatabaseKey, "")) &&
-                stage.StageId == UnityEditor.SessionState.GetString(StageKey, ""))
+            if (IsActive && stage.StageId == UnityEditor.SessionState.GetString(StageKey, ""))
             {
                 var entry = (StageDifficulty)UnityEditor.SessionState.GetInt(EntryDifficultyKey, 0);
+                if (entry == StageDifficulty.Nightmare && save.CanPlayDifficulty(stage, entry)) return entry;
+                if (string.IsNullOrEmpty(UnityEditor.SessionState.GetString(BalanceDatabaseKey, ""))) return fallback;
                 if (IsValid(entry) && !save.IsDifficultyCompleted(stage, entry)) return entry;
             }
 #endif

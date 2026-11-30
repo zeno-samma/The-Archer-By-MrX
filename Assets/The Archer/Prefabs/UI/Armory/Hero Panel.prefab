@@ -278,6 +278,7 @@ MonoBehaviour:
   itemCardPrefab: {fileID: 2020162587765211024, guid: 25884ce4e61809e47bf40c2ac003dd9a, type: 3}
   cardsParent: {fileID: 5235485677741336211}
   statsPanelRect: {fileID: 7435490596484888436}
+  showCompactStats: 1
   damageLabel: {fileID: 2639202184908967161}
   hpLabel: {fileID: 63887199233992097}
   slots:
@@ -289,6 +290,7 @@ MonoBehaviour:
     slotRect: {fileID: 6361168178795612061}
   - itemType: 3
     slotRect: {fileID: 7080189839923377119}
+  useAuthoredSlotScale: 0
 --- !u!1 &3343338417062976889
 GameObject:
   m_ObjectHideFlags: 0
@@ -514,9 +516,9 @@ MonoBehaviour:
   m_fontSize: 38
   m_fontSizeBase: 38
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 38
   m_fontStyle: 16
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -651,9 +653,9 @@ MonoBehaviour:
   m_fontSize: 38
   m_fontSizeBase: 38
   m_fontWeight: 400
-  m_enableAutoSizing: 0
+  m_enableAutoSizing: 1
   m_fontSizeMin: 18
-  m_fontSizeMax: 72
+  m_fontSizeMax: 38
   m_fontStyle: 16
   m_HorizontalAlignment: 2
   m_VerticalAlignment: 512
@@ -1138,6 +1140,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   rawImage: {fileID: 3047457230124123203}
+  previewAspect: {fileID: 0}
+  renderSize: 1024
   heroPreviewPrefab: {fileID: 5450843506371928007, guid: 5f06c2d99012bdc489eb1a42747a10da, type: 3}
   previewPosition: {x: 100, y: 100, z: -100}
   previewRotation: {x: 0, y: 180, z: 0}

@@ -16,6 +16,9 @@ namespace MrX.UI
         [SerializeField] protected Image backgroundImage;
         [SerializeField] protected RectTransform titleRect;
         [SerializeField] protected Image titleGlow;
+        [SerializeField] private TMPro.TMP_Text resultTitle;
+        [SerializeField] private TMPro.TMP_Text resultDescription;
+        [SerializeField] private TMPro.TMP_Text nightmareKillsLabel;
 
         [Space]
         [SerializeField] protected RectTransform rewardsTitle;
@@ -91,6 +94,20 @@ namespace MrX.UI
             StageController.FinalizeRunRewards();
             gameObject.SetActive(true);
 
+            if (StageController.ResultWasEndless)
+            {
+                if (resultTitle != null)
+                    resultTitle.text = "Nightmare";
+                if (resultDescription != null)
+                    resultDescription.text = $"Waves cleared: {StageController.ResultEndlessWaves:N0} • Best wave: {StageController.ResultNightmareBestWave:N0}";
+            }
+
+            if (nightmareKillsLabel != null && StageController.CurrentDifficulty == StageDifficulty.Nightmare)
+            {
+                nightmareKillsLabel.text = $"Enemies defeated: {StageController.ResultNightmareKills:N0}";
+                nightmareKillsLabel.gameObject.SetActive(true);
+            }
+
             if (!isInitialized)
             {
                 Init();
@@ -161,6 +178,13 @@ namespace MrX.UI
             EasingManager.DoNextFrame(() =>
             {
                 gridRect.SetSizeDeltaY(rewardsGrid.preferredHeight);
+                var rewardsScroll = rewardsGrid.GetComponentInParent<ScrollRect>();
+                if (rewardsScroll != null)
+                {
+                    Canvas.ForceUpdateCanvases();
+                    rewardsScroll.verticalNormalizedPosition = 1f;
+                    return;
+                }
                 buttonRect.SetAnchoredPositionY(gridRect.anchoredPosition.y - gridRect.sizeDelta.y - buttonPositionDifference);
             });
 

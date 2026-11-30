@@ -6,11 +6,13 @@ namespace MrX
     [UnlockCondition("Clear Stage Through Difficulty")]
     public class ClearStageThroughDifficultyCondition : StageUnlockCondition
     {
+        private enum CampaignDifficulty { Basic = 0, Intermediate = 1, Hard = 2 }
+
         [SerializeField] private bool usePreviousStage = true;
         [SerializeField] private StageData stage;
-        [SerializeField] private StageDifficulty requiredDifficulty = StageDifficulty.Hard;
+        [SerializeField] private CampaignDifficulty requiredDifficulty = CampaignDifficulty.Hard;
 
-        public StageDifficulty RequiredDifficulty => requiredDifficulty;
+        public StageDifficulty RequiredDifficulty => (StageDifficulty)requiredDifficulty;
 
         public StageData GetRequiredStage(StageDatabase database, int stageIndex)
         {
@@ -24,7 +26,7 @@ namespace MrX
         public override bool IsMet(StageDatabase database, int stageIndex, StageSave stageSave)
         {
             var requiredStage = GetRequiredStage(database, stageIndex);
-            return requiredStage != null && stageSave.HasClearedThrough(requiredStage, requiredDifficulty);
+            return requiredStage != null && stageSave.HasClearedThrough(requiredStage, RequiredDifficulty);
         }
 
         public string GetDescription(StageDatabase database, int stageIndex)
@@ -32,7 +34,7 @@ namespace MrX
             var requiredStage = GetRequiredStage(database, stageIndex);
             return requiredStage == null
                 ? "This stage has an invalid difficulty requirement."
-                : $"Clear {requiredStage.StageName} on {requiredDifficulty} to unlock.";
+                : $"Clear {requiredStage.StageName} on {RequiredDifficulty} to unlock.";
         }
     }
 }

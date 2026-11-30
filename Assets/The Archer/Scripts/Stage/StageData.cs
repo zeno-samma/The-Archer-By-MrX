@@ -73,6 +73,9 @@ namespace MrX
         [SerializeField, Min(1f)] private float intermediateHpFactor = 1.25f;
         [SerializeField, Min(1f)] private float hardDamageFactor = 1.3f;
         [SerializeField, Min(1f)] private float hardHpFactor = 1.5f;
+        [SerializeField] private bool nightmareEndless = true;
+        [SerializeField, Min(0f)] private float nightmareCycleHpStep = 0.15f;
+        [SerializeField, Min(0f)] private float nightmareCycleDamageStep = 0.08f;
 
         [Header("Encounter Tuning")]
         [SerializeField, Min(1f)] private float bossHpFactor = 1f;
@@ -92,8 +95,9 @@ namespace MrX
         public bool ShowLowHealthWarning => showLowHealthWarning;
 
         public bool UsesDifficulties => enableDifficulties;
+        public bool IsEndless(StageDifficulty difficulty) => difficulty == StageDifficulty.Nightmare && nightmareEndless;
 
-        public Vector2 GetEnemyMultipliers(StageDifficulty difficulty, int roomIndex, int waveIndex)
+        public Vector2 GetEnemyMultipliers(StageDifficulty difficulty, int roomIndex, int waveIndex, int nightmareCycle = 0)
         {
             float damage = EnemyDamageMultiplier + EnemyDamageMultiplierRoomStep * roomIndex +
                 EnemyDamageMultiplierWaveStep * waveIndex;
@@ -107,6 +111,12 @@ namespace MrX
                 case StageDifficulty.Hard:
                     return new Vector2(damage * Mathf.Max(1f, intermediateDamageFactor, hardDamageFactor),
                         hp * Mathf.Max(1f, intermediateHpFactor, hardHpFactor));
+                case StageDifficulty.Nightmare:
+                    var hard = GetEnemyMultipliers(StageDifficulty.Hard, roomIndex, waveIndex);
+                    float step = Mathf.Max(0, nightmareCycle) + 1f;
+                    return new Vector2(
+                        hard.x * (1f + Mathf.Clamp(step * nightmareCycleDamageStep, 0f, 0.5f)),
+                        hard.y * (1f + Mathf.Clamp(step * nightmareCycleHpStep, 0f, 1.5f)));
                 default:
                     return new Vector2(damage, hp);
             }

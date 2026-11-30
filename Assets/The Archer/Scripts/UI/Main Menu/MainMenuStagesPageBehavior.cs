@@ -26,6 +26,7 @@ namespace MrX.UI
         [SerializeField] private GameObject difficultySelector;
         [SerializeField] private Button[] difficultyButtons;
         [SerializeField] private TMP_Text[] difficultyLabels;
+        [SerializeField] private TMP_Text nightmareRecordLabel;
         [SerializeField] private GameObject stageLockNotice;
         [SerializeField] private TMP_Text stageLockText;
         private StageDifficulty selectedDifficulty;
@@ -74,6 +75,7 @@ namespace MrX.UI
             CheckContinuePlayingPopup();
             if (StageDifficultyTrial.IsActive && !ContinuePlayingSave.HasUnfinishedStageData)
                 StageSave.SetSelectedStageId(initialStageIndex);
+            ApplyNightmareSelection();
 
             OnMoveCenterFinished();
 
@@ -263,30 +265,64 @@ namespace MrX.UI
             if (!screen.IsDockEnabled || screen.CurrentPage != this) return;
             var stage = stageDatabase.GetStageData(StageSave.SelectedStageId);
             var difficulty = (StageDifficulty)value;
-            if (!stage.UsesDifficulties || !StageSave.CanPlayDifficulty(stage, difficulty)) return;
+            if (!StageSave.CanPlayDifficulty(stage, difficulty)) return;
 
             selectedDifficulty = difficulty;
             GameController.AudioManager.PlayButtonClick();
             RefreshDifficultySelector(stage);
         }
 
+        private void ApplyNightmareSelection()
+        {
+            string stageId = GameController.NightmareStageToSelect;
+            GameController.NightmareStageToSelect = null;
+            if (string.IsNullOrEmpty(stageId) || ContinuePlayingSave.HasUnfinishedStageData) return;
+
+            int index = System.Array.FindIndex(stageDatabase.Stages, stage => stage.StageId == stageId);
+            if (index < 0) return;
+            var stage = stageDatabase.GetStageData(index);
+            if (!StageSave.CanPlayDifficulty(stage, StageDifficulty.Nightmare)) return;
+
+            StageSave.SetSelectedStageId(index);
+            selectedDifficulty = StageDifficulty.Nightmare;
+            RefreshDifficultySelector(stage);
+        }
+
         private void RefreshDifficultySelector(StageData stage)
         {
             if (difficultySelector == null) return;
-            bool canSelectDifficulty = stage.UsesDifficulties && StageSave.IsStageUnlocked(stage);
-            difficultySelector.SetActive(canSelectDifficulty);
-            if (!canSelectDifficulty) return;
+            bool showDifficulties = stage.UsesDifficulties && StageSave.IsStageUnlocked(stage);
+            difficultySelector.SetActive(showDifficulties);
+            if (!showDifficulties) return;
 
             for (int i = 0; i < difficultyButtons.Length; i++)
             {
                 var difficulty = (StageDifficulty)i;
+                bool isNightmare = difficulty == StageDifficulty.Nightmare;
                 bool available = StageSave.CanPlayDifficulty(stage, difficulty);
-                bool cleared = StageSave.IsDifficultyCompleted(stage, difficulty);
-                difficultyButtons[i].interactable = available;
-                difficultyButtons[i].image.color = available && selectedDifficulty == difficulty
+                bool visible = !isNightmare || available;
+                var button = difficultyButtons[i];
+                button.gameObject.SetActive(visible);
+                if (!visible) continue;
+
+                button.interactable = available;
+                button.image.color = available && selectedDifficulty == difficulty
                     ? selectedDifficultyColor : difficultyColor;
-                difficultyLabels[i].text = !available ? $"{difficulty}\nLocked" :
-                    cleared ? $"{difficulty}\nCleared" : difficulty.ToString();
+                string label = difficulty.ToString();
+                if (!available)
+                    label += "\nLocked";
+                else if (!stage.IsEndless(difficulty) && StageSave.IsDifficultyCompleted(stage, difficulty))
+                    label += "\nCleared";
+
+                difficultyLabels[i].text = label;
+                if (isNightmare && nightmareRecordLabel != null)
+                {
+                    int bestWave = StageSave.GetNightmareBestWave(stage);
+                    int? recordKills = StageSave.GetNightmareRecordKills(stage);
+                    string waveText = bestWave > 0 || recordKills.HasValue ? bestWave.ToString("N0") : "—";
+                    string killsText = recordKills?.ToString("N0") ?? "—";
+                    nightmareRecordLabel.text = $"Best wave: {waveText}\nKills: {killsText}";
+                }
             }
         }
 

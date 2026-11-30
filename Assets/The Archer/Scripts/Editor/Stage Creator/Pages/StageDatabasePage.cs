@@ -228,6 +228,8 @@ namespace MrX.StageCreator
             EditorGUILayout.PropertyField(stageObject.FindProperty("hardDamageFactor"), new GUIContent("Hard Damage"));
             EditorGUILayout.PropertyField(stageObject.FindProperty("hardHpFactor"), new GUIContent("Hard HP"));
 
+            DrawNightmareSettings(stageObject);
+
             if (StageCreatorWindow.Instance.IsChallengeAuthoring)
             {
                 EditorGUILayout.PropertyField(stageObject.FindProperty("bossHpFactor"), new GUIContent("Boss HP"));
@@ -258,6 +260,18 @@ namespace MrX.StageCreator
                     ? database : null;
                 StageDifficultyPlaytest.Start((StageData)stageObject.targetObject, playtestDifficulty, challengeDatabase);
             }
+        }
+
+        internal static void DrawNightmareSettings(SerializedObject stageObject)
+        {
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Nightmare", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(stageObject.FindProperty("nightmareEndless"), new GUIContent("Endless",
+                "Repeat this stage after its last room in Nightmare."));
+            EditorGUILayout.PropertyField(stageObject.FindProperty("nightmareCycleHpStep"), new GUIContent("Enemy HP Step",
+                "Added at Nightmare start and after each full cycle. 0.15 adds 15% of Hard HP per step, up to 2.5× Hard HP."));
+            EditorGUILayout.PropertyField(stageObject.FindProperty("nightmareCycleDamageStep"), new GUIContent("Enemy Damage Step",
+                "Added at Nightmare start and after each full cycle. 0.08 adds 8% of Hard damage per step, up to 1.5× Hard damage."));
         }
 
         protected virtual void DrawAbilitiesRerollSettings(SerializedObject serializedObject)
