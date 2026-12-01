@@ -6,10 +6,17 @@ namespace MrX.Armory
     public static class EquipmentRuneSockets
     {
         public const int MaxSockets = 5;
+        public const string HammerCurrencyId = "socket_hammer";
+        public const int HammerCost = 10;
         public static event Action<ItemSaveData> Changed;
+        private static bool unlocking;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetListeners() => Changed = null;
+        private static void ResetState()
+        {
+            Changed = null;
+            unlocking = false;
+        }
 
         public static bool IsCompatible(ItemData item, RuneData rune) =>
             item != null && rune != null && item.RuneTargetSlot == rune.TargetSlot;
@@ -27,26 +34,50 @@ namespace MrX.Armory
             GetRuneId(save, index) == null && RuneInventory.Find(rune.Id) == rune &&
             RuneInventory.HasAvailableCopy(rune, GameController.ArmoryManager?.Bag?.Save);
 
-        public static int GetUnlockedCount(ItemData item, ItemSaveData save)
+        public static int GetUnlockedCount(ItemData item, ItemSaveData save) =>
+            MatchesItem(item, save) && save.Level >= 0 ? save.OpenedRuneSocketCount : 0;
+
+        public static int GetHammerBalance() =>
+            GameController.CurrenciesManager?.GetCurrency(HammerCurrencyId, false)?.Amount ?? 0;
+
+        public static bool CanUnlockNext(ItemData item, ItemSaveData save)
         {
-            if (!MatchesItem(item, save) || save.Level < 0) return 0;
-
-            int currentLevelIndex = Mathf.Min(save.Level, item.ItemLevelCount - 1);
-            int unlocked = 0;
-            for (int index = 0; index <= currentLevelIndex && unlocked < MaxSockets; index++)
-                unlocked = Mathf.Max(unlocked, item.GetItemLevel(index)?.RuneSocketsUnlocked ?? 0);
-
-            return unlocked;
+            int unlocked = GetUnlockedCount(item, save);
+            return unlocked > 0 && unlocked < MaxSockets &&
+                GameController.ArmoryManager?.OwnsItem(item, save) == true && GetHammerBalance() >= HammerCost;
         }
 
-        public static int GetRequiredLevel(ItemData item, int index)
+        public static bool TryUnlockNext(ItemData item, ItemSaveData save, int expectedUnlockedCount = -1)
         {
-            if (item == null || index < 0 || index >= MaxSockets) return 0;
+            if (unlocking || !CanUnlockNext(item, save) ||
+                (expectedUnlockedCount >= 0 && expectedUnlockedCount != GetUnlockedCount(item, save)))
+                return false;
 
-            for (int levelIndex = 0; levelIndex < item.ItemLevelCount; levelIndex++)
-                if ((item.GetItemLevel(levelIndex)?.RuneSocketsUnlocked ?? 0) > index) return levelIndex + 1;
-
-            return 0;
+            var persistence = GameController.SaveManager;
+            if (persistence == null) return false;
+            var wallet = GameController.CurrenciesManager.GetCurrency(HammerCurrencyId, false);
+            unlocking = true;
+            bool committed = false;
+            try
+            {
+                return wallet.TryWithdrawAndCommit(HammerCost, () =>
+                {
+                    save.OpenNextRuneSocket();
+                    committed = true;
+                });
+            }
+            finally
+            {
+                try
+                {
+                    if (committed)
+                    {
+                        persistence.Save(false);
+                        Changed?.Invoke(save);
+                    }
+                }
+                finally { unlocking = false; }
+            }
         }
 
         public static string GetRuneId(ItemSaveData save, int index)

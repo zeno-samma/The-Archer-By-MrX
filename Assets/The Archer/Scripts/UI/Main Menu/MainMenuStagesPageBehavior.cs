@@ -1,9 +1,11 @@
 using MrX.Easing;
 using MrX.Input;
+using MrX.Localization;
 using MrX.UI.Armory;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace MrX.UI
@@ -34,6 +36,23 @@ namespace MrX.UI
         [SerializeField] private Sprite selectedDifficultySprite;
         [SerializeField] private Sprite lockedDifficultySprite;
         [SerializeField] private Color selectedDifficultyLabelColor = new Color(0.04f, 0.12f, 0.24f);
+
+        [Header("Stage Star Rewards")]
+        [SerializeField] private Button[] starRewardButtons;
+        [SerializeField] private Sprite earnedStarSprite;
+        [SerializeField] private Sprite unearnedStarSprite;
+        [SerializeField] private GameObject starRewardPopup;
+        [SerializeField] private TMP_Text starRewardTitle;
+        [SerializeField] private TMP_Text starRewardRequirement;
+        [SerializeField] private TMP_Text starRewardContents;
+        [SerializeField] private TMP_Text starRewardStatus;
+        [SerializeField] private Button starRewardClaim;
+        [SerializeField] private TMP_Text starRewardClaimLabel;
+        [SerializeField] private Button starRewardClose;
+        [SerializeField] private TMP_Text starRewardCloseLabel;
+        private Button openStarButton;
+        private StageDifficulty openStarDifficulty;
+        private int openStarNumber;
 
         [Header("Buttons")]
         [SerializeField] protected Button playButton;
@@ -102,6 +121,17 @@ namespace MrX.UI
         {
             settingsButton.onClick.AddListener(OnSettingsButtonClicked);
             playButton.onClick.AddListener(OnPlayerButtonClicked);
+
+            if (starRewardPopup != null)
+            {
+                for (int index = 0; index < starRewardButtons.Length; index++)
+                {
+                    int starIndex = index;
+                    starRewardButtons[index].onClick.AddListener(() => OpenStarReward(starIndex));
+                }
+                starRewardClaim.onClick.AddListener(ClaimStarReward);
+                starRewardClose.onClick.AddListener(CloseStarReward);
+            }
 
             if (purchaseButton != null)
             {
@@ -220,6 +250,7 @@ namespace MrX.UI
 
         protected virtual void InitStage(int stageId)
         {
+            CloseStarReward();
             var stageData = stageDatabase.GetStageData(stageId);
             if (stageData == null)
             {
@@ -329,6 +360,113 @@ namespace MrX.UI
                         nightmareRecordKillsLabel.text = recordKills?.ToString("N0") ?? "—";
                 }
             }
+            RefreshStarRewards(stage);
+        }
+
+        private void RefreshStarRewards(StageData stage)
+        {
+            if (starRewardButtons == null) return;
+            for (int index = 0; index < starRewardButtons.Length; index++)
+            {
+                var difficulty = (StageDifficulty)(index / 3);
+                int star = index % 3 + 1;
+                var image = starRewardButtons[index].image;
+                bool achieved = StageSave.GetBestStars(stage, difficulty) >= star;
+                image.sprite = achieved ? earnedStarSprite : unearnedStarSprite;
+                image.color = StageSave.IsStarRewardClaimed(stage, difficulty, star)
+                    ? new Color(0.73f, 0.73f, 0.73f) : Color.white;
+            }
+        }
+
+        private void OpenStarReward(int index)
+        {
+            var screen = GameController.MainMenuScreenBehavior;
+            if (!screen.IsDockEnabled || screen.CurrentPage != this) return;
+
+            openStarDifficulty = (StageDifficulty)(index / 3);
+            openStarNumber = index % 3 + 1;
+            openStarButton = starRewardButtons[index];
+            GameController.AudioManager.PlayButtonClick();
+            UnsubscribeFromInputEvents();
+            screen.DisableDock();
+            GameController.InputManager.InputAsset.UI.Cancel.performed += OnStarRewardCancel;
+            starRewardPopup.SetActive(true);
+            RefreshStarRewardPopup();
+            EventSystem.current?.SetSelectedGameObject((starRewardClaim.interactable ? starRewardClaim : starRewardClose).gameObject);
+        }
+
+        private void RefreshStarRewardPopup(string message = null)
+        {
+            var stage = stageDatabase.GetStageData(StageSave.SelectedStageId);
+            var reward = stage.GetStarReward(openStarDifficulty, openStarNumber);
+            bool achieved = StageSave.GetBestStars(stage, openStarDifficulty) >= openStarNumber;
+            bool claimed = StageSave.IsStarRewardClaimed(stage, openStarDifficulty, openStarNumber);
+            bool hasRewards = reward != null && reward.HasRewards;
+
+            starRewardTitle.text = string.Format(MenuLanguage.Text("{0} · Star {1}"),
+                MenuLanguage.Text(openStarDifficulty.ToString()), openStarNumber);
+            starRewardRequirement.text = MenuLanguage.Text(openStarNumber switch
+            {
+                1 => "Clear this stage.",
+                2 => "Clear this stage with at least 50% HP.",
+                _ => "Clear this stage with full HP."
+            });
+            var contents = new System.Collections.Generic.List<string>(4);
+            if (hasRewards)
+            {
+                if (reward.HeroShards > 0)
+                {
+                    var hero = GameController.ArmoryManager?.EquippedHero;
+                    string shards = MenuLanguage.Text("Hero Shards");
+                    contents.Add(hero == null ? $"{reward.HeroShards:N0} × {shards}" :
+                        $"{reward.HeroShards:N0} × {shards} · {MenuLanguage.Text(hero.Name)}");
+                }
+                if (reward.Gold > 0) contents.Add($"{reward.Gold:N0} × {MenuLanguage.Text("Gold")}");
+                if (reward.Gems > 0) contents.Add($"{reward.Gems:N0} × {MenuLanguage.Text("Gems")}");
+                if (reward.Hammers > 0) contents.Add($"{reward.Hammers:N0} × {MenuLanguage.Text("Socket Hammer")}");
+            }
+            starRewardContents.text = string.Join("\n", contents);
+            starRewardClaim.interactable = achieved && hasRewards && !claimed;
+            starRewardClaimLabel.text = MenuLanguage.Text("Claim reward");
+            starRewardCloseLabel.text = MenuLanguage.Text("Close");
+            starRewardStatus.text = MenuLanguage.Text(message ?? (claimed ? "Reward claimed." :
+                !hasRewards ? "Reward configuration unavailable." :
+                achieved ? "Reward available." : "Star not achieved yet."));
+        }
+
+        private void ClaimStarReward()
+        {
+            var stage = stageDatabase.GetStageData(StageSave.SelectedStageId);
+            if (!StageStarRewards.TryClaim(stage, openStarDifficulty, openStarNumber))
+            {
+                RefreshStarRewardPopup("Reward unavailable. Please try again.");
+                return;
+            }
+
+            GameController.AudioManager.PlayButtonClick();
+            RefreshStarRewards(stage);
+            RefreshStarRewardPopup();
+            EventSystem.current?.SetSelectedGameObject(starRewardClose.gameObject);
+        }
+
+        private void OnStarRewardCancel(InputAction.CallbackContext _) => CloseStarReward();
+
+        private void CloseStarReward() => CloseStarReward(true);
+
+        private void CloseStarReward(bool restoreFocus)
+        {
+            if (openStarButton == null) return;
+            starRewardPopup.SetActive(false);
+            var cancel = GameController.InputManager?.InputAsset.UI.Cancel;
+            if (cancel != null) cancel.performed -= OnStarRewardCancel;
+            var screen = GameController.MainMenuScreenBehavior;
+            if (screen != null) screen.EnableDock();
+            if (restoreFocus && screen != null && screen.CurrentPage == this)
+            {
+                SubscribeToInputEvents();
+                EventSystem.current?.SetSelectedGameObject(openStarButton.gameObject);
+            }
+            openStarButton = null;
         }
 
         protected virtual void InitAttemptsText(StageData stageData)
@@ -447,6 +585,7 @@ namespace MrX.UI
 
         public override void OnMoveFinished()
         {
+            CloseStarReward();
             // Debug.Log("[STAGE] Clear Hero Panel");
             heroPanel.Clear();
             // heroPanel.Clear();
@@ -627,6 +766,7 @@ namespace MrX.UI
 
         protected virtual void OnDisable()
         {
+            CloseStarReward(false);
             UnsubscribeFromInputEvents();
 
             StageSave.onSelectedStageChanged -= InitStage;

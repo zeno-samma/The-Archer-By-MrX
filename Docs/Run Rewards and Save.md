@@ -10,6 +10,12 @@ Cập nhật 19/10/2026. Các đường dẫn dưới đây tính từ gốc d�
 - Tiếp tục từ màn kết quả hoặc gọi kết thúc lặp không cấp lại thưởng. Hồi sinh chưa được xem là kết thúc run.
 - Rương chưa nhặt không được tính thưởng. Túi đầy dùng hàng chờ trang bị hiện có; thẻ kết quả ghi Bag pending. Đồ trùng theo quy tắc tăng level cũ; món MAX có bồi thường vàng theo cấu hình.
 
+## Sao hoàn thành ải
+
+- Basic, Intermediate và Hard lưu kỷ lục sao riêng. Vượt ải được 1 sao, kết thúc với ít nhất 50% HP được 2 sao và đầy HP được 3 sao. Kỷ lục sao cao nhất được giữ khi chơi lại. Nightmare tiếp tục dùng kỷ lục wave và số quái.
+- Bấm từng sao trên trang chọn ải để xem điều kiện và nhận phần thưởng một lần. Khi nhận, thẻ hero được cộng cho hero đã mở khóa đang được chọn. Chỉnh từng mốc trong Inspector của asset `StageData`.
+- Búa nhận từ phần thưởng sao được lưu trong ví lâu dài. Trong Armory, chọn lỗ khóa kế tiếp trên trang bị để xem số búa cần và xác nhận mở lỗ.
+
 ## Ghi save và tiếp tục run
 
 SaveManager gom các yêu cầu ghi thường trong màn chơi: tiến độ nhiệm vụ/thành tựu, tự lưu và pickup không ghi file riêng theo từng quái. Dữ liệu vẫn cập nhật trong bộ nhớ để tổng kết cuối run.

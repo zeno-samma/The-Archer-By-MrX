@@ -8,17 +8,19 @@ namespace MrX
     [System.Serializable]
     public class ArmorySave : ISave
     {
+        internal const int DefaultBagCapacity = 40;
+
         [SerializeField] protected ItemSaveData[] items;
         protected List<ItemSaveData> Items { get; set; }
 
         [SerializeField] protected HeroSaveData[] heroes;
         protected List<HeroSaveData> Heroes { get; set; }
 
-        [SerializeField] private int bagCapacity = 40;
+        [SerializeField] private int bagCapacity = DefaultBagCapacity;
         [SerializeField] private List<PendingEquipmentEntry> pendingEquipment = new List<PendingEquipmentEntry>();
         [SerializeField] private List<RuneStack> awardedRunes = new List<RuneStack>();
         [SerializeField] private bool migratedStandardRuneOwnership;
-        public int BagCapacity => System.Math.Max(40, bagCapacity);
+        public int BagCapacity => System.Math.Max(DefaultBagCapacity, bagCapacity);
         public int UsedSlots
         {
             get

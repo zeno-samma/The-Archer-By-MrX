@@ -81,6 +81,19 @@ namespace MrX
         [SerializeField, Min(0f)] private float nightmareCycleHpStep = 0.15f;
         [SerializeField, Min(0f)] private float nightmareCycleDamageStep = 0.08f;
 
+        [Header("Star milestone rewards")]
+        [SerializeField] private StageDifficultyStarRewards basicStarRewards = new StageDifficultyStarRewards();
+        [SerializeField] private StageDifficultyStarRewards intermediateStarRewards = new StageDifficultyStarRewards();
+        [SerializeField] private StageDifficultyStarRewards hardStarRewards = new StageDifficultyStarRewards();
+
+        public StageStarReward GetStarReward(StageDifficulty difficulty, int star) => difficulty switch
+        {
+            StageDifficulty.Basic => basicStarRewards?.GetReward(star),
+            StageDifficulty.Intermediate => intermediateStarRewards?.GetReward(star),
+            StageDifficulty.Hard => hardStarRewards?.GetReward(star),
+            _ => null
+        };
+
         [Header("Encounter Tuning")]
         [SerializeField, Min(1f)] private float bossHpFactor = 1f;
         [SerializeField, Min(1f)] private float bossDamageFactor = 1f;

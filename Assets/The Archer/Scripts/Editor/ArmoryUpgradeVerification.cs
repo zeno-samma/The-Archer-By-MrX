@@ -162,16 +162,28 @@ namespace MrX.EditorTools
                 var item = database.Items.Find(entry => entry.IsDefaultItem);
                 var rune = new List<RuneData>(RuneInventory.Available).Find(entry => entry.TargetSlot == item.RuneTargetSlot);
                 var owned = restored.AddItem(item.Id);
-                int lockedSocket = EquipmentRuneSockets.MaxSockets - 1;
+                typeof(ItemSaveData).GetMethod("SetLevelWithoutNotification", fields).Invoke(owned, new object[] { item.ItemLevelCount - 1 });
+                check(EquipmentRuneSockets.GetUnlockedCount(item, owned) == 1,
+                    "Equipment level never opens extra rune sockets");
+                typeof(ItemSaveData).GetMethod("OpenNextRuneSocket", fields).Invoke(owned, null);
+                restored.Flush();
+                restored = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(restored));
+                restored.Init();
+                owned = restored.GetItem(item.Id);
+                check(EquipmentRuneSockets.GetUnlockedCount(item, owned) == 2,
+                    "A newly opened socket persists even without an inserted rune");
+
+                int legacySocket = EquipmentRuneSockets.MaxSockets - 1;
                 var previousSockets = new string[EquipmentRuneSockets.MaxSockets];
-                previousSockets[lockedSocket] = rune.Id;
+                previousSockets[legacySocket] = rune.Id;
                 typeof(ItemSaveData).GetField("socketedRuneIds", fields).SetValue(owned, previousSockets);
                 restored.TryReceiveRune(rune, 1);
                 int before = restored.AvailableRuneAmount(rune.Id);
-                check(EquipmentRuneSockets.GetUnlockedCount(item, owned) <= lockedSocket &&
-                    EquipmentRuneSockets.TryRemove(item, owned, lockedSocket) &&
+                check(EquipmentRuneSockets.GetUnlockedCount(item, owned) == EquipmentRuneSockets.MaxSockets &&
+                    EquipmentRuneSockets.TryRemove(item, owned, legacySocket) &&
+                    EquipmentRuneSockets.GetUnlockedCount(item, owned) == EquipmentRuneSockets.MaxSockets &&
                     restored.AvailableRuneAmount(rune.Id) == before + 1,
-                    "A rune stranded in a relocked socket returns to the bag");
+                    "Previously used sockets stay open and their runes can be returned to the bag");
                 check(!EquipmentRuneSockets.TrySocket(item, owned, 0, rune),
                     "Owned unequipped equipment cannot be socketed");
             }

@@ -461,6 +461,9 @@ namespace MrX
                     StageSave.CompleteDifficulty(registeredStage, CurrentDifficulty);
                     ResultUnlockedNightmare = firstHardClear && StageSave.CanPlayDifficulty(registeredStage, StageDifficulty.Nightmare);
                 }
+                if (instance.TestingData == null && !StageDifficultyTrial.IsActive)
+                    StageSave.RecordStarClear(registeredStage, CurrentDifficulty, Player.HP, Player.MaxHP);
+
                 GameController.AchievementsManager?.RecordStageClear(registeredStage.StageId);
                 GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.ClearStages);
 

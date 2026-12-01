@@ -76,8 +76,7 @@ namespace MrX.Armory
         [SerializeField, HideInInspector] protected int cost;
         [SerializeField] protected Price price;
 
-        [Tooltip("Total rune sockets unlocked at this level. Sockets from earlier levels stay unlocked.")]
-        [SerializeField, Range(0, EquipmentRuneSockets.MaxSockets)] private int runeSocketsUnlocked;
+        [SerializeField, HideInInspector] private int runeSocketsUnlocked;
 
         [Space]
         [SerializeField] protected ItemRarityType itemRarity;
@@ -89,7 +88,6 @@ namespace MrX.Armory
         public Price Price => price;
 
         public ItemRarityType ItemRarity => itemRarity;
-        public int RuneSocketsUnlocked => Mathf.Clamp(runeSocketsUnlocked, 0, EquipmentRuneSockets.MaxSockets);
         public List<StatData> Stats => stats;
         public List<AbilityType> AttachedAbilities => attachedAbilities;
 

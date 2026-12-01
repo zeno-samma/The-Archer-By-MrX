@@ -84,6 +84,27 @@ namespace MrX
             if (CanPlayDifficulty(stage, difficulty)) GetStageSave(stage).CompleteDifficulty(difficulty);
         }
 
+        public int GetBestStars(StageData stage, StageDifficulty difficulty) =>
+            stage != null && StageStarRewards.Supports(difficulty) ? GetStageSave(stage).GetBestStars(difficulty) : 0;
+
+        public bool IsStarRewardClaimed(StageData stage, StageDifficulty difficulty, int star) =>
+            stage != null && StageStarRewards.Supports(difficulty) && IsStarTier(star) &&
+            GetStageSave(stage).IsStarRewardClaimed(difficulty, star);
+
+        internal void RecordStarClear(StageData stage, StageDifficulty difficulty, float hp, float maxHP)
+        {
+            if (stage == null || !StageStarRewards.Supports(difficulty)) return;
+            var save = GetStageSave(stage);
+            if (save.IsDifficultyCompleted(difficulty))
+                save.RecordStars(difficulty, StageStarRewards.CountStars(hp, maxHP));
+        }
+
+        internal bool TryMarkStarRewardClaimed(StageData stage, StageDifficulty difficulty, int star) =>
+            stage != null && StageStarRewards.Supports(difficulty) && IsStarTier(star) &&
+            GetStageSave(stage).TryMarkStarRewardClaimed(difficulty, star);
+
+        private static bool IsStarTier(int star) => star >= 1 && star <= 3;
+
         public int GetNightmareBestWave(StageData stage) => GetStageSave(stage).NightmareBestWave;
         public int? GetNightmareRecordKills(StageData stage) => GetStageSave(stage).NightmareRecordKills;
 
@@ -257,6 +278,8 @@ namespace MrX
             [SerializeField] protected bool isCompleted = false;
             [SerializeField] protected int attemptsCount = 0;
             [SerializeField] private int completedDifficultyMask;
+            [SerializeField] private int bestStarsByDifficulty;
+            [SerializeField] private int claimedStarRewards;
             [SerializeField] private int nightmareBestWave;
             [SerializeField] private int nightmareRecordKills;
             [SerializeField] private bool hasNightmareRecordKills;
@@ -302,6 +325,33 @@ namespace MrX
                 if (difficulty == StageDifficulty.Basic) Complete();
                 else completedDifficultyMask |= 1 << (int)difficulty;
             }
+
+            internal int GetBestStars(StageDifficulty difficulty)
+            {
+                int savedStars = (bestStarsByDifficulty >> (2 * (int)difficulty)) & 3;
+                // A clear saved before stars were added proves the first milestone only.
+                return IsDifficultyCompleted(difficulty) ? Mathf.Max(1, savedStars) : 0;
+            }
+
+            internal void RecordStars(StageDifficulty difficulty, int stars)
+            {
+                if (stars <= GetBestStars(difficulty)) return;
+                int offset = 2 * (int)difficulty;
+                bestStarsByDifficulty = (bestStarsByDifficulty & ~(3 << offset)) | (stars << offset);
+            }
+
+            internal bool IsStarRewardClaimed(StageDifficulty difficulty, int star) =>
+                (claimedStarRewards & StarClaimBit(difficulty, star)) != 0;
+
+            internal bool TryMarkStarRewardClaimed(StageDifficulty difficulty, int star)
+            {
+                if (GetBestStars(difficulty) < star || IsStarRewardClaimed(difficulty, star)) return false;
+                claimedStarRewards |= StarClaimBit(difficulty, star);
+                return true;
+            }
+
+            private static int StarClaimBit(StageDifficulty difficulty, int star) =>
+                1 << (3 * (int)difficulty + star - 1);
             
             public void IncrementAttempts()
             {

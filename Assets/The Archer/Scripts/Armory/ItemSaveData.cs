@@ -12,6 +12,7 @@ namespace MrX.Armory
         [SerializeField] private bool isSecondRingSlot;
         [SerializeField] protected int level;
         [SerializeField] private string[] socketedRuneIds;
+        [SerializeField] private int openedRuneSocketCount;
 
         public string Id => id;
         public bool IsEquipped
@@ -49,6 +50,11 @@ namespace MrX.Armory
 
         internal Func<ItemSaveData, bool, bool> CanChangeEquipment { private get; set; }
         internal bool IsSecondRingSlot { get => isSecondRingSlot; set => isSecondRingSlot = value; }
+        // Legacy saves only allocated entries for sockets that already held a rune.
+        internal int OpenedRuneSocketCount => Mathf.Clamp(
+            Mathf.Max(openedRuneSocketCount, socketedRuneIds?.Length ?? 0), 1, EquipmentRuneSockets.MaxSockets);
+
+        internal void OpenNextRuneSocket() => openedRuneSocketCount = OpenedRuneSocketCount + 1;
 
         internal void SetUnequippedWithoutEvent() => isEquipped = false;
 

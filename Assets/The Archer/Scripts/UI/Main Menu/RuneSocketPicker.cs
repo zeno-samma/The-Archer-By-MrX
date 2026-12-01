@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MrX.Armory;
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -17,12 +18,13 @@ namespace MrX.UI
         [SerializeField] private Image currentIcon;
         [SerializeField] private Button closeButton;
         [SerializeField] private Button removeButton;
+        [SerializeField] private TMP_Text actionLabel;
         [SerializeField] private Button previousPageButton, nextPageButton;
         [SerializeField] private Choice[] choices;
 
         private Button opener;
         private Func<RuneData, bool> equip;
-        private Func<bool> unequip;
+        private Func<bool> confirmAction;
         private RuneData[] available = Array.Empty<RuneData>();
         private readonly List<Button> navigation = new List<Button>();
         private int page;
@@ -34,7 +36,7 @@ namespace MrX.UI
             nextPageButton.onClick.AddListener(() => TurnPage(1));
             removeButton.onClick.AddListener(() =>
             {
-                if (unequip?.Invoke() == true) Close();
+                if (confirmAction?.Invoke() == true) Close();
             });
             foreach (var choice in choices)
             {
@@ -52,7 +54,7 @@ namespace MrX.UI
             opener = source;
             bool occupied = !string.IsNullOrEmpty(equippedId);
             equip = occupied ? null : onEquip;
-            unequip = occupied ? onUnequip : null;
+            confirmAction = occupied ? onUnequip : null;
             title.text = $"Rune Slot {slot + 1}";
             var rune = RuneInventory.Find(equippedId);
             available = occupied ? Array.Empty<RuneData>()
@@ -65,7 +67,34 @@ namespace MrX.UI
             currentIcon.sprite = rune?.Icon;
             currentIcon.gameObject.SetActive(currentIcon.sprite != null);
             removeButton.gameObject.SetActive(occupied);
+            removeButton.interactable = occupied;
+            actionLabel.text = MenuLanguage.Text("Remove Rune");
 
+            Show();
+        }
+
+        internal void OpenUnlock(ItemData item, ItemSaveData save, int slot, Button source, Func<bool> onUnlock)
+        {
+            opener = source;
+            equip = null;
+            confirmAction = onUnlock;
+            available = Array.Empty<RuneData>();
+            page = 0;
+            title.text = string.Format(MenuLanguage.Text("Open rune slot {0}"), slot + 1);
+            currentRune.text = item.ItemName;
+            currentBonus.text = string.Format(MenuLanguage.Text("Hammers owned {0} / {1} needed"),
+                EquipmentRuneSockets.GetHammerBalance(), EquipmentRuneSockets.HammerCost);
+            currentIcon.sprite = GameController.CurrenciesManager
+                .GetCurrency(EquipmentRuneSockets.HammerCurrencyId, false)?.Data?.Icon;
+            currentIcon.gameObject.SetActive(currentIcon.sprite != null);
+            removeButton.gameObject.SetActive(true);
+            removeButton.interactable = EquipmentRuneSockets.CanUnlockNext(item, save);
+            actionLabel.text = MenuLanguage.Text("Use hammers");
+            Show();
+        }
+
+        private void Show()
+        {
             var first = RefreshChoices();
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
@@ -85,7 +114,7 @@ namespace MrX.UI
 
             navigation.Clear();
             navigation.Add(closeButton);
-            if (removeButton.gameObject.activeSelf) navigation.Add(removeButton);
+            if (removeButton.gameObject.activeSelf && removeButton.interactable) navigation.Add(removeButton);
             int cursor = page * choices.Length;
             bool center = available.Length - cursor == 1;
             for (int i = 0; i < choices.Length; i++)
@@ -122,7 +151,7 @@ namespace MrX.UI
         {
             opener = null;
             equip = null;
-            unequip = null;
+            confirmAction = null;
         }
 
         internal void Close()

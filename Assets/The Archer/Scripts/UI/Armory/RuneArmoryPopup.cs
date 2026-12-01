@@ -68,7 +68,10 @@ namespace MrX.UI
             if (gameObject.activeSelf) gameObject.SetActive(false);
         }
 
-        private void OnCancel(InputAction.CallbackContext _) => Close();
+        private void OnCancel(InputAction.CallbackContext _)
+        {
+            if (!socketPanel.TryClosePicker()) Close();
+        }
 
         private void OnDisable()
         {
@@ -135,7 +138,7 @@ namespace MrX.UI
         {
             socketPanel.gameObject.SetActive(target != null);
             if (target != null)
-                socketPanel.BindForSelection(target.Item, target.Save, rune, selectedSocket, SelectSocket);
+                socketPanel.BindForSelection(target.Item, target.Save, rune, selectedSocket, SelectSocket, (RectTransform)transform);
 
             socketButton.interactable = target != null &&
                 EquipmentRuneSockets.CanSocket(target.Item, target.Save, selectedSocket, rune);

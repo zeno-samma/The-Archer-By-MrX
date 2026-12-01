@@ -27,6 +27,26 @@ namespace MrX
             OnAmountChanged?.Invoke(this);
         }
 
+        internal static bool TryDepositRewards(System.Collections.Generic.IReadOnlyDictionary<CurrencySave, int> rewards,
+            System.Func<bool> commit)
+        {
+            foreach (var reward in rewards)
+                if (reward.Value <= 0 || reward.Key.amount > int.MaxValue - reward.Value) return false;
+
+            if (!commit()) return false;
+
+            // Credit every wallet before publishing any observer notification or save.
+            foreach (var reward in rewards)
+                reward.Key.amount += reward.Value;
+
+            foreach (var reward in rewards)
+            {
+                try { reward.Key.OnAmountChanged?.Invoke(reward.Key); }
+                catch (System.Exception exception) { Debug.LogException(exception); }
+            }
+            return true;
+        }
+
         public virtual void Withdraw(int withdrawnAmount)
         {
             amount -= withdrawnAmount;

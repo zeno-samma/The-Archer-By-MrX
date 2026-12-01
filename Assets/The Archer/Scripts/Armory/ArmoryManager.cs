@@ -484,6 +484,10 @@ namespace MrX
             return database.GetItem(id);
         }
 
+        internal bool OwnsItem(ItemData item, ItemSaveData owned) =>
+            item != null && owned != null && save?.IsInitialized == true &&
+            database.GetItem(item.Id) == item && ReferenceEquals(save.GetItem(item.Id), owned);
+
         public virtual List<ItemSaveData> GetItemSaveList()
         {
             return save.GetItems();

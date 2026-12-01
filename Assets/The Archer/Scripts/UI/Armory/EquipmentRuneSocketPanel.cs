@@ -39,11 +39,13 @@ namespace MrX.UI
         }
 
         public void BindForSelection(ItemData data, ItemSaveData saveData, RuneData rune, int selected,
-            Action<int> onSelect)
+            Action<int> onSelect, RectTransform owner)
         {
+            if (item != data || save != saveData) Clear();
             item = data;
             save = saveData;
             onSocketSelected = onSelect;
+            popupRoot = owner;
             Render(rune, selected);
         }
 
@@ -74,6 +76,20 @@ namespace MrX.UI
         {
             if (!sockets[index].Button.interactable) return;
 
+            int unlocked = EquipmentRuneSockets.GetUnlockedCount(item, save);
+            if (index == unlocked && unlocked > 0)
+            {
+                if (!EnsurePicker()) return;
+                picker.OpenUnlock(item, save, index, sockets[index].Button, () =>
+                {
+                    if (!EquipmentRuneSockets.TryUnlockNext(item, save, index)) return false;
+                    if (onSocketSelected != null) onSocketSelected(index);
+                    else Render(null, -1);
+                    return true;
+                });
+                return;
+            }
+
             if (onSocketSelected != null)
             {
                 onSocketSelected(index);
@@ -81,19 +97,23 @@ namespace MrX.UI
             }
 
             string runeId = EquipmentRuneSockets.GetRuneId(save, index);
-            if (runeId == null && (index >= EquipmentRuneSockets.GetUnlockedCount(item, save) ||
+            if (runeId == null && (index >= unlocked ||
                 !EquipmentRuneSockets.IsEquipped(item, save))) return;
 
-            if (picker == null)
-            {
-                var prefab = Resources.Load<GameObject>("Rune Socket Picker");
-                if (prefab == null || !prefab.TryGetComponent(out RuneSocketPicker view)) return;
-                picker = Instantiate(view, popupRoot, false);
-            }
+            if (!EnsurePicker()) return;
 
             picker.Open(item, index, runeId, sockets[index].Button,
                 rune => Commit(EquipmentRuneSockets.TrySocket(item, save, index, rune)),
                 () => Commit(EquipmentRuneSockets.TryRemove(item, save, index)));
+        }
+
+        private bool EnsurePicker()
+        {
+            if (picker != null) return true;
+            var prefab = Resources.Load<GameObject>("Rune Socket Picker");
+            if (popupRoot == null || prefab == null || !prefab.TryGetComponent(out RuneSocketPicker view)) return false;
+            picker = Instantiate(view, popupRoot, false);
+            return true;
         }
 
         private bool Commit(bool changed)
@@ -113,10 +133,10 @@ namespace MrX.UI
             for (int index = 0; index < sockets.Length; index++)
             {
                 string runeId = EquipmentRuneSockets.GetRuneId(save, index);
-                bool available = onSocketSelected == null ? runeId != null || (index < unlocked && canAddRune)
-                    : EquipmentRuneSockets.CanSocket(item, save, index, rune);
-                sockets[index].Bind(index < unlocked, available, index == selected,
-                    EquipmentRuneSockets.GetRequiredLevel(item, index), runeId);
+                bool nextSocket = unlocked > 0 && index == unlocked;
+                bool available = nextSocket || (onSocketSelected == null ? runeId != null || (index < unlocked && canAddRune)
+                    : EquipmentRuneSockets.CanSocket(item, save, index, rune));
+                sockets[index].Bind(index < unlocked, available, index == selected, nextSocket, runeId);
             }
         }
 
@@ -137,15 +157,15 @@ namespace MrX.UI
                 button.onClick.AddListener(onClick);
             }
 
-            public void Bind(bool unlocked, bool available, bool selected, int requiredLevel, string runeId)
+            public void Bind(bool unlocked, bool available, bool selected, bool nextSocket, string runeId)
             {
                 button.interactable = available;
                 button.image.color = selected ? new Color(1f, .79f, .35f) : originalColor;
                 locked.SetActive(!unlocked && runeId == null);
                 icon.sprite = RuneInventory.Find(runeId)?.Icon;
                 icon.gameObject.SetActive(icon.sprite != null);
-                level.gameObject.SetActive(!unlocked || (runeId != null && icon.sprite == null));
-                level.text = unlocked ? "?" : requiredLevel > 0 ? $"Lv.{requiredLevel}" : "Locked";
+                level.gameObject.SetActive(nextSocket || (runeId != null && icon.sprite == null));
+                level.text = nextSocket ? EquipmentRuneSockets.HammerCost.ToString() : "?";
             }
         }
     }

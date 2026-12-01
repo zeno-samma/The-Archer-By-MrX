@@ -203,7 +203,7 @@ XP đi qua `ExperienceManager`; khi đủ ngưỡng, UI chờ drop/thông báo c
 
 - Loadout có sáu vị trí gồm vũ khí, áo giáp, mũ, giày, nhẫn và dây chuyền. Chỉ một hero được chọn và loadout phải có weapon hợp lệ.
 - Ability gắn với hero/item được lấy ở **level hiện tại**, không tự cộng dồn mọi level trước. Muốn giữ ability qua level sau phải cấu hình tiếp ở level đó.
-- Mỗi item có năm lỗ khảm. `Item Levels → Rune Sockets Unlocked` đặt tổng số lỗ có thể mở theo cấp. Các lỗ đã mở được giữ ở cấp cao hơn. Khảm/tháo dùng danh sách `Rune Inventory` chung với tab Rune của Armory. Mỗi Rune khai báo nhóm trang bị tại `Target Slot`.
+- Mỗi item có năm lỗ khảm và mở sẵn lỗ đầu tiên. Người chơi dùng búa để đục lần lượt các lỗ còn lại. Các lỗ đã đục và lỗ từng khảm rune trong save cũ được giữ theo từng trang bị. Khảm/tháo dùng danh sách `Rune Inventory` chung với tab Rune của Armory. Mỗi Rune khai báo nhóm trang bị tại `Target Slot`.
 - Vũ khí cần mapping animation theo cặp hero và weapon; thêm prefab/data mà thiếu mapping chưa đủ để dùng được.
 - Không xóa permanent upgrade hoặc Armory khi bắt đầu run mới.
 - Testing preset có `EnabledInEditor` và `EnabledInBuild` riêng; tránh để cấu hình thử nghiệm cấp ability ngoài ý muốn trong bản phát hành.

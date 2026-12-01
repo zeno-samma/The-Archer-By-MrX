@@ -251,21 +251,28 @@ namespace MrX.UI
 
         private void RefreshInventory()
         {
-            capacity.gameObject.SetActive(showCapacity && !showingRunes);
+            capacity.gameObject.SetActive(showCapacity);
             expand.gameObject.SetActive(showExpand && !showingRunes);
             filterButton.gameObject.SetActive(showFilter && !showingRunes);
             visibleRunes = showingRunes ? new List<RuneData>(RuneInventory.InBag(Armory.Bag.Save)) : Array.Empty<RuneData>();
             visibleItems.Clear();
             visibleStacks.Clear();
 
-            int bagEntries = showingRunes ? 0 : CollectEquipment();
+            if (showingRunes)
+            {
+                entryCount = Mathf.Max(ArmorySave.DefaultBagCapacity, visibleRunes.Count);
+                capacity.text = $"{visibleRunes.Count} / {entryCount}";
+            }
+            else
+            {
+                entryCount = CollectEquipment();
+            }
+
             Canvas.ForceUpdateCanvases();
             cellSize = viewport.rect.width / columns;
             stride = cellSize;
             if (stride <= 0) return;
 
-            int rowsVisible = Mathf.Max(1, Mathf.FloorToInt(viewport.rect.height / stride));
-            entryCount = showingRunes ? Mathf.Max(visibleRunes.Count, rowsVisible * columns) : bagEntries;
             content.sizeDelta = new Vector2(0, Mathf.Ceil(entryCount / (float)columns) * stride);
             var offset = content.anchoredPosition;
             offset.y = Mathf.Clamp(offset.y, 0, Mathf.Max(0, content.sizeDelta.y - viewport.rect.height));
