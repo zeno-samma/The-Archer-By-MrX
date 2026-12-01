@@ -1,6 +1,5 @@
 using MrX.Armory;
 using MrX.StatusEffects;
-using System;
 using System.Collections.Generic;
 
 namespace MrX.Player
@@ -114,18 +113,8 @@ namespace MrX.Player
 
         public virtual void Init()
         {
-            var heroLevel = GameController.ArmoryManager.GetEquippedHeroLevel();
-
-            var itemTypes = new List<ItemType>((ItemType[])Enum.GetValues(typeof(ItemType)));
-            var levels = new List<ItemLevel>(itemTypes.Count);
-            for (int i = 0; i < itemTypes.Count; i++)
-            {
-                var itemData = GameController.ArmoryManager.GetEquippedItemData(itemTypes[i]);
-                var itemSave = GameController.ArmoryManager.GetEquippedItemSave(itemTypes[i]);
-                if (itemData == null || itemSave == null || itemSave.Level < 0) continue;
-                var level = itemData.GetItemLevel(itemSave.Level); if (level != null) levels.Add(level);
-            }
-            Init(heroLevel, levels);
+            var armory = GameController.ArmoryManager;
+            Init(armory.GetEquippedHeroLevel(), armory.GetEquippedItemLevels());
         }
 
         // Shared by gameplay and the Armory snapshot, without spawning a player.

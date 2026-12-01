@@ -100,9 +100,30 @@ namespace MrX.Drop
 
         private void AddResult(LuckyGrant grant)
         {
-            var row = ResultItems.Find(g => g.kind == grant.kind && g.itemId == grant.itemId && g.currencyId == grant.currencyId && g.material == grant.material);
-            if (row != null) { row.amount = (int)System.Math.Min(int.MaxValue, (long)row.amount + grant.amount); row.pendingDelivery |= grant.pendingDelivery; row.queuedEquipment |= grant.queuedEquipment; }
-            else ResultItems.Add(new LuckyGrant { kind = grant.kind, itemId = grant.itemId, currencyId = grant.currencyId, material = grant.material, amount = grant.amount, title = grant.title, queuedEquipment = grant.queuedEquipment, pendingDelivery = grant.pendingDelivery });
+            var row = ResultItems.Find(g => g.kind == grant.kind &&
+                (grant.kind == LuckyRewardKind.HeroShard
+                    ? g.heroId == grant.heroId
+                    : g.itemId == grant.itemId && g.currencyId == grant.currencyId && g.material == grant.material));
+            if (row != null)
+            {
+                row.amount = (int)System.Math.Min(int.MaxValue, (long)row.amount + grant.amount);
+                row.pendingDelivery |= grant.pendingDelivery;
+                row.queuedEquipment |= grant.queuedEquipment;
+                return;
+            }
+
+            ResultItems.Add(new LuckyGrant
+            {
+                kind = grant.kind,
+                itemId = grant.itemId,
+                heroId = grant.heroId,
+                currencyId = grant.currencyId,
+                material = grant.material,
+                amount = grant.amount,
+                title = grant.title,
+                queuedEquipment = grant.queuedEquipment,
+                pendingDelivery = grant.pendingDelivery
+            });
         }
 
         public virtual void PickUpAllEndWaveDrop()
@@ -188,8 +209,11 @@ namespace MrX.Drop
             if (drop is BossChestDropBehavior chest && chest.Reward != null)
             {
                 if (HasAliveIndicators) itemsQueue.Enqueue(chest.Reward); else SpawnRewardIndicator(chest.Reward);
-                GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.CollectItems);
-                GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ItemsCollected);
+                if (chest.Reward.kind != LuckyRewardKind.HeroShard)
+                {
+                    GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.CollectItems);
+                    GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ItemsCollected);
+                }
             }
         }
 
@@ -234,11 +258,24 @@ namespace MrX.Drop
         private void SpawnRewardIndicator(LuckyGrant grant)
         {
             if (!StageController.IsLoaded || StageController.Player == null) return;
-            var item = GameController.ArmoryManager.GetItemData(grant.itemId); if (item == null) return;
+            var armory = GameController.ArmoryManager;
+            bool isHeroShard = grant.kind == LuckyRewardKind.HeroShard;
+            var item = isHeroShard ? null : armory.GetItemData(grant.itemId);
+            var shardIcon = isHeroShard && !string.IsNullOrEmpty(grant.heroId)
+                ? armory.GetHeroData(grant.heroId)?.Shard?.Icon
+                : null;
+            if (item == null && shardIcon == null) return;
+
             var label = grant.title + " x" + grant.amount;
             var indicator = StageController.GameScreen.WorldSpaceTextManager.SpawnText(StageController.Player.transform, Vector2.zero, label, WorldSpaceTextType.ItemPickUp);
             if (indicator is ItemTextIndicatorBehavior view)
-            { view.SetReward(item, label); aliveItemIndicators.Add(view); view.onIndicatorHidden += OnItemTextIndicatorHidden; }
+            {
+                if (isHeroShard) view.SetReward(shardIcon, label);
+                else view.SetReward(item, label);
+
+                aliveItemIndicators.Add(view);
+                view.onIndicatorHidden += OnItemTextIndicatorHidden;
+            }
         }
 
         protected virtual void OnItemTextIndicatorHidden(TextIndicatorBehavior indicator) //on khi thông báo nhặt item biến mất
@@ -274,12 +311,34 @@ namespace MrX.Drop
             return drop;
         }
 
-        public BossChestDropBehavior DropBossChest(Rewards.BossChestReceipt receipt, Vector3 position)
+        internal void RestorePendingBossChests()
         {
-            if (receipt == null || receipt.claimed || receipt.collected || bossChestData == null || !dropPools.TryGetValue(DropType.BossChest, out var pool)) return null;
-            var drop = pool.GetEntity() as BossChestDropBehavior; if (drop == null) return null;
-            drop.transform.position = position; drop.onPickedUp += OnDropPickedUp;
-            drop.Configure(GameController.ArmoryManager.BossChests, receipt, bossChestData); dropList.Add(drop); return drop;
+            foreach (var pending in GameController.ArmoryManager.BossChests.GetPendingDrops(ContinuePlayingSave))
+            {
+                DropBossChest(pending.Receipt, pending.Position);
+            }
+        }
+
+        public BossChestDropBehavior DropBossChest(BossChestReceipt receipt, Vector3 position)
+        {
+            if (receipt == null || receipt.missedDrop || receipt.claimed || receipt.collected || receipt.grant == null ||
+                bossChestData == null || !dropPools.TryGetValue(DropType.BossChest, out var pool)) return null;
+
+            foreach (var activeDrop in dropList)
+            {
+                if (activeDrop is BossChestDropBehavior chest && chest.IsFor(receipt)) return chest;
+            }
+
+            var drop = pool.GetEntity() as BossChestDropBehavior;
+            if (drop == null) return null;
+
+            receipt.hasDropPosition = true;
+            receipt.dropPosition = position;
+            drop.transform.position = position;
+            drop.onPickedUp += OnDropPickedUp;
+            drop.Configure(GameController.ArmoryManager.BossChests, receipt, bossChestData);
+            dropList.Add(drop);
+            return drop;
         }
 
         public CraftingDropBehavior DropCrafting(Crafting.CraftingLoot loot, Crafting.CraftingManager owner, Vector3 position)

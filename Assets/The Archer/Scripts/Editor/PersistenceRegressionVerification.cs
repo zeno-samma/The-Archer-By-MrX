@@ -10,6 +10,188 @@ namespace MrX.EditorTools
     public static class PersistenceRegressionVerification
     {
         private const string ExpectedKey = "MrX.Verification.ExpectedGold";
+        private const int FixtureGoldHash = 733;
+        private const int FixtureUnreadCellHash = 1489;
+
+        [MenuItem("Tools/MrX Studio/Save/Run File Protection Checks")]
+        public static void RunProtectedFileChecks() => Debug.Log(VerifyProtectedFiles());
+
+        public static string VerifyProtectedFiles()
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+                throw new InvalidOperationException("Stop Play before running isolated file protection checks.");
+
+            const string fileName = "protected-save-fixture";
+            var folder = Path.GetFullPath(Path.Combine("Temp", "Verification", "SaveProtection-" + Guid.NewGuid().ToString("N")));
+            var oldPath = SerializationHelper.GetPersistentFilePath(fileName);
+            var oldDirectory = oldPath == SerializationHelper.persistentDataPath + fileName
+                ? null
+                : Path.GetDirectoryName(oldPath);
+            var primary = Path.Combine(folder, fileName);
+            var backup = primary + ".bak";
+            var staging = primary + ".tmp";
+            var backupStaging = backup + ".tmp";
+            int checks = 0;
+
+            void Check(bool success, string message)
+            {
+                if (!success) throw new InvalidOperationException(message);
+                checks++;
+            }
+
+            SaveDatabase Read() => SerializationHelper.JsonDeserializeFromPath<SaveDatabase>(primary, useLogs: false);
+
+            Directory.CreateDirectory(folder);
+            try
+            {
+                SerializationHelper.SetVerificationDirectory(folder);
+                Check(Read() == null, "A fresh directory has no committed save.");
+
+                File.WriteAllText(staging, JsonUtility.ToJson(CreateFixture(999)));
+                File.WriteAllText(backupStaging, JsonUtility.ToJson(CreateFixture(888)));
+                Check(Read() == null, "An interrupted first write cannot promote a staging file.");
+
+                // Write the existing format directly to simulate installation over a legacy JSON save.
+                var originalJson = JsonUtility.ToJson(CreateFixture(120));
+                File.WriteAllText(primary, originalJson);
+                var legacy = Read();
+                Check(legacy?.versionId == "legacy-fixture" && GetFixtureGold(legacy) == 120,
+                    "Legacy JSON must load with its original version ID and values.");
+
+                legacy.GetSave<CurrencySave>(FixtureGoldHash).Deposit(80);
+                legacy.Flush();
+                SerializationHelper.JsonSerializeToPath(legacy, primary);
+                var committedJson = File.ReadAllText(primary);
+                Check(GetFixtureGold(Read()) == 200 && File.ReadAllText(backup) == originalJson,
+                    "A new save must commit the latest data and retain the previous snapshot.");
+                SerializationHelper.JsonSerializeToPath(legacy, primary);
+                Check(File.ReadAllText(backup) == originalJson,
+                    "Saving the same snapshot again must retain the previous distinct save.");
+                var latest = Read();
+                latest.Init();
+                Check(latest.GetSave<CurrencySave>(FixtureUnreadCellHash).Amount == 37,
+                    "A save cell that was never reconstructed must survive an upgrade save.");
+
+                File.WriteAllText(staging, JsonUtility.ToJson(CreateFixture(999)));
+                File.WriteAllText(backupStaging, JsonUtility.ToJson(CreateFixture(888)));
+                Check(GetFixtureGold(Read()) == 200 && File.ReadAllText(primary) == committedJson,
+                    "A valid primary save must win over both staging files and the backup.");
+                File.Delete(staging);
+                File.Delete(backupStaging);
+
+                Check(WriteFailsWithBlockedPath(staging, primary) &&
+                    File.ReadAllText(primary) == committedJson && File.ReadAllText(backup) == originalJson,
+                    "A failed staging write must preserve both committed files.");
+                Check(WriteFailsWithBlockedPath(backupStaging, primary) &&
+                    File.ReadAllText(primary) == committedJson && File.ReadAllText(backup) == originalJson,
+                    "A failed backup update must preserve both committed files.");
+
+                File.WriteAllText(primary, "{\"saveCells\":[");
+                var recovered = Read();
+                Check(GetFixtureGold(recovered) == 120 && File.ReadAllText(backup) == originalJson,
+                    "A truncated primary must fall back to the last valid backup.");
+                recovered.GetSave<CurrencySave>(FixtureGoldHash).Deposit(15);
+                recovered.Flush();
+                SerializationHelper.JsonSerializeToPath(recovered, primary);
+                Check(GetFixtureGold(Read()) == 135 && File.ReadAllText(backup) == originalJson,
+                    "The first save after recovery must not rotate corrupt data into the backup.");
+
+                File.WriteAllText(primary, "{}");
+                Check(GetFixtureGold(Read()) == 120,
+                    "A JSON object without save cells is not a valid save database.");
+
+                File.WriteAllText(primary, "{\"saveCells\":[{\"hash\":733,\"json\":\"{\\\"amount\\\":\"}]}");
+                Check(GetFixtureGold(Read()) == 120,
+                    "A save with a damaged serialized cell must fall back to the backup.");
+
+                File.Delete(primary);
+                File.WriteAllText(staging, JsonUtility.ToJson(CreateFixture(999)));
+                Check(GetFixtureGold(Read()) == 120,
+                    "A missing primary must use the committed backup, not a staging file.");
+
+                SerializationHelper.JsonSerializeToPath(CreateFixture(150), primary);
+                SerializationHelper.JsonSerializeToPath(CreateFixture(190), primary);
+                Check(GetFixtureGold(Read()) == 190 &&
+                    GetFixtureGold(JsonUtility.FromJson<SaveDatabase>(File.ReadAllText(backup))) == 150,
+                    "Subsequent successful saves must resume the normal backup rotation.");
+
+                File.WriteAllText(staging, JsonUtility.ToJson(CreateFixture(222)));
+                File.WriteAllText(backupStaging, JsonUtility.ToJson(CreateFixture(111)));
+                SerializationHelper.DeletePersistent(fileName);
+                Check(!File.Exists(primary) && !File.Exists(backup) && !File.Exists(staging) &&
+                    !File.Exists(backupStaging) && Read() == null,
+                    "An explicit deletion must remove recovery files so an old save cannot return.");
+
+                Check(FailedLoadPreservesFiles(folder),
+                    "A session that could not load either committed file must preserve both through save and shutdown.");
+
+                return $"Save file protection passed {checks} isolated checks.";
+            }
+            finally
+            {
+                SerializationHelper.SetVerificationDirectory(oldDirectory);
+                foreach (var path in Directory.GetFiles(folder)) File.Delete(path);
+                Directory.Delete(folder);
+            }
+        }
+
+        private static bool FailedLoadPreservesFiles(string folder)
+        {
+            var path = Path.Combine(folder, SaveManager.SAVE_FILE_NAME_EDITOR);
+            const string brokenPrimary = "{\"saveCells\":[";
+            const string brokenBackup = "{}";
+            File.WriteAllText(path, brokenPrimary);
+            File.WriteAllText(path + ".bak", brokenBackup);
+            var root = new GameObject("Isolated save protection fixture");
+            root.SetActive(false);
+            try
+            {
+                var manager = root.AddComponent<SaveManager>();
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(SaveManager).GetMethod("Load", flags).Invoke(manager, null);
+                manager.GetSave<CurrencySave>(FixtureGoldHash).Deposit(999);
+                manager.Save();
+                typeof(SaveManager).GetMethod("ForceSave", flags).Invoke(manager, null);
+                return File.ReadAllText(path) == brokenPrimary && File.ReadAllText(path + ".bak") == brokenBackup;
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        private static SaveDatabase CreateFixture(int gold)
+        {
+            var database = new SaveDatabase { versionId = "legacy-fixture" };
+            database.Init();
+            database.GetSave<CurrencySave>(FixtureGoldHash).Deposit(gold);
+            database.GetSave<CurrencySave>(FixtureUnreadCellHash).Deposit(37);
+            database.Flush();
+            return database;
+        }
+
+        private static int GetFixtureGold(SaveDatabase database)
+        {
+            if (database == null) return -1;
+            database.Init();
+            return database.GetSave<CurrencySave>(FixtureGoldHash).Amount;
+        }
+
+        private static bool WriteFailsWithBlockedPath(string blockedPath, string primary)
+        {
+            Directory.CreateDirectory(blockedPath);
+            try
+            {
+                SerializationHelper.JsonSerializeToPath(CreateFixture(777), primary);
+                return false;
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                return true;
+            }
+            finally
+            {
+                Directory.Delete(blockedPath);
+            }
+        }
+
         public static string Begin()
         {
             RequireIsolation();

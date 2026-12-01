@@ -30,8 +30,14 @@ namespace MrX.UI
         private bool listening, dirty, expansionModal;
         private int quotedCapacity, firstRow = -1;
         private float cellSize, stride;
-        [SerializeField, Range(1, 6)] private int columns = 6;
-        public void SetColumns(int value) { value = Mathf.Clamp(value, 1, 6); if (columns == value) return; columns = value; MarkDirty(); }
+        private int entryCount;
+        private ArmoryInventoryTabs inventoryTabs;
+        private bool showingRunes;
+        private RuneArmoryPopup runePopup;
+        private bool showCapacity, showExpand, showFilter;
+        private IReadOnlyList<RuneData> visibleRunes = Array.Empty<RuneData>();
+        [SerializeField, Range(1, 5)] private int columns = 5;
+        public void SetColumns(int value) { value = Mathf.Clamp(value, 1, 5); if (columns == value) return; columns = value; MarkDirty(); }
         private ItemType? filter;
         private readonly List<ItemSaveData> visibleItems = new List<ItemSaveData>();
         private readonly List<InventoryStack> visibleStacks = new List<InventoryStack>();
@@ -80,7 +86,7 @@ namespace MrX.UI
             capacity = Text(inventory, "Capacity", "", 21, .54f, .85f, .76f, .99f);
             expand = Button(inventory, "Expand Bag", "+", .78f, .85f, .87f, .98f, ShowExpansion);
             filterButton = Button(inventory, "Filter", "ALL", .88f, .85f, .98f, .98f, null);
-            filterButton.onClick.AddListener(() => { filter = filter == null ? ItemType.Weapon : (int)filter.Value >= 3 ? (ItemType?)null : (ItemType)((int)filter.Value + 1); filterButton.GetComponentInChildren<TMP_Text>().text = filter?.ToString().ToUpperInvariant() ?? "ALL"; Refresh(); });
+            filterButton.onClick.AddListener(CycleEquipmentFilter);
             viewport = Rect(inventory, "Inventory Viewport", .035f, .07f, .965f, .81f);
             viewport.gameObject.AddComponent<RectMask2D>();
             scroll = viewport.gameObject.AddComponent<ScrollRect>(); scroll.horizontal = false;
@@ -120,9 +126,14 @@ namespace MrX.UI
         {
             if (wired) return; wired = true;
             details.onClick.AddListener(ShowDetails); expand.onClick.AddListener(ShowExpansion);
-            filterButton.onClick.AddListener(() => { filter = filter == null ? ItemType.Weapon : (int)filter.Value >= 3 ? (ItemType?)null : (ItemType)((int)filter.Value + 1); filterButton.GetComponentInChildren<TMP_Text>().text = filter?.ToString().ToUpperInvariant() ?? "ALL"; Refresh(); });
+            filterButton.onClick.AddListener(CycleEquipmentFilter);
             scroll.onValueChanged.AddListener(OnScroll);
-            foreach (var cell in cells) { var captured = cell; cell.button.onClick.AddListener(() => { if (captured.item != null) GameController.MainMenuScreenBehavior.ExpandedItemPopup.Show(Armory.GetItemData(captured.item.Id), captured.item); else if (captured.stack != null) ShowStack(captured.stack); }); }
+            inventoryTabs = inventory.GetComponentInChildren<ArmoryInventoryTabs>(true);
+            if (inventoryTabs != null) inventoryTabs.SelectionChanged += SelectInventoryTab;
+            showCapacity = capacity.gameObject.activeSelf;
+            showExpand = expand.gameObject.activeSelf;
+            showFilter = filterButton.gameObject.activeSelf;
+            foreach (var cell in cells) cell.button.onClick.AddListener(() => OpenCell(cell));
             for (int i = 0; i < heroButtons.Count; i++) { var id = heroIds[i]; heroButtons[i].onClick.AddListener(() => GameController.MainMenuScreenBehavior.ExpandedHeroPopup.Show(Armory.GetAllHeroDataList().Find(h => h.Id == id), Armory.GetHeroSave(id))); }
             modal.Find("Panel/Close").GetComponent<Button>().onClick.AddListener(CloseModal);
         }
@@ -140,6 +151,7 @@ namespace MrX.UI
         }
         public void Hide()
         {
+            if (runePopup != null) runePopup.Close();
             CloseModal();
             if (listening)
             {
@@ -170,9 +182,50 @@ namespace MrX.UI
         private void LateUpdate() { if (dirty && listening) { dirty = false; BindSaves(); Refresh(); } }
         public void Focus(bool heroes = false)
         {
-            var button = heroes ? firstHero : cells.Count > 0 && cells[0].button.interactable ? cells[0].button : details;
+            var button = heroes ? firstHero : FirstCell() ?? inventoryTabs?.SelectedButton ?? details;
             if (button && EventSystem.current) EventSystem.current.SetSelectedGameObject(button.gameObject);
         }
+
+        private Button FirstCell() =>
+            cells.Count > 0 && cells[0].button.gameObject.activeInHierarchy && cells[0].button.interactable
+                ? cells[0].button : null;
+
+        private void SelectInventoryTab(bool runes)
+        {
+            if (!listening || showingRunes == runes) return;
+            showingRunes = runes;
+            scroll.StopMovement();
+            content.anchoredPosition = Vector2.zero;
+            RefreshInventory();
+        }
+
+        private void CycleEquipmentFilter()
+        {
+            var types = (ItemType[])Enum.GetValues(typeof(ItemType));
+            int next = filter == null ? 0 : Array.IndexOf(types, filter.Value) + 1;
+            filter = next < types.Length ? types[next] : (ItemType?)null;
+            filterButton.GetComponentInChildren<TMP_Text>().text = filter?.ToString().ToUpperInvariant() ?? "ALL";
+            Refresh();
+        }
+
+        private void OpenCell(Cell cell)
+        {
+            if (cell.rune != null)
+            {
+                if (runePopup == null)
+                {
+                    var prefab = Resources.Load<GameObject>("Rune Item Popup");
+                    if (prefab == null || !prefab.TryGetComponent(out RuneArmoryPopup view)) return;
+                    runePopup = Instantiate(view, page, false);
+                }
+                runePopup.Open(cell.rune, cell.button);
+            }
+            else if (cell.item != null)
+                GameController.MainMenuScreenBehavior.ExpandedItemPopup.Show(Armory.GetItemData(cell.item.Id), cell.item);
+            else if (cell.stack != null)
+                ShowStack(cell.stack);
+        }
+
         private void Refresh()
         {
             enabled = true;
@@ -185,15 +238,43 @@ namespace MrX.UI
                 string unit = i == 2 ? "%" : ""; statValues[i].text = values[i].ToString("0.##") + unit;
                 bonuses[i].text = "(" + (values[i] >= basic[i] ? "+" : "") + (values[i] - basic[i]).ToString("0.##") + unit + ")";
             }
-            var hero = Armory.EquippedHero;
-            // heroTitle.text = hero.Name + "   Lv." + (Armory.GetHeroSave(hero.Id).Level + 1);
-            var bag = Armory.Bag; capacity.text = bag.Save.UsedSlots + " / " + bag.Save.BagCapacity;
-            expand.interactable = bag.NextCapacity > bag.Save.BagCapacity;
+            RefreshInventory();
+            enabled = false;
+        }
+
+        private void RefreshInventory()
+        {
+            capacity.gameObject.SetActive(showCapacity && !showingRunes);
+            expand.gameObject.SetActive(showExpand && !showingRunes);
+            filterButton.gameObject.SetActive(showFilter && !showingRunes);
+            visibleRunes = showingRunes ? RuneInventory.Available : Array.Empty<RuneData>();
             visibleItems.Clear();
+            visibleStacks.Clear();
+
+            int bagEntries = showingRunes ? 0 : CollectEquipment();
+            Canvas.ForceUpdateCanvases();
+            cellSize = viewport.rect.width / columns;
+            stride = cellSize;
+            if (stride <= 0) return;
+
+            int rowsVisible = Mathf.Max(1, Mathf.FloorToInt(viewport.rect.height / stride));
+            entryCount = showingRunes ? Mathf.Max(visibleRunes.Count, rowsVisible * columns) : bagEntries;
+            content.sizeDelta = new Vector2(0, Mathf.Ceil(entryCount / (float)columns) * stride);
+            var offset = content.anchoredPosition;
+            offset.y = Mathf.Clamp(offset.y, 0, Mathf.Max(0, content.sizeDelta.y - viewport.rect.height));
+            content.anchoredPosition = offset;
+            firstRow = -1;
+            RenderCells();
+        }
+
+        private int CollectEquipment()
+        {
+            var bag = Armory.Bag;
+            capacity.text = bag.Save.UsedSlots + " / " + bag.Save.BagCapacity;
+            expand.interactable = bag.NextCapacity > bag.Save.BagCapacity;
             foreach (var item in Armory.GetItemSaveList())
             { var data = Armory.GetItemData(item.Id); if (data != null && (filter == null || data.ItemType == filter)) visibleItems.Add(item); }
             visibleItems.Sort((a, c) => { int equipped = c.IsEquipped.CompareTo(a.IsEquipped); return equipped != 0 ? equipped : string.CompareOrdinal(a.Id, c.Id); });
-            visibleStacks.Clear();
             if (filter == null && Armory.Crafting != null)
             {
                 var warehouse = Armory.Crafting.Service.Inventory;
@@ -208,16 +289,7 @@ namespace MrX.UI
                     if (amount > 0) visibleStacks.Add(new InventoryStack { key = key, title = material.title, icon = material.icon, amount = amount });
                 }
             }
-            Canvas.ForceUpdateCanvases();
-            cellSize = viewport.rect.width / columns; stride = cellSize;
-            int total = visibleItems.Count + visibleStacks.Count + bag.Save.BagCapacity - bag.Save.UsedSlots;
-            content.sizeDelta = new Vector2(0, Mathf.Ceil(total / (float)columns) * stride);
-            var offset = content.anchoredPosition; offset.y = Mathf.Clamp(offset.y, 0, Mathf.Max(0, content.sizeDelta.y - viewport.rect.height)); content.anchoredPosition = offset;
-            int poolSize = Mathf.Min(total, (Mathf.CeilToInt(viewport.rect.height / stride) + 2) * columns);
-            // Visible cells are authored in the prefab and recycled when scrolling.
-            for (int i = poolSize; i < cells.Count; i++) cells[i].button.gameObject.SetActive(false);
-            firstRow = -1; RenderCells();
-            enabled = false;
+            return visibleItems.Count + visibleStacks.Count + bag.Save.BagCapacity - bag.Save.UsedSlots;
         }
 #if UNITY_EDITOR
         private Cell CreateCell()
@@ -240,28 +312,43 @@ namespace MrX.UI
             if (stride <= 0) return;
             int row = Mathf.Max(0, Mathf.FloorToInt(content.anchoredPosition.y / stride));
             if (row == firstRow) return; firstRow = row;
-            int total = visibleItems.Count + visibleStacks.Count + Armory.Bag.Save.BagCapacity - Armory.Bag.Save.UsedSlots;
             for (int i = 0; i < cells.Count; i++)
             {
                 var cell = cells[i]; int index = row * columns + i;
-                cell.button.gameObject.SetActive(index < total); if (index >= total) continue;
+                cell.button.gameObject.SetActive(index < entryCount);
+                if (index >= entryCount) continue;
                 var rect = (RectTransform)cell.button.transform; rect.anchorMin = rect.anchorMax = new Vector2(0, 1); rect.pivot = new Vector2(0, 1);
                 rect.sizeDelta = Vector2.one * (cellSize - 9 * Scale);
                 rect.anchoredPosition = new Vector2(index % columns * stride, -(index / columns) * stride);
                 cell.item = index < visibleItems.Count ? visibleItems[index] : null;
                 int stackIndex = index - visibleItems.Count;
                 cell.stack = stackIndex >= 0 && stackIndex < visibleStacks.Count ? visibleStacks[stackIndex] : null;
-                bool empty = cell.item == null && cell.stack == null;
+                cell.rune = index < visibleRunes.Count ? visibleRunes[index] : null;
+                bool empty = cell.item == null && cell.stack == null && cell.rune == null;
                 cell.button.interactable = !empty; cell.button.image.enabled = !empty;
-                cell.icon.sprite = empty ? art.emptySlotIcon : cell.item != null ? Armory.GetItemData(cell.item.Id).Icon : cell.stack.icon;
+                var itemData = cell.item != null ? Armory.GetItemData(cell.item.Id) : null;
+                if (itemData != null && cell.runeIndicators == null)
+                    cell.runeIndicators = EquipmentRuneIndicators.CreateFor(rect);
+                if (cell.runeIndicators != null) cell.runeIndicators.Bind(itemData, cell.item);
+                if (cell.rune != null && cell.runeBadge == null)
+                    cell.runeBadge = RuneEquipmentBadge.CreateFor(rect);
+                if (cell.runeBadge != null) cell.runeBadge.Bind(cell.rune);
+                cell.icon.sprite = empty ? art.emptySlotIcon : cell.rune?.Icon ?? itemData?.Icon ?? cell.stack?.icon;
                 cell.icon.color = Color.white;
                 cell.icon.enabled = cell.icon.sprite != null;
-                Place(cell.icon.rectTransform, empty ? 0 : .1f, empty ? 0 : .18f, empty ? 1 : .9f, empty ? 1 : .92f);
+                if (cell.rune != null)
+                    Place(cell.icon.rectTransform, .23f, .20f, .93f, .88f);
+                else
+                    Place(cell.icon.rectTransform, empty ? 0 : .1f, empty ? 0 : .18f,
+                        empty ? 1 : itemData != null ? .76f : .9f, empty ? 1 : .92f);
                 cell.label.gameObject.SetActive(!empty);
-                cell.label.text = cell.item != null ? "Lv." + (cell.item.Level + 1) : cell.stack != null ? "× " + cell.stack.amount.ToString("N0") : "";
+                cell.label.text = cell.rune?.Name ?? (cell.item != null
+                    ? "Lv." + (cell.item.Level + 1) : cell.stack != null ? "× " + cell.stack.amount.ToString("N0") : "");
                 Place(cell.label.rectTransform, .05f, .02f, .95f, .25f);
                 cell.lockIcon.gameObject.SetActive(cell.item != null && cell.item.IsEquipped);
+                if (cell.item != null) Place(cell.lockIcon.rectTransform, .04f, .73f, .24f, .96f);
             }
+            if (inventoryTabs != null) inventoryTabs.Render(showingRunes, FirstCell());
         }
         private void ShowStack(InventoryStack stack)
         {
@@ -328,8 +415,23 @@ namespace MrX.UI
             GameController.MainMenuScreenBehavior.EnableDock(); Focus();
         }
         private void OnCancel(UnityEngine.InputSystem.InputAction.CallbackContext context) => CloseModal();
-        private void OnDestroy() { if (listening) Hide(); }
-        [Serializable] private sealed class Cell { public Button button; public Image icon, lockIcon; public TMP_Text label; [NonSerialized] public ItemSaveData item; [NonSerialized] public InventoryStack stack; }
+        private void OnDestroy()
+        {
+            if (inventoryTabs != null) inventoryTabs.SelectionChanged -= SelectInventoryTab;
+            if (listening) Hide();
+        }
+        [Serializable]
+        private sealed class Cell
+        {
+            public Button button;
+            public Image icon, lockIcon;
+            public TMP_Text label;
+            [NonSerialized] public ItemSaveData item;
+            [NonSerialized] public InventoryStack stack;
+            [NonSerialized] public RuneData rune;
+            [NonSerialized] public EquipmentRuneIndicators runeIndicators;
+            [NonSerialized] public RuneEquipmentBadge runeBadge;
+        }
 #if UNITY_EDITOR
         private void Skin(Image image, Color? tint = null)
         { image.sprite = art.slotSprite; image.type = Image.Type.Sliced; image.pixelsPerUnitMultiplier = 1.5f; image.material = art.slotMaterial; image.color = tint ?? new Color(.9f, .96f, 1); image.raycastTarget = false; }

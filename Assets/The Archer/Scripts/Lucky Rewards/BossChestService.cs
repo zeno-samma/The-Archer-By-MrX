@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MrX.Development;
 using MrX.Save;
 using UnityEngine;
 
@@ -14,6 +15,8 @@ namespace MrX.Rewards
         public bool claimed, collected;
         public bool settlementRequested;
         public int maxLevelDuplicateGold = 100;
+        public bool hasDropPosition;
+        public Vector3 dropPosition;
     }
     [Serializable] public sealed class BossChestSave : ISave
     {
@@ -23,6 +26,8 @@ namespace MrX.Rewards
     }
     public sealed class BossChestService
     {
+        private const string HeroShardKeyPrefix = "hero-shard:";
+
         private readonly ILuckyRewardDelivery delivery;
         private readonly ArmoryManager armory;
         private readonly BossChestSave save;
@@ -95,12 +100,59 @@ namespace MrX.Rewards
             return PreparePrize(token, key, new LuckyPrize { kind = LuckyRewardKind.Equipment, item = selected.ItemData }, quantity);
         }
 
+        public BossChestReceipt PrepareHeroShard(string token, string key, HeroShardDefinition shard, int amount)
+        {
+            if (!CanPrepare(token, key, 0, 0)) return null;
+            var shardKey = HeroShardKeyPrefix + key;
+            var previous = FindReceipt(token, shardKey);
+            if (previous != null) return previous;
+
+            var hero = shard != null ? shard.Hero : null;
+            if (hero == null || string.IsNullOrEmpty(hero.Id) || hero.Shard != shard || amount < 1 || amount > 1000000) return null;
+            if (armory != null && armory.GetHeroData(hero.Id) != hero) return null;
+
+            var grant = new LuckyGrant { kind = LuckyRewardKind.HeroShard, heroId = hero.Id, amount = amount, title = hero.Name + " shards" };
+            var receipt = new BossChestReceipt { key = shardKey, runToken = token, grant = grant };
+            AddReceipt(receipt);
+            return receipt;
+        }
+
         private bool CanPrepare(string token, string key, double roll, double quantity) =>
             !busy && !string.IsNullOrEmpty(token) && !string.IsNullOrEmpty(key) &&
             roll >= 0 && roll <= 1 && quantity >= 0 && quantity <= 1;
 
-        private BossChestReceipt FindReceipt(string token, string key) =>
-            save.receipts.Find(receipt => receipt != null && receipt.runToken == token && receipt.key == key);
+        private BossChestReceipt FindReceipt(string token, string key)
+        {
+            var receipt = save.receipts.Find(entry => entry != null && entry.runToken == token && entry.key == key);
+            if (receipt != null) return receipt;
+
+            // A checkpoint is matched by stage content ID. If the stage moved to
+            // another slot since the drop, recognize its original receipt.
+            int tokenStart = key.StartsWith(HeroShardKeyPrefix, StringComparison.Ordinal) ? HeroShardKeyPrefix.Length : 0;
+            if (!key.AsSpan(tokenStart).StartsWith(token.AsSpan(), StringComparison.Ordinal)) return null;
+            int stageStart = tokenStart + token.Length + 1;
+            int stageEnd = GetStageSlotEnd(key, stageStart);
+            if (stageEnd < 0) return null;
+
+            foreach (var entry in save.receipts)
+            {
+                if (entry == null || entry.runToken != token || string.IsNullOrEmpty(entry.key) ||
+                    !entry.key.AsSpan().StartsWith(key.AsSpan(0, stageStart), StringComparison.Ordinal)) continue;
+
+                var previousStageEnd = GetStageSlotEnd(entry.key, stageStart);
+                if (previousStageEnd >= 0 && entry.key.AsSpan(previousStageEnd).SequenceEqual(key.AsSpan(stageEnd)))
+                    return entry;
+            }
+
+            return null;
+        }
+
+        private static int GetStageSlotEnd(string key, int start)
+        {
+            if (start >= key.Length || key[start - 1] != ':') return -1;
+            int end = key.IndexOf(':', start);
+            return end > start && int.TryParse(key.AsSpan(start, end - start), out _) ? end : -1;
+        }
 
         private void RecordMiss(string token, string key) =>
             AddReceipt(new BossChestReceipt { key = key, runToken = token, missedDrop = true });
@@ -147,6 +199,47 @@ namespace MrX.Rewards
             foreach (var receipt in save.receipts) if (receipt != null && !receipt.missedDrop && receipt.runToken == token && receipt.collected && receipt.grant != null) result.Add(receipt.grant);
             return result;
         }
+
+        public IEnumerable<(BossChestReceipt Receipt, Vector3 Position)> GetPendingDrops(ContinuePlayingSave run)
+        {
+            if (!run.HasUnfinishedStageData || !run.KilledAllEnemies) yield break;
+
+            string token = run.RunToken;
+            foreach (var receipt in save.receipts)
+            {
+                if (receipt == null || receipt.runToken != token || receipt.missedDrop || receipt.collected ||
+                    receipt.claimed || receipt.grant == null || string.IsNullOrEmpty(receipt.key)) continue;
+
+                if (TryGetSpawnPosition(receipt.key, token, run, out var spawnPosition))
+                {
+                    yield return (receipt, receipt.hasDropPosition ? receipt.dropPosition : spawnPosition);
+                }
+            }
+        }
+
+        private static bool TryGetSpawnPosition(string key, string token, ContinuePlayingSave run, out Vector3 position)
+        {
+            position = Vector3.zero;
+            if (key.StartsWith(HeroShardKeyPrefix, StringComparison.Ordinal))
+                key = key.Substring(HeroShardKeyPrefix.Length);
+
+            // The key contains the exact shuffled room/wave and the original spawn
+            // position. The stage index may have moved since this run was started.
+            var parts = key.Split(':');
+            if (parts.Length != (run.IsEndlessRun ? 11 : 9) || parts[0] != token ||
+                !int.TryParse(parts[1], out _) ||
+                !int.TryParse(parts[2], out int room) || room != run.ActiveRoomId ||
+                !int.TryParse(parts[3], out int wave) || wave != run.ActiveWaveId ||
+                !int.TryParse(parts[6], out int x) || !int.TryParse(parts[7], out int y) ||
+                !int.TryParse(parts[8], out int z)) return false;
+
+            if (run.IsEndlessRun && (parts[9] != "endless" ||
+                !int.TryParse(parts[10], out int cycle) || cycle != run.EndlessCycle)) return false;
+
+            position = new Vector3(x * .001f, y * .001f, z * .001f);
+            return true;
+        }
+
         public void CommitRun(string token)
         {
             if (busy) return; busy = true;
@@ -157,7 +250,15 @@ namespace MrX.Rewards
                     if (receipt == null || receipt.missedDrop || receipt.runToken != token || !receipt.collected || receipt.claimed || receipt.grant == null) continue;
                     receipt.settlementRequested = true;
                     var prior = receipt.grant;
-                    var p = new LuckyPrize { kind = prior.kind, item = !string.IsNullOrEmpty(prior.itemId) ? armory?.GetItemData(prior.itemId) : null, maxLevelDuplicateGold = receipt.maxLevelDuplicateGold };
+                    var p = new LuckyPrize
+                    {
+                        kind = prior.kind,
+                        item = !string.IsNullOrEmpty(prior.itemId) ? armory?.GetItemData(prior.itemId) : null,
+                        heroShard = prior.kind == LuckyRewardKind.HeroShard && !string.IsNullOrEmpty(prior.heroId)
+                            ? armory?.GetHeroData(prior.heroId)?.Shard
+                            : null,
+                        maxLevelDuplicateGold = receipt.maxLevelDuplicateGold
+                    };
                     if (!delivery.Resolve(p, prior.amount, 0, out var actual)) { prior.pendingDelivery = true; continue; }
                     receipt.claimed = true; receipt.grant = actual; delivery.Grant(actual);
                 }

@@ -176,12 +176,9 @@ namespace MrX
             instance = this;
             IsResultFinalized = settlingResult = false;
             hasDeployedPet = false;
-            (GameController.SaveManager as Save.SaveManager)?.BeginGameplayBatch();
 
             StageSave = GameController.SaveManager.GetSave<StageSave>("Stage");
             ContinuePlayingSave = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
-            MrX.Progression.PlayerProgression.BeginRun(ContinuePlayingSave.HasUnfinishedStageData);
-            ResetResultStatistics();
             TestingData = StageSave.GetTestingData();
 
             if (TestingData != null)
@@ -197,24 +194,35 @@ namespace MrX
                 StageSave.SetSelectedStageId(StageIndex);
                 StageSave.IncrementStageAttempts(StageData);
             }
+            else if (ContinuePlayingSave.HasUnfinishedStageData)
+            {
+                // The Continue button validates this checkpoint before switching scenes.
+                if (!stageDatabase.TryGetResumeLayout(ContinuePlayingSave, out int savedIndex, out var layout))
+                    throw new System.InvalidOperationException("Cannot load a saved run without its validated stage layout.");
+                StageIndex = savedIndex;
+                StageData = layout;
+            }
             else
             {
                 StageIndex = StageSave.SelectedStageId;
                 if (!string.IsNullOrEmpty(ContinuePlayingSave.StageContentId))
                 {
-                    int savedIndex = System.Array.FindIndex(stageDatabase.Stages, s => s.StageId == ContinuePlayingSave.StageContentId);
+                    int savedIndex = System.Array.FindIndex(stageDatabase.Stages, s => s != null && s.StageId == ContinuePlayingSave.StageContentId);
                     if (savedIndex >= 0) StageIndex = savedIndex;
                 }
                 StageData = stageDatabase.GetStageData(StageIndex);
-                if (ContinuePlayingSave.HasUnfinishedStageData)
-                    StageData = StageData.GetRunLayout(ContinuePlayingSave.StageLayoutRevision);
             }
+
+            (GameController.SaveManager as Save.SaveManager)?.BeginGameplayBatch();
+            MrX.Progression.PlayerProgression.BeginRun(ContinuePlayingSave.HasUnfinishedStageData);
+            ResetResultStatistics();
 
             // The active layout may be a snapshot. Progression still uses the registered stage.
             var registeredStage = stageDatabase.GetStageData(StageIndex);
             // Gameplay consumers (including DropManager) still read the selected index.
             StageSave.SetSelectedStageId(StageIndex);
-            CurrentDifficulty = TestingData == null && StageSave.CanPlayDifficulty(registeredStage, ContinuePlayingSave.Difficulty)
+            CurrentDifficulty = TestingData == null && (ContinuePlayingSave.HasUnfinishedStageData ||
+                StageSave.CanPlayDifficulty(registeredStage, ContinuePlayingSave.Difficulty))
                 ? ContinuePlayingSave.Difficulty
                 : StageDifficulty.Basic;
             ContinuePlayingSave.RememberRun(registeredStage, CurrentDifficulty, StageData.LayoutRevision);

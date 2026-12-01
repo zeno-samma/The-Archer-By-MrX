@@ -18,6 +18,19 @@ Cơ chế checkpoint khi ứng dụng mất focus trên thiết bị hoặc đó
 
 Save cũ đã có cờ `claimed` từ phiên bản cấp ngay được giữ nguyên, không phát thưởng lần nữa. Không cần xóa save để dùng bản mới.
 
+### Tiếp tục phòng và nhận thưởng
+
+- Nếu wave đã hết quái, game khôi phục những rương boss còn trên sàn bằng kết quả đã quay. Trang bị và mảnh hero vẫn cần được nhặt để đưa vào phần thưởng cuối run. Wave đang đánh dở tiếp tục theo cơ chế chơi lại wave.
+- Rương sự kiện được theo dõi theo vị trí trong danh sách `Chest Spawns` của wave. Rương Hồi máu hoặc Evil đang chờ quyết định sẽ xuất hiện lại. Khi người chơi đã quyết định, lựa chọn được lưu cùng hiệu ứng đã áp dụng. Wave đã trả thưởng lượt chỉ tiếp tục các bước còn lại, ví dụ nhặt rương trên sàn.
+- Game kiểm tra ID stage, phiên bản layout và thứ tự room/wave trước khi tải checkpoint. Layout cũ còn được đăng ký vẫn có thể chơi tiếp. Nếu layout hoặc vị trí đã lưu không còn hợp lệ, game kết toán vật phẩm đã nhặt, tiền trong run và XP hồ sơ một lần rồi trả quyền chọn trận cho người chơi.
+
+### Bảo vệ file save JSON
+
+- File chính vẫn là `game_save` trên thiết bị và `game_save_editor` trong Editor. Mỗi lần lưu có thay đổi ghi và đồng bộ file `.tmp` trước khi thay file chính. File `.bak` giữ ảnh chụp hợp lệ trước đó khi có. Một lần lưu trùng nội dung giữ nguyên bản dự phòng.
+- Khi khởi động, game thử file chính rồi đến `.bak`. Các file tạm được bỏ qua. Sau khi đọc từ bản dự phòng, lần lưu tiếp theo thay file chính bằng dữ liệu đã khôi phục và giữ bản dự phòng hợp lệ.
+- Nếu cả hai file đã có đều không đọc được, game giữ chúng trên đĩa và chặn ghi cho phiên đó. Một lỗi truy cập file chính cũng chặn ghi vì file này có thể đang chứa tiến trình mới hơn. Console ghi lý do để hỗ trợ khôi phục. Lệnh reset save chủ động xóa cả bản dự phòng và file tạm.
+- Chạy **Tools → MrX Studio → Save → Run File Protection Checks** trong Edit Mode. Các ca kiểm tra dùng file riêng dưới `Temp/Verification`.
+
 ## Chỉnh tỉ lệ rơi trong từng phòng boss
 
 Mở **Tools → MrX Studio → Stage Creator**, chọn stage, room và wave, rồi chọn boss trong Hierarchy. Trong Inspector, mở **Enemy Overrides Behavior → Drop Overrides**, chọn loại **Item** và chỉnh **Chance**. Lưu thay đổi của wave trong Stage Creator.
@@ -67,7 +80,8 @@ Hàm `RunSettlementAuthoring.Install()` là authoring tường minh ở Edit Mod
 
 Dùng `VerificationSession.Begin()` ở Edit Mode để tạo hồ sơ thử riêng trước Play; dừng Play rồi `VerificationSession.End()` để đối chiếu hash save thật.
 
-- `RunSettlementVerification.Verify()` kiểm tra chọn thưởng, rate cũ, pickup không ghi/không cấp sớm, save roundtrip và kết toán một lần.
+- `RunSettlementVerification.Verify()` kiểm tra chọn thưởng, rate cũ, khôi phục rương boss, pickup và kết toán một lần.
+- `ChestCheckpointVerification.Verify()` kiểm tra lưu quyết định rương, đổi wave và đổi chu kỳ Nightmare. `RunResumeLayoutVerification.Verify()` kiểm tra layout cũ và checkpoint có chỉ số room/wave sai.
 - Trong Game scene với hồ sơ thử mới: `BeginLive()` → chờ vài frame → `VerifyNoWrites()` → `FinishLive(true)` cho thắng hoặc `FinishLive(false)` cho thua.
 - Kiểm tra thêm túi đầy, resume, nút Continue và ví gem khi chuyển tab. Không chạy hàm cấp tài nguyên thử trên hồ sơ thật.
 
@@ -76,6 +90,8 @@ Kết quả đã chạy được ghi ở cuối tài liệu; có file không đ�
 Khi từ chối tiếp tục một checkpoint ở menu, các món đã nhặt của run đó được kết toán an toàn một lần cùng tiền theo hành vi kết thúc phiên cũ; không cấp rương chưa nhặt. Trường hợp giới hạn ví/số lượng hoặc dữ liệu không cho cấp ngay, receipt của run đã kết thúc được giữ Pending delivery để thử lại khi khởi động; không làm mất thưởng hoặc trả thưởng sớm của run chưa kết thúc.
 
 ## Kết quả đã xác minh
+
+Ngày 30/11/2026, Unity 6000.6.2f1 chạy đạt 82 ca tự động cho kết toán thưởng, checkpoint rương và xác thực layout. Thêm 11 ca Play Mode trên hồ sơ riêng đạt, gồm tải lại checkpoint từ đĩa sau khi chốt rương Evil, chỉ nhặt rương mảnh hero một lần và xử lý checkpoint sai phiên bản tại menu. Mã C# biên dịch được với cấu hình Editor và Android. Chưa chạy trên điện thoại.
 
 30 kiểm tra độc lập của kết toán run đạt; cùng các suite liên quan và gameplay regression là 230 kiểm tra đạt. Đã thử Play cho thắng, thua, kill/pickup thật, restore checkpoint, túi đầy, callback lặp và từ chối resume. Ví gem trên năm tab mới cập nhật đúng cùng ví lâu dài. Console lượt cuối không có error/warning; save thật giữ nguyên hash. Chưa kiểm tra build thiết bị/profiler. Xem chi tiết tại [Verification](Verification%202026-10-19.md).
 

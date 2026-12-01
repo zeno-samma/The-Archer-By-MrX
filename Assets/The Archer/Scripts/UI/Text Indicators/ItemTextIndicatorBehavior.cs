@@ -16,10 +16,12 @@ namespace MrX.UI
         protected float spacing;
         protected float gradientWidthDifference;
         protected float gradientHeightDifference;
+        private Color defaultGradientColor;
 
         protected virtual void Awake()
         {
-            gradientAlpha = gradientImage.color.a;
+            defaultGradientColor = gradientImage.color;
+            gradientAlpha = defaultGradientColor.a;
 
             textComponent.ForceMeshUpdate();
             var textHeight = TextHeight();
@@ -37,15 +39,26 @@ namespace MrX.UI
 
         public void SetReward(ItemData item, string label)
         {
-            // Debug.Log($"Set item text indicator: {item.ItemName}");
             var level = GameController.ArmoryManager.GetNextItemLevel(item.Id);
-
+            var color = defaultGradientColor;
             if (level != null)
             {
                 var rarityData = GameController.ArmoryManager.GetItemRarityData(level.ItemRarity);
-                gradientImage.color = rarityData.MainColor.SetAlpha(gradientAlpha);
+                color = rarityData.MainColor.SetAlpha(gradientAlpha);
             }
 
+            SetReward(item.Icon, label, color);
+        }
+
+        public void SetReward(Sprite icon, string label)
+        {
+            SetReward(icon, label, defaultGradientColor);
+        }
+
+        private void SetReward(Sprite icon, string label, Color color)
+        {
+            gradientImage.color = color;
+            iconImage.sprite = icon;
             textComponent.text = label;
             textComponent.ForceMeshUpdate();
 
@@ -58,9 +71,6 @@ namespace MrX.UI
             iconImage.rectTransform.SetAnchoredPositionX(-combinedWidth / 2f);
             textComponent.rectTransform.SetAnchoredPositionX(-combinedWidth / 2f + iconImage.rectTransform.sizeDelta.x + spacing);
             gradientImage.rectTransform.SetSizeDeltaX(combinedWidth + gradientWidthDifference);
-
-            var typeData = GameController.ArmoryManager.GetItemTypeData(item.ItemType);
-            iconImage.sprite = item.Icon;
         }
 
         protected float TextWidth()

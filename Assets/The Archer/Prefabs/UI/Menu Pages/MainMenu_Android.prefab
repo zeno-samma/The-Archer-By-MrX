@@ -368,7 +368,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -381,9 +381,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -1290,7 +1290,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -1303,9 +1303,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -2232,7 +2232,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -2245,9 +2245,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -2702,7 +2702,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -2715,9 +2715,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -3680,7 +3680,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -3693,9 +3693,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -4978,7 +4978,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -4991,9 +4991,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -5193,13 +5193,14 @@ RectTransform:
   - {fileID: 5411351344206133002}
   - {fileID: 3006732651926385469}
   - {fileID: 4591703692522739332}
+  - {fileID: 813900521222000002}
   - {fileID: 862687831411475583}
   m_Father: {fileID: 2362977547658178626}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 0.5}
   m_AnchorMax: {x: 0.5, y: 0.5}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 1000, y: 800}
+  m_SizeDelta: {x: 1000, y: 980}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9198181107611060785
 CanvasRenderer:
@@ -5273,9 +5274,9 @@ RectTransform:
   - {fileID: 5141658956933449988}
   m_Father: {fileID: 5212696712316705924}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: -310, y: 110}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: -310, y: -290}
   m_SizeDelta: {x: 620, y: 89.342285}
   m_Pivot: {x: 0, y: 0.5}
 --- !u!114 &1861615670295983077
@@ -6358,7 +6359,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -6371,9 +6372,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -10379,7 +10380,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -10392,9 +10393,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -10667,7 +10668,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -10680,9 +10681,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -10894,7 +10895,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -10907,9 +10908,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -11106,7 +11107,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -11119,9 +11120,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -11243,7 +11244,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -11256,9 +11257,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -11530,7 +11531,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -11543,9 +11544,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -12260,7 +12261,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -12273,9 +12274,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -13619,7 +13620,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -13632,9 +13633,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -16191,7 +16192,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -16204,9 +16205,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -17998,7 +17999,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -18011,9 +18012,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -21989,7 +21990,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -22002,9 +22003,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -25176,7 +25177,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -25189,9 +25190,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -26604,7 +26605,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -26617,9 +26618,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -27914,7 +27915,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -27927,9 +27928,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -28494,7 +28495,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -28507,9 +28508,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -28631,7 +28632,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -28644,9 +28645,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -30548,7 +30549,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -30561,9 +30562,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -31144,7 +31145,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -31157,9 +31158,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -31662,7 +31663,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -31675,9 +31676,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -35205,7 +35206,7 @@ MonoBehaviour:
   m_fontSizeBase: 14.210526
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 30.315792
+  m_fontSizeMin: 18
   m_fontSizeMax: 50.526318
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -35218,9 +35219,9 @@ MonoBehaviour:
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
-  m_TextWrappingMode: 1
+  m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 0
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -38128,7 +38129,7 @@ PrefabInstance:
       objectReference: {fileID: 21300000, guid: 93c93e80f179c4cae911a48ab2fc913b, type: 3}
     - target: {fileID: 7501434645230919975, guid: 40b95f32c5a0c4940bff61d47672e863, type: 3}
       propertyPath: columns
-      value: 6
+      value: 5
       objectReference: {fileID: 0}
     - target: {fileID: 7501434645230919975, guid: 40b95f32c5a0c4940bff61d47672e863, type: 3}
       propertyPath: cells.Array.size
@@ -46642,6 +46643,10 @@ PrefabInstance:
       value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 2848261655764741822, guid: 858350d49df8f1a47943447237602aa2, type: 3}
+      propertyPath: slots.Array.size
+      value: 4
+      objectReference: {fileID: 0}
+    - target: {fileID: 2848261655764741822, guid: 858350d49df8f1a47943447237602aa2, type: 3}
       propertyPath: slots.Array.data[0].slotRect
       value: 
       objectReference: {fileID: 8272562518855372920}
@@ -55036,4 +55041,26 @@ MonoBehaviour:
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 1898148595684213502, guid: ac6f3b1452525ae4294ae32b50cfae33, type: 3}
   m_PrefabInstance: {fileID: 6982983971414062187}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &813900521222000001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5212696712316705924}
+    m_Modifications:
+    - target: {fileID: 813900521220000002, guid: f286ad4d4ee84f86814dc8faed8aa23d, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 236
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f286ad4d4ee84f86814dc8faed8aa23d, type: 3}
+--- !u!224 &813900521222000002 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 813900521220000002, guid: f286ad4d4ee84f86814dc8faed8aa23d, type: 3}
+  m_PrefabInstance: {fileID: 813900521222000001}
   m_PrefabAsset: {fileID: 0}

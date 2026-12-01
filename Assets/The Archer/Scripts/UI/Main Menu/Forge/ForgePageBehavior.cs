@@ -107,7 +107,8 @@ namespace MrX.UI
         {
             if (owned.Count < 2 || !CanInteract()) return;
             selectedIndex = (selectedIndex + direction + owned.Count) % owned.Count; BindSelected();
-            feedback.text = "Each equipment recipe uses its own fragments.";
+            feedback.text = service.GetQuote(selectedId).requiredFragments > 0
+                ? "Each equipment recipe uses its own fragments." : "Requires materials only";
             GameController.AudioManager.PlayButtonClick();
         }
         private bool CanInteract() => canvas.enabled && canvasGroup.blocksRaycasts && GameController.MainMenuScreenBehavior.IsDockEnabled;
@@ -124,7 +125,8 @@ namespace MrX.UI
             enhancementLabel.text = isOwned ? "OWNED" : "NEW";
             selectionLabel.text = owned.Count > 0 ? (selectedIndex + 1) + " / " + owned.Count + " EQUIPMENT RECIPES" : "Configure recipes in ItemData";
             previousButton.interactable = nextButton.interactable = owned.Count > 1;
-            costLabel.text = quote.item != null ? "FRAGMENTS: " + quote.fragments + " / " + quote.requiredFragments : "No recipe selected";
+            costLabel.text = quote.item == null ? "No recipe selected" : quote.requiredFragments == 0
+                ? "Requires materials only" : "FRAGMENTS: " + quote.fragments + " / " + quote.requiredFragments;
             costLabel.color = quote.fragments < quote.requiredFragments ? Red : Green;
             foreach (var view in materialViews)
             {

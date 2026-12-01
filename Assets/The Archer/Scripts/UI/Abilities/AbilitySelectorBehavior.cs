@@ -103,6 +103,8 @@ namespace MrX.Abilities.UI
         protected AbilityRarity Rarity { get; set; }
 
         public UnityAction onClosed;
+        private UnityAction onChestClosed;
+        private UnityAction onChestDecisionCommitted;
 
         protected ContinuePlayingSave ContinuePlayingSave { get; set; }
 
@@ -147,19 +149,24 @@ namespace MrX.Abilities.UI
             }
         }
 
-        public virtual void Show(AbilityRarity rarity, string titleText, UnityAction onClosed)
+        public virtual void Show(AbilityRarity rarity, string titleText, UnityAction onClosed) =>
+            Show(rarity, titleText, onClosed, null);
+
+        public virtual void Show(AbilityRarity rarity, string titleText, UnityAction onClosed, UnityAction onDecisionCommitted)
         {
-            gameObject.SetActive(true);
-
-            title.SetText(titleText);
-
             var selectorAbilities = StageController.AbilitiesManager.GetAbilitiesForSelector(rarity);
-            if (selectorAbilities.Count > 0)
+            if (selectorAbilities.Count == 0)
             {
-                showCoroutine = StartCoroutine(ShowCoroutine(selectorAbilities, selectorAbilities[0].Rarity));
+                onDecisionCommitted?.Invoke();
+                onClosed?.Invoke();
+                return;
             }
 
-            this.onClosed = onClosed;
+            onChestClosed = onClosed;
+            onChestDecisionCommitted = onDecisionCommitted;
+            gameObject.SetActive(true);
+            title.SetText(titleText);
+            showCoroutine = StartCoroutine(ShowCoroutine(selectorAbilities, selectorAbilities[0].Rarity));
         }
 
         protected virtual void OnXpLevelChanged(int level)
@@ -686,6 +693,9 @@ namespace MrX.Abilities.UI
                 StageController.AbilitiesManager.AddAbility(abilityData);
             }
 
+            onChestDecisionCommitted?.Invoke();
+            onChestDecisionCommitted = null;
+
             var index = slots.FindIndex(x => x.MainCard.AbilityData.AbilityType == abilityData.AbilityType);
             var card = slots[index];
 
@@ -764,7 +774,7 @@ namespace MrX.Abilities.UI
             IsOpen = false;
             gameObject.SetActive(false);
 
-            onClosed?.Invoke();
+            NotifyClosed();
         }
         protected virtual void OnBackgroundHidden()
         {
@@ -780,6 +790,15 @@ namespace MrX.Abilities.UI
 
             IsOpen = false;
 
+            NotifyClosed();
+        }
+
+        private void NotifyClosed()
+        {
+            var chestClosed = onChestClosed;
+            onChestClosed = null;
+            onChestDecisionCommitted = null;
+            chestClosed?.Invoke();
             onClosed?.Invoke();
         }
 
@@ -824,6 +843,8 @@ namespace MrX.Abilities.UI
             { slot.MainCard.onAbilitySelected -= OnAbilitySelected; slot.gameObject.SetActive(false); }
             slots.Clear();
             if (rerollButton.Currency != null) rerollButton.Currency.OnAmountChanged -= OnGoldAmountChanged;
+            onChestClosed = null;
+            onChestDecisionCommitted = null;
             onClosed = null; IsOpen = false; gameObject.SetActive(false);
         }
 

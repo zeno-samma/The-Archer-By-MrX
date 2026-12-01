@@ -1,4 +1,5 @@
 using MrX.Save;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MrX
@@ -47,7 +48,7 @@ namespace MrX
             endlessWaveOffset += waveCount;
             ActiveRoomId = 0;
             ActiveWaveId = 0;
-            KilledAllEnemies = false;
+            ResetWaveCheckpoint();
         }
 
         public void MarkEndlessWavePaid(int waveNumber) => lastEndlessWavePaid = waveNumber;
@@ -61,6 +62,8 @@ namespace MrX
         [SerializeField] protected int activeRoomId;
         [SerializeField] protected int activeWaveId;
         [SerializeField] private bool waveRewardsPaid;
+        [SerializeField] private List<int> resolvedChestIndices;
+        [SerializeField] private float evilChestMaxHpLoss;
         [SerializeField] private int achievementRoomWatermark;
         public int AchievementRoomWatermark { get => achievementRoomWatermark; set => achievementRoomWatermark = value; }
 
@@ -85,7 +88,7 @@ namespace MrX
             get => activeRoomId;
             set
             {
-                if (activeRoomId != value) waveRewardsPaid = false;
+                if (activeRoomId != value) ResetWaveCheckpoint();
                 activeRoomId = value;
             }
         }
@@ -95,13 +98,38 @@ namespace MrX
             get => activeWaveId;
             set
             {
-                if (activeWaveId != value) waveRewardsPaid = false;
+                if (activeWaveId != value) ResetWaveCheckpoint();
                 activeWaveId = value;
             }
         }
 
         internal bool WaveRewardsPaid => waveRewardsPaid;
         internal void MarkWaveRewardsPaid() => waveRewardsPaid = true;
+        internal bool IsWaveRewardPaid(int endlessWave) => endlessWave > 0
+            ? endlessWave <= lastEndlessWavePaid
+            : WaveRewardsPaid;
+
+        internal bool IsChestResolved(int chestIndex) => resolvedChestIndices?.Contains(chestIndex) == true;
+
+        internal void MarkChestResolved(int chestIndex)
+        {
+            resolvedChestIndices ??= new List<int>();
+            if (!resolvedChestIndices.Contains(chestIndex)) resolvedChestIndices.Add(chestIndex);
+        }
+
+        internal float EvilChestMaxHpMultiplier => 1f - evilChestMaxHpLoss;
+
+        internal void RecordEvilChestMaxHpPenalty(float lossProportion)
+        {
+            evilChestMaxHpLoss = 1f - EvilChestMaxHpMultiplier * (1f - lossProportion);
+        }
+
+        private void ResetWaveCheckpoint()
+        {
+            killedAllEnemies = false;
+            waveRewardsPaid = false;
+            resolvedChestIndices?.Clear();
+        }
 
         public int XPLevel { get => xpLevel; set => xpLevel = value; }
         public float XP { get => xp; set => xp = value; }
@@ -150,14 +178,14 @@ namespace MrX
 
             ActiveRoomId = 0;
             ActiveWaveId = 0;
-            waveRewardsPaid = false;
+            ResetWaveCheckpoint();
             achievementRoomWatermark = 0;
+            evilChestMaxHpLoss = 0f;
 
             XPLevel = 0;
             XP = 0;
             HP = 0;
 
-            killedAllEnemies = false;
             revivedTimes = 0;
             rerollsCount = 0;
         }
@@ -168,7 +196,7 @@ namespace MrX
             [SerializeField] protected int[] array;
             public virtual int this[int index] => array[index];
 
-            public virtual int Length => array.Length;
+            public virtual int Length => array?.Length ?? 0;
 
             public static implicit operator ArrayWrapper(int[] array)
             {

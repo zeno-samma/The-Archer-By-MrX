@@ -12,6 +12,17 @@ namespace MrX.Save
         [SerializeField] SaveCell[] saveCells;
         private List<SaveCell> saveCellsList;
 
+        internal bool HasValidSnapshot()
+        {
+            if (saveCells == null) return false;
+
+            var hashes = new HashSet<int>();
+            foreach (var cell in saveCells)
+                if (cell == null || !hashes.Add(cell.Hash) || !cell.HasValidPayload()) return false;
+
+            return true;
+        }
+
         public void Init()
         {
             if (saveCells == null) saveCells = new SaveCell[0];

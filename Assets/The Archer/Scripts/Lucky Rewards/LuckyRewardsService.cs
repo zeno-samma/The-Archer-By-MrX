@@ -10,6 +10,7 @@ namespace MrX.Rewards
     {
         public LuckyRewardKind kind;
         public string currencyId, itemId, title;
+        public string heroId;
         public CraftingMaterial material;
         public int amount;
         public bool queuedEquipment;

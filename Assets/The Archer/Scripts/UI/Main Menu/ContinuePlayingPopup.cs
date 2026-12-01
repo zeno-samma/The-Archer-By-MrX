@@ -1,6 +1,5 @@
 using MrX.Easing;
 using MrX.Input;
-using MrX.Progression;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -19,6 +18,7 @@ namespace MrX
         [SerializeField] protected Button noButton;
 
         protected ContinuePlayingSave ContinuePlayingSave { get; set; }
+        private StageDatabase stageDatabase;
 
         public bool IsOpen { get; protected set; }
         public UnityAction onPopupClosed;
@@ -35,6 +35,12 @@ namespace MrX
             EventSystem.current.SetSelectedGameObject(yesButton.gameObject);
 
             IsOpen = true;
+        }
+
+        internal void Show(StageDatabase database)
+        {
+            stageDatabase = database;
+            Show();
         }
 
         public virtual void Hide()
@@ -84,28 +90,14 @@ namespace MrX
         {
             GameController.AudioManager.PlayButtonClick();
 
-            GameController.LoadStage();
+            GameController.ResumeRun(stageDatabase);
+            if (!ContinuePlayingSave.HasUnfinishedStageData) Hide();
         }
 
         protected virtual void OnNoButtonClicked()
         {
             if (!ContinuePlayingSave.HasUnfinishedStageData) return;
-            var saves = GameController.SaveManager as MrX.Save.SaveManager;
-            saves?.BeginGameplayBatch();
-            GameController.ArmoryManager.BossChests.CommitRun(ContinuePlayingSave.RunToken);
-            if (ContinuePlayingSave.PickedUpItems != null)
-                foreach (var drop in ContinuePlayingSave.PickedUpItems)
-                {
-                    if (GameController.ArmoryManager.IsItemUnlocked(drop.ItemId)) GameController.ArmoryManager.IncreaseItemLevel(drop.ItemId);
-                    else GameController.ArmoryManager.UnlockItem(drop.ItemId);
-                }
-            ContinuePlayingSave.SavePickedUpItems(System.Array.Empty<StageSave.ItemDropSaveData>());
-            ContinuePlayingSave.Disable();
-            GameController.CurrenciesManager.ApplyGameplayAmounts();
-            GameController.DailyQuestsManager?.FlushPending(); GameController.AchievementsManager?.FlushPending(); GameController.ArmoryManager.Crafting?.FlushPending();
-            int awardedXp = PlayerProgression.SettleRun();
-            if (saves != null) saves.CommitGameplayBatch(); else GameController.SaveManager.Save(false);
-            PlayerProgression.NotifyRunSettled(awardedXp);
+            GameController.DiscardUnfinishedRun(ContinuePlayingSave);
 
             GameController.AudioManager.PlayButtonClick();
 

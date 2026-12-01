@@ -8,7 +8,9 @@ namespace MrX.Armory
     {
         [SerializeField] protected string id;
         [SerializeField] protected bool isEquipped;
+        [SerializeField] private bool isSecondRingSlot;
         [SerializeField] protected int level;
+        [SerializeField] private string[] socketedRuneIds;
 
         public string Id => id;
         public bool IsEquipped
@@ -35,6 +37,21 @@ namespace MrX.Armory
 
         public event UnityAction<ItemSaveData, bool> OnItemEquipped;
         public event UnityAction<ItemSaveData, int> OnItemLevelChanged;
+
+        internal bool IsSecondRingSlot { get => isSecondRingSlot; set => isSecondRingSlot = value; }
+
+        internal void SetUnequippedWithoutEvent() => isEquipped = false;
+
+        internal string GetSocketedRuneId(int index) =>
+            socketedRuneIds != null && index < socketedRuneIds.Length ? socketedRuneIds[index] : null;
+
+        internal void SetSocketedRuneId(int index, string runeId)
+        {
+            if (socketedRuneIds == null || index >= socketedRuneIds.Length)
+                System.Array.Resize(ref socketedRuneIds, index + 1);
+
+            socketedRuneIds[index] = runeId;
+        }
 
         public ItemSaveData(string id)
         {

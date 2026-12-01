@@ -123,6 +123,11 @@ namespace MrX
             Stats.MovementSpeedStat.AddMultiplier(hurryMovementStatMultiplier);
 
             Stats.Init();
+            if (ContinuePlayingSave.HasUnfinishedStageData && ContinuePlayingSave.EvilChestMaxHpMultiplier < 1f)
+            {
+                var maxHpStat = Stats.MaxHPStat;
+                maxHpStat.ChangeInitialValue(maxHpStat.InitialValue * ContinuePlayingSave.EvilChestMaxHpMultiplier);
+            }
             Stats.AttackDamageStat.AddMultiplier(PoisonedDamageMultiplier);
 
 
@@ -394,6 +399,13 @@ namespace MrX
             healthbar.Subtract(cost);
             onHPChanged?.Invoke();
             return true;
+        }
+
+        internal void ApplyEvilChestMaxHpPenalty(float lossProportion)
+        {
+            ContinuePlayingSave.RecordEvilChestMaxHpPenalty(lossProportion);
+            var maxHpStat = Stats.MaxHPStat;
+            maxHpStat.ChangeInitialValue(maxHpStat.InitialValue * (1f - lossProportion));
         }
 
         public virtual void HealProportion(float maxProportionHP, bool withSound = true)

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using MrX.Development;
 using MrX.Armory;
 using MrX.Rewards;
@@ -20,6 +21,7 @@ namespace MrX.UI
         [SerializeField] private Button addXpButton, resetXpButton;
         [SerializeField] private TMP_Text addXpLabel;
         private DeveloperGrantService service;
+        private readonly List<HeroShardDefinition> shardEntries = new();
         private int amountIndex = 1, itemIndex;
         private bool ownsDock;
         private GameObject previousSelection;
@@ -27,6 +29,10 @@ namespace MrX.UI
         {
             service = new DeveloperGrantService(settings, new LuckyRewardDelivery(GameController.ArmoryManager,
                 GameController.CurrenciesManager), GameController.SaveManager, Application.isEditor, Debug.isDebugBuild);
+            if (settings && settings.heroShard) shardEntries.Add(settings.heroShard);
+            if (settings && settings.armory)
+                foreach (var hero in settings.armory.Heroes)
+                    if (hero && hero.Shard && !shardEntries.Contains(hero.Shard)) shardEntries.Add(hero.Shard);
             openButton.onClick.AddListener(Open); closeButton.onClick.AddListener(Close);
             amountButton.onClick.AddListener(() => { amountIndex++; Refresh(); });
             goldButton.onClick.AddListener(() => Currency("gold")); gemButton.onClick.AddListener(() => Currency("gem"));
@@ -57,12 +63,10 @@ namespace MrX.UI
         }
         private int Amount => settings && settings.currencyAmounts != null && settings.currencyAmounts.Length > 0 ?
             settings.currencyAmounts[amountIndex % settings.currencyAmounts.Length] : 0;
-        private HeroShardDefinition Shard => settings ? settings.heroShard : null;
-        private int EquipmentOffset => Shard ? 1 : 0;
-        private int EntryCount => EquipmentOffset + (settings && settings.armory ? settings.armory.ItemsCount : 0);
-        private bool IsShardSelected => Shard && itemIndex == 0;
-        private ItemData Item => !IsShardSelected && itemIndex < EntryCount
-            ? settings.armory.Items[itemIndex - EquipmentOffset] : null;
+        private HeroShardDefinition Shard => itemIndex < shardEntries.Count ? shardEntries[itemIndex] : null;
+        private int EntryCount => shardEntries.Count + (settings && settings.armory ? settings.armory.ItemsCount : 0);
+        private ItemData Item => itemIndex >= shardEntries.Count && itemIndex < EntryCount
+            ? settings.armory.Items[itemIndex - shardEntries.Count] : null;
         private void SelectItem(int direction)
         {
             int count = EntryCount;
@@ -77,7 +81,7 @@ namespace MrX.UI
             if (addXpButton) addXpButton.interactable = Amount > 0;
             if (addXpLabel) addXpLabel.text = $"+{Amount:N0} XP";
             var item = Item;
-            var shard = IsShardSelected ? Shard : null;
+            var shard = Shard;
             var heroSave = shard && shard.Hero ? GameController.ArmoryManager.GetHeroSave(shard.Hero.Id) : null;
             itemLabel.text = shard && shard.Hero
                 ? $"{shard.Hero.Name} Hero Shard\n{heroSave?.Shards ?? 0} owned · +{shard.GrantAmount}"
@@ -100,7 +104,8 @@ namespace MrX.UI
         { service.GrantCurrency(id, Amount, out var message); status.text = message; }
         private void GrantItem()
         {
-            if (!IsShardSelected)
+            var shard = Shard;
+            if (!shard)
             {
                 service.GrantItem(Item, out var message);
                 status.text = message;
@@ -108,7 +113,6 @@ namespace MrX.UI
             }
 
             if (!settings.IsAvailable) return;
-            var shard = Shard;
             var heroSave = shard.Hero ? GameController.ArmoryManager.GetHeroSave(shard.Hero.Id) : null;
             if (heroSave?.TryAddShards(shard.GrantAmount) != true)
             {

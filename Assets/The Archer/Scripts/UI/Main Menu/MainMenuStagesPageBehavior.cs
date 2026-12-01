@@ -90,8 +90,9 @@ namespace MrX.UI
             StageSave = GameController.SaveManager.GetSave<StageSave>("Stage");
             ContinuePlayingSave = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
             // Migrate legacy runs before resetting the menu selection.
-            if (ContinuePlayingSave.HasUnfinishedStageData && string.IsNullOrEmpty(ContinuePlayingSave.StageContentId))
-                ContinuePlayingSave.RememberStage(StageDatabase.GetStageData(Mathf.Clamp(StageSave.SelectedStageId,0,StageDatabase.StagesAmount-1)).StageId);
+            if (string.IsNullOrEmpty(ContinuePlayingSave.StageContentId) &&
+                StageDatabase.TryGetResumeLayout(ContinuePlayingSave, out int stageIndex, out _, StageSave.SelectedStageId))
+                ContinuePlayingSave.RememberStage(StageDatabase.GetStageData(stageIndex).StageId);
             if (!StageDifficultyTrial.IsActive) StageSave.SetSelectedStageId(0);
         }
 
@@ -122,7 +123,7 @@ namespace MrX.UI
             }
             else
             {
-                GameController.MainMenuScreenBehavior.ContinuePlayingPopup.Show();
+                GameController.MainMenuScreenBehavior.ContinuePlayingPopup.Show(stageDatabase);
                 GameController.MainMenuScreenBehavior.ContinuePlayingPopup.onPopupClosed += OnContinuePlayingPopupClosed;
 
                 GameController.MainMenuScreenBehavior.DisableDock();

@@ -156,6 +156,50 @@ namespace MrX
             ContinuePlayingSave.SaveShuffleData(shuffledRoomsIndices, shuffledWavesIndices);
         }
 
+        internal static bool HasValidCheckpoint(StageData stageData, ContinuePlayingSave run)
+        {
+            var rooms = stageData.Rooms;
+            var roomOrder = run.ShuffledRoomIndices;
+            var waveOrders = run.ShuffledWaveIndices;
+            if (rooms == null || rooms.Count == 0 || roomOrder?.Length != rooms.Count ||
+                waveOrders?.Length != rooms.Count || run.ActiveRoomId < 0 || run.ActiveRoomId >= rooms.Count)
+                return false;
+
+            var seenRooms = new bool[rooms.Count];
+            for (int roomPosition = 0; roomPosition < rooms.Count; roomPosition++)
+            {
+                int roomIndex = roomOrder[roomPosition];
+                if (roomIndex < 0 || roomIndex >= rooms.Count || seenRooms[roomIndex]) return false;
+                seenRooms[roomIndex] = true;
+
+                var originalRoom = rooms[roomPosition];
+                var room = rooms[roomIndex];
+                if (originalRoom == null || room == null || originalRoom.GroupId != room.GroupId ||
+                    (room.GroupId == 0 && roomPosition != roomIndex)) return false;
+
+                var waves = room.Waves;
+                var waveOrder = waveOrders[roomPosition];
+                if (waves == null || waves.Length == 0 || waveOrder?.Length != waves.Length) return false;
+                if (roomPosition == run.ActiveRoomId && (run.ActiveWaveId < 0 || run.ActiveWaveId >= waves.Length))
+                    return false;
+
+                var seenWaves = new bool[waves.Length];
+                for (int wavePosition = 0; wavePosition < waves.Length; wavePosition++)
+                {
+                    int waveIndex = waveOrder[wavePosition];
+                    if (waveIndex < 0 || waveIndex >= waves.Length || seenWaves[waveIndex]) return false;
+                    seenWaves[waveIndex] = true;
+
+                    var originalWave = waves[wavePosition];
+                    var wave = waves[waveIndex];
+                    if (originalWave == null || wave == null || originalWave.GroupId != wave.GroupId ||
+                        (wave.GroupId == 0 && wavePosition != waveIndex)) return false;
+                }
+            }
+
+            return true;
+        }
+
         public virtual void Load(StageData stageData)
         {
             shuffledRooms = new List<RoomData>(stageData.RoomsCount);

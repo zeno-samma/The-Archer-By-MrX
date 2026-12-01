@@ -51,6 +51,16 @@ namespace MrX.Rewards
                 case LuckyRewardKind.Material:
                     if (!Enum.IsDefined(typeof(CraftingMaterial), prize.material) || armory.Crafting == null || armory.Crafting.Database.Material(prize.material) == null || armory.Crafting.Service.Inventory.Count(CraftingInventorySave.MaterialKey(prize.material)) > long.MaxValue - amount) return false;
                     output.title = prize.material.ToString(); break;
+                case LuckyRewardKind.HeroShard:
+                    var shard = prize.heroShard;
+                    var hero = shard != null ? shard.Hero : null;
+                    if (hero == null || string.IsNullOrEmpty(hero.Id) || hero.Shard != shard || armory?.GetHeroData(hero.Id) != hero) return false;
+                    var heroSave = armory.GetHeroSave(hero.Id);
+                    if (heroSave == null || heroSave.Shards > int.MaxValue - amount) return false;
+                    output.heroId = hero.Id;
+                    output.currencyId = null;
+                    output.title = hero.Name + " shards";
+                    break;
                 default: return false;
             }
             grant = output; return true;
@@ -64,6 +74,10 @@ namespace MrX.Rewards
                     if (armory.IsItemUnlocked(grant.itemId)) armory.IncreaseItemLevel(grant.itemId); else armory.UnlockItem(grant.itemId); break;
                 case LuckyRewardKind.Fragments: armory.Crafting.Service.AddLoot(new CraftingLoot { isFragment = true, itemId = grant.itemId, amount = grant.amount }); break;
                 case LuckyRewardKind.Material: armory.Crafting.Service.AddLoot(new CraftingLoot { material = grant.material, amount = grant.amount }); break;
+                case LuckyRewardKind.HeroShard:
+                    var hero = !string.IsNullOrEmpty(grant.heroId) ? armory.GetHeroData(grant.heroId) : null;
+                    if (hero != null) armory.GetHeroSave(hero.Id)?.TryAddShards(grant.amount);
+                    break;
             }
         }
         public Sprite Icon(LuckyGrant grant)
@@ -71,6 +85,7 @@ namespace MrX.Rewards
             if (grant == null) return null;
             if (grant.kind == LuckyRewardKind.Currency) return wallets.GetCurrency(grant.currencyId, false)?.Data?.Icon;
             if (grant.kind == LuckyRewardKind.Equipment || grant.kind == LuckyRewardKind.Fragments) return armory.GetItemData(grant.itemId)?.Icon;
+            if (grant.kind == LuckyRewardKind.HeroShard) return !string.IsNullOrEmpty(grant.heroId) ? armory.GetHeroData(grant.heroId)?.Shard?.Icon : null;
             if (armory.Crafting != null)
                 foreach (var material in armory.Crafting.Database.materials) if (material.material == grant.material) return material.icon;
             return null;

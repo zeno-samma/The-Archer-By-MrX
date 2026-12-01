@@ -20,10 +20,11 @@ MonoBehaviour:
   isDefaultItem: 0
   isUnlockedByDefault: 0
   itemLevels:
-  - cost: 100
+  - cost: 0
     price:
       currencyId: gold
-      amount: 100
+      amount: 0
+    runeSocketsUnlocked: 1
     itemRarity: 0
     stats:
     - statType: 1
@@ -33,23 +34,25 @@ MonoBehaviour:
       value: 3
       isVisibleOnUI: 1
     attachedAbilities: 
-  - cost: 200
+  - cost: 170
     price:
       currencyId: gold
-      amount: 200
+      amount: 170
+    runeSocketsUnlocked: 1
     itemRarity: 0
     stats:
     - statType: 1
       value: 7
       isVisibleOnUI: 1
     - statType: 5
-      value: 3
+      value: 4
       isVisibleOnUI: 1
     attachedAbilities: 
   - cost: 300
     price:
       currencyId: gold
       amount: 300
+    runeSocketsUnlocked: 2
     itemRarity: 0
     stats:
     - statType: 1
@@ -59,23 +62,25 @@ MonoBehaviour:
       value: 4
       isVisibleOnUI: 1
     attachedAbilities: 
-  - cost: 400
+  - cost: 460
     price:
       currencyId: gold
-      amount: 400
+      amount: 460
+    runeSocketsUnlocked: 2
     itemRarity: 0
     stats:
     - statType: 1
       value: 11
       isVisibleOnUI: 1
     - statType: 5
-      value: 4
+      value: 5
       isVisibleOnUI: 1
     attachedAbilities: 
-  - cost: 500
+  - cost: 660
     price:
       currencyId: gold
-      amount: 500
+      amount: 660
+    runeSocketsUnlocked: 3
     itemRarity: 0
     stats:
     - statType: 1
@@ -85,10 +90,11 @@ MonoBehaviour:
       value: 5
       isVisibleOnUI: 1
     attachedAbilities: 
-  - cost: 600
+  - cost: 900
     price:
       currencyId: gold
-      amount: 600
+      amount: 900
+    runeSocketsUnlocked: 3
     itemRarity: 0
     stats:
     - statType: 1
@@ -98,27 +104,29 @@ MonoBehaviour:
       value: 6
       isVisibleOnUI: 1
     attachedAbilities: 
-  - cost: 700
+  - cost: 1190
     price:
       currencyId: gold
-      amount: 700
+      amount: 1190
+    runeSocketsUnlocked: 4
     itemRarity: 1
     stats:
     - statType: 1
-      value: 17
+      value: 18
       isVisibleOnUI: 1
     - statType: 5
       value: 7
       isVisibleOnUI: 1
     attachedAbilities: 
-  - cost: 1000
+  - cost: 1500
     price:
       currencyId: gold
-      amount: 1000
+      amount: 1500
+    runeSocketsUnlocked: 5
     itemRarity: 2
     stats:
     - statType: 1
-      value: 20
+      value: 21
       isVisibleOnUI: 1
     - statType: 5
       value: 8

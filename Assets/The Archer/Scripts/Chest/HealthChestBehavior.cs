@@ -17,7 +17,7 @@ namespace MrX
             if (firstAbilityData == null) { Hide(); return; }
             var secondAbilityData = StageController.AbilitiesManager.AbilitiesDatabase.GetAbility(SelectSecondAbility(firstAbilityData.AbilityType)) ?? firstAbilityData;
 
-            StageController.GameScreen.HPChestUI.Show(firstAbilityData, secondAbilityData, Hide);
+            StageController.GameScreen.HPChestUI.Show(firstAbilityData, secondAbilityData, Hide, Resolve);
         }
 
         protected AbilityType SelectSecondAbility(AbilityType first)

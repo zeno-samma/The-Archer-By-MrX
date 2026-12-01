@@ -11,7 +11,8 @@ namespace MrX
         {
             base.OnInspectorGUI();
 
-            var hero = target as HeroData;
+            var hero = (HeroData)target;
+
             if (hero.Prefab == null) return;
 
             GUILayout.Space(10f);
@@ -21,5 +22,6 @@ namespace MrX
                 CloneHeroWindow.Show(hero);
             }
         }
+
     }
 }

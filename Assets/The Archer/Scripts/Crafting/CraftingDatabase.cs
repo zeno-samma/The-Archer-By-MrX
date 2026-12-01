@@ -11,7 +11,7 @@ namespace MrX.Crafting
     [Serializable] public class CraftingRecipe
     {
         public bool enabled;
-        [Min(1)] public int requiredFragments = 30;
+        [Min(0)] public int requiredFragments = 30;
         public List<MaterialCost> materials = new List<MaterialCost>
         {
             new MaterialCost { material = CraftingMaterial.Iron, amount = 10 },
@@ -22,7 +22,7 @@ namespace MrX.Crafting
         { if (materials != null) foreach (var cost in materials) if (cost != null && cost.material == type) return cost.amount; return 0; }
         public bool IsValid()
         {
-            if (!enabled || requiredFragments < 1 || materials == null || materials.Count < 1) return false;
+            if (!enabled || requiredFragments < 0 || materials == null || materials.Count < 1) return false;
             var seen = new HashSet<CraftingMaterial>();
             foreach (var cost in materials)
             {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using MrX.Armory;
 using MrX.Crafting;
@@ -109,10 +110,141 @@ namespace MrX.EditorTools
                 delivery.Valid=true;service.RecoverPending();int totalAwarded=delivery.Total;service.RecoverPending();
                 check(delayed.claimed&&delivery.Total==totalAwarded&&saves.Calls==1,"Only finalized pending delivery recovers and saves once");
                 foreach(var guid in AssetDatabase.FindAssets("t:BossChestRewards"))check(AssetDatabase.LoadAssetAtPath<BossChestRewards>(AssetDatabase.GUIDToAssetPath(guid)).IsValid(out _),"Fallback table valid");
-                return "Run settlement: "+n+" isolated selection, no-save pickup, stage-rate, migration and settlement checks passed.";
+                VerifyHeroShards(check, item);
+                VerifyPendingBossDrops(check, table);
+                return "Run settlement: "+n+" isolated selection, no-save pickup, stage-rate, migration, hero shard, resume and settlement checks passed.";
             }
             finally { UnityEngine.Object.DestroyImmediate(table); }
         }
+
+        private static void VerifyHeroShards(Action<bool, string> check, ItemData item)
+        {
+            var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
+            var ranger = database.Heroes.Find(hero => hero.Name == "Ranger");
+            var mage = database.Heroes.Find(hero => hero.Name == "Mage");
+            check(ranger?.Shard != null && ranger.Shard.Hero == ranger && ranger.Shard.Icon != null &&
+                mage?.Shard != null && mage.Shard.Hero == mage && mage.Shard.Icon != null,
+                "Registered Ranger and Mage shard assets reference their own hero and artwork");
+
+            var root = new GameObject("Isolated Hero Shard Settlement");
+            root.SetActive(false);
+            try
+            {
+                var armory = root.AddComponent<ArmoryManager>();
+                var inventory = new ArmorySave();
+                inventory.Init();
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(ArmoryManager).GetField("database", flags).SetValue(armory, database);
+                typeof(ArmoryManager).GetField("save", flags).SetValue(armory, inventory);
+
+                var saves = new Saves();
+                var delivery = new LuckyRewardDelivery(armory, null);
+                var service = new BossChestService(armory, delivery, saves);
+                var rangerSave = armory.GetHeroSave(ranger.Id);
+                var mageSave = armory.GetHeroSave(mage.Id);
+                var equipment = service.PrepareFromDrops("run", "boss", new List<EnemyDropData> { Drop(item, 100) }, 1, 0, 0);
+                var rangerDrop = service.PrepareHeroShard("run", "boss", ranger.Shard, 2);
+                check(equipment != null && rangerDrop != null && rangerDrop != equipment &&
+                    rangerDrop.grant.heroId == ranger.Id && delivery.Icon(rangerDrop.grant) == ranger.Shard.Icon,
+                    "The same boss can produce independent equipment and hero shard receipts");
+                check(service.PrepareHeroShard("run", "boss", ranger.Shard, 3) == rangerDrop &&
+                    service.PrepareHeroShard("run", "invalid", ranger.Shard, 0) == null,
+                    "A duplicate shard roll retains its original amount and a zero amount creates no receipt");
+                var mageDrop = service.PrepareHeroShard("run", "mage", mage.Shard, 1);
+                check(mageDrop != null && service.Claim(rangerDrop) && service.Claim(mageDrop) &&
+                    !service.Claim(rangerDrop) && rangerSave.Shards == 0 && mageSave.Shards == 0 && saves.Calls == 0,
+                    "Pickup queues both heroes' shards without paying or writing");
+
+                var restored = new Saves();
+                var json = JsonUtility.ToJson(saves.GetSave<BossChestSave>("Boss Chests"));
+                restored.entries["Boss Chests"] = JsonUtility.FromJson<BossChestSave>(json);
+                var reloaded = new BossChestService(armory, delivery, restored);
+                reloaded.RecoverPending();
+                check(rangerSave.Shards == 0 && mageSave.Shards == 0,
+                    "Loading an unfinished run keeps shard receipts pending");
+                reloaded.CommitRun("run");
+                reloaded.CommitRun("run");
+                var results = reloaded.GetCollected("run");
+                check(rangerSave.Shards == 2 && mageSave.Shards == 1 && results.Count == 2 &&
+                    results.Exists(grant => grant.heroId == ranger.Id && grant.amount == 2) &&
+                    results.Exists(grant => grant.heroId == mage.Id && grant.amount == 1) && restored.Calls == 0,
+                    "Settlement pays each hero once, leaves ground equipment unpaid, and keeps the result identities");
+                inventory.Flush();
+                var reloadedInventory = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(inventory));
+                reloadedInventory.Init();
+                check(reloadedInventory.GetHeroSave(ranger.Id).Shards == 2 &&
+                    reloadedInventory.GetHeroSave(mage.Id).Shards == 1,
+                    "The permanent Armory save persists the awarded shards by hero ID");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        private static void VerifyPendingBossDrops(Action<bool, string> check, BossChestRewards table)
+        {
+            var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
+            var ranger = database.Heroes.Find(hero => hero.Name == "Ranger");
+            var run = new ContinuePlayingSave { ActiveRoomId = 2, ActiveWaveId = 4, KilledAllEnemies = true };
+            run.Enable();
+            string token = run.RunToken;
+            string key = token + ":0:2:4:CactusBoss:0:-2000:0:3100";
+            var saves = new Saves();
+            var service = new BossChestService(null, new Delivery(), saves);
+            var gear = service.Prepare(token, key, table, 0, 0);
+            var shard = service.PrepareHeroShard(token, key, ranger.Shard, 2);
+            gear.hasDropPosition = true;
+            gear.dropPosition = new Vector3(1, 0, 2);
+            service.Prepare(token, token + ":0:1:4:CactusBoss:0:0:0:0", table, 0, 0);
+            service.Prepare(token, token + ":0:2:3:CactusBoss:0:0:0:0", table, 0, 0);
+            service.Prepare(token, token + ":0:2:4:CactusBoss:0:0:0:0:endless:0", table, 0, 0);
+            service.Prepare(token, token + ":0:2:4:CactusBoss:0", table, 0, 0);
+            service.Claim(service.Prepare(token, token + ":0:2:4:CactusBoss:1:0:0:0", table, 0, 0));
+            service.Prepare(token, token + ":0:2:4:CactusBoss:2:0:0:0", table, 0, 0).claimed = true;
+            table.dropChance = 40;
+            try
+            {
+                service.Prepare(token, token + ":0:2:4:CactusBoss:3:0:0:0", table, 1, 0);
+            }
+            finally { table.dropChance = 100; }
+
+            var restoredSaves = new Saves();
+            var state = JsonUtility.ToJson(saves.GetSave<BossChestSave>("Boss Chests"));
+            restoredSaves.entries["Boss Chests"] = JsonUtility.FromJson<BossChestSave>(state);
+            var delivery = new Delivery();
+            var restored = new BossChestService(null, delivery, restoredSaves);
+            var restoredRun = JsonUtility.FromJson<ContinuePlayingSave>(JsonUtility.ToJson(run));
+            var pending = restored.GetPendingDrops(restoredRun).ToArray();
+            check(pending.Length == 2 && pending.Any(drop => drop.Receipt.key == gear.key) &&
+                pending.Any(drop => drop.Receipt.key == shard.key),
+                "Resume restores only uncollected gear and shard receipts for the saved wave");
+            check(pending.Any(drop => drop.Receipt.key == gear.key && drop.Position == gear.dropPosition) &&
+                pending.Any(drop => drop.Receipt.key == shard.key && drop.Position == new Vector3(-2, 0, 3.1f)),
+                "Persisted drop positions round-trip; old receipts fall back to the original boss spawn");
+            check(delivery.Total == 0 && restoredSaves.Calls == 0,
+                "Restoring ground drops does not grant inventory or write a save");
+            string movedStageKey = token + ":1:2:4:CactusBoss:0:-2000:0:3100";
+            check(restored.Prepare(token, movedStageKey, table, 1, 1)?.key == gear.key &&
+                restored.PrepareHeroShard(token, movedStageKey, ranger.Shard, 5)?.key == shard.key &&
+                restored.Prepare(token, token + ":1:2:4:CactusBoss:3:0:0:0", table, 0, 0) == null,
+                "Reordering stages preserves both original rewards and the original roll that missed");
+            check(restored.Claim(pending[0].Receipt) && restored.Claim(pending[1].Receipt) &&
+                !restored.GetPendingDrops(restoredRun).Any(),
+                "Restored boss drops are collectable once and stay collected");
+            run.KilledAllEnemies = false;
+            check(!service.GetPendingDrops(run).Any(),
+                "Replaying unfinished combat leaves the associated receipt attached to its original boss");
+
+            var endless = JsonUtility.FromJson<ContinuePlayingSave>(
+                "{\"endlessRun\":true,\"endlessCycle\":2,\"activeRoomId\":2,\"activeWaveId\":4,\"killedAllEnemies\":true,\"hasUnfinishedStageData\":true}");
+            string endlessToken = endless.RunToken;
+            string endlessKey = endlessToken + ":0:2:4:CactusBoss:0:0:0:0:endless:";
+            var currentCycle = service.Prepare(endlessToken, endlessKey + "2", table, 0, 0);
+            service.Prepare(endlessToken, endlessKey + "1", table, 0, 0);
+            service.Prepare(endlessToken, endlessToken + ":0:2:4:CactusBoss:0:0:0:0", table, 0, 0);
+            var endlessPending = service.GetPendingDrops(endless).ToArray();
+            check(endlessPending.Length == 1 && endlessPending[0].Receipt == currentCycle,
+                "Nightmare restores loot from the current cycle only");
+        }
+
         private static EnemyDropData Drop(ItemData item, float chance, float? highHpChance = null)
         {
             var format = System.Globalization.CultureInfo.InvariantCulture;

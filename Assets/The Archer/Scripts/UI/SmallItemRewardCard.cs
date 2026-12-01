@@ -14,6 +14,7 @@ namespace MrX.UI
             var item = string.IsNullOrEmpty(reward.itemId) ? null : GameController.ArmoryManager.GetItemData(reward.itemId);
             itemTypeBackgroundImage.gameObject.SetActive(item != null);
             itemTypeIconImage.gameObject.SetActive(item != null);
+            rarityBackgroundImage.enabled = reward.kind != LuckyRewardKind.HeroShard;
             if (item != null) SetItem(item);
             SetIcon(new LuckyRewardDelivery(GameController.ArmoryManager, GameController.CurrenciesManager).Icon(reward));
             SetAmount(reward.amount); amountText.gameObject.SetActive(true);

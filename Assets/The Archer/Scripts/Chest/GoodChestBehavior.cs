@@ -13,7 +13,7 @@ namespace MrX
         protected override void OpenChestUI()
         {
             var rarity = GetRarity();
-            StageController.GameScreen.AbiltiesSelector.Show(rarity, uiTitleText, Hide);
+            StageController.GameScreen.AbiltiesSelector.Show(rarity, uiTitleText, Hide, Resolve);
         }
 
         protected AbilityRarity GetRarity()

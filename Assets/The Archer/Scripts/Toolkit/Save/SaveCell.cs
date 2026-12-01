@@ -25,6 +25,16 @@ namespace MrX.Save
             this.save = save;
         }
 
+        internal bool HasValidPayload()
+        {
+            var payload = json?.Trim();
+            return payload != null && payload.Length >= 2 && payload[0] == '{' &&
+                payload[payload.Length - 1] == '}' && JsonUtility.FromJson<JsonObject>(payload) != null;
+        }
+
+        [System.Serializable]
+        private sealed class JsonObject { }
+
         public void Flush()
         {
             // Managed save objects are unavailable after an Editor script reload.

@@ -37,6 +37,7 @@ namespace MrX.UI.Armory
         private bool isInitialized;
         [SerializeField] private bool useAuthoredSlotScale;
         private Vector3[] authoredSlotScales;
+        private bool showRuneIndicators;
 
         internal RectTransform SlotGroup
         {
@@ -47,6 +48,28 @@ namespace MrX.UI.Armory
                     if (slot != null && slot.SlotRect) return slot.SlotRect.parent as RectTransform;
                 return null;
             }
+        }
+
+        internal Rect GetAuthoredSlotBounds()
+        {
+            var bounds = new Rect();
+            bool hasBounds = false;
+            foreach (var slot in slots)
+            {
+                if (slot?.SlotRect == null) continue;
+                var rect = slot.SlotRect.rect;
+                rect.position += (Vector2)slot.SlotRect.localPosition;
+                if (!hasBounds)
+                {
+                    bounds = rect;
+                    hasBounds = true;
+                    continue;
+                }
+
+                bounds.min = Vector2.Min(bounds.min, rect.min);
+                bounds.max = Vector2.Max(bounds.max, rect.max);
+            }
+            return bounds;
         }
 
         private EntityId debugPanelId;
@@ -77,10 +100,12 @@ namespace MrX.UI.Armory
         {
             if (isInitialized) return;
             isInitialized = true;
+            showRuneIndicators = GetComponentInParent<MainMenuArmoryPageBehavior>() != null;
             cardsPool = new PoolComponent<ItemCardBehavior>(itemCardPrefab, slots.Count, cardsParent);
 
             if (useAuthoredSlotScale)
-                authoredSlotScales = slots.Select(slot => slot.SlotRect.localScale).ToArray();
+                authoredSlotScales = slots.Select(slot =>
+                    slot?.SlotRect != null ? slot.SlotRect.localScale : Vector3.one).ToArray();
 
             if (!showCompactStats) return;
 
@@ -115,7 +140,7 @@ namespace MrX.UI.Armory
             foreach (var slot in slots)
             {
                 var item = GameController.ArmoryManager
-                    .GetEquippedItemData(slot.ItemType);
+                    .GetEquippedItemData(slot.Position);
 
                 // Debug.Log(
                 //     $"[EQUIPMENT] {state}" +
@@ -178,11 +203,8 @@ namespace MrX.UI.Armory
             var damage = heroLevel.GetStatValue(StatType.Damage);
             var hp = heroLevel.GetStatValue(StatType.HP);
 
-            for (int i = 0; i < equippedCards.Count; i++)
+            foreach (var itemLevel in GameController.ArmoryManager.GetEquippedItemLevels())
             {
-                var card = equippedCards[i];
-                var itemLevel = GameController.ArmoryManager.GetItemLevel(card.ItemData.Id);
-
                 damage += itemLevel.GetStatValue(StatType.Damage);
                 hp += itemLevel.GetStatValue(StatType.HP);
             }
@@ -202,13 +224,15 @@ namespace MrX.UI.Armory
             for (int i = 0; i < slots.Count; i++)
             {
                 var slot = slots[i];
-                var data = GameController.ArmoryManager.GetEquippedItemData(slot.ItemType);
+                if (slot?.SlotRect == null) continue;
+                var data = GameController.ArmoryManager.GetEquippedItemData(slot.Position);
                 if (data != null)
                 {
                     var card = cardsPool.GetEntity();
-                    var itemSave = GameController.ArmoryManager.GetEquippedItemSave(slot.ItemType);
+                    var itemSave = GameController.ArmoryManager.GetEquippedItemSave(slot.Position);
 
                     card.SetData(data, itemSave);
+                    if (showRuneIndicators) card.ShowRuneIndicators();
                     // // --- BẮT ĐẦU DEBUG ---
                     // Debug.Log($"[DEBUG] Slot: {slot.SlotRect.name} | AnchoredPos: {slot.SlotRect.anchoredPosition} | WorldPos: {slot.SlotRect.position} | SizeDelta: {slot.SlotRect.sizeDelta}");
                     card.RectTransform.anchoredPosition = slot.SlotRect.anchoredPosition;
@@ -220,7 +244,7 @@ namespace MrX.UI.Armory
                     if (useAuthoredSlotScale)
                         card.RectTransform.localScale = Vector3.one * (slot.SlotRect.lossyScale.x / cardsParent.lossyScale.x);
 
-                    if (slot.ItemType == ItemType.Weapon)
+                    if (slot.Position == EquipmentSlot.Weapon)
                     {
                         heroPreviewBehavior.SetWeaponData(data as WeaponData);
                     }
@@ -243,6 +267,7 @@ namespace MrX.UI.Armory
             for (int i = 0; i < slots.Count; i++)
             {
                 var slot = slots[i];
+                if (slot?.SlotRect == null) continue;
                 slot.SlotRect.localScale = (useAuthoredSlotScale ? authoredSlotScales[i] : Vector3.one) * value;
             }
 
@@ -251,7 +276,8 @@ namespace MrX.UI.Armory
                 var card = equippedCards[i];
                 if (useAuthoredSlotScale)
                 {
-                    var slot = slots.Find(candidate => candidate.ItemType == card.ItemData.ItemType);
+                    var slot = slots.Find(candidate => candidate?.SlotRect != null &&
+                        GameController.ArmoryManager.GetEquippedItemData(candidate.Position) == card.ItemData);
                     if (slot != null)
                         card.RectTransform.localScale = Vector3.one * (slot.SlotRect.lossyScale.x / cardsParent.lossyScale.x);
                 }
@@ -358,10 +384,10 @@ namespace MrX.UI.Armory
         [System.Serializable]
         protected class SlotData
         {
-            [SerializeField] protected ItemType itemType;
+            [SerializeField] protected EquipmentSlot itemType;
             [SerializeField] protected RectTransform slotRect;
 
-            public ItemType ItemType => itemType;
+            public EquipmentSlot Position => itemType;
             public RectTransform SlotRect => slotRect;
         }
     }

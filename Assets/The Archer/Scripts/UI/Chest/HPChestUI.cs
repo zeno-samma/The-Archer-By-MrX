@@ -34,6 +34,8 @@ namespace MrX.UI
         [SerializeField] protected float timescaleHideDelay = 0.8f;
 
         protected UnityAction onClosed;
+        private UnityAction onDecisionCommitted;
+        private bool decisionCommitted;
         public bool IsOpen { get; protected set; }
 
         protected virtual void Awake()
@@ -42,9 +44,14 @@ namespace MrX.UI
             secondAbilityCard.onAbilitySelected += OnAbilityCardClicked;
         }
 
-        public virtual void Show(AbilityData firstAbilityData, AbilityData secondAbilityData, UnityAction onClosed)
+        public virtual void Show(AbilityData firstAbilityData, AbilityData secondAbilityData, UnityAction onClosed) =>
+            Show(firstAbilityData, secondAbilityData, onClosed, null);
+
+        public virtual void Show(AbilityData firstAbilityData, AbilityData secondAbilityData, UnityAction onClosed, UnityAction onDecisionCommitted)
         {
             this.onClosed = onClosed;
+            this.onDecisionCommitted = onDecisionCommitted;
+            decisionCommitted = false;
 
             ResetUI();
 
@@ -114,11 +121,17 @@ namespace MrX.UI
             gameObject.SetActive(false);
 
             IsOpen = false;
-            onClosed?.Invoke();
+            var close = onClosed;
+            onClosed = null;
+            onDecisionCommitted = null;
+            close?.Invoke();
         }
 
         protected virtual void OnAbilityCardClicked(AbilityData abilityData)
         {
+            if (!IsOpen || decisionCommitted) return;
+            decisionCommitted = true;
+
             GameController.AudioManager.PlayButtonClick();
 
             if (StageController.AbilitiesManager.IsAbilityAquired(abilityData.AbilityType))
@@ -130,6 +143,7 @@ namespace MrX.UI
                 StageController.AbilitiesManager.AddAbility(abilityData);
             }
 
+            onDecisionCommitted?.Invoke();
             Hide();
         }
 

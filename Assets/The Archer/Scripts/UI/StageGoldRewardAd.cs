@@ -112,7 +112,7 @@ namespace MrX.UI
 
             foreach (var reward in StageController.DropManager.ResultItems)
             {
-                if (reward.amount <= 0) continue;
+                if (reward.amount <= 0 || reward.kind == LuckyRewardKind.HeroShard) continue;
                 if (reward.kind == LuckyRewardKind.Currency)
                     AddCurrencyBonus(reward.currencyId, reward.amount);
                 else

@@ -27,7 +27,7 @@ namespace MrX.Crafting
                 if (item != null && !string.IsNullOrEmpty(item.Id) && item.Crafting != null && item.Crafting.enabled && !byId.ContainsKey(item.Id))
                 {
                     byId.Add(item.Id, item); fragmentKeys.Add(item.Id, CraftingInventorySave.FragmentKey(item.Id)); recipes.Add(item);
-                    if (item.Crafting.IsValid() && item.ItemLevels != null && item.ItemLevels.Count > 0 && item.ItemLevels[0] != null && item.ItemLevels[0].Stats != null && armory.GetItem(item.Id) == null) fragmentTargets.Add(item);
+                    if (item.Crafting.requiredFragments > 0 && item.Crafting.IsValid() && item.ItemLevels != null && item.ItemLevels.Count > 0 && item.ItemLevels[0] != null && item.ItemLevels[0].Stats != null && armory.GetItem(item.Id) == null) fragmentTargets.Add(item);
                 }
         }
         public bool IsOwned(string id) => armory.GetItem(id) != null;
@@ -54,7 +54,7 @@ namespace MrX.Crafting
             try
             {
                 // No callbacks until costs and ownership are both committed.
-                Inventory.SpendValidated(fragmentKeys[id], quote.requiredFragments);
+                if (quote.requiredFragments > 0) Inventory.SpendValidated(fragmentKeys[id], quote.requiredFragments);
                 foreach (var cost in quote.item.Crafting.materials) Inventory.SpendValidated(CraftingInventorySave.MaterialKey(cost.material), cost.amount);
                 armory.AddItem(id); committed = true;
                 RemoveFragmentTarget(id); onUnlocked?.Invoke(id);

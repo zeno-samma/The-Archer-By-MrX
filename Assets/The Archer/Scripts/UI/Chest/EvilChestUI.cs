@@ -44,6 +44,8 @@ namespace MrX.UI
         protected Vector2 titleLinePosition;
 
         protected UnityAction onClosed;
+        private UnityAction onDecisionCommitted;
+        private bool decisionCommitted;
 
         protected AbilityData abilityData;
         private int currentHealthCost;
@@ -56,9 +58,14 @@ namespace MrX.UI
             rejectButton.onClick.AddListener(OnRejectButtonClicked);
         }
 
-        public virtual void Show(AbilityData abilityData, UnityAction onClosed)
+        public virtual void Show(AbilityData abilityData, UnityAction onClosed) =>
+            Show(abilityData, onClosed, null);
+
+        public virtual void Show(AbilityData abilityData, UnityAction onClosed, UnityAction onDecisionCommitted)
         {
             this.onClosed = onClosed;
+            this.onDecisionCommitted = onDecisionCommitted;
+            decisionCommitted = false;
             this.abilityData = abilityData;
             ResetUI();
 
@@ -172,13 +179,17 @@ namespace MrX.UI
             gameObject.SetActive(false);
 
             IsOpen = false;
-            onClosed?.Invoke();
+            var close = onClosed;
+            onClosed = null;
+            onDecisionCommitted = null;
+            close?.Invoke();
         }
 
         protected virtual void OnAcceptButtonClicked()
         {
-            if (!IsOpen || !acceptButton.isActiveAndEnabled || !acceptButton.IsInteractable()) return;
+            if (!IsOpen || decisionCommitted || !acceptButton.isActiveAndEnabled || !acceptButton.IsInteractable()) return;
             if (currentHealthCost > 0 && !StageController.Player.TryPayHealthCost(currentHealthCost)) return;
+            decisionCommitted = true;
 
             GameController.AudioManager.PlayButtonClick();
 
@@ -193,18 +204,20 @@ namespace MrX.UI
 
             if (currentHealthCost == 0)
             {
-                var maxHpStat = StageController.Player.Stats.MaxHPStat;
-                var hpLoss = maxHpStat.InitialValue * maxHPLossProportion;
-                maxHpStat.ChangeInitialValue(maxHpStat.InitialValue - hpLoss);
+                StageController.Player.ApplyEvilChestMaxHpPenalty(maxHPLossProportion);
             }
 
+            onDecisionCommitted?.Invoke();
             Hide();
         }
 
         protected virtual void OnRejectButtonClicked()
         {
+            if (!IsOpen || decisionCommitted || !rejectButton.isActiveAndEnabled || !rejectButton.IsInteractable()) return;
+            decisionCommitted = true;
             GameController.AudioManager.PlayButtonClick();
 
+            onDecisionCommitted?.Invoke();
             Hide();
         }
 

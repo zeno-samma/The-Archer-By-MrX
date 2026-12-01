@@ -9,6 +9,10 @@ namespace MrX
     {
         [SerializeField] protected Rewards.BossChestRewards bossChestRewards;
         public Rewards.BossChestRewards BossChestRewards => bossChestRewards;
+        [Tooltip("Guaranteed hero shard drop for this boss. Set a difficulty's amount to zero to disable it.")]
+        [SerializeField] private HeroShardDrop heroShardDrop = new HeroShardDrop();
+        public HeroShardDrop HeroShardDrop => heroShardDrop;
+
         [Tooltip("Adds to the enemy's regular drops. Use Drop Overrides for boss equipment.")]
         [SerializeField] protected List<EnemyDropData> additionalDrop = new List<EnemyDropData>();
 
@@ -38,6 +42,7 @@ namespace MrX
         public virtual void Init(EnemyOverrideData overrideData)
         {
             bossChestRewards = overrideData.BossChestRewards;
+            heroShardDrop = overrideData.HeroShardDrop;
             additionalDrop = overrideData.AdditionalDrop;
             dropOverrides = overrideData.DropOverrides;
             removeDrop = overrideData.RemoveDrop;

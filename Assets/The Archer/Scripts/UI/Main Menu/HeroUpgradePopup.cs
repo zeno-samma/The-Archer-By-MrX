@@ -13,7 +13,8 @@ namespace MrX.UI
     {
         private static readonly Color Insufficient = new Color32(255, 142, 142, 255);
         private readonly RectTransform root, statsGroup;
-        private readonly Image portrait, currencyIcon;
+        private readonly Image portrait, currencyIcon, shardIcon;
+        private readonly Sprite defaultShardIcon;
         private readonly TMP_Text heroName, currentLevel, nextLevel, currencyCost, shardCost;
         private readonly Button confirm, cancel, close;
         private readonly List<StatRow> rows = new();
@@ -32,6 +33,8 @@ namespace MrX.UI
                 rows.Add(new StatRow(row));
             var costs = (RectTransform)panel.Find("Bot_Panel");
             currencyIcon = costs.Find("Image").GetComponent<Image>();
+            shardIcon = costs.Find("Image (1)")?.GetComponent<Image>();
+            defaultShardIcon = shardIcon != null ? shardIcon.sprite : null;
             currencyCost = costs.Find("Text (TMP)").GetComponent<TMP_Text>();
             shardCost = costs.Find("Text (TMP) (1)").GetComponent<TMP_Text>();
             confirm = panel.Find("Button_Upgrade").GetComponent<Button>();
@@ -47,6 +50,12 @@ namespace MrX.UI
             heroName.text = hero.Name;
             portrait.sprite = hero.Icon;
             portrait.enabled = hero.Icon != null;
+            if (shardIcon != null)
+            {
+                shardIcon.sprite = hero.Shard != null && hero.Shard.Icon != null ? hero.Shard.Icon : defaultShardIcon;
+                shardIcon.enabled = shardIcon.sprite != null;
+                shardIcon.preserveAspect = true;
+            }
             currentLevel.text = (index + 1).ToString();
             nextLevel.text = (index + 2).ToString();
 

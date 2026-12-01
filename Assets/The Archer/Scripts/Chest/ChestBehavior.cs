@@ -28,7 +28,10 @@ namespace MrX
         [SerializeField] protected AudioData chestSpawnSound;
 
         public UnityAction<ChestBehavior> onHidden;
-        private bool achievementOpenRecorded;
+        internal event UnityAction<ChestBehavior> OnResolved;
+        internal int WaveChestIndex { get; set; }
+        private bool opening;
+        private bool resolved;
 
         protected virtual void Awake()
         {
@@ -37,7 +40,8 @@ namespace MrX
 
         public virtual void Spawn(ChestSpawnData chestSpawnData)
         {
-            achievementOpenRecorded = false;
+            opening = false;
+            resolved = false;
             chestSpawnData.TransformData.ApplyTo(transform);
         }
 
@@ -88,9 +92,8 @@ namespace MrX
 
         public virtual void OnOpenAnimationEndedEventFired()
         {
-            if (achievementOpenRecorded) return;
-            achievementOpenRecorded = true;
-            GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ChestsOpened);
+            if (opening) return;
+            opening = true;
             StartCoroutine(OpenCoroutine());
         }
 
@@ -110,7 +113,16 @@ namespace MrX
 
         public virtual void Hide()
         {
+            Resolve();
             animator.SetTrigger(HIDE_HASH);
+        }
+
+        protected void Resolve()
+        {
+            if (resolved) return;
+            resolved = true;
+            OnResolved?.Invoke(this);
+            GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ChestsOpened);
         }
 
         protected virtual void OnTriggerEnter(Collider other)

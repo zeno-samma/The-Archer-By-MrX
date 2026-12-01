@@ -54,5 +54,40 @@ namespace MrX
             var activeStages = Stages;
             return activeStages[index % activeStages.Length];
         }
+
+        internal bool TryGetResumeLayout(ContinuePlayingSave run, out int stageIndex, out StageData layout,
+            int legacyStageIndex = -1)
+        {
+            stageIndex = -1;
+            layout = null;
+            if (run == null || !run.HasUnfinishedStageData || !StageDifficultyTrial.IsValid(run.Difficulty))
+                return false;
+
+            var activeStages = Stages;
+            if (activeStages == null) return false;
+            if (!string.IsNullOrEmpty(run.StageContentId))
+            {
+                for (int index = 0; index < activeStages.Length; index++)
+                {
+                    if (activeStages[index] == null || activeStages[index].StageId != run.StageContentId) continue;
+                    if (stageIndex >= 0) return false;
+                    stageIndex = index;
+                }
+            }
+            else if (run.StageLayoutRevision == 0)
+            {
+                // The selected stage was the only stage identity in legacy checkpoints.
+                stageIndex = legacyStageIndex;
+            }
+
+            if (stageIndex < 0 || stageIndex >= activeStages.Length) return false;
+            var stage = activeStages[stageIndex];
+            if (stage == null || string.IsNullOrEmpty(stage.StageId) ||
+                !stage.TryGetRunLayout(run.StageLayoutRevision, out var candidate) ||
+                !RoomsShuffler.HasValidCheckpoint(candidate, run)) return false;
+
+            layout = candidate;
+            return true;
+        }
     }
 }

@@ -9,6 +9,10 @@ namespace MrX.Drop
         private BossChestReceipt receipt;
         private bool picked;
         public LuckyGrant Reward => receipt?.grant;
+
+        internal bool IsFor(BossChestReceipt reward) =>
+            receipt != null && receipt.runToken == reward.runToken && receipt.key == reward.key;
+
         public void Configure(BossChestService owner, BossChestReceipt reward, DropData data)
         { service = owner; receipt = reward; picked = false; Init(data, 0); }
         public override void OnPickedUp()

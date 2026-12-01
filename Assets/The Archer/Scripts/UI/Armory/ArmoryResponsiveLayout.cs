@@ -37,6 +37,7 @@ namespace MrX.UI
         private RectTransform resolvedHero;
         private RectTransform resolvedInventory;
         private RectTransform resolvedSlots;
+        private ArmoryHeroPanel resolvedHeroPanel;
         private ScrollRect resolvedInventoryScroll;
         private ArmoryDashboard resolvedDashboard;
 
@@ -60,8 +61,8 @@ namespace MrX.UI
             resolvedDashboard = GetComponent<ArmoryDashboard>();
             if (!resolvedDashboard) resolvedDashboard = dashboard;
 
-            var heroPanel = hero ? hero.GetComponentInChildren<ArmoryHeroPanel>(true) : null;
-            resolvedSlots = heroPanel ? heroPanel.SlotGroup : null;
+            resolvedHeroPanel = hero ? hero.GetComponentInChildren<ArmoryHeroPanel>(true) : null;
+            resolvedSlots = resolvedHeroPanel ? resolvedHeroPanel.SlotGroup : null;
             if (!resolvedSlots || resolvedSlots == hero || !resolvedSlots.IsChildOf(hero))
                 resolvedSlots = slots;
 
@@ -116,7 +117,7 @@ namespace MrX.UI
             {
                 previousPixelWidth = pixelWidth;
                 previousDpi = dpi;
-                resolvedDashboard.SetColumns(Mathf.FloorToInt(pixelWidth * 160f / (48f * dpi)));
+                resolvedDashboard.SetColumns(Mathf.Clamp(Mathf.FloorToInt(pixelWidth * 160f / (48f * dpi)), 1, 5));
             }
         }
 
@@ -140,8 +141,17 @@ namespace MrX.UI
             }
 
             ResponsiveFrame.Place(hero, new Vector2(size.x * .5f, standY), hero.sizeDelta);
-            float slotScale = Mathf.Clamp01((showcaseHeight - headerHeight - 18f) / 370f);
-            float slotOrigin = Mathf.Clamp(standY, statsTop + 18f - 10f * slotScale, size.y - headerHeight - 380f * slotScale);
+            Rect slotBounds = resolvedHeroPanel
+                ? resolvedHeroPanel.GetAuthoredSlotBounds()
+                : Rect.MinMaxRect(-385f, -11f, 385f, 367f);
+            float availableHeight = showcaseHeight - headerHeight - 26f;
+            float horizontalExtent = Mathf.Max(-slotBounds.xMin, slotBounds.xMax);
+            float slotScale = Mathf.Clamp01(Mathf.Min(
+                availableHeight / Mathf.Max(1f, slotBounds.height),
+                (size.x * .5f - 16f) / Mathf.Max(1f, horizontalExtent)));
+            float slotOrigin = Mathf.Clamp(standY,
+                statsTop + 18f - slotBounds.yMin * slotScale,
+                size.y - headerHeight - 8f - slotBounds.yMax * slotScale);
             var slotOffset = new Vector2(0, slotOrigin - standY);
             slotGroup.anchoredPosition = slotOffset;
             slotGroup.localScale = Vector3.one * slotScale;

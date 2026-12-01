@@ -19,10 +19,14 @@ namespace MrX
 
         public int LayoutRevision => layoutRevision;
 
-        internal StageData GetRunLayout(int savedRevision)
+        internal bool TryGetRunLayout(int savedRevision, out StageData layout)
         {
-            return previousRunLayout != null && previousRunLayout.LayoutRevision == savedRevision
-                ? previousRunLayout : this;
+            layout = null;
+            if (savedRevision < 0) return false;
+            if (layoutRevision == savedRevision) layout = this;
+            else if (previousRunLayout != null && previousRunLayout.LayoutRevision == savedRevision)
+                layout = previousRunLayout;
+            return layout != null;
         }
 
         [SerializeField] protected Sprite stageImage;

@@ -12,7 +12,8 @@ namespace MrX
         protected override void OpenChestUI()
         {
             var abilityData = SelectAbilityChanceData();
-            StageController.GameScreen.EvilChestUI.Show(abilityData, Hide);
+            if (abilityData == null) { Hide(); return; }
+            StageController.GameScreen.EvilChestUI.Show(abilityData, Hide, Resolve);
         }
 
         public virtual AbilityData SelectAbilityChanceData()

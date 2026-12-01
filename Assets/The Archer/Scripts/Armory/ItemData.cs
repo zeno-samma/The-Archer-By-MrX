@@ -34,18 +34,19 @@ namespace MrX.Armory
         public string Id => guid;
 
         public ItemType ItemType => itemType;
+        public EquipmentSlot RuneTargetSlot => itemType.ToEquipmentSlot();
         public string ItemName => itemName;
         public Sprite Icon => icon;
 
         public bool IsDefaultItem => isDefaultItem;
         public bool IsUnlockedByDefault => isUnlockedByDefault;
 
-        public int ItemLevelCount => itemLevels.Count;
+        public int ItemLevelCount => itemLevels?.Count ?? 0;
         public List<ItemLevel> ItemLevels => itemLevels;
 
         public virtual ItemLevel GetItemLevel(int levelId)
         {
-            if (levelId >= itemLevels.Count) return null;
+            if (levelId < 0 || levelId >= ItemLevelCount) return null;
             return itemLevels[levelId];
         }
 
@@ -75,6 +76,9 @@ namespace MrX.Armory
         [SerializeField, HideInInspector] protected int cost;
         [SerializeField] protected Price price;
 
+        [Tooltip("Total rune sockets unlocked at this level. Sockets from earlier levels stay unlocked.")]
+        [SerializeField, Range(0, EquipmentRuneSockets.MaxSockets)] private int runeSocketsUnlocked;
+
         [Space]
         [SerializeField] protected ItemRarityType itemRarity;
         [SerializeField] protected List<StatData> stats;
@@ -85,6 +89,7 @@ namespace MrX.Armory
         public Price Price => price;
 
         public ItemRarityType ItemRarity => itemRarity;
+        public int RuneSocketsUnlocked => Mathf.Clamp(runeSocketsUnlocked, 0, EquipmentRuneSockets.MaxSockets);
         public List<StatData> Stats => stats;
         public List<AbilityType> AttachedAbilities => attachedAbilities;
 

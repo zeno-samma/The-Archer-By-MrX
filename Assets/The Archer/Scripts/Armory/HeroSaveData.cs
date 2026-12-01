@@ -12,6 +12,8 @@ namespace MrX
         [SerializeField] protected int level;
 
         [SerializeField, Min(0)] private int shards;
+        // Retains the old save field. Equipment sockets are now stored on each item.
+        [SerializeField] private string[] equippedRuneIds;
 
         public string Id => id;
         public int Shards => shards;

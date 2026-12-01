@@ -37,6 +37,7 @@ namespace MrX.Save
         public event UnityAction OnSaveLoaded;
 
         private bool savePending;
+        private bool fileWritesBlocked;
         public bool IsGameplayWriteDeferred { get; private set; }
         public void BeginGameplayBatch() { IsGameplayWriteDeferred = true; }
         public void CommitGameplayBatch() { IsGameplayWriteDeferred = false; Save(false); }
@@ -118,7 +119,10 @@ namespace MrX.Save
 
                 SaveDatabase.Init();
 
-                Debug.Log("Save file is loaded");
+                if (fileWritesBlocked)
+                    Debug.LogWarning("Save files were preserved. Saving is disabled for this session.");
+                else
+                    Debug.Log("Save file is loaded");
             }
             else
             {
@@ -192,7 +196,8 @@ namespace MrX.Save
                 return saveDatabase;
             }
 #else
-            saveDatabase = SerializationHelper.DeserializePersistent<SaveDatabase>(saveFileName, useLogs: false);
+            var path = SerializationHelper.GetPersistentFilePath(saveFileName);
+            saveDatabase = SerializationHelper.ReadJsonSave<SaveDatabase>(path, out fileWritesBlocked);
 
             if (saveDatabase == null)
             {
@@ -208,74 +213,79 @@ namespace MrX.Save
             isSaving = true;
             do
             {
-            savePending = false;
-            if (multithreading)
-            {
-                var completed = false;
-                Exception threadException = null;
-                var saveFileName = Application.isEditor ? SAVE_FILE_NAME_EDITOR : SAVE_FILE_NAME;
-#if UNITY_6000_6_OR_NEWER
-                // Snapshot on the main thread; the worker only writes this immutable
-                // snapshot to its captured path, even when a verification session ends.
-                var snapshot = JsonUtility.ToJson(SaveDatabase);
-                var snapshotPath = SerializationHelper.GetPersistentFilePath(saveFileName);
-#endif
-
-                activeSaveThread = new Thread(() =>
+                savePending = false;
+                Exception writeError = null;
+                if (multithreading)
                 {
-                    try
-                    {
-#if !UNITY_6000_6_OR_NEWER
-                        SerializationHelper.SerializePersistent(SaveDatabase, saveFileName, useJsonSerialization);
-#else
-                        System.IO.File.WriteAllText(snapshotPath, snapshot);
-#endif
-                    }
-                    catch (Exception e)
-                    {
-                        threadException = e;
-                    }
-                    finally
-                    {
-                        Volatile.Write(ref completed, true);
-                    }
-                });
-
-                activeSaveThread.Start();
-
-                yield return new WaitUntil(() => Volatile.Read(ref completed));
-                activeSaveThread = null;
-
-                if (threadException != null)
-                {
-                    Debug.LogException(threadException);
-                }
-            }
-            else
-            {
-                try
-                {
+                    var completed = false;
                     var saveFileName = Application.isEditor ? SAVE_FILE_NAME_EDITOR : SAVE_FILE_NAME;
-#if !UNITY_6000_6_OR_NEWER
-                    SerializationHelper.SerializePersistent(SaveDatabase, saveFileName, useJsonSerialization);
-#else
-                    SerializationHelper.SerializePersistent(SaveDatabase, saveFileName);
+#if UNITY_6000_6_OR_NEWER
+                    // Capture the state and destination before starting the worker.
+                    var snapshot = JsonUtility.ToJson(SaveDatabase);
+                    var snapshotPath = SerializationHelper.GetPersistentFilePath(saveFileName);
 #endif
-                }
-                catch (Exception e)
-                {
-                    Debug.LogException(e);
-                }
-            }
 
-            Debug.Log("Save file is updated");
+                    activeSaveThread = new Thread(() =>
+                    {
+                        try
+                        {
+#if !UNITY_6000_6_OR_NEWER
+                            SerializationHelper.SerializePersistent(SaveDatabase, saveFileName, useJsonSerialization);
+#else
+                            SerializationHelper.WriteJsonSnapshot<SaveDatabase>(snapshotPath, snapshot);
+#endif
+                        }
+                        catch (Exception e)
+                        {
+                            writeError = e;
+                        }
+                        finally
+                        {
+                            Volatile.Write(ref completed, true);
+                        }
+                    });
+
+                    activeSaveThread.Start();
+                    yield return new WaitUntil(() => Volatile.Read(ref completed));
+                    activeSaveThread = null;
+                }
+                else
+                {
+                    writeError = WriteSaveFile();
+                }
+
+                ReportSaveResult(writeError);
             } while (savePending);
             isSaving = false;
         }
 
+        private Exception WriteSaveFile()
+        {
+            var saveFileName = Application.isEditor ? SAVE_FILE_NAME_EDITOR : SAVE_FILE_NAME;
+            try
+            {
+#if !UNITY_6000_6_OR_NEWER
+                SerializationHelper.SerializePersistent(SaveDatabase, saveFileName, useJsonSerialization);
+#else
+                SerializationHelper.SerializePersistent(SaveDatabase, saveFileName);
+#endif
+                return null;
+            }
+            catch (Exception error)
+            {
+                return error;
+            }
+        }
+
+        private static void ReportSaveResult(Exception error)
+        {
+            if (error == null) Debug.Log("Save file is updated");
+            else Debug.LogException(error);
+        }
+
         private void ForceSave()
         {
-            if (SaveDatabase == null) return;
+            if (SaveDatabase == null || fileWritesBlocked) return;
             // A previous worker must finish before the final snapshot, otherwise
             // its older data could overwrite the last synchronous save on exit.
             if (activeSaveThread != null && activeSaveThread.IsAlive) activeSaveThread.Join();
@@ -295,17 +305,7 @@ namespace MrX.Save
                 WebGLSave(SaveDatabase, SAVE_FILE_NAME);
                 Debug.Log("Save file is updated");
 #else
-                var saveFileName = Application.isEditor ? SAVE_FILE_NAME_EDITOR : SAVE_FILE_NAME;
-
-                if (!SerializationHelper.IsFileLocked(saveFileName))
-                {
-#if !UNITY_6000_6_OR_NEWER
-                    SerializationHelper.SerializePersistent(SaveDatabase, saveFileName, useJsonSerialization);
-#else
-                    SerializationHelper.SerializePersistent(SaveDatabase, saveFileName);
-#endif
-                    Debug.Log("Save file is updated");
-                }
+                ReportSaveResult(WriteSaveFile());
 #endif
             }
         }
@@ -316,7 +316,7 @@ namespace MrX.Save
         /// <param name="multithreading"> if true, saves the file in another thread. Do not use multitherading in OnDestroy</param>
         public void Save(bool multithreading = false)
         {
-            if (SaveDatabase == null) return;
+            if (SaveDatabase == null || fileWritesBlocked) return;
             if (IsGameplayWriteDeferred) return;
             SaveDatabase.Flush();
 
@@ -397,6 +397,13 @@ namespace MrX.Save
 #endif
         }
 
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused && saveType == SaveType.SaveFile) ForceSave();
+        }
+#endif
+
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")]
         private static extern string load(string keyName);
@@ -429,13 +436,11 @@ namespace MrX.Save
                 return saveDatabase;
 
 #else
-            saveDatabase = SerializationHelper.DeserializePersistent<SaveDatabase>(saveFileName, useLogs: false);
-
-            if (saveDatabase == null)
-            {
-                saveDatabase = new SaveDatabase();
-            }
-            return saveDatabase;
+            var path = SerializationHelper.GetPersistentFilePath(saveFileName);
+            saveDatabase = SerializationHelper.ReadJsonSave<SaveDatabase>(path, out bool writesBlocked);
+            if (writesBlocked)
+                throw new System.IO.IOException("The original editor save was preserved because it could not be loaded for editing.");
+            return saveDatabase ?? new SaveDatabase();
 #endif
         }
 

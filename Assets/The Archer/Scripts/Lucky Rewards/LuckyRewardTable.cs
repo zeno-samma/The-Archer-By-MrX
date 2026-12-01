@@ -3,11 +3,12 @@ using System.Collections.Generic;
 using MrX.Armory;
 using MrX.Crafting;
 using MrX.Currency;
+using MrX.Development;
 using UnityEngine;
 
 namespace MrX.Rewards
 {
-    public enum LuckyRewardKind { Currency = 0, Equipment = 1, Fragments = 2, Material = 3 }
+    public enum LuckyRewardKind { Currency = 0, Equipment = 1, Fragments = 2, Material = 3, HeroShard = 4 }
     [Serializable]
     public sealed class LuckyPrize
     {
@@ -19,6 +20,7 @@ namespace MrX.Rewards
         public LuckyRewardKind kind;
         public string currencyId = "gold";
         public ItemData item;
+        [NonSerialized] public HeroShardDefinition heroShard;
         public CraftingMaterial material;
         [Min(1)] public int minimumAmount = 1, maximumAmount = 1;
         [Min(1), Tooltip("Gold compensation if duplicate equipment is already at maximum level.")]
@@ -44,6 +46,7 @@ namespace MrX.Rewards
                 if (float.IsNaN(prize.weight) || float.IsInfinity(prize.weight) || prize.weight < 0) return false;
                 if (prize.weight == 0) continue;
                 if (string.IsNullOrEmpty(prize.id) || !identities.Add(prize.id) || prize.minimumAmount < 1 || prize.maximumAmount < prize.minimumAmount || prize.maximumAmount > 1000000) return false;
+                if (prize.kind == LuckyRewardKind.HeroShard) return false;
                 if (prize.kind == LuckyRewardKind.Equipment && (prize.minimumAmount != 1 || prize.maximumAmount != 1 || prize.maxLevelDuplicateGold < 1)) return false;
                 total += prize.weight;
             }

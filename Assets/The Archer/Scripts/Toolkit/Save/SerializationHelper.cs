@@ -13,6 +13,13 @@ namespace MrX.Save
     {
         public static readonly string persistentDataPath = Application.persistentDataPath + "/";
 
+        private const string BackupSuffix = ".bak";
+        private const string TemporarySuffix = ".tmp";
+        private static readonly object fileLock = new object();
+        private static readonly UTF8Encoding utf8 = new UTF8Encoding(false, true);
+
+        private enum SnapshotState { Missing, Invalid, Unavailable, Valid }
+
 #if UNITY_EDITOR
         public const string VerificationDirectoryKey = "MrX.Verification.SaveDirectory";
         private static string verificationDirectory;
@@ -85,43 +92,68 @@ namespace MrX.Save
 
         public static T JsonDeserializeFromPath<T>(string absolutePath, string encriptionKey = "", bool useLogs = true) where T : class
         {
-            if (File.Exists(absolutePath))
+            return ReadJsonSave<T>(absolutePath, out _, encriptionKey, useLogs);
+        }
+
+        internal static T ReadJsonSave<T>(string path, out bool writesBlocked, string encryptionKey = "", bool useLogs = true) where T : class
+        {
+            lock (fileLock)
             {
-                var file = File.Open(absolutePath, FileMode.Open);
+                var primary = ReadSnapshot<T>(path, encryptionKey, out _, out var data);
+                writesBlocked = false;
+                if (primary == SnapshotState.Valid) return data;
 
-                using (var reader = new StreamReader(file))
+                // Staging files are never committed snapshots, even when their contents are readable.
+                var backup = ReadSnapshot<T>(path + BackupSuffix, encryptionKey, out _, out data);
+                writesBlocked = primary == SnapshotState.Unavailable ||
+                    (backup != SnapshotState.Valid && (primary != SnapshotState.Missing || backup != SnapshotState.Missing));
+
+                if (useLogs && backup == SnapshotState.Valid)
                 {
-                    var jsonObject = reader.ReadToEnd();
-                    reader.Dispose();
-
-                    if (!string.IsNullOrEmpty(encriptionKey))
-                        jsonObject = Decrypt(jsonObject, encriptionKey);
-
-                    try
-                    {
-                        var deserializedObject = JsonUtility.FromJson<T>(jsonObject);
-                        return deserializedObject;
-                    }
-                    catch (Exception ex)
-                    {
-                        if (useLogs)
-                            Debug.LogError(ex.Message);
-                        return null;
-                    }
-                    finally
-                    {
-                        file.Close();
-                    }
+                    Debug.LogWarning("Loaded the previous valid save from backup.");
                 }
+                else if (useLogs && writesBlocked)
+                {
+                    Debug.LogError("The main save and its backup could not be loaded.");
+                }
+
+                return backup == SnapshotState.Valid ? data : null;
             }
-            else
+        }
+
+        private static SnapshotState ReadSnapshot<T>(string path, string encryptionKey, out string contents, out T data)
+        {
+            contents = null;
+            data = default;
+            try
             {
-                if (useLogs)
-                {
-                    Debug.LogError("File at path : \"" + absolutePath + "\" does not exist.");
-                }
-                return null;
+                contents = File.ReadAllText(path, utf8);
             }
+            catch (FileNotFoundException) { return SnapshotState.Missing; }
+            catch (DirectoryNotFoundException) { return SnapshotState.Missing; }
+            catch (DecoderFallbackException) { return SnapshotState.Invalid; }
+            catch (IOException) { return SnapshotState.Unavailable; }
+            catch (UnauthorizedAccessException) { return SnapshotState.Unavailable; }
+
+            return TryParseSnapshot(contents, encryptionKey, out data) ? SnapshotState.Valid : SnapshotState.Invalid;
+        }
+
+        private static bool TryParseSnapshot<T>(string contents, string encryptionKey, out T data)
+        {
+            data = default;
+            if (string.IsNullOrWhiteSpace(contents)) return false;
+
+            try
+            {
+                var json = (string.IsNullOrEmpty(encryptionKey) ? contents : Decrypt(contents, encryptionKey)).Trim();
+                if (json.Length < 2 || json[0] != '{' || json[json.Length - 1] != '}') return false;
+
+                data = JsonUtility.FromJson<T>(json);
+                return data is not null && (data is not SaveDatabase database || database.HasValidSnapshot());
+            }
+            catch (ArgumentException) { return false; }
+            catch (FormatException) { return false; }
+            catch (CryptographicException) { return false; }
         }
 
 #if !UNITY_6000_6_OR_NEWER
@@ -162,14 +194,65 @@ namespace MrX.Save
             if (!string.IsNullOrEmpty(secureKey))
                 jsonObject = Encrypt(jsonObject, secureKey);
 
-            File.WriteAllText(absolutePath, jsonObject);
+            WriteJsonSnapshot<T>(absolutePath, jsonObject, secureKey);
+        }
+
+        internal static void WriteJsonSnapshot<T>(string path, string snapshot, string encryptionKey = "")
+        {
+            if (!TryParseSnapshot<T>(snapshot, encryptionKey, out _))
+                throw new InvalidDataException("Refusing to write an invalid JSON save.");
+
+            lock (fileLock)
+            {
+                var previous = ReadSnapshot<T>(path, encryptionKey, out var previousSnapshot, out _);
+                if (previous == SnapshotState.Unavailable)
+                    throw new IOException("The existing save could not be read before updating it.");
+
+                if (previous == SnapshotState.Valid && string.Equals(previousSnapshot, snapshot, StringComparison.Ordinal))
+                    return;
+
+                var temporary = path + TemporarySuffix;
+                WriteTemporary(temporary, snapshot);
+
+                // Keep the old primary until both the staged save and its recovery copy are durable.
+                if (previous == SnapshotState.Valid)
+                {
+                    var backup = path + BackupSuffix;
+                    var temporaryBackup = backup + TemporarySuffix;
+                    WriteTemporary(temporaryBackup, previousSnapshot);
+                    Publish(temporaryBackup, backup);
+                }
+
+                Publish(temporary, path);
+            }
+        }
+
+        private static void WriteTemporary(string path, string contents)
+        {
+            var bytes = utf8.GetBytes(contents);
+            using (var file = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                file.Write(bytes, 0, bytes.Length);
+                file.Flush(flushToDisk: true);
+            }
+        }
+
+        private static void Publish(string temporary, string destination)
+        {
+            // Both paths are in the same directory. Passing null makes Android's
+            // IL2CPP backend replace the destination with a single rename.
+            if (File.Exists(destination)) File.Replace(temporary, destination, null);
+            else File.Move(temporary, destination);
         }
 
         public static void DeletePersistent(string fileName)
         {
-            if (File.Exists(GetPersistentFilePath(fileName)))
+            var path = GetPersistentFilePath(fileName);
+            lock (fileLock)
             {
-                File.Delete(GetPersistentFilePath(fileName));
+                var backup = path + BackupSuffix;
+                foreach (var file in new[] { backup + TemporarySuffix, path + TemporarySuffix, backup, path })
+                    if (File.Exists(file)) File.Delete(file);
             }
         }
 

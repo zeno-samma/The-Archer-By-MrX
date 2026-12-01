@@ -46,32 +46,31 @@ namespace MrX.UI
 
         protected virtual void Awake()
         {
+            pageNameText.alpha = IsSelected ? 1f : 0f;
             button.onClick.AddListener(OnButtonClicked);
         }
 
         public virtual void Select()
         {
+            pageNameText.alpha = 1f;
             if (!IsSelected)
             {
                 IsSelected = true;
 
                 iconImage.rectTransform.DoSizeDelta(selectedIconSize, 0.2f).SetEasing(EasingType.SineInOut);
                 iconImage.rectTransform.DoAnchorPosition(selectedIconPosition, 0.2f).SetEasing(EasingType.SineInOut);
-
-                pageNameText.DoAlpha(1, 0.2f);
             }
         }
-        // phương thức này được gọi khi một item khác được chọn, và item này sẽ bị bỏ chọn. Nó sẽ thay đổi trạng thái IsSelected thành false, và thực hiện các hiệu ứng chuyển đổi kích thước và vị trí của icon, cũng như làm mờ text của tên trang.
+
         public virtual void Deselect()
         {
+            pageNameText.alpha = 0f;
             if (IsSelected)
             {
                 IsSelected = false;
 
                 iconImage.rectTransform.DoSizeDelta(unselectedIconSize, 0.2f).SetEasing(EasingType.SineInOut);
                 iconImage.rectTransform.DoAnchorPosition(unselectedIconPosition, 0.2f).SetEasing(EasingType.SineInOut);
-
-                pageNameText.DoAlpha(0, 0.2f);
             }
         }
 

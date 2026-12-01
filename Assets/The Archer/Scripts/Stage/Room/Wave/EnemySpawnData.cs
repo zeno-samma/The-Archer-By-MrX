@@ -1,3 +1,4 @@
+using MrX.Development;
 using MrX.Drop;
 using MrX.Enemy;
 using System.Collections.Generic;
@@ -90,10 +91,54 @@ namespace MrX
     }
 
     [System.Serializable]
+    public sealed class HeroShardDrop
+    {
+        [SerializeField] private HeroShardDefinition shard;
+        [SerializeField, Min(0)] private int basicAmount;
+        [SerializeField, Min(0)] private int intermediateAmount;
+        [SerializeField, Min(0)] private int hardAmount;
+
+        public HeroShardDefinition Shard => shard;
+
+        public HeroShardDrop() { }
+
+        public int GetAmount(StageDifficulty difficulty)
+        {
+            return Mathf.Max(0, difficulty switch
+            {
+                StageDifficulty.Basic => basicAmount,
+                StageDifficulty.Intermediate => intermediateAmount,
+                StageDifficulty.Hard => hardAmount,
+                _ => 0
+            });
+        }
+
+#if UNITY_EDITOR
+        public HeroShardDrop(SerializedProperty property)
+        {
+            shard = property.FindPropertyRelative("shard").objectReferenceValue as HeroShardDefinition;
+            basicAmount = property.FindPropertyRelative("basicAmount").intValue;
+            intermediateAmount = property.FindPropertyRelative("intermediateAmount").intValue;
+            hardAmount = property.FindPropertyRelative("hardAmount").intValue;
+        }
+
+        public void SaveToSerializedProperty(SerializedProperty property)
+        {
+            property.FindPropertyRelative("shard").objectReferenceValue = shard;
+            property.FindPropertyRelative("basicAmount").intValue = basicAmount;
+            property.FindPropertyRelative("intermediateAmount").intValue = intermediateAmount;
+            property.FindPropertyRelative("hardAmount").intValue = hardAmount;
+        }
+#endif
+    }
+
+    [System.Serializable]
     public class EnemyOverrideData
     {
         [SerializeField] protected Rewards.BossChestRewards bossChestRewards;
         public Rewards.BossChestRewards BossChestRewards => bossChestRewards;
+        [SerializeField] private HeroShardDrop heroShardDrop = new HeroShardDrop();
+        public HeroShardDrop HeroShardDrop => heroShardDrop;
         [Tooltip("This drop will spawn in addition to the main drop of the enemy")]
         [SerializeField] protected List<EnemyDropData> additionalDrop = new List<EnemyDropData>();
 
@@ -120,7 +165,7 @@ namespace MrX
         public bool OverrideDamage => overrideDamage;
         public Float Damage => damage;
 
-        public bool HasOverrides => bossChestRewards != null || overrideHP || overrideDamage ||
+        public bool HasOverrides => bossChestRewards != null || heroShardDrop?.Shard != null || overrideHP || overrideDamage ||
             additionalDrop?.Count > 0 || dropOverrides?.Count > 0 || removeDrop?.Count > 0;
 
         public EnemyOverrideData() { }
@@ -128,6 +173,7 @@ namespace MrX
         public EnemyOverrideData(EnemyOverridesBehavior overridesBehavior)
         {
             bossChestRewards = overridesBehavior.BossChestRewards;
+            heroShardDrop = overridesBehavior.HeroShardDrop ?? new HeroShardDrop();
             additionalDrop = overridesBehavior.AdditionalDrop;
             dropOverrides = overridesBehavior.DropOverrides;
             removeDrop = overridesBehavior.RemoveDrop;
@@ -153,6 +199,7 @@ namespace MrX
         public EnemyOverrideData(SerializedProperty property)
         {
             bossChestRewards = property.FindPropertyRelative("bossChestRewards").objectReferenceValue as Rewards.BossChestRewards;
+            heroShardDrop = new HeroShardDrop(property.FindPropertyRelative("heroShardDrop"));
             var additionalDropProperty = property.FindPropertyRelative("additionalDrop");
             var dropOverridesProperty = property.FindPropertyRelative("dropOverrides");
             var removeDropProperty = property.FindPropertyRelative("removeDrop");
@@ -192,6 +239,7 @@ namespace MrX
         public virtual void SaveToSerializedProperty(SerializedProperty property)
         {
             property.FindPropertyRelative("bossChestRewards").objectReferenceValue = bossChestRewards;
+            (heroShardDrop ?? new HeroShardDrop()).SaveToSerializedProperty(property.FindPropertyRelative("heroShardDrop"));
             var additionalDropProperty = property.FindPropertyRelative("additionalDrop");
             var dropOverridesProperty = property.FindPropertyRelative("dropOverrides");
             var removeDropProperty = property.FindPropertyRelative("removeDrop");

@@ -192,7 +192,7 @@ namespace MrX
                 var save = SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
                 save.Disable();
 
-                LoadStage();
+                LoadPrepaidStage();
             }
         }
 
@@ -213,17 +213,70 @@ namespace MrX
             changingScene = true;
             if (!MenuEconomy.TrySpendForNewRun(stage.EnergyCost)) { changingScene = false; return false; }
             var run = SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
-            run.Disable();
+            if (run.HasUnfinishedStageData)
+                DiscardUnfinishedRun(run);
+            else
+            {
+                run.Disable();
+                CurrenciesManager.ApplyGameplayAmounts();
+            }
             run.RememberRun(stage, difficulty);
-            CurrenciesManager.ApplyGameplayAmounts();
             stages.IncrementStageAttempts(stage);
             instance.StartCoroutine(ChangeScene(SceneSettings.MainMenuScene.SceneName, SceneSettings.GameScene.SceneName));
             SaveManager.Save(false);
             return true;
         }
 
-        // Resume and explicit Editor testing keep their existing prepaid entry path.
-        public static void LoadStage()
+        internal static void ResumeRun(StageDatabase database)
+        {
+            if (instance == null || database == null || !CanChangeScene(SceneSettings.GameScene.SceneName)) return;
+            var run = SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
+            if (!run.HasUnfinishedStageData) return;
+            if (run.HP <= 0f || float.IsNaN(run.HP) || float.IsInfinity(run.HP) ||
+                !database.TryGetResumeLayout(run, out _, out _))
+            {
+                Debug.LogWarning("Run checkpoint is unavailable. Settling the collected rewards in the menu.");
+                DiscardUnfinishedRun(run);
+                return;
+            }
+
+            LoadPrepaidStage();
+        }
+
+        internal static void DiscardUnfinishedRun(ContinuePlayingSave run)
+        {
+            if (!run.HasUnfinishedStageData) return;
+            var saves = SaveManager as Save.SaveManager;
+            saves?.BeginGameplayBatch();
+
+            ArmoryManager.BossChests.CommitRun(run.RunToken);
+            if (run.PickedUpItems != null)
+            {
+                foreach (var drop in run.PickedUpItems)
+                {
+                    string itemId = drop?.ItemId;
+                    if (string.IsNullOrEmpty(itemId)) continue;
+                    var item = ArmoryManager.GetItemData(itemId);
+                    if (item == null) continue;
+                    if (ArmoryManager.IsItemUnlocked(item)) ArmoryManager.IncreaseItemLevel(item);
+                    else ArmoryManager.UnlockItem(item);
+                }
+            }
+
+            run.SavePickedUpItems(System.Array.Empty<StageSave.ItemDropSaveData>());
+            run.Disable();
+            CurrenciesManager.ApplyGameplayAmounts();
+            DailyQuestsManager?.FlushPending();
+            AchievementsManager?.FlushPending();
+            ArmoryManager.Crafting?.FlushPending();
+            int awardedXp = Progression.PlayerProgression.SettleRun();
+            if (saves != null) saves.CommitGameplayBatch();
+            else SaveManager.Save(false);
+            Progression.PlayerProgression.NotifyRunSettled(awardedXp);
+        }
+
+        // A continuation or an explicit Editor test uses a prepaid entry path.
+        private static void LoadPrepaidStage()
         {
             if (instance == null || !CanChangeScene(SceneSettings.GameScene.SceneName)) return;
             changingScene = true;

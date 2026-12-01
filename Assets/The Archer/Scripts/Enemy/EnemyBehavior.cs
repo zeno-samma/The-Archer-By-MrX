@@ -537,10 +537,19 @@ namespace MrX.Enemy
                 var legacyDrops = OverrideData != null && OverrideData.DropOverrides.Exists(d => d.DropType == DropType.Item)
                     ? OverrideData.DropOverrides : Data.Drops;
                 bool hasStageItemPool = legacyDrops.Exists(d => d.DropType == DropType.Item);
+                var bossChests = GameController.ArmoryManager.BossChests;
                 var receipt = hasStageItemPool
-                    ? GameController.ArmoryManager.BossChests.PrepareFromDrops(run.RunToken, key, legacyDrops, StageController.Player.NormalizedHP, Random.value, Random.value)
-                    : GameController.ArmoryManager.BossChests.Prepare(run.RunToken, key, table, Random.value, Random.value);
+                    ? bossChests.PrepareFromDrops(run.RunToken, key, legacyDrops, StageController.Player.NormalizedHP, Random.value, Random.value)
+                    : bossChests.Prepare(run.RunToken, key, table, Random.value, Random.value);
                 StageController.DropManager.DropBossChest(receipt, transform.position);
+
+                var shardDrop = OverrideData?.HeroShardDrop;
+                int shardAmount = shardDrop?.GetAmount(StageController.CurrentDifficulty) ?? 0;
+                if (!run.IsEndlessRun && shardAmount > 0 && shardDrop.Shard != null)
+                {
+                    var shardReceipt = bossChests.PrepareHeroShard(run.RunToken, key, shardDrop.Shard, shardAmount);
+                    StageController.DropManager.DropBossChest(shardReceipt, transform.position);
+                }
             }
 
             int counter = 0;

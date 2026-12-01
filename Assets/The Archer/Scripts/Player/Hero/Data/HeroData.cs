@@ -1,10 +1,13 @@
 using MrX.Abilities;
 using MrX.Currency;
+using MrX.Development;
 using System;
 using System.Collections.Generic;
-using UnityEditor;
 using UnityEngine;
 using UnityEngine.Serialization;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
 
 namespace MrX.Armory
 {
@@ -18,6 +21,7 @@ namespace MrX.Armory
 
         [SerializeField] protected string heroName;
         [SerializeField] protected Sprite icon;
+        [SerializeField] protected HeroShardDefinition shard;
         [SerializeField] protected GameObject prefab;
 
         [Space]
@@ -30,13 +34,14 @@ namespace MrX.Armory
         public string Id => guid;
 
         public Sprite Icon => icon;
+        public HeroShardDefinition Shard => shard;
         public string Name => heroName;
         public GameObject Prefab => prefab;
 
         public bool IsDefaultHero => isDefaultHero;
         public bool IsUnlockedByDefault => isUnlockedByDefault;
 
-        public int HeroLevelCount => heroLevels.Count;
+        public int HeroLevelCount => heroLevels?.Count ?? 0;
         public List<HeroLevel> HeroLevels => heroLevels;
 
         public virtual HeroLevel GetHeroLevel(int levelId)

@@ -19,7 +19,7 @@ namespace MrX
         public Rewards.BossChestService BossChests { get; private set; }
         public event UnityAction OnInventoryChanged;
 
-        protected Dictionary<ItemType, ItemData> EquippedItems { get; set; }
+        protected Dictionary<EquipmentSlot, ItemData> EquippedItems { get; set; }
         public HeroData EquippedHero { get; protected set; }
 
         public event UnityAction OnItemEquipmentChanged;
@@ -59,7 +59,7 @@ namespace MrX
 
         protected virtual void InitItems()
         {
-            EquippedItems = new Dictionary<ItemType, ItemData>();
+            EquippedItems = new Dictionary<EquipmentSlot, ItemData>();
 
             var itemSaves = save.GetItems();
 
@@ -83,18 +83,25 @@ namespace MrX
                         continue;
                     }
 
-                    if (!EquippedItems.ContainsKey(data.ItemType))
+                    var slot = data.RuneTargetSlot;
+                    var previous = GetEquippedItemSave(slot);
+                    // If the old loadout wore both rings, keep the one from the lower left slot.
+                    if (previous == null || (slot == EquipmentSlot.Ring && itemSave.IsSecondRingSlot && !previous.IsSecondRingSlot))
                     {
-                        EquippedItems[data.ItemType] = data;
+                        previous?.SetUnequippedWithoutEvent();
+                        EquippedItems[slot] = data;
                     }
                     else
                     {
-                        itemSave.IsEquipped = false;
+                        itemSave.SetUnequippedWithoutEvent();
                     }
                 }
 
                 itemSave.OnItemEquipped += OnItemEquippedEventFired;
             }
+
+            var equippedRing = GetEquippedItemSave(EquipmentSlot.Ring);
+            if (equippedRing != null) equippedRing.IsSecondRingSlot = false;
 
             for (int i = 0; i < database.ItemsCount; i++)
             {
@@ -109,9 +116,10 @@ namespace MrX
                         itemSave.IsEquipped = false;
                         itemSave.Level = 0;
 
-                        if (itemData.IsDefaultItem && !EquippedItems.ContainsKey(itemData.ItemType))
+                        var slot = itemData.RuneTargetSlot;
+                        if (itemData.IsDefaultItem && !EquippedItems.ContainsKey(slot))
                         {
-                            EquippedItems[itemData.ItemType] = itemData;
+                            EquippedItems[slot] = itemData;
                             itemSave.IsEquipped = true;
                         }
 
@@ -125,10 +133,9 @@ namespace MrX
         {
             var abilities = new List<AbilityType>();
 
-            foreach (var itemData in EquippedItems.Values)
+            foreach (var itemLevel in GetEquippedItemLevels())
             {
-                var itemSave = save.GetItem(itemData.Id);
-                var itemLevel = itemData.GetItemLevel(itemSave.Level);
+                if (itemLevel.AttachedAbilities == null) continue;
                 for (int j = 0; j < itemLevel.AttachedAbilities.Count; j++)
                 {
                     var ability = itemLevel.AttachedAbilities[j];
@@ -181,35 +188,48 @@ namespace MrX
             // }
             // ============================
             var itemData = database.GetItem(itemSaveData.Id);
-            var itemType = itemData.ItemType;
+            if (itemData == null) return;
+            var slot = itemData.RuneTargetSlot;
             if (isEquipped)
             {
-                if (EquippedItems.ContainsKey(itemType))
-                {
-                    var oldItem = EquippedItems[itemType];
+                if (EquippedItems.TryGetValue(slot, out var current) && current == itemData) return;
 
-                    var oldSave = save.GetItem(oldItem.Id);
-                    if (oldSave.IsEquipped) oldSave.IsEquipped = false;
-                }
+                if (EquippedItems.TryGetValue(slot, out var oldItem))
+                    save.GetItem(oldItem.Id)?.SetUnequippedWithoutEvent();
 
-                EquippedItems[itemType] = itemData;
+                itemSaveData.IsSecondRingSlot = false;
+                EquippedItems[slot] = itemData;
             }
             else
             {
-                if (EquippedItems.ContainsKey(itemType) && itemData == EquippedItems[itemType])
-                {
-                    EquippedItems.Remove(itemType);
-                }
+                if (EquippedItems.TryGetValue(slot, out var current) && current == itemData)
+                    EquippedItems.Remove(slot);
             }
 
             OnItemEquipmentChanged?.Invoke();
         }
 
-        public virtual ItemData GetEquippedItemData(ItemType itemType)
+        public virtual ItemData GetEquippedItemData(ItemType itemType) =>
+            GetEquippedItemData(itemType.ToEquipmentSlot());
+
+        public virtual ItemData GetEquippedItemData(EquipmentSlot slot)
         {
-            EquippedItems.TryGetValue(itemType, out ItemData itemData);
+            EquippedItems.TryGetValue(slot, out ItemData itemData);
 
             return itemData;
+        }
+
+        public List<ItemLevel> GetEquippedItemLevels()
+        {
+            var levels = new List<ItemLevel>(EquippedItems.Count);
+            foreach (var data in EquippedItems.Values)
+            {
+                var gear = save.GetItem(data.Id);
+                if (gear == null || gear.Level < 0 || gear.Level >= data.ItemLevelCount) continue;
+                var level = data.GetItemLevel(gear.Level);
+                if (level != null) levels.Add(level);
+            }
+            return levels;
         }
 
 
@@ -368,6 +388,11 @@ namespace MrX
             return save.GetHeroSave(id);
         }
 
+        public virtual HeroData GetHeroData(string id)
+        {
+            return database.GetHero(id);
+        }
+
         public virtual HeroLevel GetEquippedHeroLevel()
         {
             var equippedHero = EquippedHero;
@@ -426,10 +451,12 @@ namespace MrX
             return true;
         }
 
-        public virtual ItemSaveData GetEquippedItemSave(ItemType itemType)
-        {
-            EquippedItems.TryGetValue(itemType, out ItemData itemData);
+        public virtual ItemSaveData GetEquippedItemSave(ItemType itemType) =>
+            GetEquippedItemSave(itemType.ToEquipmentSlot());
 
+        public virtual ItemSaveData GetEquippedItemSave(EquipmentSlot slot)
+        {
+            var itemData = GetEquippedItemData(slot);
             if (itemData == null)
             {
                 return null;

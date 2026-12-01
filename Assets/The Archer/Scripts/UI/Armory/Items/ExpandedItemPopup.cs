@@ -22,10 +22,12 @@ namespace MrX.UI.Armory
         [SerializeField] private TMP_Text deletePrompt;
         [SerializeField] private Button cancelDeleteButton;
         [SerializeField] private Button confirmDeleteButton;
+        private EquipmentRuneSocketPanel sockets;
 
         protected override void Awake()
         {
             base.Awake();
+            sockets = panelRect.GetComponentInChildren<EquipmentRuneSocketPanel>(true);
             if (useAuthoredPresentation) upgradeButton.UseAuthoredArtwork();
             if (deleteButton == null) return;
             deleteButton.onClick.AddListener(ShowDeleteConfirmation);
@@ -81,6 +83,8 @@ namespace MrX.UI.Armory
 
         protected override void SelectButtonsGamepad()
         {
+            if (sockets != null && sockets.IsPickerOpen) return;
+
             if (deleteConfirmation != null && deleteConfirmation.activeSelf)
                 EventSystem.current?.SetSelectedGameObject(cancelDeleteButton.gameObject);
             else
@@ -89,6 +93,8 @@ namespace MrX.UI.Armory
 
         protected override void OnCancelButtonPressed(UnityEngine.InputSystem.InputAction.CallbackContext context)
         {
+            if (sockets != null && sockets.TryClosePicker()) return;
+
             if (deleteConfirmation != null && deleteConfirmation.activeSelf)
                 CancelDeletion();
             else
@@ -97,6 +103,7 @@ namespace MrX.UI.Armory
 
         protected override void OnCloseButtonClicked()
         {
+            if (sockets != null) sockets.Clear();
             if (deleteConfirmation != null) deleteConfirmation.SetActive(false);
             base.OnCloseButtonClicked();
         }
@@ -121,6 +128,7 @@ namespace MrX.UI.Armory
             SubscribeToEvents();
 
             SelectButtonsGamepad();
+
         }
 
         protected override IEnumerator HideCoroutine()
@@ -143,6 +151,7 @@ namespace MrX.UI.Armory
             statsGrid.Init(Data, true, SaveData.Level);
 
             InitAbilities();
+            if (sockets != null) sockets.Bind(Data, SaveData, (RectTransform)transform);
 
             if (!useAuthoredPresentation)
             {
@@ -303,6 +312,7 @@ namespace MrX.UI.Armory
             // Debug.Log($"[EQUIP BUTTON] Clicked | Frame: {Time.frameCount}");
             GameController.AudioManager.PlayButtonClick();
             SaveData.IsEquipped = !SaveData.IsEquipped;
+            GameController.SaveManager.Save(false);
 
             InitVisuals();
 

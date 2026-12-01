@@ -161,6 +161,9 @@ namespace MrX
     CurrentWave.EnemySpawns.Count);
             StageController.RecalculateEnemyMultipliers();
             pendingEnemySpawns = skipEnemies ? 0 : CurrentWave.EnemySpawns.Count;
+            WaitForLevelUpToEnd = false;
+
+            if (skipEnemies) StageController.DropManager.RestorePendingBossChests();
 
             if (!skipEnemies)
             {
@@ -197,15 +200,14 @@ namespace MrX
 
             if (CurrentWave.EnemySpawns.Count == 0 || skipEnemies)
             {
-                if (CurrentWave.ChestSpawns.Count == 0 || skipEnemies)
+                ContinuePlayingSave.KilledAllEnemies = true;
+                if (!HasUnresolvedChests())
                 {
                     StartCoroutine(EndWave());
                 }
                 else
                 {
                     onWaveStarted?.Invoke();
-                    ContinuePlayingSave.KilledAllEnemies = true;
-
                     SpawnChests();
                 }
             }
@@ -237,14 +239,16 @@ namespace MrX
         protected virtual IEnumerator EndWave()
         {
             int endlessWave = StageController.CurrentEndlessWave;
-            bool applyWaveRewards = endlessWave > 0
-                ? endlessWave > ContinuePlayingSave.LastEndlessWavePaid
-                : !ContinuePlayingSave.WaveRewardsPaid;
-            float recovery = StageController.Player.Stats.HPRecoveryStat.Value * StageController.StageData.WaveRecoveryFactor;
-            if (applyWaveRewards && CurrentWave.EnemySpawns.Count > 0 && recovery > 0)
-                StageController.Player.AddHP(recovery);
+            bool applyWaveRewards = !ContinuePlayingSave.IsWaveRewardPaid(endlessWave);
+            if (applyWaveRewards)
+            {
+                float recovery = StageController.Player.Stats.HPRecoveryStat.Value * StageController.StageData.WaveRecoveryFactor;
+                if (CurrentWave.EnemySpawns.Count > 0 && recovery > 0)
+                    StageController.Player.AddHP(recovery);
 
-            onWaveEnded?.Invoke();
+                // Subscribers can grant effects too, including the permanent HP Recovery upgrade.
+                onWaveEnded?.Invoke();
+            }
             RunTelemetry.EndWave();
 
             if (CurrentWave.WaveMusic != null)
@@ -324,7 +328,6 @@ namespace MrX
                     hasContent = nextWave.EnemySpawns.Count + nextWave.ChestSpawns.Count > 0;
                 } while (!hasContent && CurrentWaveIndex != RoomData.Waves.Length - 1);
 
-                ContinuePlayingSave.KilledAllEnemies = false;
                 if (nextWave != null)
                 {
                     float delay = Mathf.Max(0f, nextWaveDelay - (Time.time - startWaitingTime));
@@ -422,7 +425,7 @@ namespace MrX
 
         protected virtual void SpawnChestOrEndWave()
         {
-            if (CurrentWave.ChestSpawns.Count > 0)
+            if (HasUnresolvedChests())
             {
                 var delay = CurrentWave.CustomWaveEndDelay < 0 ? RoomData.DelayBetweenWaves : CurrentWave.CustomWaveEndDelay;
                 EasingManager.DoAfter(delay, SpawnChests);
@@ -436,6 +439,7 @@ namespace MrX
         protected virtual void OnChestHidden(ChestBehavior chest)
         {
             chest.onHidden -= OnChestHidden;
+            chest.OnResolved -= OnChestResolved;
 
             chests.Remove(chest);
 
@@ -447,15 +451,34 @@ namespace MrX
 
         protected virtual void SpawnChests()
         {
-            foreach (var chestData in CurrentWave.ChestSpawns)
+            var spawns = CurrentWave.ChestSpawns;
+            for (int index = 0; index < spawns.Count; index++)
             {
+                if (ContinuePlayingSave.IsChestResolved(index)) continue;
+                var chestData = spawns[index];
                 var chest = StageController.EnemiesSpawner.GetChest(chestData.ChestType);
                 chest.Spawn(chestData);
+                chest.WaveChestIndex = index;
                 chest.onHidden += OnChestHidden;
+                chest.OnResolved += OnChestResolved;
 
                 chests.Add(chest);
             }
         }
+
+        private bool HasUnresolvedChests()
+        {
+            // A paid wave had already finished all chest decisions, including in older saves.
+            if (ContinuePlayingSave.IsWaveRewardPaid(StageController.CurrentEndlessWave)) return false;
+            for (int index = 0; index < CurrentWave.ChestSpawns.Count; index++)
+            {
+                if (!ContinuePlayingSave.IsChestResolved(index)) return true;
+            }
+            return false;
+        }
+
+        private void OnChestResolved(ChestBehavior chest) =>
+            ContinuePlayingSave.MarkChestResolved(chest.WaveChestIndex);
 
         #region Enemy
 
