@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Reflection;
 using System.Text;
 using MrX.Armory;
 using MrX.Player;
@@ -13,7 +12,6 @@ namespace MrX.UI
         public PlayerStatsHandler Total { get; private set; }
         public PlayerStatsHandler HeroOnly { get; private set; }
         public float WaveEndHealing { get; private set; }
-        private static readonly PropertyInfo[] Properties = typeof(PlayerStatsHandler).GetProperties(BindingFlags.Instance | BindingFlags.Public);
         public static ArmoryStatsSnapshot Calculate(HeroLevel hero, IReadOnlyList<ItemLevel> equipment, IUpgradesManager upgrades)
         {
             var snapshot = new ArmoryStatsSnapshot { Total = new PlayerStatsHandler(), HeroOnly = new PlayerStatsHandler() };
@@ -50,27 +48,40 @@ namespace MrX.UI
         }
         public string Details()
         {
-            var text = new StringBuilder(3072);
-            // text.AppendLine("<b>LOADOUT & PERMANENT UPGRADES</b>");
-            // text.AppendLine("Loadout base stats plus permanent upgrades. Ability effects are resolved in battle. Green bonuses compare against the hero alone.\n");
-            foreach (var property in Properties)
-            {
-                var value = property.GetValue(Total);
-                float number;
-                if (value is MultiplicativeStat multiplier) number = multiplier.Value;
-                else if (value is AdditiveStat additive) number = additive.Value;
-                else if (value is StatMultiplier modifier) number = modifier.Value;
-                else continue;
-                var title = property.Name.Replace("Stat", "");
-                var label = new StringBuilder(title.Length + 10);
-                for (int i = 0; i < title.Length; i++)
-                { if (i > 0 && char.IsUpper(title[i]) && !char.IsUpper(title[i - 1])) label.Append(' '); label.Append(title[i]); }
-                var percent = property.Name == "CritChanceStat" || property.Name == "DodgeChanceStat" || property.Name == "ChanceToIncreaseRarity";
-                var absolute = property.Name == "MaxHPStat" || property.Name == "AttackDamageStat" || property.Name == "MovementSpeedStat" || property.Name == "FrontArrowDamageStat" || property.Name == "RearArrowDamageStat" || property.Name == "DiagonalArrowDamageStat";
-                text.Append(label).Append(": <b>").Append(number.ToString("0.###")).Append(percent ? "%" : value is MultiplicativeStat && !absolute ? "x" : "").AppendLine("</b>");
-            }
-            // text.Append("Wave end healing: <b>").Append(WaveEndHealing.ToString("0.##")).AppendLine("%</b>");
+            var text = new StringBuilder(1024);
+            AppendHeading(text, "Combat");
+            AppendNumber(text, "Attack Damage", Total.AttackDamageStat.Value);
+            AppendNumber(text, "Attack Speed", Total.AttackSpeedStat.Value, "×");
+            AppendNumber(text, "Crit Chance", Total.CritChanceStat.Value, "%");
+            AppendNumber(text, "Critical Damage", Total.CritDamageMultiplierStat.Value, "×");
+            AppendNumber(text, "Front Arrows Count", Total.FrontArrowsCountStat.Value);
+
+            text.AppendLine();
+            AppendHeading(text, "Survival");
+            AppendNumber(text, "Max HP", Total.MaxHPStat.Value);
+            AppendNumber(text, "Movement Speed", Total.MovementSpeedStat.Value);
+            AppendNumber(text, "Dodge Chance", Total.DodgeChanceStat.Value, "%");
+            AppendNumber(text, "Damage Reduction", (1f - Total.DamageReduction.Value) * 100f, "%");
+            AppendNumber(text, "HP Recovery", Total.HPRecoveryStat.Value);
+            AppendNumber(text, "Base wave healing", WaveEndHealing, "%");
+            AppendNumber(text, "Revives", Total.RevivesStat.Value);
+
+            text.AppendLine();
+            AppendHeading(text, "Rune bonuses in combat");
+            AppendNumber(text, "Wave Gold", Total.RuneGoldBonus * 100f, "%");
+            AppendNumber(text, "Combat XP", Total.RuneExperienceBonus * 100f, "%");
+            AppendNumber(text, "Debuff Duration", Total.RuneDebuffDurationBonus * 100f, "%");
             return text.ToString();
+        }
+
+        private static void AppendHeading(StringBuilder text, string title)
+        {
+            text.Append("<size=120%><b>").Append(title).AppendLine("</b></size>");
+        }
+
+        private static void AppendNumber(StringBuilder text, string label, float value, string unit = "")
+        {
+            text.Append(label).Append(": <b>").Append(value.ToString("0.##")).Append(unit).AppendLine("</b>");
         }
     }
 }

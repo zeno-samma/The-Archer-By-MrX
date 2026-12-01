@@ -27,11 +27,13 @@ namespace MrX.UI
         [SerializeField] private Button[] difficultyButtons;
         [SerializeField] private TMP_Text[] difficultyLabels;
         [SerializeField] private TMP_Text nightmareRecordLabel;
+        [SerializeField] private TMP_Text nightmareRecordKillsLabel;
         [SerializeField] private GameObject stageLockNotice;
         [SerializeField] private TMP_Text stageLockText;
         private StageDifficulty selectedDifficulty;
-        [SerializeField] private Color difficultyColor = new Color(0.06f, 0.18f, 0.33f);
-        [SerializeField] private Color selectedDifficultyColor = new Color(0.04f, 0.48f, 0.70f);
+        [SerializeField] private Sprite selectedDifficultySprite;
+        [SerializeField] private Sprite lockedDifficultySprite;
+        [SerializeField] private Color selectedDifficultyLabelColor = new Color(0.04f, 0.12f, 0.24f);
 
         [Header("Buttons")]
         [SerializeField] protected Button playButton;
@@ -307,8 +309,9 @@ namespace MrX.UI
                 if (!visible) continue;
 
                 button.interactable = available;
-                button.image.color = available && selectedDifficulty == difficulty
-                    ? selectedDifficultyColor : difficultyColor;
+                bool selected = available && selectedDifficulty == difficulty;
+                button.image.overrideSprite = selected ? selectedDifficultySprite : available ? null : lockedDifficultySprite;
+                difficultyLabels[i].color = selected ? selectedDifficultyLabelColor : Color.white;
                 string label = difficulty.ToString();
                 if (!available)
                     label += "\nLocked";
@@ -321,8 +324,9 @@ namespace MrX.UI
                     int bestWave = StageSave.GetNightmareBestWave(stage);
                     int? recordKills = StageSave.GetNightmareRecordKills(stage);
                     string waveText = bestWave > 0 || recordKills.HasValue ? bestWave.ToString("N0") : "—";
-                    string killsText = recordKills?.ToString("N0") ?? "—";
-                    nightmareRecordLabel.text = $"Best wave: {waveText}\nKills: {killsText}";
+                    nightmareRecordLabel.text = $"Best wave: {waveText}";
+                    if (nightmareRecordKillsLabel != null)
+                        nightmareRecordKillsLabel.text = recordKills?.ToString("N0") ?? "—";
                 }
             }
         }

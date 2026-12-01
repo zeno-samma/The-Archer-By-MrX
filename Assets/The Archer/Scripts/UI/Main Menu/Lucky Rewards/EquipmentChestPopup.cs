@@ -240,8 +240,13 @@ namespace MrX.UI
             oddsReset.text = Format("A {0}+ rune resets the guarantee to {1} draws.", threshold, EquipmentChestData.GuaranteeDraws);
             foreach (var row in oddsRows)
             {
+                var probability = data.Probability(row.rarity);
                 row.name.text = Text($"{row.rarity} Rune");
-                row.percent.text = data.Probability(row.rarity).ToString("0.00") + "%";
+                row.name.color = TierColor(row.rarity);
+                row.percent.text = probability.ToString("0.00") + "%";
+                row.percent.color = probability > 0
+                    ? new Color32(161, 201, 238, 255)
+                    : new Color32(118, 145, 177, 255);
             }
         }
 

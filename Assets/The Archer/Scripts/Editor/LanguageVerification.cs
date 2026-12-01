@@ -37,6 +37,11 @@ namespace MrX.EditorTools
             Require(table.Translate("START", "vi") == "BẮT ĐẦU", "Static menu label");
             Require(table.Translate("Stage 3", "vi") == "Màn 3", "Dynamic menu label");
             Require(table.Translate("Intermediate\nLocked", "vi") == "Trung bình\nĐã khóa", "Multiline difficulty label");
+            string stats = table.Translate("<size=120%><b>Combat</b></size>\nAttack Damage: <b>50</b>\n\n<size=120%><b>Survival</b></size>\n", "vi");
+            var statLines = stats.Split('\n');
+            Require(statLines.Length == 5 && statLines[0] == "<size=120%><b>Chiến đấu</b></size>" &&
+                statLines[1].EndsWith(": <b>50</b>") && statLines[2] == "" &&
+                statLines[3] == "<size=120%><b>Sinh tồn</b></size>", "Rich-text stat groups keep translation and spacing");
             Require(table.Translate("Clear Secrets Pyramid on Hard to unlock.", "vi") == "Vượt Kim tự tháp bí ẩn ở mức Khó để mở khóa.", "Localized stage name inside unlock message");
             Require(table.Translate("1984", "vi") == "1984", "Numeric values remain intact");
             Require(table.Translate("Unknown Item Name", "vi") == "Unknown Item Name", "Unknown contents use English");

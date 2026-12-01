@@ -104,7 +104,11 @@ namespace MrX.UI
             float[] before = { now.Total.AttackDamageStat.Value, now.Total.MaxHPStat.Value, now.Total.CritChanceStat.Value, now.Total.MovementSpeedStat.Value, now.Total.AttackSpeedStat.Value };
             float[] after = { preview.Total.AttackDamageStat.Value, preview.Total.MaxHPStat.Value, preview.Total.CritChanceStat.Value, preview.Total.MovementSpeedStat.Value, preview.Total.AttackSpeedStat.Value };
             for (int i = 0; i < currentStats.Length; i++)
-            { var unit = i == 2 ? "%" : ""; currentStats[i].text = before[i].ToString("0.##") + unit; nextStats[i].text = "> " + after[i].ToString("0.##") + unit + "  (" + (after[i] >= before[i] ? "+" : "") + (after[i] - before[i]).ToString("0.##") + unit + ")"; }
+            {
+                var unit = i == 2 ? "%" : "";
+                currentStats[i].text = before[i].ToString("0.##") + unit;
+                nextStats[i].text = Mathf.Approximately(before[i], after[i]) ? "" : "> " + after[i].ToString("0.##") + unit;
+            }
         }
         public static string Effect(UpgradeData data, int level)
         {

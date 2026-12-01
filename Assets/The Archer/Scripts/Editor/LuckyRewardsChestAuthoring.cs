@@ -205,6 +205,10 @@ namespace MrX.EditorTools
         private static void BuildPurchase(Button button, SerializedProperty fields, string field, string label, int price, Sprite keyIcon)
         {
             Set(fields, field, button);
+            var colors = button.colors;
+            // ColorTint multiplies the blue button art. Reduce green and blue to make disabled buttons opaque and muted.
+            colors.disabledColor = new Color32(255, 116, 82, 255);
+            button.colors = colors;
             Set(fields, field + "Label", ChestLabel(button.transform, "Label", label, 48, .035f, .43f, .965f, .967f, centered: true));
             Set(fields, field + "Currency", Icon(button.transform, "Currency", Sprite("Generic/gem.png"), .285f, .08f, .445f, .424f));
             Set(fields, field + "Price", ChestLabel(button.transform, "Price", price.ToString("N0"), 37, .456f, .06f, .92f, .438f, Gold));

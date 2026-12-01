@@ -30,6 +30,27 @@ namespace MrX.UI
         public event UnityAction<MainMenuPageType> onSelected;
 
         public bool IsSelected { get; protected set; } = false;
+        private Image tabFrame;
+        private Sprite normalTabFrame, activeTabFrame;
+
+        internal void BindFrameStyle(Sprite normal, Sprite active)
+        {
+            if (!normal || !active) return;
+            foreach (var image in GetComponentsInChildren<Image>(true))
+            {
+                if (image.sprite != normal && image.sprite != active) continue;
+                tabFrame = image;
+                normalTabFrame = normal;
+                activeTabFrame = active;
+                RefreshFrame();
+                break;
+            }
+        }
+
+        private void RefreshFrame()
+        {
+            if (tabFrame) tabFrame.overrideSprite = IsSelected ? activeTabFrame : normalTabFrame;
+        }
 
         public virtual void Configure(MainMenuPageType type, string title, Sprite icon)
         {
@@ -60,6 +81,7 @@ namespace MrX.UI
                 iconImage.rectTransform.DoSizeDelta(selectedIconSize, 0.2f).SetEasing(EasingType.SineInOut);
                 iconImage.rectTransform.DoAnchorPosition(selectedIconPosition, 0.2f).SetEasing(EasingType.SineInOut);
             }
+            RefreshFrame();
         }
 
         public virtual void Deselect()
@@ -72,6 +94,7 @@ namespace MrX.UI
                 iconImage.rectTransform.DoSizeDelta(unselectedIconSize, 0.2f).SetEasing(EasingType.SineInOut);
                 iconImage.rectTransform.DoAnchorPosition(unselectedIconPosition, 0.2f).SetEasing(EasingType.SineInOut);
             }
+            RefreshFrame();
         }
 
         protected virtual void OnButtonClicked()

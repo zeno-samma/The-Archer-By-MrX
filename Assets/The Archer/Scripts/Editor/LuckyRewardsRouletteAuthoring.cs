@@ -107,7 +107,8 @@ namespace MrX.EditorTools
 
             var panel = WheelFrame(fitted, "Roulette", WheelNavy, 0, 0, 1, 1);
             Assign(spec, "wheelPanel", panel.gameObject);
-            Assign(spec, "heading", WheelText(panel, "Title", "LUCKY WHEEL", 76, .06f, .91f, .67f, .985f));
+            float titleRight = table.IsAdOnly ? .855f : .67f;
+            Assign(spec, "heading", WheelText(panel, "Title", "LUCKY WHEEL", 76, .06f, .91f, titleRight, .985f));
             Assign(spec, "closeButton", WheelIconButton(panel, "Close", Sprite("Generic/ui_button_close.png"), .88f, .916f, .956f, .980f));
             Assign(spec, "detailsButton", WheelIconButton(panel, "Wheel Details", Sprite("Generic/ui_icon_info.png"), .88f, .835f, .956f, .898f));
 
@@ -295,10 +296,11 @@ namespace MrX.EditorTools
                 var view = root.GetComponent<LuckyWheelSlice>();
                 Place(root.GetComponent<RectTransform>(), 0, 0, 1, 1);
                 var icon = view.icon.rectTransform;
-                icon.sizeDelta = new Vector2(100, 100);
+                icon.sizeDelta = new Vector2(88, 88);
                 var amount = icon.Find("Quantity")?.GetComponent<TMP_Text>() ??
-                    WheelText(icon, "Quantity", "×100", 34, -.17f, -.37f, 1.17f, -.014f,
+                    WheelText(icon, "Quantity", "×100", 34, -.17f, -.295f, 1.17f, .065f,
                         Color.white, true);
+                Place(amount.rectTransform, -.17f, -.295f, 1.17f, .065f);
                 Field(view, "amount", amount);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }

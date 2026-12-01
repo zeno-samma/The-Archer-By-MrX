@@ -411,7 +411,7 @@ namespace MrX.UI
         private void UpdateExpansion()
         {
             var bag = Armory.Bag;
-            modalText.text = "Capacity: " + bag.Save.BagCapacity + "  >  " + bag.NextCapacity + "\n\nCost: " + art.expansionPrice.Amount + " " + art.expansionPrice.CurrencyId + "\n\nEquipped items use bag slots. Materials and fragments have separate storage.\n\n" + (bag.GetState() == BagExpansionResult.InsufficientFunds ? "Not enough gold." : "Stored overflow rewards are delivered after expansion.");
+            modalText.text = "Capacity: " + bag.Save.BagCapacity + "  >  " + bag.NextCapacity + "\n\nCost: " + art.expansionPrice.Amount + " " + art.expansionPrice.CurrencyId + "\n\nBag slots are reserved for stored equipment. Equipped gear, materials and fragments are tracked separately.\n\n" + (bag.GetState() == BagExpansionResult.InsufficientFunds ? "Not enough gold." : "Stored overflow rewards are delivered after expansion.");
             confirm.GetComponentInChildren<TMP_Text>().text = "EXPAND"; confirm.interactable = bag.GetState() == BagExpansionResult.Ready;
         }
         public void CloseModal()

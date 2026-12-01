@@ -276,7 +276,7 @@ namespace MrX.UI
             if (wheelPanel) wheelPanel.SetActive(false);
             ShowRules();
             Refresh();
-            Focus(ratesTab);
+            Focus(rulesTab);
         }
 
         private void CloseDetails()

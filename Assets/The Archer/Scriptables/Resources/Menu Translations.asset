@@ -1852,11 +1852,11 @@ MonoBehaviour:
     spanish:
     portuguese:
     french:
-  - english: "Equipped items use bag slots. Materials and fragments have separate storage."
-    vietnamese: "Trang b\u1ecb \u0111ang d\u00f9ng v\u1eabn chi\u1ebfm \u00f4 trong t\u00fai. Nguy\u00ean li\u1ec7u v\u00e0 m\u1ea3nh c\u00f3 kho ri\u00eang."
-    spanish:
-    portuguese:
-    french:
+  - english: "Bag slots are reserved for stored equipment. Equipped gear, materials and fragments are tracked separately."
+    vietnamese: "Ô túi dành cho trang bị cất giữ. Trang bị đang mặc, nguyên liệu và mảnh được quản lý riêng."
+    spanish: "Las ranuras de la bolsa son para el equipo guardado. El equipo puesto, los materiales y los fragmentos se gestionan por separado."
+    portuguese: "Os espaços da bolsa são para o equipamento guardado. O equipamento em uso, os materiais e os fragmentos são armazenados separadamente."
+    french: "Les emplacements du sac sont réservés à l’équipement stocké. L’équipement porté, les matériaux et les fragments sont gérés séparément."
   - english: "Stored overflow rewards are delivered after expansion."
     vietnamese: "Ph\u1ea7n th\u01b0\u1edfng ch\u1edd s\u1ebd \u0111\u01b0\u1ee3c chuy\u1ec3n v\u00e0o t\u00fai sau khi m\u1edf r\u1ed9ng."
     spanish:
@@ -2379,9 +2379,44 @@ MonoBehaviour:
     french:
   - english: "{0:loc}: <b>{1}</b>"
     vietnamese: "{0}: <b>{1}</b>"
-    spanish:
-    portuguese:
-    french:
+    spanish: "{0}: <b>{1}</b>"
+    portuguese: "{0}: <b>{1}</b>"
+    french: "{0} : <b>{1}</b>"
+  - english: "<size=120%><b>{0:loc}</b></size>"
+    vietnamese: "<size=120%><b>{0}</b></size>"
+    spanish: "<size=120%><b>{0}</b></size>"
+    portuguese: "<size=120%><b>{0}</b></size>"
+    french: "<size=120%><b>{0}</b></size>"
+  - english: "Combat"
+    vietnamese: "Chiến đấu"
+    spanish: "Combate"
+    portuguese: "Combate"
+    french: "Combat"
+  - english: "Survival"
+    vietnamese: "Sinh tồn"
+    spanish: "Supervivencia"
+    portuguese: "Sobrevivência"
+    french: "Survie"
+  - english: "Rune bonuses in combat"
+    vietnamese: "Hiệu ứng rune trong trận"
+    spanish: "Bonificaciones de runas en combate"
+    portuguese: "Bônus de runas em combate"
+    french: "Bonus de runes en combat"
+  - english: "Base wave healing"
+    vietnamese: "Hồi máu cơ bản cuối đợt"
+    spanish: "Curación base por oleada"
+    portuguese: "Cura base por onda"
+    french: "Soin de base par vague"
+  - english: "Wave Gold"
+    vietnamese: "Vàng mỗi đợt"
+    spanish: "Oro por oleada"
+    portuguese: "Ouro por onda"
+    french: "Or par vague"
+  - english: "Debuff Duration"
+    vietnamese: "Thời lượng hiệu ứng bất lợi"
+    spanish: "Duración de efectos negativos"
+    portuguese: "Duração de efeitos negativos"
+    french: "Durée des effets négatifs"
   - english: "Max HP"
     vietnamese: "M\u00e1u t\u1ed1i \u0111a"
     spanish:

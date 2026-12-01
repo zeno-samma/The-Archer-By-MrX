@@ -105,8 +105,10 @@ namespace MrX.Localization
             if (exact.TryGetValue(key, out var entry))
                 return GetTranslation(entry, source, code);
 
+            bool multiline = source.IndexOf('\n') >= 0;
             foreach (var format in formats)
             {
+                if (multiline && format.Entry.english.IndexOf('\n') < 0) continue;
                 var match = format.Pattern.Match(key);
                 if (!match.Success) continue;
 
@@ -123,7 +125,7 @@ namespace MrX.Localization
                 });
             }
 
-            if (source.IndexOf('\n') < 0) return source;
+            if (!multiline) return source;
             string[] lines = source.Split('\n');
             for (int i = 0; i < lines.Length; i++)
                 lines[i] = Translate(lines[i], code);

@@ -7,6 +7,7 @@ namespace MrX.UI
     public class MainMenuDockBehavior : MonoBehaviour
     {
         [SerializeField] protected List<MainMenuDockItemBehavior> dockItems;
+        [SerializeField] private Sprite normalTabFrame, activeTabFrame;
 
         // [Space]
         // [SerializeField] protected GameObject leftGamepadIndicator;
@@ -96,6 +97,7 @@ namespace MrX.UI
 
             for (int i = 0; i < dockItems.Count; i++)
             {
+                dockItems[i].BindFrameStyle(normalTabFrame, activeTabFrame);
                 if (dockItems[i].PageType == firstPageType)
                 {
                     dockItems[i].Select();

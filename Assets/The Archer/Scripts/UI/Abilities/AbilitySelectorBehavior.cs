@@ -841,7 +841,10 @@ namespace MrX.Abilities.UI
             DisableCoroutines(); StopAllCoroutines(); StopAmbientSound();
             ambientSoundDelayEasingCoroutine.StopIfExists();
             foreach (var slot in slots)
-            { slot.MainCard.onAbilitySelected -= OnAbilitySelected; slot.gameObject.SetActive(false); }
+            {
+                if (slot.MainCard != null) slot.MainCard.onAbilitySelected -= OnAbilitySelected;
+                slot.gameObject.SetActive(false);
+            }
             slots.Clear();
             if (rerollButton.Currency != null) rerollButton.Currency.OnAmountChanged -= OnGoldAmountChanged;
             onChestClosed = null;
