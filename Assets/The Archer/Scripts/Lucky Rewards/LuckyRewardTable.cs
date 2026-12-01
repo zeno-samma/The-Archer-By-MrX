@@ -58,11 +58,13 @@ namespace MrX.Rewards
         public List<LuckyPrize> prizes = new List<LuckyPrize>();
         [Min(.1f)] public float animationSeconds = 3.5f;
         public LuckyWheelEventSettings wheelEvent = new LuckyWheelEventSettings();
+        public bool IsAdOnly => wheelEvent?.enabled == true;
 
         public bool IsValid(out double total)
         {
             total = 0;
-            if (string.IsNullOrEmpty(id) || price == null || price.CurrencyId != "gem" || price.Amount < 1 || prizes == null) return false;
+            if (string.IsNullOrEmpty(id) || prizes == null ||
+                (!IsAdOnly && (price == null || price.CurrencyId != "gem" || price.Amount < 1))) return false;
             var identities = new HashSet<string>(StringComparer.Ordinal);
             foreach (var prize in prizes)
             {

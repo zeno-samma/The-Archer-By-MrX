@@ -227,11 +227,6 @@ namespace MrX.Weapon
                 projectile.SplitCount = player.Stats.SplitArrowCountStat;
                 projectile.SplitDamageMultiplier = player.Stats.SpliArrowDamageMultiplierStat;
 
-                if (player.Stats.ArrowRangeStat.IsModified())
-                {
-                    projectile.Lifetime = (player.Stats.ArrowRangeStat / projectile.Speed) * 0.8f;
-                }
-
                 if (appliedEffects.Count > 0)
                 {
                     projectile.ApplyStatusEffects(appliedEffects);
@@ -248,7 +243,12 @@ namespace MrX.Weapon
 
                     projectile.Speed *= biggestMultiplier;
                 }
-                
+
+                if (player.Stats.ArrowRangeStat.IsModified() && projectile.Speed > 0f)
+                {
+                    projectile.Lifetime = player.Stats.ArrowRangeStat / projectile.Speed;
+                }
+
                 float projectileDamage = damage;
                 projectile.IsCriticalHit = Random.value * 100 < player.Stats.CritChanceStat;
                 if (projectile.IsCriticalHit)

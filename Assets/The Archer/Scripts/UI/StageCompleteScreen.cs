@@ -219,7 +219,7 @@ namespace MrX.UI
             for (int i = 0; i < displayedLootCards.Count; i++)
             {
                 var reward = loot[i];
-                if (reward.kind == Rewards.LuckyRewardKind.HeroShard) continue;
+                if (reward.kind == Rewards.LuckyRewardKind.HeroShard || reward.kind == Rewards.LuckyRewardKind.Rune) continue;
                 int bonus = reward.kind == Rewards.LuckyRewardKind.Equipment
                     ? equipmentAwarded[reward] : reward.amount;
                 int total = (int)System.Math.Min(int.MaxValue, (long)reward.amount + bonus);

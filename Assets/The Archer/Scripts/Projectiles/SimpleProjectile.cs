@@ -227,7 +227,9 @@ namespace MrX.Projectile
 
         protected virtual void OnTriggerEnter(Collider other)
         {
-            if (StageController.Room.AliveEnemiesCount == 0)
+            if (!IsLaunched) return;
+
+            if (StageController.Room == null || StageController.Room.AliveEnemiesCount == 0)
             {
                 Hide();
                 return;
@@ -273,9 +275,12 @@ namespace MrX.Projectile
                     }
                 }
 
-                GameController.AudioManager.PlayAudio(projectileHitTargetSound);
+                if (!blockTargetsHitSound)
+                {
+                    GameController.AudioManager.PlayAudio(projectileHitTargetSound);
+                }
 
-                TryRicochet(target);
+                if (IsLaunched) TryRicochet(target);
             }
             else
             {

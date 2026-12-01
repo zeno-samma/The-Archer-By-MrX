@@ -1,7 +1,9 @@
 using MrX.Easing;
 using MrX.Extensions;
 using MrX.Input;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;

@@ -352,7 +352,7 @@ namespace MrX.UI
                 cell.label.gameObject.SetActive(!empty);
                 cell.label.text = cell.rune?.ShortName ?? (cell.item != null
                     ? "Lv." + (cell.item.Level + 1) : cell.stack != null ? "× " + cell.stack.amount.ToString("N0") : "");
-                if (cell.rune != null && cell.rune.Quality != RuneQuality.Standard)
+                if (cell.rune != null)
                     cell.label.text += " ×" + Armory.Bag.Save.AvailableRuneAmount(cell.rune.Id).ToString("N0");
                 Place(cell.label.rectTransform, .05f, .02f, .95f, .25f);
             }

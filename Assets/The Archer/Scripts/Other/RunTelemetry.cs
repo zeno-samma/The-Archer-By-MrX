@@ -10,7 +10,7 @@ namespace MrX
     /// Thu thap so lieu room. Khong dieu khien gameplay.
     /// Ghi CSV vao Application.persistentDataPath/room_telemetry.csv.
     /// </summary>
-    public static class RunTelemetry
+    public static partial class RunTelemetry
     {
         private sealed class RoomSample
         {
@@ -27,6 +27,10 @@ namespace MrX
             public float DamageTaken;
             public float HPAdded;
             public int DamageEvents;
+            public string BossTypes;
+            public int NightmareCycle;
+            public float BossHpMultiplier;
+            public float BossDamageMultiplier;
         }
 
         private static readonly CultureInfo CsvCulture = CultureInfo.InvariantCulture;
@@ -83,7 +87,7 @@ namespace MrX
                 CompleteRoom(Time.time - activeRoom.StartedAt, "Interrupted");
             }
 
-            if (roomNumber == 1 || string.IsNullOrEmpty(runId))
+            if (balanceRun == null && (roomNumber == 1 || string.IsNullOrEmpty(runId)))
                 runId = DateTime.Now.ToString("yyyyMMdd_HHmmss_fff", CsvCulture);
 
             activeRoom = new RoomSample
@@ -104,7 +108,8 @@ namespace MrX
             int waveNumber,
             string waveType,
             string enemyComposition,
-            int enemyCount)
+            int enemyCount,
+            string bossTypes = null)
         {
             if (activeWave != null)
                 CompleteWave("Interrupted");
@@ -122,6 +127,15 @@ namespace MrX
                 LastHP = playerHealthbar != null ? playerHealthbar.HP : -1,
                 MaxHP = playerHealthbar != null ? playerHealthbar.MaxHP : -1
             };
+
+            if (balanceRun == null) return;
+            balanceRun.Room = activeWave.RoomNumber;
+            balanceRun.Wave = waveNumber;
+            if (string.IsNullOrEmpty(bossTypes)) return;
+            activeWave.BossTypes = bossTypes;
+            activeWave.NightmareCycle = StageController.CurrentNightmareCycle;
+            activeWave.BossHpMultiplier = StageController.EnemyHPMultiplier * StageController.StageData.BossHpFactor;
+            activeWave.BossDamageMultiplier = StageController.EnemyDamageMultiplier * StageController.StageData.BossDamageFactor;
         }
 
         public static void EndWave()
@@ -135,6 +149,7 @@ namespace MrX
 
             var wave = activeWave;
             activeWave = null;
+            WriteBossWave(wave, result);
 
             if (playerHealthbar != null)
             {

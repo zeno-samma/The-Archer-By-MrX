@@ -24,6 +24,16 @@ namespace MrX.UI
         public MainMenuPageBehavior CurrentPage { get; protected set; }
         public bool IsDockEnabled => dockBehavior.IsDockEnabled;
 
+        internal MenuEconomyPanel GetEconomyPanel()
+        {
+            if (CurrentPage == null) return null;
+            var pageWallet = CurrentPage.GetComponentInChildren<MenuEconomyPanel>();
+            if (pageWallet != null) return pageWallet;
+            foreach (Transform child in CurrentPage.transform.parent)
+                if (child.gameObject.activeInHierarchy && child.TryGetComponent<MenuEconomyPanel>(out var wallet)) return wallet;
+            return null;
+        }
+
         public ExpandedUpgradePopup ExpandedUpgradePopup => expandedUpgradePopup;
         public ExpandedHeroPopup ExpandedHeroPopup => expandedHeroPopup;
         public ExpandedItemPopup ExpandedItemPopup => expandedItemPopup;

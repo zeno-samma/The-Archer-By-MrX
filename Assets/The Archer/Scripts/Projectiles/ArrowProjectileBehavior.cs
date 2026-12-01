@@ -81,6 +81,7 @@ namespace MrX.Abilities
 
         public override void ApplyStatusEffects(List<StatusEffect> effects)
         {
+            if (effects.Count == 0) return;
             base.ApplyStatusEffects(effects);
 
             defaultTrail.SetActive(false);

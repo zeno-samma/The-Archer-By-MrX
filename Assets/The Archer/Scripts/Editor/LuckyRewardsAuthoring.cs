@@ -41,14 +41,20 @@ namespace MrX.EditorTools
             var wheel = Table("Lucky Wheel", true);
             var row = AssetDatabase.LoadAssetAtPath<LuckyPrizeView>(Folder + "/Prize Row.prefab") ?? BuildPrizeRow();
             var slice = AssetDatabase.LoadAssetAtPath<LuckyWheelSlice>(Folder + "/Wheel Slice.prefab") ?? BuildSlice();
-            var wheelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/Lucky Wheel Popup.prefab") ?? BuildPopup(wheel, true, row, slice);
+            var wheelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(RoulettePath);
+            if (!wheelPrefab)
+            {
+                BuildPopup(wheel, true, row, slice);
+                UpgradeRoulettePrefab();
+                wheelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(RoulettePath);
+            }
             var chestPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EquipmentChestPopupPath) ?? BuildEquipmentChestPopup(null);
             var shortcuts = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/Stage Lucky Rewards.prefab");
             if (shortcuts == null)
             {
                 var root = Root("Stage Lucky Rewards"); root.sizeDelta = new Vector2(3840, 2160); var hub = root.gameObject.AddComponent<StageLuckyRewards>();
                 var spin = Button(root, "Lucky Wheel Shortcut", "LUCKY WHEEL", .82f, .54f, .94f, .75f);
-                var open = Button(root, "Gem Chest Shortcut", "EQUIPMENT CHESTS", .82f, .3f, .94f, .51f);
+                var open = Button(root, "Gem Chest Shortcut", "RUNE CHESTS", .82f, .3f, .94f, .51f);
                 Icon(spin.transform, "Wheel Icon", wheelArt, .1f, .23f, .9f, .95f); Icon(open.transform, "Chest Icon", chestArt, .1f, .23f, .9f, .95f);
                 Place(spin.GetComponentInChildren<TMP_Text>().rectTransform, .02f, .01f, .98f, .24f); Place(open.GetComponentInChildren<TMP_Text>().rectTransform, .02f, .01f, .98f, .24f);
                 var wp = (GameObject)PrefabUtility.InstantiatePrefab(wheelPrefab, root); Stretch((RectTransform)wp.transform); wp.SetActive(false);
@@ -76,7 +82,8 @@ namespace MrX.EditorTools
         {
             string path = DataFolder + "/" + name + ".asset";
             var table = AssetDatabase.LoadAssetAtPath<LuckyRewardTable>(path); if (table) return table;
-            table = ScriptableObject.CreateInstance<LuckyRewardTable>(); table.id = spin ? "lucky-wheel" : "gem-chest"; table.title = name.ToUpperInvariant(); table.price = new Price("gem", spin ? 10 : 30); table.animationSeconds = spin ? 4 : 1.8f;
+            table = ScriptableObject.CreateInstance<LuckyRewardTable>(); table.id = spin ? "lucky-wheel" : "gem-chest"; table.title = name.ToUpperInvariant(); table.price = new Price("gem", spin ? 0 : 30); table.animationSeconds = spin ? 4 : 1.8f;
+            table.wheelEvent.enabled = spin;
             var crafting = Resources.Load<CraftingDatabase>(CraftingDatabase.ResourcePath);
             if (spin)
             {

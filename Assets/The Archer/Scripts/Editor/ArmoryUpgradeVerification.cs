@@ -63,7 +63,9 @@ namespace MrX.EditorTools
                 check(Mathf.Approximately(snapshot.Total.DamageReduction.Value, .75f) && snapshot.WaveEndHealing == 10 && snapshot.Total.HPRecoveryStat.Value == 0, "Shield and wave-end recovery keep gameplay units");
                 check(Mathf.Approximately(snapshot.Total.FrontArrowDamageStat.Value, 54), "Linked projectile damage reflects permanent upgrade");
                 check(ArmoryStatsSnapshot.Calculate(hero, gear, upgrades).Total.CritChanceStat.Value == 17 && basic.Total.CritChanceStat.Value == 12, "Repeated previews never modify or accumulate player stats");
-                check(snapshot.Details().Contains("Dodge Chance") && snapshot.Details().Contains("Wave end healing"), "Details includes additional stats");
+                string details = snapshot.Details();
+                check(details.Contains("Dodge Chance: <b>7%</b>") && details.Contains("Crit Chance: <b>17%</b>"),
+                    "Details shows additional displayed stats in percentage units");
 
                 var money = new MemoryCurrencies(); var saves = new MemorySaves(); var type = UpgradeType.MorePower; upgrades.levels[type] = -1;
                 var purchase = new PermanentUpgradeService(upgrades, money, saves);
@@ -76,10 +78,64 @@ namespace MrX.EditorTools
                 check(purchase.TryBuy(type, -1) == UpgradePurchaseResult.Stale, "Stale upgrade display cannot purchase a second tier");
                 money.Meta.Deposit(200); check(purchase.TryBuy(type, 0) == UpgradePurchaseResult.Success && upgrades.levels[type] == 1 && money.Meta.Amount == 0, "Next Inspector price applied");
                 check(purchase.TryBuy(type, 1) == UpgradePurchaseResult.Maximum && saves.Calls == 2, "Maximum upgrade cannot consume further gold");
+                VerifySavedLoadout(check);
                 return "Armory / Upgrades: " + checks + " isolated checks passed. Player data untouched.";
             }
             finally { UnityEngine.Object.DestroyImmediate(config); upgrades.Dispose(); }
         }
+
+        private static void VerifySavedLoadout(Action<bool, string> check)
+        {
+            var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
+            var starter = database.GetDefaultHero();
+            var alternate = database.Heroes.Find(hero => hero != starter && hero.IsUnlockedByDefault);
+            check(alternate != null, "Armory has an unlocked alternate hero for loadout verification");
+
+            var root = new GameObject("Isolated saved loadout");
+            root.SetActive(false);
+            try
+            {
+                var manager = root.AddComponent<ArmoryManager>();
+                const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+                var saveField = typeof(ArmoryManager).GetField("save", fields);
+                var initHeroes = typeof(ArmoryManager).GetMethod("InitHeroes", fields);
+                typeof(ArmoryManager).GetField("database", fields).SetValue(manager, database);
+
+                var save = new ArmorySave();
+                save.Init();
+                saveField.SetValue(manager, save);
+                initHeroes.Invoke(manager, null);
+                check(manager.EquippedHero == starter && save.GetHeroSave(starter.Id).IsEquipped,
+                    "A new save equips the default hero");
+
+                save.GetHeroSave(alternate.Id).IsEquipped = true;
+                save.Flush();
+                var restored = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(save));
+                restored.Init();
+                saveField.SetValue(manager, restored);
+                initHeroes.Invoke(manager, null);
+                check(manager.EquippedHero == alternate && restored.GetHeroSave(alternate.Id).IsEquipped &&
+                    !restored.GetHeroSave(starter.Id).IsEquipped, "Reload retains the player's alternate hero");
+
+                var item = database.Items.Find(entry => entry.IsDefaultItem);
+                var rune = new List<RuneData>(RuneInventory.Available).Find(entry => entry.TargetSlot == item.RuneTargetSlot);
+                var owned = restored.AddItem(item.Id);
+                int lockedSocket = EquipmentRuneSockets.MaxSockets - 1;
+                var previousSockets = new string[EquipmentRuneSockets.MaxSockets];
+                previousSockets[lockedSocket] = rune.Id;
+                typeof(ItemSaveData).GetField("socketedRuneIds", fields).SetValue(owned, previousSockets);
+                restored.TryReceiveRune(rune, 1);
+                int before = restored.AvailableRuneAmount(rune.Id);
+                check(EquipmentRuneSockets.GetUnlockedCount(item, owned) <= lockedSocket &&
+                    EquipmentRuneSockets.TryRemove(item, owned, lockedSocket) &&
+                    restored.AvailableRuneAmount(rune.Id) == before + 1,
+                    "A rune stranded in a relocked socket returns to the bag");
+                check(!EquipmentRuneSockets.TrySocket(item, owned, 0, rune),
+                    "Owned unequipped equipment cannot be socketed");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
         public static string VerifyLiveBagButton()
         {
             var page = GameController.MainMenuScreenBehavior.CurrentPage as MainMenuArmoryPageBehavior;

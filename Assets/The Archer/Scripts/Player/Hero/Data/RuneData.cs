@@ -33,6 +33,8 @@ namespace MrX.Armory
         [SerializeField] private string runeName;
         [SerializeField] private string shortName;
         [SerializeField] private Sprite icon;
+        [Tooltip("Give one copy to the player if they do not own this rune when Armory loads.")]
+        [SerializeField] private bool isUnlockedByDefault;
         [SerializeField] private RuneQuality quality;
         [Tooltip("The equipment group this rune can be inserted into.")]
         [SerializeField] private EquipmentSlot targetSlot;
@@ -44,6 +46,7 @@ namespace MrX.Armory
         public string Name => string.IsNullOrEmpty(runeName) ? name : runeName;
         public string ShortName => string.IsNullOrEmpty(shortName) ? Name : shortName;
         public Sprite Icon => icon;
+        public bool IsUnlockedByDefault => isUnlockedByDefault;
         public RuneQuality Quality => quality;
         public EquipmentSlot TargetSlot => targetSlot;
         public RuneBonusType BonusType => bonusType;

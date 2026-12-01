@@ -86,7 +86,8 @@ namespace MrX
             // ConsoleTimer.Instance.ResetSession();
             // 1. Bắt đầu phiên đếm
             // ConsoleTimer.Instance.StartTimer($"Room {CurrentWave.Icon.name} {RoomId}");
-            RunTelemetry.BeginRoom(StageController.CurrentRoomIndex + 1, CurrentWave.Icon.name);
+            RunTelemetry.BeginRoom(StageController.CurrentRoomIndex + 1,
+                CurrentWave.Icon != null ? CurrentWave.Icon.name : "Unknown");
         }
 
         protected virtual void OnAbilitySelectorClosed()
@@ -171,6 +172,7 @@ namespace MrX
         private void SpawnWave(bool skipEnemies)
         {
             var enemyCounts = new Dictionary<string, int>();
+            var bossTypes = new List<string>();
 
             foreach (var spawn in CurrentWave.EnemySpawns)
             {
@@ -179,6 +181,8 @@ namespace MrX
                 enemyCounts[type] = enemyCounts.TryGetValue(type, out int count)
                     ? count + 1
                     : 1;
+                if (!skipEnemies && StageController.EnemiesSpawner.EnemiesDatabase.GetEnemy(spawn.EnemyType)?.IsBoss == true)
+                    bossTypes.Add(type);
             }
 
             var composition = new List<string>();
@@ -187,12 +191,13 @@ namespace MrX
             {
                 composition.Add($"{enemy.Key}:{enemy.Value}");
             }
-            RunTelemetry.BeginWave(
-               CurrentWaveIndex + 1,
-    CurrentWave.Icon != null ? CurrentWave.Icon.name : "Unknown",
-    string.Join("|", composition),
-    CurrentWave.EnemySpawns.Count);
             StageController.RecalculateEnemyMultipliers();
+            RunTelemetry.BeginWave(
+                CurrentWaveIndex + 1,
+                CurrentWave.Icon != null ? CurrentWave.Icon.name : "Unknown",
+                string.Join("|", composition),
+                CurrentWave.EnemySpawns.Count,
+                string.Join("|", bossTypes));
             pendingEnemySpawns = skipEnemies ? 0 : CurrentWave.EnemySpawns.Count;
             WaitForLevelUpToEnd = false;
 

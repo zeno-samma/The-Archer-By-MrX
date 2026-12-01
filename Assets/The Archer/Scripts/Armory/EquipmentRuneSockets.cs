@@ -14,8 +14,16 @@ namespace MrX.Armory
         public static bool IsCompatible(ItemData item, RuneData rune) =>
             item != null && rune != null && item.RuneTargetSlot == rune.TargetSlot;
 
+        internal static bool IsEquipped(ItemData item, ItemSaveData save)
+        {
+            var armory = GameController.ArmoryManager;
+            return armory != null && MatchesItem(item, save) && save.IsEquipped &&
+                armory.GetEquippedItemData(item.RuneTargetSlot) == item &&
+                ReferenceEquals(armory.GetEquippedItemSave(item.RuneTargetSlot), save);
+        }
+
         public static bool CanSocket(ItemData item, ItemSaveData save, int index, RuneData rune) =>
-            IsCompatible(item, rune) && index >= 0 && index < GetUnlockedCount(item, save) &&
+            IsCompatible(item, rune) && index >= 0 && index < GetUnlockedCount(item, save) && IsEquipped(item, save) &&
             GetRuneId(save, index) == null && RuneInventory.Find(rune.Id) == rune &&
             RuneInventory.HasAvailableCopy(rune, GameController.ArmoryManager?.Bag?.Save);
 
@@ -60,7 +68,7 @@ namespace MrX.Armory
 
         public static bool TryRemove(ItemData item, ItemSaveData save, int index)
         {
-            if (index < 0 || index >= GetUnlockedCount(item, save) || GetRuneId(save, index) == null) return false;
+            if (!MatchesItem(item, save) || GetRuneId(save, index) == null) return false;
 
             save.SetSocketedRuneId(index, null);
             Changed?.Invoke(save);

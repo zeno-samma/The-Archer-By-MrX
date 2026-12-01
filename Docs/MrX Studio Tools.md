@@ -14,12 +14,38 @@ Tài liệu đối chiếu source ngày 19/10/2026. Các tên lệnh dưới đ�
 | Chỉnh nhiệm vụ, thưởng, ngày reset | **Daily Quests → Select Database** |
 | Chỉnh phần quà/xác suất vòng quay và rương | Inspector của `Scriptables/Lucky Rewards/Lucky Wheel.asset` hoặc `Gem Chest.asset` |
 | Chỉnh mốc level và giá trang bị | Inspector của ItemData trong `Scriptables/Armory/Items` |
+| Ước tính thời gian nâng trang bị và đối chiếu độ khó boss | **Progression Balance** |
 | Chỉnh mảnh và ba nguyên liệu ghép | Mục Crafting trên từng ItemData; rương boss ở `Scriptables/Boss Chest Rewards` |
 | Chỉnh stage, phòng, wave, spawn | **Stage Creator** |
 | Thử ability trong trận | **Abilities Tester** |
 | Kiểm tra logic sau thay đổi | Các lệnh **Run ... Checks** hoặc **UI → Verify Bag Stats and Upgrades** khi không Play |
 
 Các đường dẫn rút gọn trong tài liệu đều nằm dưới `Assets/The Archer`, trừ thư mục `Docs` ở gốc repository.
+
+### Progression Balance
+
+Mở **Tools → MrX Studio → Progression Balance**, chọn ải và độ khó, ví dụ **Secrets Pyramid → Basic**. Ngay khi có một lượt thắng đầy đủ trong telemetry, bảng dùng vàng ròng, ngọc ròng, XP tài khoản và phút gameplay của lượt đó. Khi có thêm lượt thắng, bảng dùng trung bình. Bảng đọc chi phí từ ItemData và Upgrades Database để tính số lượt, giờ, ngày theo số phút chơi mỗi ngày. Mốc toàn kho lấy cấp 1 cho từng món.
+
+Sau playtest, bảng đọc lại khi mở cửa sổ hoặc khi trở về Edit Mode. Nút **Đọc lại** cũng nạp thay đổi từ thư mục CSV đang chọn. **Tính cả lượt thua** lấy trung bình trên mọi lượt đã chốt thưởng của đúng ải và độ khó. Khi thiếu dữ liệu, bảng vẫn hiện chi phí và yêu cầu mở khóa. Bảng boss đối chiếu hệ số hiện tại với số lần qua wave, thời gian clear và sát thương người chơi chịu. Có thể bật mẫu Stage Trial và lọc theo đúng món trang bị lẫn cấp đã chọn. Dự báo kinh tế dùng lượt thường được chơi từ đầu.
+
+Unity Editor và Development Build ghi `run_summary_v2.csv` và `boss_wave_v1.csv` trong thư mục dữ liệu của game. Khi một lượt có trên cả hai phiên bản, bảng ưu tiên v2. V1 vẫn dùng cho vàng, ngọc, XP và thời gian. Mốc hero cần v2 để đo số mảnh thực nhận theo từng hero. Log của profile thử cô lập nằm trong thư mục Verification và dùng để đối chiếu boss khi bật Stage Trial. Chọn thư mục CSV lấy từ thiết bị để nạp dữ liệu của thiết bị. CSV phòng và wave cũ chỉ có thông tin phòng/wave riêng lẻ.
+
+Thời gian theo giá nâng cấp giả định trang bị đã sở hữu. Chờ rơi đồ, kết quả rương, Rune và các thành tựu có điều kiện riêng cần đánh giá bằng dữ liệu tương ứng. Bảng cảnh báo những chỉ tiêu thành tựu vượt giới hạn nội dung đang đăng ký.
+
+### Tổng chi phí và thưởng trong Inspector
+
+| Asset | Thông tin hiển thị |
+| --- | --- |
+| `Scriptables/Stages/Stage Database.asset` và từng Stage Data | Thưởng Gold, Gem và XP trong trận lấy từ wave đã cấu hình. Với các lượt thắng đầy đủ có trong telemetry cục bộ, Inspector hiện thêm trung bình Gold, Gem, XP tài khoản và thời gian. Từng Stage Data hiện tối đa 5 lượt thắng gần nhất. |
+| `Scriptables/Armory/Armory Database.asset` và từng Item Data | Tổng giá nâng từ cấp 1 đến tối đa. Thêm Item Data vào `Items` để Inspector tự thêm dòng và tính lại tổng. Đổi giá hoặc cấp trên Item Data cũng cập nhật bảng. Bảng tổng hợp có thêm chi phí mở khóa, nâng cấp và mảnh của hero. |
+| `Scriptables/Armory/Heroes/Hero Data 003.asset` và `Mage.asset` | Giá mở khóa ban đầu và tổng tiền lẫn mảnh cần để lên tối đa cho từng hero. |
+| `Scriptables/Upgrades/Upgrades Database.asset` và từng Upgrade Data | Chi phí từng nâng cấp vĩnh viễn và tổng chi phí thực trả từ cấp khởi đầu. |
+| `Scriptables/Resources/Armory Dashboard Database.asset` | Sức chứa đầu và cuối, số lần mua và tổng giá mở rộng túi. |
+| `Scriptables/Resources/Account Progression.asset`, `Crafting Database.asset` và `Rune Inventory.asset` | XP tài khoản cần để đạt tối đa và mở trang. Phần rèn hiện tổng mảnh và nguyên liệu theo danh sách công thức đang dùng. Rune hiện cách mở lỗ và chi phí khảm. |
+| `Scriptables/Resources/Daily Quests Database.asset` và `Achievements Database.asset` | Tổng thưởng hằng ngày và thưởng thành tựu một lần theo cấu hình. |
+| `Scriptables/Lucky Rewards/Lucky Wheel.asset`, `Warrior Chest.asset`, `Glory Chest.asset` và `Scriptables/Pets/ArcBornPet.asset` | Giá lượt quay, vàng thưởng mốc vòng quay, giá mở rương, loại chìa và chi phí hồi phục Pet. |
+
+Trong Stage Data, bấm **Nạp lại telemetry** sau lượt test. Mục dự báo trong **Progression Balance** lấy số vàng mỗi lượt và thời gian chơi để quy đổi chi phí thành số lượt và giờ chơi. Hero cần đồng thời đủ tiền và mảnh dành riêng cho từng hero.
 
 ## 2. Các lệnh nhanh ở đầu menu
 
@@ -47,6 +73,12 @@ Các lệnh cấp tiền/mở stage làm thay đổi tiến trình đang dùng. 
 **Create Dashboard Settings If Missing** tạo `Resources/Armory Dashboard Database.asset` nếu thiếu; nếu đã có thì chọn asset đó. Chạy khi không Play. Trong Inspector có ảnh ô trống, font/màu, sức chứa ban đầu, số ô tăng thêm, giá vàng và giới hạn túi.
 
 Để chỉnh giao diện, mở `Prefabs/UI/Menu Pages/Armory Page.prefab`. Để chỉnh số liệu trang bị, mở ItemData trong `Scriptables/Armory/Items`: các level/stat/price cũ vẫn là nguồn dữ liệu nâng cấp. Rèn tại Forge là ghép món chưa sở hữu từ mảnh và nguyên liệu; nâng level đồ đang có tại Stage/Armory.
+
+Rương Chiến Binh và Rương Vinh Quang trả đúng một rune ngẫu nhiên mỗi lượt. Mở ×10 nhận tổng cộng 10 rune, kể cả khi trùng loại. Bậc Common và Uncommon cho Rune Standard. Bậc Rare trở lên cho Rune Good. Chỉnh loại và xác suất trong từng asset rương. Bảo hiểm tối đa 10 lượt, ngưỡng Rare+ ở Rương Chiến Binh và Mystic+ ở Rương Vinh Quang. Mỗi chìa thay cho một lượt của rương tương ứng.
+
+Vòng Quay May Mắn có 3 lượt qua quảng cáo mỗi ngày. Các mốc trong mùa gồm 3 lượt nhận 800 vàng, 7 lượt nhận 5 mảnh của một hero ngẫu nhiên, 12 lượt nhận 70 ngọc và 18 lượt nhận 5 Chìa Vàng mở Rương Vinh Quang.
+
+Để cấp sẵn một bản rune, bật **Is Unlocked By Default** trong Inspector của Rune Data đã đăng ký ở `Scriptables/Resources/Rune Inventory.asset`. Khi nạp Armory, người chơi sẽ nhận một bản nếu chưa sở hữu rune đó. Túi chỉ hiện các bản còn rời. Rune từng khảm trong save cũ được giữ theo đúng số ô đã khảm.
 
 Thử việc đầy túi bằng hồ sơ test hoặc DEV; trang bị mới nhận khi đầy túi được lưu chờ, không tự bỏ. Mặc định túi 40 ô, mở thêm 10 ô bằng gold theo giá Inspector.
 

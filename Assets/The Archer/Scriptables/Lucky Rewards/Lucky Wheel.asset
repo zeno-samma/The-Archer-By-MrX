@@ -16,75 +16,106 @@ MonoBehaviour:
   title: LUCKY WHEEL
   price:
     currencyId: gem
-    amount: 10
+    amount: 0
   prizes:
   - id: gems
     enabled: 1
     title: Gems
-    icon: {fileID: 21300000, guid: 876bb27359e28c34cb7d16c9a0d7f32b, type: 3}
+    icon: {fileID: 21300000, guid: 6d034811652a84633bc8c63d22ce5574, type: 3}
     weight: 3
     kind: 0
     currencyId: gem
+    item: {fileID: 0}
+    material: 0
+    giftRewards: []
     minimumAmount: 100
     maximumAmount: 100
+    maxLevelDuplicateGold: 100
   - id: random-hero-shards
     enabled: 1
     title: Random Hero Shards
     icon: {fileID: 21300000, guid: 8c8b9b5539deb47c2bc39f39921750e7, type: 3}
     weight: 18
     kind: 5
+    currencyId: gold
+    item: {fileID: 0}
+    material: 0
+    giftRewards: []
     minimumAmount: 5
     maximumAmount: 5
+    maxLevelDuplicateGold: 100
   - id: gold
     enabled: 1
     title: Gold
-    icon: {fileID: 21300000, guid: 05f378ff9ca9db843a4a433d68edd596, type: 3}
+    icon: {fileID: 21300000, guid: 33effd6735e414dc7b70ded5e8bb47f8, type: 3}
     weight: 16
     kind: 0
     currencyId: gold
+    item: {fileID: 0}
+    material: 0
+    giftRewards: []
     minimumAmount: 500
     maximumAmount: 500
-  - id: gold-small
+    maxLevelDuplicateGold: 100
+  - id: gems-small
     enabled: 1
-    title: Gold
-    icon: {fileID: 21300000, guid: 05f378ff9ca9db843a4a433d68edd596, type: 3}
+    title: Gems
+    icon: {fileID: 21300000, guid: 6d034811652a84633bc8c63d22ce5574, type: 3}
     weight: 8
     kind: 0
-    currencyId: gold
+    currencyId: gem
+    item: {fileID: 0}
+    material: 0
+    giftRewards: []
     minimumAmount: 50
     maximumAmount: 50
+    maxLevelDuplicateGold: 100
   - id: random-good-rune
     enabled: 1
     title: Random Good Rune
     icon: {fileID: 21300000, guid: c72933f8e75df431893ba60b22a00b73, type: 3}
     weight: 26
     kind: 6
+    currencyId: gold
+    item: {fileID: 0}
+    material: 0
+    giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
+    maxLevelDuplicateGold: 100
   - id: mystery-gift
     enabled: 1
     title: Mystery Gift
     icon: {fileID: 21300000, guid: abea978fb81d846c7b86174454b440fa, type: 3}
     weight: 1
     kind: 7
-    minimumAmount: 1
-    maximumAmount: 1
+    currencyId: gold
+    item: {fileID: 0}
+    material: 0
     giftRewards:
     - kind: 0
       currencyId: gold
+      material: 0
       amount: 300
     - kind: 0
       currencyId: gem
+      material: 0
       amount: 10
     - kind: 3
+      currencyId: gold
       material: 0
       amount: 8
     - kind: 3
+      currencyId: gold
       material: 4
       amount: 8
     - kind: 3
+      currencyId: gold
       material: 3
       amount: 5
+    minimumAmount: 1
+    maximumAmount: 1
+    maxLevelDuplicateGold: 100
   - id: silver-chest-key
     enabled: 1
     title: Silver Chest Key
@@ -92,8 +123,12 @@ MonoBehaviour:
     weight: 8
     kind: 0
     currencyId: silver_chest_key
+    item: {fileID: 0}
+    material: 0
+    giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
+    maxLevelDuplicateGold: 100
   - id: gold-chest-key
     enabled: 1
     title: Gold Chest Key
@@ -101,17 +136,25 @@ MonoBehaviour:
     weight: 2
     kind: 0
     currencyId: gold_chest_key
+    item: {fileID: 0}
+    material: 0
+    giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
+    maxLevelDuplicateGold: 100
   - id: crossbow-fragments
     enabled: 1
     title: Crossbow Fragments
     icon: {fileID: 21300000, guid: 2c4f468a9abfa4561bfbe127dcc53273, type: 3}
     weight: 18
     kind: 2
+    currencyId: gold
     item: {fileID: 11400000, guid: 08c949c12aad82946b69bc0cb17dc513, type: 2}
+    material: 0
+    giftRewards: []
     minimumAmount: 2
     maximumAmount: 2
+    maxLevelDuplicateGold: 100
   animationSeconds: 4
   wheelEvent:
     enabled: 1
@@ -131,48 +174,52 @@ MonoBehaviour:
         currencyId: gold
         item: {fileID: 0}
         material: 0
+        giftRewards: []
         minimumAmount: 800
         maximumAmount: 800
         maxLevelDuplicateGold: 100
     - spins: 7
       prize:
-        id: milestone-wood
+        id: milestone-hero-shards
         enabled: 1
-        title: Wood
-        icon: {fileID: 21300000, guid: d7bf4cc17d8504445a933a6d339bd765, type: 3}
+        title: Random Hero Shards
+        icon: {fileID: 21300000, guid: 8c8b9b5539deb47c2bc39f39921750e7, type: 3}
         weight: 0
-        kind: 3
+        kind: 5
         currencyId: gold
         item: {fileID: 0}
-        material: 4
-        minimumAmount: 12
-        maximumAmount: 12
+        material: 0
+        giftRewards: []
+        minimumAmount: 5
+        maximumAmount: 5
         maxLevelDuplicateGold: 100
     - spins: 12
       prize:
         id: milestone-gems
         enabled: 1
         title: Gems
-        icon: {fileID: 21300000, guid: 876bb27359e28c34cb7d16c9a0d7f32b, type: 3}
+        icon: {fileID: 21300000, guid: 6d034811652a84633bc8c63d22ce5574, type: 3}
         weight: 0
         kind: 0
         currencyId: gem
         item: {fileID: 0}
         material: 0
-        minimumAmount: 25
-        maximumAmount: 25
+        giftRewards: []
+        minimumAmount: 70
+        maximumAmount: 70
         maxLevelDuplicateGold: 100
     - spins: 18
       prize:
-        id: milestone-leather
+        id: milestone-gold-chest-keys
         enabled: 1
-        title: Leather
-        icon: {fileID: 21300000, guid: 327292e6adfe50f41b55a09430a372c2, type: 3}
+        title: Gold Chest Key
+        icon: {fileID: 21300000, guid: f10f07ea60d01459eb3086bf51dce82e, type: 3}
         weight: 0
-        kind: 3
-        currencyId: gold
+        kind: 0
+        currencyId: gold_chest_key
         item: {fileID: 0}
-        material: 3
-        minimumAmount: 12
-        maximumAmount: 12
+        material: 0
+        giftRewards: []
+        minimumAmount: 5
+        maximumAmount: 5
         maxLevelDuplicateGold: 100

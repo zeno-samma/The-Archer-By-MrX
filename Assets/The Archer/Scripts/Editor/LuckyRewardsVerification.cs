@@ -68,7 +68,8 @@ namespace MrX.EditorTools
                 check(errorWallets.Gems.Amount == 10 && errorDelivery.Total == 2 && errorSaves.Calls == 1 && errorService.Save.HasUnseen, "Throwing notification preserves complete purchase and recovery receipt");
                 delivery.Valid = false; check(reopened.State(table) == LuckyPurchaseResult.RewardUnavailable && wallets.Gems.Amount == balance, "Invalid delivery blocks before payment");
                 return "Lucky Rewards: " + checks + " transaction/selection checks + " + VerifyDelivery() +
-                    " real delivery checks + " + VerifyWheelEvent() + " wheel event checks passed. Player save untouched.";
+                    " real delivery checks + " + VerifyWheelEvent() + " wheel event checks + " +
+                    VerifyChestRunes() + " chest rune checks passed. Player save untouched.";
             }
             finally { UnityEngine.Object.DestroyImmediate(table); }
         }
@@ -144,21 +145,28 @@ namespace MrX.EditorTools
                 service.Acknowledge(receipt.sequence), "receipt and progress survive a save reload");
             now = initialTime.AddDays(-1);
             Check(EarnAd(out _) == LuckyPurchaseResult.NoAdSpinsRemaining, "clock rollback cannot restore consumed ad spins");
-            Check(service.TryPurchase(table, goldSelection, 0, out receipt) == LuckyPurchaseResult.Success &&
-                service.WheelProgress(table).Spins == 4 && receipt.milestoneSpins == 0 &&
-                wallets.Gems.Amount == 290 && service.Acknowledge(receipt.sequence),
-                "paid spin remains available after the free quota without repeating a milestone");
+            Check(service.TryPurchase(table, goldSelection, 0, out receipt) == LuckyPurchaseResult.AdRequired &&
+                service.WheelProgress(table).Spins == 3 && wallets.Gems.Amount == 300,
+                "the wheel refuses a paid spin without charging the wallet");
             now = nextDay;
-            Check(service.WheelProgress(table).AdSpinsRemaining == 3 && service.WheelProgress(table).Spins == 4,
+            Check(service.WheelProgress(table).AdSpinsRemaining == 3 && service.WheelProgress(table).Spins == 3,
                 "midnight UTC+7 refreshes ads while preserving season progress");
 
-            for (int spin = 5; spin <= 18; spin++)
+            for (int spin = 4; spin <= 18; spin++)
             {
-                if (service.TryPurchase(table, goldSelection, 0, out receipt) != LuckyPurchaseResult.Success)
-                    throw new InvalidOperationException("Failed to earn paid wheel spin " + spin);
+                now = nextDay.AddDays((spin - 4) / 3);
+                if (EarnAd(out receipt) != LuckyPurchaseResult.Success)
+                    throw new InvalidOperationException("Failed to earn ad wheel spin " + spin);
                 int expectedMilestone = spin == 7 || spin == 12 || spin == 18 ? spin : 0;
-                Check(receipt.milestoneSpins == expectedMilestone && service.Acknowledge(receipt.sequence), "paid spin issues only its exact milestone");
+                Check(receipt.milestoneSpins == expectedMilestone && service.Acknowledge(receipt.sequence), "ad spin issues only its exact milestone");
+                if (spin == 7)
+                    Check(receipt.milestoneGrant.kind == LuckyRewardKind.RandomHeroShard && receipt.milestoneGrant.amount == 5, "7 spins award hero shards");
+                if (spin == 12)
+                    Check(receipt.milestoneGrant.currencyId == "gem" && receipt.milestoneGrant.amount == 70, "12 spins award 70 gems");
+                if (spin == 18)
+                    Check(receipt.milestoneGrant.currencyId == "gold_chest_key" && receipt.milestoneGrant.amount == 5, "18 spins award five Glory Chest keys");
             }
+            Check(wallets.Gems.Amount == 300, "no wheel spin spends gems");
             now = nextSeason;
             progress = service.WheelProgress(table);
             Check(progress.Spins == 0 && progress.AdSpinsRemaining == 3 && !progress.IsEarned(3) &&
@@ -222,6 +230,94 @@ namespace MrX.EditorTools
             }
             finally { achievements.SetValue(null, previous); UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(a); UnityEngine.Object.DestroyImmediate(b); UnityEngine.Object.DestroyImmediate(data); UnityEngine.Object.DestroyImmediate(config); }
         }
+
+        public static int VerifyChestRunes()
+        {
+            if (Application.isPlaying) throw new InvalidOperationException("Run chest checks in Edit Mode.");
+            int checks = 0;
+            void Check(bool condition, string diagnosis)
+            {
+                if (!condition) throw new InvalidOperationException("Equipment chest: " + diagnosis);
+                checks++;
+            }
+
+            var warrior = AssetDatabase.LoadAssetAtPath<EquipmentChestData>(LuckyRewardsAuthoring.DataFolder + "/Warrior Chest.asset");
+            var glory = AssetDatabase.LoadAssetAtPath<EquipmentChestData>(LuckyRewardsAuthoring.DataFolder + "/Glory Chest.asset");
+            var root = new GameObject("Isolated rune chest test");
+            root.SetActive(false);
+            var config = ScriptableObject.CreateInstance<ArmoryDashboardDatabase>();
+            try
+            {
+                Check(warrior != null && glory != null &&
+                    warrior.GetRuneQuality(ItemRarityType.Common) == RuneQuality.Standard &&
+                    glory.GetRuneQuality(ItemRarityType.Mystic) == RuneQuality.Good, "both chest assets configure rune tiers");
+                var armory = root.AddComponent<ArmoryManager>();
+                var bag = new ArmorySave();
+                bag.Init();
+                var wallets = new Wallets();
+                var saves = new MemorySaves();
+                wallets.Gems.Deposit(warrior.SinglePrice + glory.TenPrice);
+                wallets.GoldKeys.Deposit(5);
+                typeof(ArmoryManager).GetField("save", Flags).SetValue(armory, bag);
+                typeof(ArmoryManager).GetProperty("Bag").SetValue(armory, new InventoryBagService(bag, config, wallets, saves));
+                var factory = typeof(EquipmentChestService).GetConstructor(Flags, null,
+                    new[] { typeof(ICurrenciesManager), typeof(ISaveManager), typeof(ArmoryManager), typeof(Func<int, int>) }, null);
+                var service = (EquipmentChestService)factory.Invoke(new object[] { wallets, saves, armory, (Func<int, int>)(_ => 0) });
+
+                bool committedBeforeNotification = false;
+                int inventoryChanges = 0;
+                armory.OnInventoryChanged += () => inventoryChanges++;
+                UnityEngine.Events.UnityAction<CurrencySave> walletObserver = _ =>
+                {
+                    var pending = service.UnseenReceipt;
+                    committedBeforeNotification = pending != null && pending.Rewards[0].IsRune &&
+                        bag.AvailableRuneAmount(pending.Rewards[0].RuneId) == pending.Rewards[0].RuneAmount;
+                };
+                wallets.Gems.OnAmountChanged += walletObserver;
+                Check(service.TryPurchase(warrior, 1, out var single) == EquipmentChestPurchaseResult.Success &&
+                    single.Rewards.Count == 1 && single.Rewards[0].IsRune && single.BonusRunes.Count == 0 &&
+                    committedBeforeNotification && saves.Calls == 1 && inventoryChanges == 1,
+                    "single purchase grants only a rune before notifying the wallet and inventory");
+                wallets.Gems.OnAmountChanged -= walletObserver;
+                Check(single.Rewards[0].RuneQuality == RuneQuality.Standard && single.Rewards[0].RuneAmount == 1 &&
+                    service.Icon(single.Rewards[0]) != null &&
+                    service.RemainingUntilGuarantee(warrior) == 9, "Warrior uses the authored first tier and advances pity");
+                Check(service.Acknowledge(single.Sequence) && service.GetPayment(glory, 10) == (5, 1250),
+                    "five Glory Chest keys pay for five of ten draws");
+                Check(service.TryPurchase(glory, 10, out var batch) == EquipmentChestPurchaseResult.Success &&
+                    batch.Rewards.Count == 10 && batch.Rewards.All(reward => reward.IsRune && reward.RuneAmount == 1) &&
+                    batch.Rewards[9].IsRune && batch.Rewards[9].RuneQuality == RuneQuality.Good &&
+                    wallets.GoldKeys.Amount == 0 && wallets.Gems.Amount == 1250 && bag.GetItems().Count == 0,
+                    "a batch produces only runes, spends the intended currency and keys, and reaches the guarantee");
+                Check(bag.AvailableRuneAmount(batch.Rewards[0].RuneId) == 10 &&
+                    bag.AvailableRuneAmount(batch.Rewards[9].RuneId) == 1 &&
+                    service.RemainingUntilGuarantee(warrior) == 9 && service.RemainingUntilGuarantee(glory) == 10,
+                    "rune stacks add all copies and each chest maintains its own pity");
+                saves.entries["Equipment Chests"] = JsonUtility.FromJson<EquipmentChestSave>(
+                    JsonUtility.ToJson(saves.entries["Equipment Chests"]));
+                var reopened = new EquipmentChestService(wallets, saves, armory);
+                Check(reopened.UnseenReceipt?.Rewards.Count == 10 &&
+                    bag.AvailableRuneAmount(batch.Rewards[9].RuneId) == 1, "receipt reload never grants the runes again");
+                Check(reopened.Acknowledge(batch.Sequence), "batch receipt can be acknowledged");
+                var highestTier = (EquipmentChestService)factory.Invoke(
+                    new object[] { wallets, saves, armory, (Func<int, int>)(maximum => maximum - 1) });
+                Check(highestTier.TryPurchase(glory, 1, out var mythic) == EquipmentChestPurchaseResult.Success &&
+                    mythic.Rewards.Count == 1 && mythic.Rewards[0].Rarity == ItemRarityType.Mythic &&
+                    mythic.Rewards[0].RuneAmount == 1, "a Mythic draw also awards exactly one rune");
+                saves.entries["Equipment Chests"] = JsonUtility.FromJson<EquipmentChestSave>(
+                    "{\"sequence\":1,\"latestReceipt\":{\"sequence\":1,\"tableId\":\"legacy\",\"rewards\":[{\"itemId\":\"old-item\"}]}}");
+                var legacy = new EquipmentChestService(wallets, saves, armory);
+                Check(legacy.UnseenReceipt != null && !legacy.UnseenReceipt.Rewards[0].IsRune,
+                    "legacy equipment receipt remains viewable");
+                return checks;
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(config);
+            }
+        }
+
         public static string VerifyLiveButton(bool wheel)
         {
             if (!wheel) return VerifyChestDetails();
@@ -233,9 +329,12 @@ namespace MrX.EditorTools
             {
                 var button = (Button)typeof(StageLuckyRewards).GetField("wheelButton", Flags).GetValue(hub); button.onClick.Invoke();
                 popup = (LuckyRewardsPopup)typeof(StageLuckyRewards).GetField("wheelPopup", Flags).GetValue(hub);
-                var buy = (Button)typeof(LuckyRewardsPopup).GetField("purchaseButton", Flags).GetValue(popup); buy.onClick.Invoke(); buy.onClick.Invoke();
+                var buy = (Button)typeof(LuckyRewardsPopup).GetField("purchaseButton", Flags).GetValue(popup);
+                if (buy != null && buy.gameObject.activeSelf) throw new Exception("Paid spin button is visible.");
                 var table = (LuckyRewardTable)typeof(LuckyRewardsPopup).GetField("table", Flags).GetValue(popup);
-                if (wallets.Gems.Amount != 1000 - table.price.Amount || saves.Calls != 1 || delivery.Total < 1 || !service.Save.HasUnseen) throw new Exception("Authored purchase button failed or charged twice");
+                if (service.TryPurchase(table, 0, 0, out _) != LuckyPurchaseResult.AdRequired) throw new Exception("Paid spin was not blocked.");
+                typeof(LuckyRewardsPopup).GetMethod("Reveal", Flags).Invoke(popup, new object[] { service, true });
+                if (wallets.Gems.Amount != 1000 || saves.Calls != 1 || delivery.Total < 1 || !service.Save.HasUnseen) throw new Exception("Verified ad completion did not commit exactly once.");
                 popup.Hide(); popup.Show(service);
                 var result = (GameObject)typeof(LuckyRewardsPopup).GetField("resultPanel", Flags).GetValue(popup);
                 if (!result.activeSelf) throw new Exception("Closing during animation lost visual result");
@@ -288,7 +387,7 @@ namespace MrX.EditorTools
             tableField.SetValue(popup, table); typeof(StageLuckyRewards).GetProperty("Service").SetValue(hub, service);
             ((Button)typeof(StageLuckyRewards).GetField("wheelButton", Flags).GetValue(hub)).onClick.Invoke();
             Time.timeScale = 0;
-            ((Button)typeof(LuckyRewardsPopup).GetField("purchaseButton", Flags).GetValue(popup)).onClick.Invoke();
+            typeof(LuckyRewardsPopup).GetMethod("Reveal", Flags).Invoke(popup, new object[] { service, true });
             finishAnimation = () =>
             {
                 try
@@ -342,8 +441,9 @@ namespace MrX.EditorTools
         private sealed class Wallets : ICurrenciesManager
         {
             public readonly CurrencySave Gold = new CurrencySave(), Gems = new CurrencySave(), Gameplay = new CurrencySave();
-            public Wallets() { Gold.Init(JsonUtility.FromJson<CurrencyData>("{\"id\":\"gold\",\"name\":\"Gold\"}")); Gems.Init(JsonUtility.FromJson<CurrencyData>("{\"id\":\"gem\",\"name\":\"Gem\"}")); }
-            public CurrencySave GetCurrency(string id, bool gameplay) => gameplay ? Gameplay : id == "gold" ? Gold : id == "gem" ? Gems : null;
+            public readonly CurrencySave GoldKeys = new CurrencySave();
+            public Wallets() { Gold.Init(JsonUtility.FromJson<CurrencyData>("{\"id\":\"gold\",\"name\":\"Gold\"}")); Gems.Init(JsonUtility.FromJson<CurrencyData>("{\"id\":\"gem\",\"name\":\"Gem\"}")); GoldKeys.Init(JsonUtility.FromJson<CurrencyData>("{\"id\":\"gold_chest_key\",\"name\":\"Gold Chest Key\"}")); }
+            public CurrencySave GetCurrency(string id, bool gameplay) => gameplay ? Gameplay : id == "gold" ? Gold : id == "gem" ? Gems : id == "gold_chest_key" ? GoldKeys : null;
             public CurrencySave GetDefaultCurrency(bool gameplay) => gameplay ? Gameplay : Gold;
             public List<CurrencySave> GetAllCurrencies(bool gameplay) => new List<CurrencySave> { Gold, Gems };
             public void ApplyGameplayAmounts() { } public void EraseGameplayAmounts() { Gameplay.Clear(); }

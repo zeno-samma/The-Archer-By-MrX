@@ -72,13 +72,17 @@ namespace MrX.UI
 
         private void OpenSocket(int index)
         {
-            if (index >= EquipmentRuneSockets.GetUnlockedCount(item, save)) return;
+            if (!sockets[index].Button.interactable) return;
 
             if (onSocketSelected != null)
             {
-                if (sockets[index].Button.interactable) onSocketSelected(index);
+                onSocketSelected(index);
                 return;
             }
+
+            string runeId = EquipmentRuneSockets.GetRuneId(save, index);
+            if (runeId == null && (index >= EquipmentRuneSockets.GetUnlockedCount(item, save) ||
+                !EquipmentRuneSockets.IsEquipped(item, save))) return;
 
             if (picker == null)
             {
@@ -87,7 +91,7 @@ namespace MrX.UI
                 picker = Instantiate(view, popupRoot, false);
             }
 
-            picker.Open(item, index, EquipmentRuneSockets.GetRuneId(save, index), sockets[index].Button,
+            picker.Open(item, index, runeId, sockets[index].Button,
                 rune => Commit(EquipmentRuneSockets.TrySocket(item, save, index, rune)),
                 () => Commit(EquipmentRuneSockets.TryRemove(item, save, index)));
         }
@@ -103,12 +107,13 @@ namespace MrX.UI
         private void Render(RuneData rune, int selected)
         {
             int unlocked = EquipmentRuneSockets.GetUnlockedCount(item, save);
+            bool canAddRune = onSocketSelected == null && EquipmentRuneSockets.IsEquipped(item, save);
             title.text = $"Rune sockets {unlocked}/{EquipmentRuneSockets.MaxSockets}";
 
             for (int index = 0; index < sockets.Length; index++)
             {
                 string runeId = EquipmentRuneSockets.GetRuneId(save, index);
-                bool available = onSocketSelected == null ? index < unlocked
+                bool available = onSocketSelected == null ? runeId != null || (index < unlocked && canAddRune)
                     : EquipmentRuneSockets.CanSocket(item, save, index, rune);
                 sockets[index].Bind(index < unlocked, available, index == selected,
                     EquipmentRuneSockets.GetRequiredLevel(item, index), runeId);
@@ -136,8 +141,8 @@ namespace MrX.UI
             {
                 button.interactable = available;
                 button.image.color = selected ? new Color(1f, .79f, .35f) : originalColor;
-                locked.SetActive(!unlocked);
-                icon.sprite = unlocked ? RuneInventory.Find(runeId)?.Icon : null;
+                locked.SetActive(!unlocked && runeId == null);
+                icon.sprite = RuneInventory.Find(runeId)?.Icon;
                 icon.gameObject.SetActive(icon.sprite != null);
                 level.gameObject.SetActive(!unlocked || (runeId != null && icon.sprite == null));
                 level.text = unlocked ? "?" : requiredLevel > 0 ? $"Lv.{requiredLevel}" : "Locked";

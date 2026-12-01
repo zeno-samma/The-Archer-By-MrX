@@ -203,6 +203,11 @@ MonoBehaviour:
     spanish: Templo antiguo
     portuguese: Templo antigo
     french: Temple antique
+  - english: Haunted House
+    vietnamese: "Nh\xE0 ma \xE1m"
+    spanish: Casa embrujada
+    portuguese: Casa assombrada
+    french: Maison hantée
   - english: Secrets Pyramid
     vietnamese: "Kim t\u1EF1 th\xE1p b\xED \u1EA9n"
     spanish: "Pir\xE1mide secreta"
@@ -1997,6 +2002,46 @@ MonoBehaviour:
     spanish: "Probabilidades base"
     portuguese: "Probabilidades básicas"
     french: "Taux de base"
+  - english: "Rune Chests"
+    vietnamese: "Rương Rune"
+    spanish: "Cofres de runas"
+    portuguese: "Baús de runas"
+    french: "Coffres de runes"
+  - english: "Rune drop rates"
+    vietnamese: "Tỷ lệ rune"
+    spanish: "Probabilidad de runas"
+    portuguese: "Probabilidade de runas"
+    french: "Taux des runes"
+  - english: "Common Rune"
+    vietnamese: "Rune Thường"
+    spanish: "Runa común"
+    portuguese: "Runa comum"
+    french: "Rune commune"
+  - english: "Uncommon Rune"
+    vietnamese: "Rune Tốt"
+    spanish: "Runa poco común"
+    portuguese: "Runa incomum"
+    french: "Rune peu commune"
+  - english: "Rare Rune"
+    vietnamese: "Rune Hiếm"
+    spanish: "Runa rara"
+    portuguese: "Runa rara"
+    french: "Rune rare"
+  - english: "Mystic Rune"
+    vietnamese: "Rune Thần bí"
+    spanish: "Runa mística"
+    portuguese: "Runa mística"
+    french: "Rune mystique"
+  - english: "Legendary Rune"
+    vietnamese: "Rune Huyền thoại"
+    spanish: "Runa legendaria"
+    portuguese: "Runa lendária"
+    french: "Rune légendaire"
+  - english: "Mythic Rune"
+    vietnamese: "Rune Thần thoại"
+    spanish: "Runa mítica"
+    portuguese: "Runa mítica"
+    french: "Rune mythique"
   - english: "Event ends in {0}d {1}h"
     vietnamese: "Còn {0} ngày {1} giờ"
     spanish: "Termina en {0} d {1} h"
@@ -2097,16 +2142,16 @@ MonoBehaviour:
     spanish: "{0} tiradas hasta {1}+"
     portuguese: "Faltam {0} aberturas para {1}+"
     french: "{0} ouvertures avant {1}+"
-  - english: "A {0}+ drop resets the guarantee to {1} draws."
-    vietnamese: "Nhận trang bị {0}+ sẽ đặt lại bảo hiểm về {1} lượt."
-    spanish: "Obtener equipo {0}+ reinicia la garantía a {1} tiradas."
-    portuguese: "Obter equipamento {0}+ reinicia a garantia para {1} aberturas."
-    french: "Obtenir un équipement {0}+ réinitialise la garantie à {1} ouvertures."
-  - english: "The guaranteed draw uses only {0}+ rarities."
-    vietnamese: "Lượt bảo hiểm chỉ rơi trang bị từ bậc {0} trở lên."
-    spanish: "La tirada garantizada solo entrega equipo {0}+."
-    portuguese: "A abertura garantida só concede equipamento {0}+."
-    french: "L’ouverture garantie donne uniquement de l’équipement {0}+."
+  - english: "A {0}+ rune resets the guarantee to {1} draws."
+    vietnamese: "Nhận rune {0}+ sẽ đặt lại bảo hiểm về {1} lượt."
+    spanish: "Obtener una runa {0}+ reinicia la garantía a {1} tiradas."
+    portuguese: "Obter uma runa {0}+ reinicia a garantia para {1} aberturas."
+    french: "Obtenir une rune {0}+ réinitialise la garantie à {1} ouvertures."
+  - english: "Guaranteed draws award a rune at {0} or higher."
+    vietnamese: "Lượt bảo hiểm trao 1 rune từ bậc {0} trở lên."
+    spanish: "La tirada garantizada concede una runa de rango {0} o superior."
+    portuguese: "A abertura garantida concede uma runa de grau {0} ou superior."
+    french: "L’ouverture garantie donne une rune de rang {0} ou supérieur."
   - english: "Rewards Received"
     vietnamese: "Phần thưởng đã nhận"
     spanish: "Recompensas recibidas"
@@ -2117,6 +2162,26 @@ MonoBehaviour:
     spanish: "En espera de espacio en la bolsa"
     portuguese: "Aguardando espaço na bolsa"
     french: "En attente d’une place dans le sac"
+  - english: "Bonus Runes"
+    vietnamese: "Rune thưởng thêm"
+    spanish: "Runas adicionales"
+    portuguese: "Runas extras"
+    french: "Runes bonus"
+  - english: "Standard Rune"
+    vietnamese: "Rune Thường"
+    spanish: "Runa común"
+    portuguese: "Runa comum"
+    french: "Rune commune"
+  - english: "Good Rune"
+    vietnamese: "Rune Tốt"
+    spanish: "Runa poco común"
+    portuguese: "Runa incomum"
+    french: "Rune peu commune"
+  - english: "{0}% bonus per draw · {1}"
+    vietnamese: "{0}% mỗi lượt mở · {1} thưởng thêm"
+    spanish: "{0}% por apertura · {1} adicional"
+    portuguese: "{0}% por abertura · {1} extra"
+    french: "{0}% par ouverture · {1} bonus"
   - english: "Not enough {0}."
     vietnamese: "Thiếu {0}."
     spanish: "Te falta {0}."
@@ -3627,11 +3692,11 @@ MonoBehaviour:
     spanish: Elige una ranura libre.
     portuguese: Escolha um encaixe livre.
     french: Choisissez un emplacement libre.
-  - english: No compatible equipment owned.
-    vietnamese: Chưa có trang bị phù hợp.
-    spanish: Aún no tienes equipo compatible.
-    portuguese: Você ainda não tem equipamento compatível.
-    french: Vous ne possédez aucun équipement compatible.
+  - english: Equip a compatible item to socket this rune.
+    vietnamese: Hãy mặc trang bị phù hợp để khảm rune này.
+    spanish: Equipa un objeto compatible para engarzar esta runa.
+    portuguese: Equipe um item compatível para encaixar esta runa.
+    french: Équipez un objet compatible pour sertir cette rune.
   - english: This equipment has no open sockets.
     vietnamese: Món này chưa có lỗ khảm trống.
     spanish: Este equipo no tiene ranuras libres.

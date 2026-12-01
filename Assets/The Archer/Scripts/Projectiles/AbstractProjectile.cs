@@ -31,6 +31,8 @@ namespace MrX.Projectile
         public abstract void Launch(float damage);
 
         protected List<StatusEffect> appliedStatusEffects = new List<StatusEffect>();
+        private RoomBehavior subscribedRoom;
+        private IEasingCoroutine pendingHide;
 
         protected void InvokeOnProjectileHiddenEvent()
         {
@@ -91,28 +93,33 @@ namespace MrX.Projectile
 
         protected virtual void OnEnable()
         {
-            if (StageController.Room == null) return;
+            var room = StageController.Room;
+            if (room == null) return;
 
-            if (StageController.Room.AliveEnemiesCount > 0)
+            if (room.AliveEnemiesCount > 0)
             {
-                StageController.Room.onAllEnemiesDefeated -= OnAllEnemiesDefeated;
-                StageController.Room.onAllEnemiesDefeated += OnAllEnemiesDefeated;
+                subscribedRoom = room;
+                subscribedRoom.onAllEnemiesDefeated += OnAllEnemiesDefeated;
             }
             else
             {
-                EasingManager.DoNextFrame(() =>
+                pendingHide = EasingManager.DoNextFrame(() =>
                 {
-                    if (gameObject.activeSelf) Hide();
+                    pendingHide = null;
+                    if (isActiveAndEnabled) Hide();
                 });
             }
         }
 
         protected virtual void OnDisable()
         {
-            if (StageController.Room != null)
+            pendingHide?.Stop();
+            pendingHide = null;
+            if (subscribedRoom != null)
             {
-                StageController.Room.onAllEnemiesDefeated -= OnAllEnemiesDefeated;
+                subscribedRoom.onAllEnemiesDefeated -= OnAllEnemiesDefeated;
             }
+            subscribedRoom = null;
         }
 
         protected virtual void OnAllEnemiesDefeated()

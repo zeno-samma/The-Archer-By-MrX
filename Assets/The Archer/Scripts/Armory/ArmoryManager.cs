@@ -284,6 +284,7 @@ namespace MrX
         protected virtual void InitHeroes()
         {
             var heroSaves = save.GetHeroes();
+            EquippedHero = null;
 
             for (int i = 0; i < database.HeroesCount; i++)
             {
@@ -295,36 +296,24 @@ namespace MrX
                     heroSaveData.Level = hero.HeroLevelCount - 1;
                 }
 
-                if (heroSaveData.IsEquipped && EquippedHero == null)
-                {
-                    EquippedHero = database.GetHero(heroSaveData.Id);
-                }
-
                 if (hero.IsDefaultHero || hero.IsUnlockedByDefault)
-                {
                     heroSaveData.IsUnlocked = true;
 
-                    if (hero.IsDefaultHero && EquippedHero == null)
-                    {
-                        EquippedHero = hero;
-
-                        heroSaveData.IsEquipped = true;
-                    }
-                }
-
-                heroSaveData.OnHeroSelected += OnHeroSelectedEventFired;
+                if (EquippedHero == null && heroSaveData.IsUnlocked && heroSaveData.IsEquipped)
+                    EquippedHero = hero;
             }
 
-            for (int i = 0; i < heroSaves.Count; i++)
+            if (EquippedHero == null && database.HeroesCount > 0)
+                EquippedHero = database.GetDefaultHero();
+
+            foreach (var heroSave in heroSaves)
             {
-                var heroSave = heroSaves[i];
-                var data = database.GetHero(heroSave.Id);
-                if (heroSave.IsEquipped && EquippedHero != data)
-                {
-                    heroSave.OnHeroSelected -= OnHeroSelectedEventFired;
-                    heroSave.IsEquipped = false;
+                heroSave.OnHeroSelected -= OnHeroSelectedEventFired;
+                bool selected = EquippedHero != null && heroSave.Id == EquippedHero.Id;
+                if (selected) heroSave.IsUnlocked = true;
+                if (heroSave.IsEquipped != selected) heroSave.IsEquipped = selected;
+                if (database.GetHero(heroSave.Id) != null)
                     heroSave.OnHeroSelected += OnHeroSelectedEventFired;
-                }
             }
         }
 
@@ -381,6 +370,8 @@ namespace MrX
             PublishItemUnlocked(id);
             OnInventoryChanged?.Invoke();
         }
+
+        internal void NotifyRuneInventoryChanged() => OnInventoryChanged?.Invoke();
 
         internal void GrantEquipmentLoot(IReadOnlyList<ItemData> items, System.Action commitRewards)
         {

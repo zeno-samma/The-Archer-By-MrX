@@ -17,6 +17,7 @@ namespace MrX
         [SerializeField] private int bagCapacity = 40;
         [SerializeField] private List<PendingEquipmentEntry> pendingEquipment = new List<PendingEquipmentEntry>();
         [SerializeField] private List<RuneStack> awardedRunes = new List<RuneStack>();
+        [SerializeField] private bool migratedStandardRuneOwnership;
         public int BagCapacity => System.Math.Max(40, bagCapacity);
         public int UsedSlots
         {
@@ -66,6 +67,10 @@ namespace MrX
             }
             if (pendingEquipment == null) pendingEquipment = new List<PendingEquipmentEntry>();
             pendingEquipment.RemoveAll(entry => entry == null || string.IsNullOrEmpty(entry.id) || entry.amount <= 0);
+            MigrateStandardRuneOwnership();
+            foreach (var rune in RuneInventory.Available)
+                if (rune.IsUnlockedByDefault && RuneAmount(rune.Id) == 0)
+                    TryReceiveRune(rune, 1);
             // Keep all items in bags from old saves, even if their count exceeds 40.
             bagCapacity = System.Math.Max(BagCapacity, UsedSlots);
         }
@@ -83,7 +88,7 @@ namespace MrX
 
         public bool CanReceiveRune(RuneData rune, int amount)
         {
-            return rune != null && rune.Quality != RuneQuality.Standard && amount > 0 &&
+            return rune != null && amount > 0 &&
                 RuneInventory.Find(rune.Id) == rune && RuneAmount(rune.Id) <= int.MaxValue - amount;
         }
 
@@ -120,6 +125,33 @@ namespace MrX
 
         private RuneStack FindRuneStack(string id) => awardedRunes?.Find(stack => stack != null && stack.id == id);
         private int RuneAmount(string id) => System.Math.Max(0, FindRuneStack(id)?.amount ?? 0);
+
+        private void MigrateStandardRuneOwnership()
+        {
+            if (migratedStandardRuneOwnership) return;
+
+            // Legacy saves did not record ownership for Standard runes. Account
+            // for copies already socketed so they can be removed normally.
+            var socketedCounts = new Dictionary<RuneData, int>();
+            foreach (var item in Items)
+            {
+                if (item == null || !item.HasSocketedRunes()) continue;
+                for (int index = 0; index < EquipmentRuneSockets.MaxSockets; index++)
+                {
+                    var rune = RuneInventory.Find(item.GetSocketedRuneId(index));
+                    if (rune == null || rune.Quality != RuneQuality.Standard) continue;
+                    socketedCounts.TryGetValue(rune, out int count);
+                    socketedCounts[rune] = count + 1;
+                }
+            }
+            foreach (var entry in socketedCounts)
+            {
+                int missing = entry.Value - RuneAmount(entry.Key.Id);
+                if (missing > 0) TryReceiveRune(entry.Key, missing);
+            }
+
+            migratedStandardRuneOwnership = true;
+        }
 
         public virtual ItemSaveData GetItem(string id)
         {

@@ -29,26 +29,25 @@ namespace MrX.Projectile
 
         protected override void OnTriggerEnter(Collider other)
         {
+            if (!IsLaunched || isHiding) return;
+
             var target = other.GetComponent<IProjectileTarget>();
-            if (target != null)
+            if (target != null && targetsInside.TryAdd(target, Time.time))
             {
                 DamageTarget(target);
-
-                targetsInside.Add(target, Time.time);
             }
         }
 
         protected virtual void OnTriggerStay(Collider other)
         {
-            var target = other.GetComponent<IProjectileTarget>();
-            if (target != null && targetsInside.ContainsKey(target))
-            {
-                if (targetsInside[target] + damageInterval <= Time.time)
-                {
-                    targetsInside[target] = Time.time;
+            if (!IsLaunched || isHiding) return;
 
-                    DamageTarget(target);
-                }
+            var target = other.GetComponent<IProjectileTarget>();
+            if (target != null && targetsInside.TryGetValue(target, out var lastDamageTime)
+                && lastDamageTime + damageInterval <= Time.time)
+            {
+                targetsInside[target] = Time.time;
+                DamageTarget(target);
             }
         }
 
@@ -68,21 +67,29 @@ namespace MrX.Projectile
 
         protected override void Update()
         {
-            if (CheckLifetime() && !isHiding) Hide();
+            if (IsLaunched && !isHiding && CheckLifetime()) Hide();
         }
 
         public override void Hide()
         {
+            if (isHiding) return;
             isHiding = true;
 
-            scaleEasing?.StopIfExists();
+            scaleEasing?.Stop();
 
             scaleEasing = transform.DoLocalScale(Vector3.zero, 0.3f).SetEasing(EasingType.SineIn).SetOnFinish(() =>
             {
-                targetsInside.Clear();
-
+                scaleEasing = null;
                 base.Hide();
             });
+        }
+
+        protected override void OnDisable()
+        {
+            scaleEasing?.Stop();
+            scaleEasing = null;
+            targetsInside.Clear();
+            base.OnDisable();
         }
     }
 }

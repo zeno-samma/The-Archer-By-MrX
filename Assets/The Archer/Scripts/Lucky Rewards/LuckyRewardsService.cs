@@ -61,7 +61,7 @@ namespace MrX.Rewards
         void Grant(LuckyGrant grant);
         Sprite Icon(LuckyGrant grant);
     }
-    public enum LuckyPurchaseResult { Ready, Success, InsufficientGems, InvalidConfiguration, PendingReward, Busy, RewardUnavailable, NoAdSpinsRemaining }
+    public enum LuckyPurchaseResult { Ready, Success, InsufficientGems, InvalidConfiguration, PendingReward, Busy, RewardUnavailable, NoAdSpinsRemaining, AdRequired }
     public sealed class LuckyRewardsService
     {
         public LuckyRewardsSave Save { get; }
@@ -103,12 +103,13 @@ namespace MrX.Rewards
             if (Save.HasUnseen) return LuckyPurchaseResult.PendingReward;
             var settings = GetEvent(table);
             if (usedAd && settings == null) return LuckyPurchaseResult.InvalidConfiguration;
+            if (!usedAd && settings != null) return LuckyPurchaseResult.AdRequired;
             var progress = ProgressAt(table, settings, now);
             if (usedAd && progress.ads >= settings.adSpinsPerDay) return LuckyPurchaseResult.NoAdSpinsRemaining;
             if (settings != null && progress.spins < int.MaxValue) milestone = settings.AtSpin(progress.spins + 1);
 
             int gemCost = usedAd ? 0 : table.price.Amount;
-            var wallet = wallets.GetCurrency(table.price.CurrencyId, false);
+            var wallet = usedAd ? null : wallets.GetCurrency(table.price.CurrencyId, false);
             if (!usedAd && wallet == null) return LuckyPurchaseResult.InvalidConfiguration;
             if (!TryResolveMilestone(milestone, gemCost, out var milestoneGrant)) return LuckyPurchaseResult.RewardUnavailable;
             foreach (var prize in table.prizes)
@@ -135,7 +136,7 @@ namespace MrX.Rewards
             var prize = table.prizes[index];
             int amount = Math.Min(prize.maximumAmount, prize.minimumAmount + (int)(amountRoll * (prize.maximumAmount - prize.minimumAmount + 1)));
             int gemCost = usedAd ? 0 : table.price.Amount;
-            if (!TryResolveMilestone(milestone, gemCost, out var milestoneGrant) ||
+            if (!TryResolveMilestone(milestone, gemCost, out var milestoneGrant, amountRoll) ||
                 !TryResolvePrize(prize, amount, gemCost, milestoneGrant, out var grant, amountRoll)) return LuckyPurchaseResult.RewardUnavailable;
             var selected = new LuckyReceipt
             {
@@ -176,10 +177,10 @@ namespace MrX.Rewards
             }
         }
 
-        private bool TryResolveMilestone(LuckyWheelMilestone milestone, int gemCost, out LuckyGrant grant)
+        private bool TryResolveMilestone(LuckyWheelMilestone milestone, int gemCost, out LuckyGrant grant, double choiceRoll = 0)
         {
             grant = null;
-            return milestone == null || Delivery.Resolve(milestone.prize, milestone.prize.minimumAmount, gemCost, out grant);
+            return milestone == null || TryResolvePrize(milestone.prize, milestone.prize.minimumAmount, gemCost, null, out grant, choiceRoll);
         }
 
         private bool TryResolvePrize(LuckyPrize prize, int amount, int gemCost, LuckyGrant milestone, out LuckyGrant grant,
@@ -201,6 +202,9 @@ namespace MrX.Rewards
                 return combined <= int.MaxValue && Delivery.Resolve(
                     new LuckyPrize { kind = LuckyRewardKind.Material, material = grant.material },
                     (int)combined, gemCost, out _);
+            if (grant.kind == LuckyRewardKind.HeroShard && milestone.heroId == grant.heroId &&
+                Delivery is LuckyRewardDelivery heroDelivery)
+                return heroDelivery.CanReceiveHeroShards(grant.heroId, combined);
             return true;
         }
 

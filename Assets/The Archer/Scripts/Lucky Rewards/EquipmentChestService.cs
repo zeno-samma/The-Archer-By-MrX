@@ -27,6 +27,9 @@ namespace MrX.Rewards
         [SerializeField] private int level;
         [SerializeField] private bool queued;
         [SerializeField] private int compensationGold;
+        [SerializeField] private string runeId;
+        [SerializeField] private RuneQuality runeQuality;
+        [SerializeField] private int runeAmount;
 
         public string ItemId => itemId;
         public string Title => title;
@@ -34,15 +37,18 @@ namespace MrX.Rewards
         public int Level => level;
         public bool Queued => queued;
         public int CompensationGold => compensationGold;
+        public string RuneId => runeId;
+        public RuneQuality RuneQuality => runeQuality;
+        public int RuneAmount => runeAmount;
+        public bool IsRune => !string.IsNullOrEmpty(runeId);
 
-        internal EquipmentChestReward(ItemData item, ItemRarityType rarity, int level, bool queued, int compensationGold)
+        internal EquipmentChestReward(RuneData rune, ItemRarityType rarity)
         {
-            itemId = item.Id;
-            title = item.ItemName;
+            runeId = rune.Id;
+            runeQuality = rune.Quality;
+            runeAmount = 1;
+            title = rune.Name;
             this.rarity = rarity;
-            this.level = level;
-            this.queued = queued;
-            this.compensationGold = compensationGold;
         }
     }
 
@@ -52,14 +58,20 @@ namespace MrX.Rewards
         [SerializeField] private string tableId;
         [SerializeField] private long sequence;
         [SerializeField] private EquipmentChestReward[] rewards;
+        [SerializeField] private EquipmentChestReward[] bonusRunes;
         [SerializeField] private bool acknowledged;
 
         public string TableId => tableId;
         public long Sequence => sequence;
         public IReadOnlyList<EquipmentChestReward> Rewards => rewards;
+        public IReadOnlyList<EquipmentChestReward> BonusRunes => bonusRunes ?? Array.Empty<EquipmentChestReward>();
         internal bool IsUnseen => !acknowledged && sequence > 0 && !string.IsNullOrEmpty(tableId) &&
             rewards != null && (rewards.Length == 1 || rewards.Length == 10) &&
-            Array.TrueForAll(rewards, reward => reward != null && !string.IsNullOrEmpty(reward.ItemId));
+            Array.TrueForAll(rewards, reward => reward != null &&
+                (reward.IsRune ? reward.RuneAmount > 0 : !string.IsNullOrEmpty(reward.ItemId))) &&
+            (bonusRunes == null || (bonusRunes.Length <= rewards.Length &&
+                Array.TrueForAll(bonusRunes, reward => reward != null && reward.IsRune &&
+                    reward.RuneAmount > 0 && reward.RuneAmount <= rewards.Length)));
 
         internal EquipmentChestReceipt(string tableId, long sequence, EquipmentChestReward[] rewards)
         {
@@ -158,7 +170,7 @@ namespace MrX.Rewards
             if (save.Busy) return EquipmentChestPurchaseResult.Busy;
             if (UnseenReceipt != null) return EquipmentChestPurchaseResult.PendingReward;
             if ((count != 1 && count != 10) || table == null || armory == null || armory.Bag == null ||
-                save.Sequence == long.MaxValue || !table.IsValid(armory)) return EquipmentChestPurchaseResult.InvalidConfiguration;
+                save.Sequence == long.MaxValue || !table.IsValid()) return EquipmentChestPurchaseResult.InvalidConfiguration;
             var wallet = wallets.GetCurrency(table.CurrencyId, false);
             if (wallet == null) return EquipmentChestPurchaseResult.InvalidConfiguration;
             return wallet.CanAfford(GetPayment(table, count).CurrencyAmount)
@@ -178,25 +190,17 @@ namespace MrX.Rewards
                 var wallet = wallets.GetCurrency(table.CurrencyId, false);
                 var keyWallet = GetKeyWallet(table);
                 var payment = GetPayment(table, count);
-                if (!TryPlanRewards(table, count, out var rewards, out var equipment, out int misses, out long compensation))
-                    return EquipmentChestPurchaseResult.InvalidConfiguration;
-
-                var gold = wallets.GetCurrency("gold", false);
-                long goldCost = (ReferenceEquals(wallet, gold) ? payment.CurrencyAmount : 0L) +
-                    (ReferenceEquals(keyWallet, gold) ? payment.Keys : 0L);
-                if (compensation > 0 && (gold == null || compensation > int.MaxValue ||
-                    gold.Amount - goldCost + compensation > int.MaxValue))
-                    return EquipmentChestPurchaseResult.RewardUnavailable;
+                var plan = PlanRunes(table, count, out var rewards, out var amounts, out int misses);
+                if (plan != EquipmentChestPurchaseResult.Ready) return plan;
 
                 var selected = new EquipmentChestReceipt(table.Id, save.Sequence + 1, rewards);
                 if (!wallet.TryWithdrawAndCommit(payment.CurrencyAmount, keyWallet, payment.Keys, () =>
                 {
-                    armory.GrantEquipmentLoot(equipment, () =>
-                    {
-                        save.Commit(selected, misses);
-                        committed = true;
-                        if (compensation > 0) gold.Deposit((int)compensation);
-                    });
+                    foreach (var entry in amounts)
+                        armory.Bag.Save.TryReceiveRune(entry.Key, entry.Value);
+                    save.Commit(selected, misses);
+                    committed = true;
+                    armory.NotifyRuneInventoryChanged();
                 })) return EquipmentChestPurchaseResult.InsufficientFunds;
 
                 receipt = selected;
@@ -213,57 +217,44 @@ namespace MrX.Rewards
             }
         }
 
-        private bool TryPlanRewards(EquipmentChestData table, int count, out EquipmentChestReward[] rewards,
-            out List<ItemData> equipment, out int misses, out long compensation)
+        private EquipmentChestPurchaseResult PlanRunes(EquipmentChestData table, int count,
+            out EquipmentChestReward[] rewards, out Dictionary<RuneData, int> amounts, out int misses)
         {
             rewards = new EquipmentChestReward[count];
-            equipment = new List<ItemData>(count);
+            amounts = new Dictionary<RuneData, int>();
             misses = save.Misses(table.Id);
-            compensation = 0;
             var bag = armory.Bag.Save;
-            int freeSlots = bag.BagCapacity - bag.UsedSlots;
-            var projected = new Dictionary<string, (int level, bool queued)>();
+            var eligible = new List<RuneData>();
 
             for (int i = 0; i < count; i++)
             {
                 bool guaranteed = misses == EquipmentChestData.GuaranteeDraws - 1;
-                if (!table.TryDraw(guaranteed, roll, out var item, out var rarity)) return false;
+                if (!table.TryDraw(guaranteed, roll, out var rarity, out var quality))
+                    return EquipmentChestPurchaseResult.InvalidConfiguration;
                 misses = (int)rarity >= (int)table.GuaranteeRarity ? 0 : misses + 1;
 
-                if (!projected.TryGetValue(item.Id, out var current))
+                eligible.Clear();
+                foreach (var rune in RuneInventory.Available)
                 {
-                    var owned = bag.GetItem(item.Id);
-                    current = (owned?.Level ?? -1, owned == null && freeSlots <= 0);
-                    if (current.queued)
-                    {
-                        var pending = bag.PendingEquipment.Find(entry => entry.id == item.Id);
-                        current.level = pending != null ? pending.amount - 1 : -1;
-                    }
-                    else if (owned == null)
-                    {
-                        freeSlots--;
-                    }
+                    if (rune.Quality != quality) continue;
+                    amounts.TryGetValue(rune, out int planned);
+                    if (bag.CanReceiveRune(rune, planned + 1)) eligible.Add(rune);
                 }
-
-                int maxLevel = item.ItemLevelCount - 1;
-                if (current.level >= maxLevel)
-                {
-                    compensation += table.MaxLevelDuplicateGold;
-                    rewards[i] = new EquipmentChestReward(item, rarity, maxLevel, false, table.MaxLevelDuplicateGold);
-                    continue;
-                }
-
-                current.level++;
-                projected[item.Id] = current;
-                equipment.Add(item);
-                rewards[i] = new EquipmentChestReward(item, rarity, current.level, current.queued, 0);
+                if (eligible.Count == 0) return EquipmentChestPurchaseResult.RewardUnavailable;
+                int index = roll(eligible.Count);
+                if (index < 0 || index >= eligible.Count) return EquipmentChestPurchaseResult.InvalidConfiguration;
+                var selected = eligible[index];
+                amounts.TryGetValue(selected, out int previous);
+                amounts[selected] = previous + 1;
+                rewards[i] = new EquipmentChestReward(selected, rarity);
             }
-            return true;
+            return EquipmentChestPurchaseResult.Ready;
         }
 
         public Sprite Icon(EquipmentChestReward reward)
         {
             if (reward == null) return null;
+            if (reward.IsRune) return RuneInventory.Find(reward.RuneId)?.Icon;
             if (reward.CompensationGold > 0) return wallets.GetCurrency("gold", false)?.Data?.Icon;
             return armory.GetItemData(reward.ItemId)?.Icon;
         }

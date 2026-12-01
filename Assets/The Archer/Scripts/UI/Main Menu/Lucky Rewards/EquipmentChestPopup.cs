@@ -38,7 +38,7 @@ namespace MrX.UI
         private sealed class OddsRow
         {
             public ItemRarityType rarity;
-            public TMP_Text name, percent, guaranteedPercent;
+            public TMP_Text name, percent;
         }
 
         [Serializable]
@@ -50,7 +50,7 @@ namespace MrX.UI
         }
 
         [SerializeField] private GameObject chestList, oddsPanel, resultPanel, batchRewards;
-        [SerializeField] private TMP_Text heading, oddsTitle, oddsHeading, oddsGuaranteedHeading, oddsGuarantee, oddsReset, resultTitle, continueLabel;
+        [SerializeField] private TMP_Text heading, oddsTitle, oddsHeading, oddsGuarantee, oddsReset, resultTitle, continueLabel;
         [SerializeField] private Button close, closeOdds, continueButton;
         [SerializeField] private ChestCard[] cards;
         [SerializeField] private OddsRow[] oddsRows;
@@ -65,6 +65,7 @@ namespace MrX.UI
         private InputAction cancelAction;
         private bool ownsDock;
         private bool opening;
+        private bool showingBonusRunes;
 
         private void Awake()
         {
@@ -131,6 +132,7 @@ namespace MrX.UI
             cancelAction = null;
             service = null;
             receipt = null;
+            showingBonusRunes = false;
             detailsCard = null;
             ownsDock = false;
 
@@ -147,7 +149,7 @@ namespace MrX.UI
         {
             if (service == null) return;
 
-            heading.text = Text("Equipment Chests");
+            heading.text = Text("Rune Chests");
             foreach (var card in cards) RefreshCard(card);
 
             chestList.SetActive(detailsCard == null && receipt == null);
@@ -233,15 +235,13 @@ namespace MrX.UI
         {
             string threshold = Rarity(data.GuaranteeRarity);
             oddsTitle.text = Text(data.Title);
-            oddsHeading.text = Text("Base drop rates");
-            oddsGuaranteedHeading.text = Text("Guaranteed draw");
-            oddsGuarantee.text = Format("The guaranteed draw uses only {0}+ rarities.", threshold);
-            oddsReset.text = Format("A {0}+ drop resets the guarantee to {1} draws.", threshold, EquipmentChestData.GuaranteeDraws);
+            oddsHeading.text = Text("Rune drop rates");
+            oddsGuarantee.text = Format("Guaranteed draws award a rune at {0} or higher.", threshold);
+            oddsReset.text = Format("A {0}+ rune resets the guarantee to {1} draws.", threshold, EquipmentChestData.GuaranteeDraws);
             foreach (var row in oddsRows)
             {
-                row.name.text = Rarity(row.rarity);
+                row.name.text = Text($"{row.rarity} Rune");
                 row.percent.text = data.Probability(row.rarity).ToString("0.00") + "%";
-                row.guaranteedPercent.text = data.GuaranteedProbability(row.rarity).ToString("0.00") + "%";
             }
         }
 
@@ -280,22 +280,23 @@ namespace MrX.UI
 
         private void RenderReceipt()
         {
-            resultTitle.text = Text("Rewards Received");
-            continueLabel.text = Text("Continue");
-            bool isSingle = receipt.Rewards.Count == 1;
+            var rewards = showingBonusRunes ? receipt.BonusRunes : receipt.Rewards;
+            resultTitle.text = Text(showingBonusRunes ? "Bonus Runes" : "Rewards Received");
+            continueLabel.text = Text(!showingBonusRunes && receipt.BonusRunes.Count > 0 ? "Bonus Runes" : "Continue");
+            bool isSingle = rewards.Count == 1;
             singleReward.root.SetActive(isSingle);
             batchRewards.SetActive(!isSingle);
             if (isSingle)
             {
-                BindReward(singleReward, receipt.Rewards[0]);
+                BindReward(singleReward, rewards[0]);
                 return;
             }
 
             for (int i = 0; i < rewardTiles.Length; i++)
             {
-                bool hasReward = i < receipt.Rewards.Count;
+                bool hasReward = i < rewards.Count;
                 rewardTiles[i].root.SetActive(hasReward);
-                if (hasReward) BindReward(rewardTiles[i], receipt.Rewards[i]);
+                if (hasReward) BindReward(rewardTiles[i], rewards[i]);
             }
         }
 
@@ -304,18 +305,27 @@ namespace MrX.UI
             tile.icon.sprite = service.Icon(reward);
             tile.icon.enabled = tile.icon.sprite != null;
             tile.title.text = Text(reward.Title);
-            tile.rarity.text = Rarity(reward.Rarity);
+            tile.rarity.text = showingBonusRunes ? RuneName(reward.RuneQuality) : Rarity(reward.Rarity);
             tile.rarity.color = TierColor(reward.Rarity);
-            tile.note.text = reward.CompensationGold > 0
+            tile.note.text = reward.IsRune ? $"{RuneName(reward.RuneQuality)} ×{reward.RuneAmount:N0}" : reward.CompensationGold > 0
                 ? Format("{0} Gold", reward.CompensationGold.ToString("N0"))
                 : reward.Queued ? Text("Queued for your bag") : Format("Lv. {0}", reward.Level + 1);
         }
 
         private void Continue()
         {
-            if (receipt == null || !service.Acknowledge(receipt.Sequence)) return;
+            if (receipt == null) return;
+            if (!showingBonusRunes && receipt.BonusRunes.Count > 0)
+            {
+                showingBonusRunes = true;
+                Refresh();
+                Focus(continueButton);
+                return;
+            }
+            if (!service.Acknowledge(receipt.Sequence)) return;
             var tableId = receipt.TableId;
             receipt = null;
+            showingBonusRunes = false;
             Refresh();
             foreach (var card in cards)
             {
@@ -336,6 +346,7 @@ namespace MrX.UI
             Text(card.data.CurrencyId == "gem" ? "Gems" : card.Wallet?.Data?.Name ?? card.data.CurrencyId);
 
         private static string Rarity(ItemRarityType rarity) => Text(rarity.ToString());
+        private static string RuneName(RuneQuality quality) => Text(quality == RuneQuality.Good ? "Good Rune" : "Standard Rune");
         private static string Text(string value) => MenuLanguage.Text(value);
         private static string Format(string value, params object[] arguments) => string.Format(Text(value), arguments);
 

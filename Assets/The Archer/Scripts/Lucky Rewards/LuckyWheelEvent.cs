@@ -36,7 +36,8 @@ namespace MrX.Rewards
                 if (milestone == null || milestone.spins <= previous || prize == null || !prize.enabled ||
                     prize.minimumAmount < 1 || prize.maximumAmount != prize.minimumAmount ||
                     prize.maximumAmount > 1000000 ||
-                    (prize.kind != LuckyRewardKind.Currency && prize.kind != LuckyRewardKind.Material))
+                    (prize.kind != LuckyRewardKind.Currency && prize.kind != LuckyRewardKind.Material &&
+                        prize.kind != LuckyRewardKind.RandomHeroShard))
                     return false;
                 previous = milestone.spins;
             }

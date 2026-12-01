@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using MrX.Achievements;
 using MrX.Currency;
@@ -78,6 +79,18 @@ namespace MrX.EditorTools
                 legacyUpgrades.SetUpgradeLevel(asset.upgrades.GetUpgrade(0).UpgradeType, 2);
                 var legacyManager = root.AddComponent<AchievementsManager>();
                 legacyManager.Initialize(asset, new MemorySaves(), new MemoryCurrencies());
+                check(legacyManager.GetCategory(AchievementCategory.Adventure).All(definition =>
+                    definition.metric != AchievementMetric.UniqueStages || definition.target <= asset.CountAvailableStages()),
+                    "world explorer only shows targets supported by the stage catalog");
+                check(legacyManager.GetCategory(AchievementCategory.Upgrade).Single(definition => definition.id == "hero_levels_10").target == 8,
+                    "final hero training target is reachable and retains its claim ID");
+                var oldExplorerSaves = new MemorySaves();
+                var oldExplorer = oldExplorerSaves.GetSave<AchievementsSave>("Achievements");
+                for (int i = 0; i < 4; i++) oldExplorer.RecordUnique(AchievementMetric.UniqueStages, "older-stage-" + i);
+                var oldExplorerManager = root.AddComponent<AchievementsManager>();
+                oldExplorerManager.Initialize(asset, oldExplorerSaves, new MemoryCurrencies());
+                check(oldExplorerManager.GetCategory(AchievementCategory.Adventure).Any(definition => definition.id == "unique_stages_4") &&
+                    oldExplorerManager.TryClaim("unique_stages_4"), "completed explorer ranks from prior catalogs remain claimable");
                 legacyManager.RestoreKnownProgress(legacyStages, legacyArmory, legacyUpgrades);
                 check(legacyManager.Save.Get(AchievementMetric.UniqueStages) == 1 && legacyManager.Save.Get(AchievementMetric.StagesCleared) == 1, "legacy stage facts restored as lower bounds");
                 check(legacyManager.Save.Get(AchievementMetric.UniqueItems) == 1 && legacyManager.Save.Get(AchievementMetric.ItemUpgrades) == 3 && legacyManager.Save.Get(AchievementMetric.HeroUpgrades) == 2 && legacyManager.Save.Get(AchievementMetric.PermanentUpgrades) == 3, "legacy ownership and upgrade facts restored");

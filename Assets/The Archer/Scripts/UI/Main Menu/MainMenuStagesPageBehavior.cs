@@ -542,8 +542,9 @@ namespace MrX.UI
                 ListenForInfoPopupClose();
                 return;
             }
-            if (!GameController.TryStartNewRun(stage, selectedDifficulty))
-                GetComponentInChildren<MenuEconomyPanel>(true)?.ShowInsufficientEnergy();
+            if (!GameController.TryStartNewRun(stage, selectedDifficulty) &&
+                GameController.MenuEconomy?.Energy?.CanAfford(stage.EnergyCost) == false)
+                screen.GetEconomyPanel()?.ShowInsufficientEnergy();
         }
 
         protected virtual void OnPurchaseButtonClicked()

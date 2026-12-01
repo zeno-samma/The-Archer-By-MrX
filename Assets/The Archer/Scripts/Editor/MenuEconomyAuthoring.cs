@@ -18,8 +18,6 @@ namespace MrX.EditorTools
         private static ForgePageDatabase art;
         private static TMP_FontAsset font;
         public static readonly string[] Pages = {
-            "Assets/The Archer/Prefabs/UI/Stage/Stage Page.prefab",
-            "Assets/The Archer/Prefabs/UI/Menu Pages/Armory Page.prefab",
             "Assets/The Archer/Prefabs/UI/Menu Pages/Upgrades Page.prefab",
             "Assets/The Archer/Prefabs/UI/Menu Pages/Forge Page.prefab",
             "Assets/The Archer/Prefabs/UI/Menu Pages/Daily Quests Page.prefab",
@@ -96,7 +94,8 @@ namespace MrX.EditorTools
             }
             table.Rebuild();
             var latin = table.latinFont;
-            string chars = string.Concat(table.entries.SelectMany(e => new[] {e.english,e.vietnamese,e.spanish,e.portuguese,e.french}));
+            string chars = string.Concat(table.entries.SelectMany(e => new[] {e.english,e.vietnamese,e.spanish,e.portuguese,e.french}))
+                + new string(LanguageAuthoring.GetVietnameseGlyphs(table).ToArray());
             string needed = new string(chars.Distinct().Where(c => !char.IsControl(c) && !latin.HasCharacter(c)).ToArray());
             if (needed.Length > 0)
             {
@@ -108,6 +107,11 @@ namespace MrX.EditorTools
                 bool complete = latin.TryAddCharacters(needed, out missing);
                 latin.atlasPopulationMode = AtlasPopulationMode.Static;
                 if (!complete && !string.IsNullOrEmpty(missing)) throw new Exception("Missing font glyphs: " + missing);
+                foreach (var atlas in latin.atlasTextures)
+                {
+                    if (!AssetDatabase.Contains(atlas)) AssetDatabase.AddObjectToAsset(atlas, latin);
+                    EditorUtility.SetDirty(atlas);
+                }
             }
             EditorUtility.SetDirty(latin); EditorUtility.SetDirty(table); AssetDatabase.SaveAssets();
         }

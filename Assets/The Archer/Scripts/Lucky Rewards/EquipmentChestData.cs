@@ -18,8 +18,7 @@ namespace MrX.Rewards
             public ItemRarityType rarity;
             [Range(0, FullWeight), Tooltip("Probability in hundredths of a percent. The six weights must total 10,000.")]
             public int weight;
-            [Tooltip("Items whose first level matches this rarity. Each item in the pool is equally likely.")]
-            public ItemData[] items;
+            public RuneQuality runeQuality;
         }
 
         [SerializeField, Tooltip("Stable identity used to save this chest's guarantee progress.")]
@@ -31,7 +30,6 @@ namespace MrX.Rewards
         [SerializeField, Min(1)] private int singlePrice;
         [SerializeField, Min(1)] private int tenPrice;
         [SerializeField] private ItemRarityType guaranteeRarity = ItemRarityType.Rare;
-        [SerializeField, Min(1)] private int maxLevelDuplicateGold = 100;
         [SerializeField] private RarityPool[] pools;
 
         public string Id => id;
@@ -41,7 +39,6 @@ namespace MrX.Rewards
         public int SinglePrice => singlePrice;
         public int TenPrice => tenPrice;
         public ItemRarityType GuaranteeRarity => guaranteeRarity;
-        internal int MaxLevelDuplicateGold => maxLevelDuplicateGold;
 
         public float Probability(ItemRarityType rarity) => GetWeight(rarity) / 100f;
 
@@ -60,28 +57,23 @@ namespace MrX.Rewards
             return 0;
         }
 
-        internal bool IsValid(ArmoryManager armory)
+        internal bool IsValid()
         {
-            if (armory == null || string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(title) ||
+            if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(title) ||
                 string.IsNullOrWhiteSpace(currencyId) || currencyId == keyCurrencyId || singlePrice <= 0 || tenPrice <= 0 ||
-                maxLevelDuplicateGold <= 0 || !Enum.IsDefined(typeof(ItemRarityType), guaranteeRarity) ||
+                !Enum.IsDefined(typeof(ItemRarityType), guaranteeRarity) ||
                 pools == null || pools.Length != RarityCount) return false;
 
             var rarities = new HashSet<ItemRarityType>();
-            var itemIds = new HashSet<string>(StringComparer.Ordinal);
+            var grades = new HashSet<RuneQuality>();
+            foreach (var rune in RuneInventory.Available) grades.Add(rune.Quality);
             int total = 0;
             foreach (var pool in pools)
             {
                 if (pool == null || !Enum.IsDefined(typeof(ItemRarityType), pool.rarity) ||
                     !rarities.Add(pool.rarity) || pool.weight < 0 || pool.weight > FullWeight) return false;
                 total += pool.weight;
-                if (pool.weight == 0) continue;
-                if (pool.items == null || pool.items.Length == 0) return false;
-                foreach (var item in pool.items)
-                {
-                    if (item == null || string.IsNullOrEmpty(item.Id) || armory.GetItemData(item.Id) != item ||
-                        item.GetItemLevel(0)?.ItemRarity != pool.rarity || !itemIds.Add(item.Id)) return false;
-                }
+                if (pool.weight > 0 && !grades.Contains(pool.runeQuality)) return false;
             }
             return total == FullWeight && EligibleWeight(true) > 0;
         }
@@ -98,10 +90,15 @@ namespace MrX.Rewards
         private bool IsEligible(RarityPool pool, bool guarantee) =>
             pool.weight > 0 && (!guarantee || (int)pool.rarity >= (int)guaranteeRarity);
 
-        internal bool TryDraw(bool guarantee, Func<int, int> roll, out ItemData item, out ItemRarityType rarity)
+        public RuneQuality? GetRuneQuality(ItemRarityType rarity)
         {
-            item = null;
+            return pools == null ? null : Array.Find(pools, pool => pool != null && pool.rarity == rarity)?.runeQuality;
+        }
+
+        internal bool TryDraw(bool guarantee, Func<int, int> roll, out ItemRarityType rarity, out RuneQuality quality)
+        {
             rarity = default;
+            quality = default;
             int total = EligibleWeight(guarantee);
             int remaining = roll(total);
             if (remaining < 0 || remaining >= total) return false;
@@ -110,10 +107,8 @@ namespace MrX.Rewards
                 if (!IsEligible(pool, guarantee)) continue;
                 remaining -= pool.weight;
                 if (remaining >= 0) continue;
-                int index = roll(pool.items.Length);
-                if (index < 0 || index >= pool.items.Length) return false;
-                item = pool.items[index];
                 rarity = pool.rarity;
+                quality = pool.runeQuality;
                 return true;
             }
             return false;

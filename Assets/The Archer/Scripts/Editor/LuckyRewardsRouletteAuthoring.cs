@@ -108,9 +108,6 @@ namespace MrX.EditorTools
             var panel = WheelFrame(fitted, "Roulette", WheelNavy, 0, 0, 1, 1);
             Assign(spec, "wheelPanel", panel.gameObject);
             Assign(spec, "heading", WheelText(panel, "Title", "LUCKY WHEEL", 76, .06f, .91f, .67f, .985f));
-            var wallet = WheelFrame(panel, "Gem Wallet", WheelSlate, .67f, .925f, .855f, .975f);
-            Icon(wallet, "Gems", gem, .06f, .08f, .29f, .92f);
-            Assign(spec, "walletText", WheelText(wallet, "Balance", "0", 36, .34f, .03f, .94f, .98f));
             Assign(spec, "closeButton", WheelIconButton(panel, "Close", Sprite("Generic/ui_button_close.png"), .88f, .916f, .956f, .980f));
             Assign(spec, "detailsButton", WheelIconButton(panel, "Wheel Details", Sprite("Generic/ui_icon_info.png"), .88f, .835f, .956f, .898f));
 
@@ -131,13 +128,9 @@ namespace MrX.EditorTools
 
             var milestones = WheelFrame(panel, "Milestones", WheelSlate, .06f, .166f, .94f, .315f);
             BuildWheelMilestones(milestones, spec, table);
-            var ad = WheelButton(panel, "Watch Ad", WheelBlue, "Watch ad · 3/3", out var adText, .06f, .062f, .49f, .147f);
-            var buy = WheelButton(panel, "Spin With Gems", new Color32(155, 107, 41, 255), "Spin · 10 gems",
-                out var cost, .51f, .062f, .94f, .147f);
+            var ad = WheelButton(panel, "Watch Ad", WheelBlue, "Watch ad · 3/3", out var adText, .06f, .062f, .94f, .147f);
             Assign(spec, "watchAdButton", ad);
             Assign(spec, "adLabel", adText);
-            Assign(spec, "purchaseButton", buy);
-            Assign(spec, "costText", cost);
             Assign(spec, "status", WheelText(panel, "Purchase Status", "", 33, .06f, .012f, .94f, .056f, WheelIce, true));
 
             var details = BuildWheelDetails(fitted, spec);

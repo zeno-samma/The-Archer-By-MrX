@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using MrX.Abilities;
+using MrX.Easing;
 using MrX.Player;
 using MrX.Projectile;
 using MrX.UI;
@@ -84,6 +85,40 @@ namespace MrX.EditorTools
                 shoot.Invoke(weapon, new object[] { null, Vector3.zero, Vector3.forward, 3, 1f, 10f });
                 check(projectiles.Items.TrueForAll(p => Mathf.Abs(p.GetDamage() - 10) < .001f && !p.IsCriticalHit), "Reused non-critical arrows never inherit a previous critical hit");
 
+                var detector = root.AddComponent<EnemiesDetector>();
+                var trigger = root.AddComponent<SphereCollider>();
+                var indicator = root.AddComponent<SpriteRenderer>();
+                indicator.drawMode = SpriteDrawMode.Sliced;
+                typeof(EnemiesDetector).GetField("trigger", Flags).SetValue(detector, trigger);
+                typeof(EnemiesDetector).GetField("rangeIndicator", Flags).SetValue(detector, indicator);
+                stats.ArrowRangeStat.ChangeInitialValue(40f);
+                StatMultiplier closeRange = .125f;
+                stats.ArrowRangeStat.AddMultiplier(closeRange);
+                typeof(EnemiesDetector).GetMethod("OnRangeChanged", Flags).Invoke(detector, new object[] { stats.ArrowRangeStat });
+                projectiles.Cursor = 0;
+                shoot.Invoke(weapon, new object[] { null, Vector3.zero, Vector3.forward, 3, 1f, 10f });
+                check(Mathf.Approximately(trigger.radius, 5f) && indicator.size == Vector2.one * 10f &&
+                    projectiles.Items.TrueForAll(p => Mathf.Approximately(p.Lifetime * p.Speed, 5f)),
+                    "Close Combat applies the same range to detection, indicator, and arrow travel");
+
+                const string puddlePrefabPath = "Assets/The Archer/Prefabs/Projectiles/Enemies/Cauldron Puddle Projectile.prefab";
+                var puddleObject = Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(puddlePrefabPath));
+                temporary.Add(puddleObject);
+                var puddle = puddleObject.GetComponent<PuddleProjectileBehavior>();
+                var targetsField = typeof(PuddleProjectileBehavior).GetField("targetsInside", Flags);
+                var scaleField = typeof(PuddleProjectileBehavior).GetField("scaleEasing", Flags);
+                var pendingHideField = typeof(AbstractProjectile).GetField("pendingHide", Flags);
+                var targets = (Dictionary<IProjectileTarget, float>)targetsField.GetValue(puddle);
+                puddle.Launch(1f);
+                targets.Add(player, Time.time);
+                puddle.Hide();
+                var shrink = (EmptyCoroutine)scaleField.GetValue(puddle);
+                var pendingHide = (EmptyCoroutine)pendingHideField.GetValue(puddle);
+                puddle.Clear();
+                check(!puddleObject.activeSelf && targets.Count == 0 && scaleField.GetValue(puddle) == null &&
+                    shrink.IsFinished && pendingHide.IsFinished,
+                    "Clearing a puddle cancels callbacks and removes targets before reuse");
+
                 var hero = root.AddComponent<HeroBehavior>();
                 typeof(HeroBehavior).GetField("boundPlayer", Flags).SetValue(hero, player);
                 player.onInvincibilityActivated += hero.ShowInvincibilityVisuals;
@@ -94,7 +129,7 @@ namespace MrX.EditorTools
                 var destroy = typeof(HeroBehavior).GetMethod("OnDestroy", Flags); destroy.Invoke(hero, null); destroy.Invoke(hero, null);
                 check(player.onInvincibilityActivated == null && player.onInvincibilityDeactivated == null && player.onPerfectStanceActivated == null && player.onPerfectStanceDeactivated == null && player.onHurryActivated == null && player.onHurryDeactivated == null,
                     "Hero destruction unsubscribes all visual events and repeated cleanup is safe");
-                return "Gameplay regressions: " + count + " checks passed (all nine upgrade cleanup paths, Trifecta, chest edge cases, rarity, critical arrows, pool reset and hero subscriptions).";
+                return "Gameplay regressions: " + count + " checks passed (upgrade cleanup, Trifecta, chests, critical arrows, projectile reuse, close combat and hero subscriptions).";
             }
             finally
             {

@@ -109,13 +109,29 @@ namespace MrX.UI
 
         public virtual void Clear()
         {
+            var armory = GameController.ArmoryManager;
+            if (armory != null) armory.OnSelectedHeroChanged -= OnHeroChanged;
+
             weaponData = null;
+            if (weapon != null) Destroy(weapon);
+            weapon = null;
+            if (hero != null) Destroy(hero);
+            hero = null;
 
-            heroPreview.gameObject.SetActive(false);
+            if (heroPreview != null) heroPreview.SetActive(false);
+        }
 
-            Destroy(hero);
-
-            GameController.ArmoryManager.OnSelectedHeroChanged -= OnHeroChanged;
+        protected virtual void OnDestroy()
+        {
+            Clear();
+            if (previewCamera != null) previewCamera.targetTexture = null;
+            if (rawImage != null) rawImage.texture = null;
+            if (renderTexture != null)
+            {
+                renderTexture.Release();
+                Destroy(renderTexture);
+            }
+            if (heroPreview != null) Destroy(heroPreview);
         }
     }
 }

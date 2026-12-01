@@ -9,7 +9,7 @@ namespace MrX.Armory
     {
         private const string ResourcePath = "Rune Inventory";
 
-        [Tooltip("Runes available in the bag and the equipment socket picker. Each rune has an equipment group.")]
+        [Tooltip("Rune definitions used by rewards, the bag, and socket selection.")]
         [SerializeField] private RuneData[] runes;
 
         private static IReadOnlyList<RuneData> available;
@@ -22,7 +22,7 @@ namespace MrX.Armory
         }
 
         public static bool HasAvailableCopy(RuneData rune, ArmorySave save) =>
-            rune != null && (rune.Quality == RuneQuality.Standard || (save?.AvailableRuneAmount(rune.Id) ?? 0) > 0);
+            rune != null && save != null && save.AvailableRuneAmount(rune.Id) > 0;
 
         public static RuneData Find(string id)
         {

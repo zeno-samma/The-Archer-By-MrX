@@ -2,7 +2,9 @@ using MrX.Development;
 using MrX.Drop;
 using MrX.Enemy;
 using System.Collections.Generic;
+#if UNITY_EDITOR
 using UnityEditor;
+#endif
 using UnityEngine;
 
 namespace MrX

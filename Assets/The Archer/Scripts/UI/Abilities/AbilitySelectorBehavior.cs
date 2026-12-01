@@ -137,16 +137,17 @@ namespace MrX.Abilities.UI
         }
         public virtual void Open()
         {
-            gameObject.SetActive(true);
-
-            title.RestoreText();
-
             var selectorAbilities = StageController.AbilitiesManager.GetAbilitiesForSelector();
-
-            if (selectorAbilities.Count > 0)
+            if (selectorAbilities.Count == 0)
             {
-                showCoroutine = StartCoroutine(ShowCoroutine(selectorAbilities, selectorAbilities[0].Rarity));
+                gameObject.SetActive(false);
+                NotifyClosed();
+                return;
             }
+
+            gameObject.SetActive(true);
+            title.RestoreText();
+            showCoroutine = StartCoroutine(ShowCoroutine(selectorAbilities, selectorAbilities[0].Rarity));
         }
 
         public virtual void Show(AbilityRarity rarity, string titleText, UnityAction onClosed) =>

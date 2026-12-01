@@ -47,7 +47,8 @@ namespace MrX.Player
 
         protected virtual void OnRangeChanged(MultiplicativeStat rangeStat)
         {
-            rangeIndicator.size = Vector2.one * rangeStat * 2;
+            trigger.radius = rangeStat.Value;
+            rangeIndicator.size = Vector2.one * trigger.radius * 2;
         }
 
         public virtual void ShowRangeIndicator()
@@ -105,6 +106,7 @@ namespace MrX.Player
         {
             detectedEnemies.Sort(DistanceComparator);
 
+            closestEnemy = null;
             var obstacleMask = LayerMask.GetMask("Obstacle");
 
             for (int i = 0; i < detectedEnemies.Count; i++)
@@ -112,9 +114,10 @@ namespace MrX.Player
                 var enemy = detectedEnemies[i];
 
                 if (!enemy.IsColliderEnabled) continue;
+                if (closestEnemy == null) closestEnemy = enemy;
 
                 var distance = Vector3.Distance(transform.position, enemy.Position);
-                var direction = transform.DirectionToXZ(detectedEnemies[i].Position);
+                var direction = transform.DirectionToXZ(enemy.Position);
                 var ray = new Ray(transform.position + Vector3.up, direction);
                 if (!Physics.Raycast(ray, distance, obstacleMask))
                 {
@@ -123,8 +126,7 @@ namespace MrX.Player
                 }
             }
 
-            closestEnemy = detectedEnemies[0];
-            return true;
+            return closestEnemy != null;
         }
 
         protected virtual bool GetSimpleClosestEnemy(out EnemyBehavior closestEnemy)

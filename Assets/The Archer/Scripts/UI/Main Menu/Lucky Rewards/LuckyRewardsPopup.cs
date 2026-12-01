@@ -59,7 +59,7 @@ namespace MrX.UI
         {
             if (wired) return;
             wired = true;
-            purchaseButton.onClick.AddListener(Purchase);
+            if (purchaseButton) purchaseButton.onClick.AddListener(Purchase);
             closeButton.onClick.AddListener(Hide);
             continueButton.onClick.AddListener(Continue);
             if (watchAdButton) watchAdButton.onClick.AddListener(WatchAd);
@@ -81,7 +81,9 @@ namespace MrX.UI
             ownsDock = true;
             GameController.MainMenuScreenBehavior.DisableDock();
 
-            gems = GameController.CurrenciesManager.GetCurrency("gem", false);
+            if (purchaseButton) purchaseButton.gameObject.SetActive(!table.IsAdOnly);
+            if (table.IsAdOnly && walletText) walletText.transform.parent.gameObject.SetActive(false);
+            gems = table.IsAdOnly ? null : GameController.CurrenciesManager.GetCurrency("gem", false);
             if (gems != null) gems.OnAmountChanged += OnWallet;
             service.Changed += OnChanged;
             cancelAction = GameController.InputManager?.InputAsset.UI.Cancel;
@@ -193,14 +195,14 @@ namespace MrX.UI
         private void Refresh()
         {
             if (service == null || !ownsDock) return;
-            walletText.text = gems != null ? gems.Amount.ToString("N0") : "0";
-            costText.text = isWheel
-                ? Format("Spin · {0} gems", table.price?.Amount ?? 0)
-                : Format("Open · {0} gems", table.price?.Amount ?? 0);
-
-            var state = service.State(table);
+            if (!table.IsAdOnly)
+            {
+                if (walletText) walletText.text = gems != null ? gems.Amount.ToString("N0") : "0";
+                if (costText) costText.text = Format("Open · {0} gems", table.price?.Amount ?? 0);
+            }
+            var state = table.IsAdOnly ? service.AdSpinState(table) : service.State(table);
             bool blocked = animating || adInProgress || resultPanel.activeSelf || DetailsOpen;
-            purchaseButton.interactable = !blocked && state == LuckyPurchaseResult.Ready;
+            if (purchaseButton) purchaseButton.interactable = !table.IsAdOnly && !blocked && state == LuckyPurchaseResult.Ready;
             closeButton.interactable = !adInProgress;
             if (detailsButton) detailsButton.interactable = !blocked;
             if (HasWheelEvent) RefreshEvent(blocked);
@@ -219,7 +221,7 @@ namespace MrX.UI
                     status.text += (string.IsNullOrEmpty(status.text) ? "" : " ") + Translate("Not enough gems.");
             }
 
-            if (!blocked && EventSystem.current && EventSystem.current.currentSelectedGameObject == purchaseButton.gameObject &&
+            if (!blocked && purchaseButton && EventSystem.current && EventSystem.current.currentSelectedGameObject == purchaseButton.gameObject &&
                 !purchaseButton.interactable)
                 Focus(DefaultFocus());
         }
@@ -303,7 +305,7 @@ namespace MrX.UI
                 string zone = offset == 0 ? "UTC" : "UTC" + (offset > 0 ? "+" : "−") + Mathf.Abs(offset);
                 rulesText.text = (HasWheelEvent
                     ? Format("Watch a rewarded ad for one spin. Up to {0} ad spins refresh at midnight ({1}).", settings.adSpinsPerDay, zone) + "\n\n"
-                    : "") + Format("You can also spend {0} gems for one spin.", table.price?.Amount ?? 0) + "\n\n" +
+                    : "") +
                     (HasWheelEvent
                         ? Format("Milestone rewards are delivered automatically. Spin progress resets every {0} days.", settings.seasonDays) + "\n\n"
                         : "") + Translate("The wheel sectors have equal size. The table shows the actual odds.");
@@ -315,7 +317,8 @@ namespace MrX.UI
 
         private void Purchase()
         {
-            if (animating || adInProgress || DetailsOpen || resultPanel.activeSelf || service.State(table) != LuckyPurchaseResult.Ready) return;
+            if (table.IsAdOnly || animating || adInProgress || DetailsOpen || resultPanel.activeSelf ||
+                service.State(table) != LuckyPurchaseResult.Ready) return;
             Reveal(service, false);
         }
 
@@ -464,7 +467,7 @@ namespace MrX.UI
         }
 
         private Button DefaultFocus() => watchAdButton && watchAdButton.interactable ? watchAdButton
-            : purchaseButton.interactable ? purchaseButton : detailsButton ? detailsButton : closeButton;
+            : purchaseButton && purchaseButton.interactable ? purchaseButton : detailsButton ? detailsButton : closeButton;
 
         public void Hide()
         {

@@ -41,9 +41,12 @@ namespace MrX.Achievements
             Save = saveManager.GetSave<AchievementsSave>("Achievements");
             byId.Clear(); byMetric.Clear(); byCategory.Clear(); summaries.Clear();
             foreach (var category in database.categories) byCategory.Add(category.category, new List<AchievementDefinition>());
+            int availableStages = database.CountAvailableStages();
             foreach (var definition in database.achievements)
             {
                 byId.Add(definition.id, definition);
+                if (definition.metric == AchievementMetric.UniqueStages && definition.target > availableStages &&
+                    !Save.IsComplete(definition)) continue;
                 byCategory[definition.category].Add(definition);
                 if (!byMetric.TryGetValue(definition.metric, out var definitions)) byMetric.Add(definition.metric, definitions = new List<AchievementDefinition>());
                 definitions.Add(definition);

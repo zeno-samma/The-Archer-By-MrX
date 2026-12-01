@@ -94,7 +94,7 @@ namespace MrX.Enemy
         protected Coroutine behaviorCoroutine;
 
         protected Vector3 cacheScale;
-        protected float lastKnockbackTime = 0f;
+        protected float lastKnockbackTime = float.NegativeInfinity;
 
         protected IEasingCoroutine scaleEasingCoroutine;
 
@@ -136,7 +136,13 @@ namespace MrX.Enemy
 
         protected virtual void OnDisable()
         {
-
+            scaleEasingCoroutine?.Stop();
+            scaleEasingCoroutine = null;
+            if (hitEffectCoroutine != null) StopCoroutine(hitEffectCoroutine);
+            if (knockbackCoroutine != null) StopCoroutine(knockbackCoroutine);
+            hitEffectCoroutine = null;
+            knockbackCoroutine = null;
+            lastKnockbackTime = float.NegativeInfinity;
         }
 
         protected virtual IEnumerator LocateTarget(float interval)
@@ -314,18 +320,20 @@ namespace MrX.Enemy
 
         protected virtual IEnumerator HitEffectCoroutine()
         {
-            float firstDuration = hitScaleDuration / 3;
+            float duration = hitScaleDuration;
+            float firstDuration = duration / 3;
 
-            scaleEasingCoroutine.StopIfExists();
+            scaleEasingCoroutine?.Stop();
             scaleEasingCoroutine = graphicsObject.transform.DoLocalScale(new Vector3(cacheScale.x * hitScale.x, cacheScale.y * hitScale.y, cacheScale.z * hitScale.z), firstDuration);
 
             yield return new WaitForSeconds(firstDuration);
 
-            float secondDuration = hitScaleDuration / 3 * 2;
+            float secondDuration = duration - firstDuration;
 
-            graphicsObject.transform.DoLocalScale(cacheScale, secondDuration).SetEasing(hitScaleEasing);
+            scaleEasingCoroutine = graphicsObject.transform.DoLocalScale(cacheScale, secondDuration).SetEasing(hitScaleEasing);
 
             yield return new WaitForSeconds(secondDuration);
+            hitEffectCoroutine = null;
         }
 
         protected virtual void Defeat()

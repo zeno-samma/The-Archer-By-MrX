@@ -106,7 +106,9 @@ namespace MrX.Achievements
             AddTiers(list, AchievementCategory.Collection, AchievementMetric.ItemsCollected, "item_drops", "Finder's Fortune", "Loot Collector", "Pick up {0} equipment drops.", new[] { 3, 10, 25, 50 });
             AddTiers(list, AchievementCategory.Collection, AchievementMetric.UniqueItems, "unique_items", "First Collection", "Armory Collector", "Own {0} different equipment items.", new[] { 1, 5, 10, 14 });
             AddTiers(list, AchievementCategory.Collection, AchievementMetric.ChestsOpened, "chests", "Treasure Hunter", "Treasure Seeker", "Open {0} stage treasure chests.", new[] { 1, 5, 10, 20 });
-            AddTiers(list, AchievementCategory.Upgrade, AchievementMetric.HeroUpgrades, "hero_levels", "Growing Stronger", "Hero Training", "Gain {0} hero levels through upgrades.", new[] { 1, 3, 5, 10 });
+            AddTiers(list, AchievementCategory.Upgrade, AchievementMetric.HeroUpgrades, "hero_levels", "Growing Stronger", "Hero Training", "Gain {0} hero levels through upgrades.", new[] { 1, 3, 5, 8 });
+            // Keep the claim ID already written to player saves for this tier.
+            list[list.Count - 1].id = "hero_levels_10";
             AddTiers(list, AchievementCategory.Upgrade, AchievementMetric.ItemUpgrades, "item_levels", "Better Equipment", "Equipment Master", "Gain {0} equipment levels.", new[] { 1, 5, 10, 25 });
             AddTiers(list, AchievementCategory.Upgrade, AchievementMetric.PermanentUpgrades, "permanent_levels", "Lasting Power", "Permanent Power", "Purchase {0} permanent upgrade levels.", new[] { 1, 5, 10, 25 });
             // Show different challenges together; later tiers remain further down
@@ -138,6 +140,15 @@ namespace MrX.Achievements
                 title = i == 0 ? firstTitle : tierTitle + " " + (i + 1),
                 description = string.Format(format, targets[i]), target = targets[i], reward = new Price("gold", 30 + i * 25)
             });
+        }
+
+        public int CountAvailableStages()
+        {
+            if (stages == null) return int.MaxValue;
+            var ids = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var stage in stages.Stages)
+                if (stage != null && !string.IsNullOrWhiteSpace(stage.StageId)) ids.Add(stage.StageId);
+            return ids.Count;
         }
     }
 }

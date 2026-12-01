@@ -1,4 +1,5 @@
 using MrX.Armory;
+using MrX.EditorTools;
 using UnityEditor;
 using UnityEngine;
 
@@ -9,9 +10,9 @@ namespace MrX
     {
         public override void OnInspectorGUI()
         {
-            base.OnInspectorGUI();
-
             var hero = (HeroData)target;
+            ProgressionCostInspector.DrawHero(hero);
+            if (DrawDefaultInspector()) Repaint();
 
             if (hero.Prefab == null) return;
 

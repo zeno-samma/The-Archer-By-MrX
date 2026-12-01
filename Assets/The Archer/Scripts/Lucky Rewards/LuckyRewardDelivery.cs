@@ -94,10 +94,15 @@ namespace MrX.Rewards
             grant = null;
             var hero = shard != null ? shard.Hero : null;
             if (hero == null || string.IsNullOrEmpty(hero.Id) || hero.Shard != shard || armory?.GetHeroData(hero.Id) != hero) return false;
-            var heroSave = armory.GetHeroSave(hero.Id);
-            if (heroSave == null || heroSave.Shards > int.MaxValue - amount) return false;
+            if (!CanReceiveHeroShards(hero.Id, amount)) return false;
             grant = new LuckyGrant { kind = LuckyRewardKind.HeroShard, heroId = hero.Id, title = hero.Name + " shards", amount = amount };
             return true;
+        }
+
+        internal bool CanReceiveHeroShards(string id, long amount)
+        {
+            var heroSave = armory?.GetHeroSave(id);
+            return heroSave != null && amount > 0 && amount <= int.MaxValue - (long)heroSave.Shards;
         }
 
         private static bool Select(List<LuckyGrant> options, double roll, out LuckyGrant grant)

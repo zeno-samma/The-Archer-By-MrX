@@ -1,0 +1,123 @@
+<section id="arcborn-unlock-estimate">
+  <h2>Ước lượng theo nhịp chơi ArcBorn</h2>
+  <div class="viz-controls estimate-inputs">
+    <label class="form-label" for="arcborn-spins">
+      Lượt quay mỗi ngày
+      <input class="form-control" id="arcborn-spins" type="number" min="0" max="30" step="1" value="3">
+    </label>
+    <label class="form-label" for="arcborn-gems">
+      Ngọc dành cho rương Vinh Quang mỗi ngày
+      <input class="form-control" id="arcborn-gems" type="number" min="0" max="5000" step="1" value="0">
+    </label>
+    <label class="form-label" for="arcborn-gold">
+      Vàng ròng mỗi ngày (giả định)
+      <input class="form-control" id="arcborn-gold" type="number" min="0" max="1000000" step="1" value="1500">
+    </label>
+  </div>
+  <table class="table">
+    <thead>
+      <tr>
+        <th scope="col">Mốc</th>
+        <th scope="col" class="text-end">Số ngày</th>
+      </tr>
+    </thead>
+    <tbody aria-live="polite">
+      <tr>
+        <th scope="row">Đủ 95.320 vàng để nâng cấp 17 món bằng vàng</th>
+        <td class="text-end tabular-nums" id="arcborn-gold-days"></td>
+      </tr>
+      <tr>
+        <th scope="row">50% cơ hội có Dây chuyền Đá Mặt Trăng</th>
+        <td class="text-end tabular-nums" id="arcborn-p50"></td>
+      </tr>
+      <tr>
+        <th scope="row">90% cơ hội có Dây chuyền Đá Mặt Trăng</th>
+        <td class="text-end tabular-nums" id="arcborn-p90"></td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+<style>
+  #arcborn-unlock-estimate .estimate-inputs,
+  #arcborn-unlock-estimate .table {
+    margin-top: calc(var(--font-size-base) * 0.75);
+  }
+</style>
+<script>
+(() => {
+  const root = document.getElementById('arcborn-unlock-estimate');
+  const field = name => root.querySelector('#arcborn-' + name);
+  const inputs = ['spins', 'gems', 'gold'].map(field);
+  const format = new Intl.NumberFormat('vi-VN');
+  const itemUpgradeGold = 95320;
+  const gloryChestGems = 250;
+  const goldKeyChance = 0.02;
+  const normalMiss = 0.90;
+  const qualifyingOther = 0.0984;
+  const forcedOther = 0.984;
+  const pityDraws = 10;
+
+  function trackMoonstone(spins, gemsPerDay) {
+    if (spins === 0 && gemsPerDay === 0) return [null, null];
+    let states = new Float64Array(pityDraws);
+    let next = new Float64Array(pityDraws);
+    states[0] = 1;
+    let gems = 0;
+    let p50 = null;
+
+    function openIf(chance) {
+      const noOpen = 1 - chance;
+      for (let i = 0; i < pityDraws; i++) next[i] = states[i] * noOpen;
+      for (let i = 0; i < pityDraws - 1; i++) {
+        const mass = states[i] * chance;
+        next[0] += mass * qualifyingOther;
+        next[i + 1] += mass * normalMiss;
+      }
+      next[0] += states[pityDraws - 1] * chance * forcedOther;
+      const previous = states;
+      states = next;
+      next = previous;
+    }
+
+    for (let day = 1; ; day++) {
+      for (let i = 0; i < spins; i++) openIf(goldKeyChance);
+      gems += gemsPerDay;
+      const bought = Math.floor(gems / gloryChestGems);
+      gems -= bought * gloryChestGems;
+      for (let i = 0; i < bought; i++) openIf(1);
+      const survival = states.reduce((sum, mass) => sum + mass, 0);
+      if (p50 === null && survival <= 0.5) p50 = day;
+      if (survival <= 0.1) return [p50, day];
+    }
+  }
+
+  function render() {
+    const [spins, gems, gold] = inputs.map(input =>
+      Math.max(0, Math.min(Number(input.max), Math.floor(input.valueAsNumber || 0)))
+    );
+    const [p50, p90] = trackMoonstone(spins, gems);
+    field('gold-days').textContent = gold > 0 ? format.format(Math.ceil(itemUpgradeGold / gold)) : '—';
+    field('p50').textContent = p50 === null ? '—' : format.format(p50);
+    field('p90').textContent = p90 === null ? '—' : format.format(p90);
+    return { spins, gems, gold };
+  }
+
+  function restore(snapshot) {
+    if (snapshot) {
+      for (const [index, name] of ['spins', 'gems', 'gold'].entries()) {
+        if (Number.isFinite(snapshot[name])) inputs[index].value = snapshot[name];
+      }
+    }
+    render();
+  }
+
+  for (const input of inputs) {
+    input.addEventListener('change', () => {
+      const modelContent = render();
+      window.openai?.setWidgetState?.({ modelContent }).catch(() => {});
+    });
+  }
+  window.addEventListener('openai:set_globals', event => restore(event.detail?.globals?.widgetState?.modelContent));
+  restore(window.openai?.widgetState?.modelContent);
+})();
+</script>

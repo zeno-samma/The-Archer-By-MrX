@@ -1,4 +1,5 @@
 using MrX.Rewards;
+using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
@@ -13,11 +14,23 @@ namespace MrX.EditorTools
             var table = (LuckyRewardTable)target;
             EditorGUILayout.Space();
             if (!table.IsValid(out var total))
-            { EditorGUILayout.HelpBox("Invalid table: check the ID, gem price, reward weights and quantities. Wheel milestones need increasing spin counts and fixed currency or material amounts.", MessageType.Error); return; }
+            { EditorGUILayout.HelpBox("Kiểm tra ID, trọng số và số lượng thưởng. Mốc vòng quay cần số lượt tăng dần và số lượng thưởng cố định.", MessageType.Error); return; }
+            if (table.IsAdOnly)
+            {
+                EditorGUILayout.LabelField("Lượt quay qua quảng cáo", $"{table.wheelEvent.adSpinsPerDay:N0} lượt/ngày");
+                var milestones = table.wheelEvent.milestones;
+                long gold = milestones.Where(row => row.prize.kind == LuckyRewardKind.Currency && row.prize.currencyId == "gold")
+                    .Sum(row => (long)row.prize.minimumAmount);
+                string last = milestones.Count == 0 ? "Chưa có mốc" : $"{milestones.Last().spins:N0} lượt";
+                EditorGUILayout.LabelField("Mốc cuối mùa", last);
+                EditorGUILayout.LabelField("Tổng vàng từ mốc mỗi mùa", $"{gold:N0} vàng");
+            }
+            else
+                EditorGUILayout.LabelField("Giá mỗi lượt trả phí", $"{table.price.Amount:N0} ngọc");
+            EditorGUILayout.Space();
             EditorGUILayout.LabelField("Normalized chances", EditorStyles.boldLabel);
             foreach (var prize in table.prizes)
                 if (prize != null && prize.enabled && prize.weight > 0) EditorGUILayout.LabelField(prize.id, (prize.weight / total * 100).ToString("0.###") + "%");
-            EditorGUILayout.HelpBox("One reward per purchase. Weights do not need to sum to 100. New equipment uses the existing bag; max-level duplicates use the entry's gold compensation.", MessageType.Info);
         }
     }
 }

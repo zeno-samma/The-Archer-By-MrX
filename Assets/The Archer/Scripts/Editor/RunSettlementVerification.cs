@@ -292,11 +292,15 @@ namespace MrX.EditorTools
         public static string FinishLive(bool victory)
         {
             VerifyNoWrites();
-            if(victory){StageController.CurrentRoomIndex=StageController.StageData.RoomsCount-1;StageController.OnExitReached(null);}else StageController.ForceFail();
             var armory=GameController.ArmoryManager;
+            var runeAmounts = RuneInventory.Available.ToDictionary(rune => rune.Id, rune => armory.Bag.Save.AvailableRuneAmount(rune.Id));
+            if(victory){StageController.CurrentRoomIndex=StageController.StageData.RoomsCount-1;StageController.OnExitReached(null);}else StageController.ForceFail();
+            if (runeAmounts.Any(entry => armory.Bag.Save.AvailableRuneAmount(entry.Key) != entry.Value))
+                throw new Exception("Settling a stage changed rune ownership");
             if(!armory.IsItemUnlocked(itemId)||armory.Crafting.Service.Inventory.Count(CraftingInventorySave.FragmentKey(itemId))!=fragments+8)throw new Exception("Settlement missing rewards");
             if(GameController.CurrenciesManager.GetCurrency("gold",false).Amount!=gold+gameplayGold||GameController.CurrenciesManager.GetCurrency("gold",true).Amount!=0)throw new Exception("Gold settlement incorrect");
-            if(StageController.DropManager.ResultItems.Count!=2||StageController.DropManager.ResultItems.Find(g=>g.kind==LuckyRewardKind.Fragments).amount!=8)throw new Exception("Result loot not aggregated");
+            var resultItems = StageController.DropManager.ResultItems;
+            if(resultItems.Count!=2||resultItems.Find(g=>g.kind==LuckyRewardKind.Fragments)?.amount!=8)throw new Exception("Result loot not aggregated");
             if(StageController.DropManager.ResultCurrencies["gold"]!=gameplayGold)throw new Exception("Result currency snapshot missing");
             var after=File.ReadAllText(path);if(after==before)throw new Exception("Final result not persisted");
             StageController.FinalizeRunRewards();StageController.ForceFail();

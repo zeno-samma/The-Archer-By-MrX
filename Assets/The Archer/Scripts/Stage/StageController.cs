@@ -37,7 +37,7 @@ namespace MrX
         public static bool IsLoaded => instance != null;
         public static bool IsResultFinalized { get; private set; }
         private static bool settlingResult;
-        private bool endlessCycleTransitionPending;
+        private bool roomTransitionPending;
         private static double damageDealt;
         private static double statisticsStartedAt;
         private static double pausedAt;
@@ -227,6 +227,8 @@ namespace MrX
                 : StageDifficulty.Basic;
             ContinuePlayingSave.RememberRun(registeredStage, CurrentDifficulty, StageData.LayoutRevision);
             WuxingEncounter.BeginRun(ContinuePlayingSave);
+            RunTelemetry.BeginBalanceRun(ContinuePlayingSave.RunToken, registeredStage, CurrentDifficulty,
+                ContinuePlayingSave.HasUnfinishedStageData, TestingData != null || StageDifficultyTrial.IsActive);
 
             RoomsShuffler = new RoomsShuffler(StageData);
 
@@ -437,10 +439,10 @@ namespace MrX
 
         public static void OnExitReached(RoomExitBehavior roomExitBehavior)//người chơi đã đi đến cổng thoát
         {
-            if (IsResultFinalized || settlingResult || instance.endlessCycleTransitionPending || CurrentRoomIndex >= StageData.RoomsCount) return;
+            if (instance == null || IsResultFinalized || settlingResult || instance.roomTransitionPending || CurrentRoomIndex >= StageData.RoomsCount) return;
             if (IsEndlessRun && IsLastRoom)
             {
-                instance.endlessCycleTransitionPending = true;
+                instance.roomTransitionPending = true;
                 GameScreen.FadeInOut(LoadNextEndlessCycle, null);
                 return;
             }
@@ -462,7 +464,7 @@ namespace MrX
                 GameController.AchievementsManager?.RecordStageClear(registeredStage.StageId);
                 GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.ClearStages);
 
-                FinalizeRunRewards();
+                FinalizeRunRewards("Win");
                 GameScreen.StageCompleteScreen.Show();
                 // Debug.Log("Người chơi đã hoàn thành tất cả các phòng trong giai đoạn");
                 // 3. Hoặc đọc lại biến lưu trữ ở bất kỳ đâu/bất kỳ lúc nào về sau
@@ -475,6 +477,7 @@ namespace MrX
                 // Debug.Log("Thoát khỏi phòng: " + CurrentRoomIndex);
                 ContinuePlayingSave.ActiveWaveId = 0;
                 ContinuePlayingSave.KilledAllEnemies = false;
+                instance.roomTransitionPending = true;
                 GameScreen.FadeInOut(LoadNextRoom, null);
                 // 2. Dừng khi kết thúc phiên và lấy giá trị ra ngay
                 // float finalTime = ConsoleTimer.Instance.StopTimer("Wave_1");
@@ -484,15 +487,16 @@ namespace MrX
 
         private static void LoadNextEndlessCycle()
         {
-            if (IsResultFinalized || settlingResult) return;
+            if (instance == null || IsResultFinalized || settlingResult) return;
 
             ContinuePlayingSave.AdvanceEndlessCycle(RoomsShuffler.GetWaveCount());
             LoadNextRoom();
-            instance.endlessCycleTransitionPending = false;
         }
 
         protected static void LoadNextRoom()
         {
+            if (instance == null || IsResultFinalized || settlingResult) return;
+
             // ==========================
             // Debug.Log("Phòng tiếp theo: " + CurrentRoomIndex + " Loại phòng: " + Room.CurrentWave.Icon.name + " Bắt đầu đếm thời gian: ");
             // 1. Bắt đầu phiên đếm
@@ -524,6 +528,8 @@ namespace MrX
             {
                 GameController.AudioManager.PlayMainMusic();
             }
+
+            instance.roomTransitionPending = false;
         }
 
         public static void OnHeroDied()// người chơi đã chết
@@ -541,11 +547,10 @@ namespace MrX
                 // Debug.Log("Người chơi đã chết");
                 // float recordedTime = ConsoleTimer.Instance.GetElapsedTime("Wave_1");
                 // Debug.Log("Thời gian hoàn thành Wave 1: " + recordedTime.ToString("F2") + "s");
-                FinalizeRunRewards();
+                FinalizeRunRewards("Loss");
                 instance.gameScreen.StageFailedScreen.Show();
                 // ConsoleTimer.Instance.LogAllResults();==> Phát event chết và cho biết chết ở phòng nào
                 // ConsoleTimer.Instance.ReportSessionResult("Die");
-                RunTelemetry.FailRoom(); // Khi chết giữa Room
             }
         }
 
@@ -554,11 +559,13 @@ namespace MrX
             if (IsResultFinalized || settlingResult) return;
             onDefeat?.Invoke();
 
-            FinalizeRunRewards();
+            FinalizeRunRewards("Loss");
             instance.gameScreen.StageFailedScreen.Show();
         }
 
-        public static void FinalizeRunRewards()
+        public static void FinalizeRunRewards() => FinalizeRunRewards("Result");
+
+        private static void FinalizeRunRewards(string outcome)
         {
             if (IsResultFinalized || settlingResult) return;
             settlingResult = true;
@@ -568,6 +575,9 @@ namespace MrX
             ResultDps = elapsed > 0 ? damageDealt / elapsed : 0;
             try
             {
+                var wallets = GameController.CurrenciesManager;
+                int goldBefore = wallets.GetCurrency("gold", false)?.Amount ?? 0;
+                int gemsBefore = wallets.GetCurrency("gem", false)?.Amount ?? 0;
                 ResultNightmareKills = ContinuePlayingSave.NightmareKills;
                 ResultWasEndless = IsEndlessRun;
                 if (ResultWasEndless)
@@ -593,6 +603,10 @@ namespace MrX
                     saves.CommitGameplayBatch();
                 else
                     GameController.SaveManager.Save(false);
+                RunTelemetry.EndBalanceRun(outcome, elapsed,
+                    (wallets.GetCurrency("gold", false)?.Amount ?? 0) - goldBefore,
+                    (wallets.GetCurrency("gem", false)?.Amount ?? 0) - gemsBefore,
+                    ResultProfileXp);
                 MrX.Progression.PlayerProgression.NotifyRunSettled(ResultProfileXp);
             }
             finally { settlingResult = false; }

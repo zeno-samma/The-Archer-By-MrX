@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using MrX.Currency;
 using MrX.Save;
 using MrX.Localization;
+using MrX.UI;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
 
 namespace MrX.EditorTools
@@ -80,6 +82,24 @@ namespace MrX.EditorTools
                     check(root!=null&&root.GetComponentsInChildren<MrX.UI.MenuEconomyPanel>(true).Length==1,"Exactly one economy prefab per page");
                     foreach(var tr in root.GetComponentsInChildren<Transform>(true))check(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(tr.gameObject)==0,"Missing script in "+path);
                 }
+                var menu = EditorSceneManager.OpenPreviewScene("Assets/The Archer/Scenes/Main Menu.unity");
+                try
+                {
+                    int screens = 0;
+                    foreach (var root in menu.GetRootGameObjects())
+                        foreach (var screen in root.GetComponentsInChildren<MainMenuScreenBehavior>(true))
+                        {
+                            var stagePage = screen.GetComponentInChildren<MainMenuStagesPageBehavior>(true);
+                            check(stagePage != null, "Journey page on " + screen.name);
+                            int sharedWallets = 0;
+                            foreach (var panel in screen.GetComponentsInChildren<MenuEconomyPanel>(true))
+                                if (panel.transform.parent == stagePage.transform.parent && panel.gameObject.activeSelf) sharedWallets++;
+                            check(sharedWallets == 1, "One active shared wallet on " + screen.name);
+                            screens++;
+                        }
+                    check(screens > 0, "Main Menu screens found");
+                }
+                finally { EditorSceneManager.ClosePreviewScene(menu); }
                 return "Energy, exchange, localization and prefab checks passed: "+count;
             }
             finally { UnityEngine.Object.DestroyImmediate(config); }

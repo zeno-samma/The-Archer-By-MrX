@@ -81,7 +81,7 @@ namespace MrX.EditorTools
                 var hub = shortcut.GetComponent<StageLuckyRewards>();
                 Field(hub, "chestPopup", shortcut.GetComponentInChildren<EquipmentChestPopup>(true));
                 var label = shortcut.transform.Find("Gem Chest Shortcut/Label").GetComponent<TMP_Text>();
-                label.text = "EQUIPMENT CHESTS";
+                label.text = "RUNE CHESTS";
                 label.fontSizeMin = 26;
                 PrefabUtility.SaveAsPrefabAsset(shortcut, shortcutPath);
             }
@@ -125,9 +125,9 @@ namespace MrX.EditorTools
                 ConfigureChestFrame(panel.gameObject.AddComponent<Image>(), Navy);
 
                 var data = new SerializedObject(popup);
-                var list = Rect(panel, "Equipment Chests", 0, 0, 1, 1);
+                var list = Rect(panel, "Rune Chests", 0, 0, 1, 1);
                 Assign(data, "chestList", list.gameObject);
-                Assign(data, "heading", ChestLabel(list, "Heading", "Equipment Chests", 72, .064f, .894f, .87f, .985f));
+                Assign(data, "heading", ChestLabel(list, "Heading", "Rune Chests", 72, .064f, .894f, .87f, .985f));
                 Assign(data, "close", CloseControl(list, "Close"));
                 var cards = data.FindProperty("cards");
                 cards.arraySize = 2;
@@ -238,8 +238,7 @@ namespace MrX.EditorTools
             Assign(data, "oddsPanel", odds.gameObject);
             Assign(data, "oddsTitle", ChestLabel(odds, "Title", "Warrior Chest", 68, .065f, .875f, .86f, .984f));
             Assign(data, "closeOdds", CloseControl(odds, "Back to Chests"));
-            Assign(data, "oddsHeading", ChestLabel(odds, "Base Column", "Base drop rates", 38, .447f, .78f, .67f, .863f, Ice, true));
-            Assign(data, "oddsGuaranteedHeading", ChestLabel(odds, "Guaranteed Column", "Guaranteed draw", 38, .682f, .78f, .945f, .863f, Gold, true));
+            Assign(data, "oddsHeading", ChestLabel(odds, "Base Column", "Rune drop rates", 38, .68f, .78f, .917f, .863f, Ice, true));
             var rarities = (ItemRarityType[])Enum.GetValues(typeof(ItemRarityType));
             var rows = data.FindProperty("oddsRows");
             rows.arraySize = rarities.Length;
@@ -250,13 +249,14 @@ namespace MrX.EditorTools
                 var row = ChestFrame(odds, rarity.ToString(), i % 2 == 0 ? Slate : Navy, .055f, top - .08f, .945f, top);
                 var fields = rows.GetArrayElementAtIndex(i);
                 fields.FindPropertyRelative("rarity").enumValueIndex = i;
-                Set(fields, "name", ChestLabel(row, "Rarity", rarity.ToString(), 46, .054f, .055f, .48f, .95f));
-                Set(fields, "percent", ChestLabel(row, "Base Rate", "0.00%", 43, .44f, .055f, .69f, .95f, Ice, true));
-                Set(fields, "guaranteedPercent", ChestLabel(row, "Guaranteed Rate", "0.00%", 43, .7f, .055f, .97f, .95f, Gold, true));
+                var runeLabel = ChestLabel(row, "Rarity", $"{rarity} Rune", 46, .054f, .055f, .66f, .95f);
+                runeLabel.textWrappingMode = TextWrappingModes.NoWrap;
+                Set(fields, "name", runeLabel);
+                Set(fields, "percent", ChestLabel(row, "Base Rate", "0.00%", 43, .72f, .055f, .95f, .95f, Ice, true));
             }
-            Assign(data, "oddsGuarantee", ChestLabel(odds, "Guarantee Rule", "The guaranteed draw uses only Rare+ rarities.",
+            Assign(data, "oddsGuarantee", ChestLabel(odds, "Guarantee Rule", "Guaranteed draws award a rune at Rare or higher.",
                 43, .078f, .151f, .915f, .225f, Gold));
-            Assign(data, "oddsReset", ChestLabel(odds, "Reset Rule", "A Rare+ drop resets the guarantee to 10 draws.",
+            Assign(data, "oddsReset", ChestLabel(odds, "Reset Rule", "A Rare+ rune resets the guarantee to 10 draws.",
                 41, .078f, .058f, .915f, .151f, Ice));
             odds.gameObject.SetActive(false);
         }
