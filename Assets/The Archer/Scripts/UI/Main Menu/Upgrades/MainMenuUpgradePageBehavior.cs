@@ -57,10 +57,8 @@ namespace MrX.UI
         {
             base.MoveCenter();
 
-            for (int i = 0; i < database.UpgradesCount; i++)
+            foreach (var upgrade in database.GetAvailableUpgrades())
             {
-                var upgrade = database.GetUpgrade(i);
-
                 var upgradeCard = upgradeCardPool.GetEntity();
 
                 upgradeCard.Init(upgrade);

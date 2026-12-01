@@ -123,8 +123,7 @@ namespace MrX.EditorTools
         public override void OnInspectorGUI()
         {
             var database = (UpgradesDatabase)target;
-            var upgrades = Enumerable.Range(0, database.UpgradesCount)
-                .Select(index => database.GetUpgrade(index))
+            var upgrades = database.GetAvailableUpgrades()
                 .Select(upgrade => (Asset: upgrade, Cost: UpgradeBudget(upgrade))).ToArray();
             var total = new Budget();
             foreach (var upgrade in upgrades) total.Add(upgrade.Cost);

@@ -35,6 +35,14 @@ namespace MrX.UI
         {
             base.Start();
             purchases = new PermanentUpgradeService(GameController.UpgradesManager, GameController.CurrenciesManager, GameController.SaveManager);
+            for (int i = rows.Count - 1; i >= 0; i--)
+            {
+                var row = rows[i];
+                if (UpgradesDatabase.IsAvailable(row.data.UpgradeType)) continue;
+                row.select.gameObject.SetActive(false);
+                rows.RemoveAt(i);
+            }
+
             foreach (var row in rows)
             {
                 var captured = row;

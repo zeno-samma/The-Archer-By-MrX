@@ -288,7 +288,6 @@ namespace MrX
                 if (CurrentWave.EnemySpawns.Count > 0 && recovery > 0)
                     StageController.Player.AddHP(recovery);
 
-                // Subscribers can grant effects too, including the permanent HP Recovery upgrade.
                 onWaveEnded?.Invoke();
             }
             RunTelemetry.EndWave();

@@ -16,6 +16,7 @@ namespace MrX.Upgrades
         public UpgradePurchaseResult Quote(UpgradeType type, out int level, out Price price)
         {
             level = upgrades.GetUpgradeLevel(type); price = null;
+            if (!UpgradesDatabase.IsAvailable(type)) return UpgradePurchaseResult.Invalid;
             var data = upgrades.GetUpgradeData(type);
             if (data == null || data.LevelsCount < 1 || level < -1 || level >= data.LevelsCount) return UpgradePurchaseResult.Invalid;
             if (level == data.LevelsCount - 1) return UpgradePurchaseResult.Maximum;

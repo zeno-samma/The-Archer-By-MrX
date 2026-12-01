@@ -18,6 +18,83 @@ namespace MrX.EditorTools
     public static class GameplayRegressionVerification
     {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        public static string VerifyHealingRolls()
+        {
+            const string path = "Assets/The Archer/Scriptables/Abilities/Abilities Database.asset";
+            var source = AssetDatabase.LoadAssetAtPath<AbilitiesDatabase>(path);
+            var database = Object.Instantiate(source);
+            var setup = new GameObject("Isolated ability rolls");
+            setup.SetActive(false);
+            var randomState = UnityEngine.Random.state;
+            int checks = 0;
+
+            void Check(bool actual, string context)
+            {
+                if (!actual) throw new InvalidOperationException(context);
+                checks++;
+            }
+
+            try
+            {
+                var manager = setup.AddComponent<AbilitiesManager>();
+                var managerType = typeof(AbilitiesManager);
+                managerType.GetField("abilitiesDatabase", Flags).SetValue(manager, database);
+                var save = new AbilitiesSave();
+                save.Init();
+                managerType.GetField("save", Flags).SetValue(manager, save);
+                var disabled = new[] { AbilityType.Defence_SecondChance, AbilityType.Defence_HealEnhancement };
+                foreach (var type in disabled)
+                {
+                    var data = source.GetAbility(type);
+                    Check(!manager.IsAbilityAvailable(data) && !manager.GetAllAbilitiesDev().Exists(a => a.AbilityType == type),
+                        type + " is disabled in selector and DEV.");
+                    save.SetAbilityLevel(type, 0);
+                }
+                managerType.GetMethod("LoadAbilitiesFromSave", Flags).Invoke(manager, null);
+                foreach (var type in disabled)
+                    Check(!manager.IsAbilityAquired(type), type + " cannot reactivate from an old save.");
+
+                var abilitiesField = typeof(AbilitiesDatabase).GetField("abilities", Flags);
+                foreach (var type in new[] { AbilityType.Defence_KilltoHeal, AbilityType.Orb_VampiricOrbs,
+                    AbilityType.Defence_Heal, AbilityType.Defence_Cure })
+                {
+                    var ability = source.GetAbility(type);
+                    var fallback = source.GetAbility((AbilityType)((int)AbilityType.Endgame_CommonCoins + (int)ability.Rarity));
+                    abilitiesField.SetValue(database, new List<AbilityData> { ability, fallback });
+
+                    var offers = manager.GetAbilitiesForSelector(ability.Rarity);
+                    Check(!manager.IsAbilityAvailable(ability) && offers.Count == 1 && offers[0] == fallback,
+                        type + " is never offered in level-ups or rerolls.");
+                    Check(manager.GetAvailableAbility(ability.Rarity) == fallback,
+                        type + " is never offered as a chest reward.");
+                }
+
+                for (int tier = 0; tier < 4; tier++)
+                {
+                    var rarity = (AbilityRarity)tier;
+                    var coins = source.GetAbility((AbilityType)((int)AbilityType.Endgame_CommonCoins + tier));
+                    var heal = source.GetAbility((AbilityType)((int)AbilityType.Endgame_CommonHeal + tier));
+                    abilitiesField.SetValue(database, new List<AbilityData> { coins, heal });
+
+                    var fallbacks = manager.GetAbilitiesForSelector(rarity);
+                    Check(fallbacks.Count == 1 && fallbacks[0] == coins, rarity + " fallback must exclude healing.");
+                    Check(manager.GetAvailableAbility(rarity) == coins, rarity + " chest fallback must exclude healing.");
+
+                    abilitiesField.SetValue(database, new List<AbilityData> { heal });
+                    Check(manager.GetAvailableAbility(rarity) == null, rarity + " chest cannot bypass the filter when only Heal is present.");
+                }
+
+                return $"Healing ability rolls: {checks} checks passed.";
+            }
+            finally
+            {
+                Object.DestroyImmediate(setup);
+                Object.DestroyImmediate(database);
+                UnityEngine.Random.state = randomState;
+            }
+        }
+
         public static string VerifyPlay()
         {
             if (!Application.isPlaying) throw new Exception("Run regression checks in isolated Play Mode.");

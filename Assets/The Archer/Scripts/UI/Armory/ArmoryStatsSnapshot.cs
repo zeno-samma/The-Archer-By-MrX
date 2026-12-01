@@ -11,7 +11,6 @@ namespace MrX.UI
     {
         public PlayerStatsHandler Total { get; private set; }
         public PlayerStatsHandler HeroOnly { get; private set; }
-        public float WaveEndHealing { get; private set; }
         public static ArmoryStatsSnapshot Calculate(HeroLevel hero, IReadOnlyList<ItemLevel> equipment, IUpgradesManager upgrades)
         {
             var snapshot = new ArmoryStatsSnapshot { Total = new PlayerStatsHandler(), HeroOnly = new PlayerStatsHandler() };
@@ -19,11 +18,12 @@ namespace MrX.UI
             if (upgrades != null)
                 foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
                 {
+                    if (!UpgradesDatabase.IsAvailable(type)) continue;
                     var level = upgrades.GetUpgradeLevel(type); var data = upgrades.GetUpgradeData(type);
                     if (level < 0 || data == null || data.LevelsCount == 0) continue;
                     var value = data.GetLevel(Math.Min(level, data.LevelsCount - 1)).Value;
                     var stats = snapshot.Total;
-                    // Same units and effects as the nine existing upgrade behaviors.
+                    // Same units and effects as the available upgrade behaviors.
                     switch (type)
                     {
                         case UpgradeType.MorePower: stats.AttackDamageStat.AddMultiplier(value); break;
@@ -33,8 +33,6 @@ namespace MrX.UI
                         case UpgradeType.Shield: stats.DamageReduction.AddMultiplier(1 - value / 100f); break;
                         case UpgradeType.CritChance: stats.CritChanceStat.AddAdder((int)value); break;
                         case UpgradeType.DodgeChance: stats.DodgeChanceStat.AddAdder((int)value); break;
-                        case UpgradeType.Revive: stats.RevivesStat.AddAdder((int)value); break;
-                        case UpgradeType.HPRecovery: snapshot.WaveEndHealing = value; break;
                     }
                 }
             return snapshot;
@@ -63,8 +61,6 @@ namespace MrX.UI
             AppendNumber(text, "Dodge Chance", Total.DodgeChanceStat.Value, "%");
             AppendNumber(text, "Damage Reduction", (1f - Total.DamageReduction.Value) * 100f, "%");
             AppendNumber(text, "HP Recovery", Total.HPRecoveryStat.Value);
-            AppendNumber(text, "Base wave healing", WaveEndHealing, "%");
-            AppendNumber(text, "Revives", Total.RevivesStat.Value);
 
             text.AppendLine();
             AppendHeading(text, "Rune bonuses in combat");

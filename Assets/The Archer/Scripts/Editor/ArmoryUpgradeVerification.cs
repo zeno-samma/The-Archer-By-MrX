@@ -50,8 +50,8 @@ namespace MrX.EditorTools
                 try { failure.TryExpand(40); } catch (InvalidOperationException) { }
                 check(failureSave.BagCapacity == 50 && throwingWallets.Meta.Amount == 0 && failureSaves.Calls == 1, "Throwing observer cannot leave gold charged without capacity");
 
-                var hero = JsonUtility.FromJson<HeroLevel>("{\"stats\":[{\"statType\":0,\"value\":40},{\"statType\":1,\"value\":100},{\"statType\":2,\"value\":1},{\"statType\":3,\"value\":5},{\"statType\":5,\"value\":10},{\"statType\":6,\"value\":1}]}");
-                var item = JsonUtility.FromJson<ItemLevel>("{\"stats\":[{\"statType\":0,\"value\":5},{\"statType\":1,\"value\":20},{\"statType\":2,\"value\":1.5},{\"statType\":3,\"value\":1.2},{\"statType\":5,\"value\":2}]}");
+                var hero = JsonUtility.FromJson<HeroLevel>("{\"stats\":[{\"statType\":0,\"value\":40},{\"statType\":1,\"value\":100},{\"statType\":2,\"value\":1},{\"statType\":3,\"value\":5},{\"statType\":4,\"value\":1},{\"statType\":5,\"value\":10},{\"statType\":6,\"value\":1}]}");
+                var item = JsonUtility.FromJson<ItemLevel>("{\"stats\":[{\"statType\":0,\"value\":5},{\"statType\":1,\"value\":20},{\"statType\":2,\"value\":1.5},{\"statType\":3,\"value\":1.2},{\"statType\":4,\"value\":2},{\"statType\":5,\"value\":2}]}");
                 var gear = new[] { item }; var basic = ArmoryStatsSnapshot.Calculate(hero, gear, null);
                 check(basic.Total.AttackDamageStat.Value == 45 && basic.Total.MaxHPStat.Value == 120 && basic.Total.CritChanceStat.Value == 12 && Mathf.Approximately(basic.Total.MovementSpeedStat.Value, 6), "Shared player formula includes equipped gear in correct units");
                 upgrades.Add(UpgradeType.MorePower, 1.2f); upgrades.Add(UpgradeType.BaseHp, 1.5f); upgrades.Add(UpgradeType.MoveSpeed, 1.1f); upgrades.Add(UpgradeType.AttackSpeed, 1.2f);
@@ -59,13 +59,17 @@ namespace MrX.EditorTools
                 var snapshot = ArmoryStatsSnapshot.Calculate(hero, gear, upgrades);
                 check(Mathf.Approximately(snapshot.Total.AttackDamageStat.Value, 54) && Mathf.Approximately(snapshot.Total.MaxHPStat.Value, 180), "Permanent damage and HP multipliers match gameplay");
                 check(Mathf.Approximately(snapshot.Total.MovementSpeedStat.Value, 6.6f) && Mathf.Approximately(snapshot.Total.AttackSpeedStat.Value, 1.8f), "Movement and attack speed preview use multiplicative effects");
-                check(snapshot.Total.CritChanceStat.Value == 17 && snapshot.Total.DodgeChanceStat.Value == 7 && snapshot.Total.RevivesStat.Value == 2, "Crit dodge and revives use additive effects");
-                check(Mathf.Approximately(snapshot.Total.DamageReduction.Value, .75f) && snapshot.WaveEndHealing == 10 && snapshot.Total.HPRecoveryStat.Value == 0, "Shield and wave-end recovery keep gameplay units");
+                check(snapshot.Total.CritChanceStat.Value == 17 && snapshot.Total.DodgeChanceStat.Value == 7, "Crit and dodge use additive effects");
+                check(Mathf.Approximately(snapshot.Total.DamageReduction.Value, .75f), "Shield keeps gameplay units");
+                check(snapshot.Total.HPRecoveryStat.Value == 3 && snapshot.Total.RevivesStat.Value == 0,
+                    "Hero and gear recovery remain after retiring permanent wave healing and revival");
                 check(Mathf.Approximately(snapshot.Total.FrontArrowDamageStat.Value, 54), "Linked projectile damage reflects permanent upgrade");
                 check(ArmoryStatsSnapshot.Calculate(hero, gear, upgrades).Total.CritChanceStat.Value == 17 && basic.Total.CritChanceStat.Value == 12, "Repeated previews never modify or accumulate player stats");
                 string details = snapshot.Details();
                 check(details.Contains("Dodge Chance: <b>7%</b>") && details.Contains("Crit Chance: <b>17%</b>"),
                     "Details shows additional displayed stats in percentage units");
+                check(details.Contains("HP Recovery: <b>3</b>") && !details.Contains("Base wave healing") && !details.Contains("Revives"),
+                    "Details only show available sources");
 
                 var money = new MemoryCurrencies(); var saves = new MemorySaves(); var type = UpgradeType.MorePower; upgrades.levels[type] = -1;
                 var purchase = new PermanentUpgradeService(upgrades, money, saves);
@@ -78,10 +82,48 @@ namespace MrX.EditorTools
                 check(purchase.TryBuy(type, -1) == UpgradePurchaseResult.Stale, "Stale upgrade display cannot purchase a second tier");
                 money.Meta.Deposit(200); check(purchase.TryBuy(type, 0) == UpgradePurchaseResult.Success && upgrades.levels[type] == 1 && money.Meta.Amount == 0, "Next Inspector price applied");
                 check(purchase.TryBuy(type, 1) == UpgradePurchaseResult.Maximum && saves.Calls == 2, "Maximum upgrade cannot consume further gold");
+                money.Meta.Deposit(200);
+                check(purchase.TryBuy(UpgradeType.HPRecovery, 0) == UpgradePurchaseResult.Invalid &&
+                    purchase.TryBuy(UpgradeType.Revive, 0) == UpgradePurchaseResult.Invalid &&
+                    money.Meta.Amount == 200 && saves.Calls == 2 &&
+                    upgrades.levels[UpgradeType.HPRecovery] == 0 && upgrades.levels[UpgradeType.Revive] == 0,
+                    "Retired upgrades reject purchases without spending gold or changing saved levels");
+                VerifyRetiredUpgrades(check);
                 VerifySavedLoadout(check);
                 return "Armory / Upgrades: " + checks + " isolated checks passed. Player data untouched.";
             }
             finally { UnityEngine.Object.DestroyImmediate(config); upgrades.Dispose(); }
+        }
+
+        private static void VerifyRetiredUpgrades(Action<bool, string> check)
+        {
+            var database = AssetDatabase.LoadAssetAtPath<UpgradesDatabase>("Assets/The Archer/Scriptables/Upgrades/Upgrades Database.asset");
+            var root = new GameObject("Isolated permanent upgrades");
+            root.SetActive(false);
+            try
+            {
+                var manager = root.AddComponent<UpgradesManager>();
+                var save = new UpgradesSave();
+                save.Init();
+                save.SetUpgradeLevel(UpgradeType.HPRecovery, 4);
+                save.SetUpgradeLevel(UpgradeType.Revive, 1);
+                const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(UpgradesManager).GetField("database", fields).SetValue(manager, database);
+                typeof(UpgradesManager).GetField("save", fields).SetValue(manager, save);
+
+                manager.OnStageLoaded();
+                var applied = (List<UpgradeBehavior>)typeof(UpgradesManager).GetField("acquiredUpgrades", fields).GetValue(manager);
+                var available = manager.GetAllUpgrades();
+                check(applied.Count == 0 && available.Exists(upgrade => upgrade.UpgradeType == UpgradeType.BaseHp) &&
+                    available.TrueForAll(upgrade => UpgradesDatabase.IsAvailable(upgrade.UpgradeType)),
+                    "Purchased retired upgrades are excluded from play and the upgrade list");
+                manager.IncrementUpgradeLevel(UpgradeType.HPRecovery);
+                manager.IncrementUpgradeLevel(UpgradeType.Revive);
+                check(save.GetUpgradeLevel(UpgradeType.HPRecovery) == 4 && save.GetUpgradeLevel(UpgradeType.Revive) == 1 &&
+                    database.GetUpgrade(UpgradeType.HPRecovery) != null && database.GetUpgrade(UpgradeType.Revive) != null,
+                    "Historical purchased levels and registered definitions remain available for achievements");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
         }
 
         private static void VerifySavedLoadout(Action<bool, string> check)

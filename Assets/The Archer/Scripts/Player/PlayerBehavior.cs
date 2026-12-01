@@ -174,14 +174,11 @@ namespace MrX
 
         protected virtual void OnMaxHPStatChanged(MultiplicativeStat maxHPStat)
         {
-            var addedHP = healthbar.ChangeMaxHP(maxHPStat);
-
-            if (addedHP > 0 && StageController.GameScreen.WorldSpaceTextManager.IsInitialized)
-            {
-                StageController.GameScreen.WorldSpaceTextManager.SpawnText(healthbar.transform.position, $"+{addedHP}", WorldSpaceTextType.PlayerHeal);
-
-                Hero.PlayHealEffect(true);
-            }
+            // Loadout and permanent stats initialize full HP before gameplay or restoring a save.
+            if (IsPlaying)
+                healthbar.ChangeMaxHP(maxHPStat, scaleHP: false);
+            else
+                healthbar.Init(maxHPStat);
 
             onHPChanged?.Invoke();
         }
@@ -212,28 +209,27 @@ namespace MrX
             onHPChanged -= SaveHP;
             onHPChanged += SaveHP;
 
+            bool firstEntry = !IsPlaying;
             IsPlaying = true;
 
-            if (ContinuePlayingSave.HasUnfinishedStageData)
+            if (firstEntry)
             {
-                if (ContinuePlayingSave.HP != HP)
+                // Record starting HP after all setup modifiers and any saved HP have been applied.
+                RunTelemetry.UnbindPlayerHealthbar(healthbar);
+                try
                 {
-                    // Restoring save HP is not combat damage/healing.
-                    RunTelemetry.UnbindPlayerHealthbar(healthbar);
-                    try
+                    if (ContinuePlayingSave.HasUnfinishedStageData)
                     {
-                        healthbar.Subtract(HP - ContinuePlayingSave.HP);
-                    }
-                    finally
-                    {
-                        RunTelemetry.BindPlayerHealthbar(healthbar);
+                        float savedHP = Mathf.Clamp(ContinuePlayingSave.HP, 0f, MaxHP);
+                        if (savedHP != HP) healthbar.Subtract(HP - savedHP);
                     }
                 }
-            }
-            else
-            {
+                finally
+                {
+                    RunTelemetry.BindPlayerHealthbar(healthbar);
+                }
 
-                ContinuePlayingSave.HP = HP;
+                onHPChanged?.Invoke();
             }
         }
 
@@ -410,7 +406,7 @@ namespace MrX
 
         public virtual void HealProportion(float maxProportionHP, bool withSound = true)
         {
-            if (!IsPlaying) return;
+            if (!IsPlaying || !IsAlive) return;
 
             var addedHP = healthbar.AddPercentage(maxProportionHP * 100 * Stats.HealingStat);
 
@@ -426,7 +422,7 @@ namespace MrX
 
         public virtual void AddHP(float hp, bool withSound = true)
         {
-            if (!IsPlaying) return;
+            if (!IsPlaying || !IsAlive) return;
 
             var hpToAdd = hp * Stats.HealingStat;
 

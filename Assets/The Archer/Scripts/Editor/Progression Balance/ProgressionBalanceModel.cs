@@ -172,8 +172,8 @@ namespace MrX.EditorTools
                 budget.Unknown.Add("Thiếu Upgrades Database");
                 return budget;
             }
-            for (int i = 0; i < database.upgrades.UpgradesCount; i++)
-                budget.Add(UpgradeBudget(database.upgrades.GetUpgrade(i)));
+            foreach (var upgrade in database.upgrades.GetAvailableUpgrades())
+                budget.Add(UpgradeBudget(upgrade));
             return budget;
         }
 

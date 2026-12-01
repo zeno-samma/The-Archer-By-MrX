@@ -130,9 +130,9 @@ namespace MrX.EditorTools
             content.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             var database = AssetDatabase.LoadAssetAtPath<UpgradesDatabase>("Assets/The Archer/Scriptables/Upgrades/Upgrades Database.asset");
             var rows = new List<UpgradeDashboardPage.Row>();
-            for (int i = 0; i < database.UpgradesCount; i++)
+            foreach (var data in database.GetAvailableUpgrades())
             {
-                var data = database.GetUpgrade(i); var rect = Panel(content, "Upgrade - " + data.Title, 0, 0, 1, 1);
+                var rect = Panel(content, "Upgrade - " + data.Title, 0, 0, 1, 1);
                 rect.gameObject.AddComponent<LayoutElement>().preferredHeight = 238;
                 var select = rect.gameObject.AddComponent<Button>(); select.targetGraphic = rect.GetComponent<Image>(); select.targetGraphic.raycastTarget = true;
                 var row = new UpgradeDashboardPage.Row { data = data, select = select, background = rect.GetComponent<Image>() };

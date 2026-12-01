@@ -220,6 +220,8 @@ namespace MrX.UI
 
         public virtual void OnUpgradeButtonClicked()
         {
+            if (!UpgradesDatabase.IsAvailable(Data.UpgradeType)) return;
+
             var level = Data.GetLevel(UpgradeLevel);
 
             upgradeButton.Currency.Withdraw(level.Price.Amount);

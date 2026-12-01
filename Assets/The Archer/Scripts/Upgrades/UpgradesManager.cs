@@ -23,10 +23,8 @@ namespace MrX.Upgrades
             save = GameController.SaveManager.GetSave<UpgradesSave>("Upgrades Save");
             save.Init();
 
-            for (int i = 0; i < database.UpgradesCount; i++)
+            foreach (var upgrade in database.GetAvailableUpgrades())
             {
-                var upgrade = database.GetUpgrade(i);
-
                 if (GetUpgradeLevel(upgrade.UpgradeType) < upgrade.DevStartLevel)
                 {
                     save.SetUpgradeLevel(upgrade.UpgradeType, upgrade.DevStartLevel);
@@ -36,9 +34,8 @@ namespace MrX.Upgrades
 
         public virtual void OnStageLoaded()
         {
-            for (int i = 0; i < database.UpgradesCount; i++)
+            foreach (var upgrade in database.GetAvailableUpgrades())
             {
-                var upgrade = database.GetUpgrade(i);
                 var upgradeLevel = save.GetUpgradeLevel(upgrade.UpgradeType);
                 if (upgradeLevel >= 0)
                 {
@@ -64,22 +61,17 @@ namespace MrX.Upgrades
 
         public virtual List<UpgradeData> GetAllUpgrades()
         {
-            var upgrades = new List<UpgradeData>();
-            for (int i = 0; i < database.UpgradesCount; i++)
-            {
-                var upgrade = database.GetUpgrade(i);
-                upgrades.Add(upgrade);
-            }
-
-            return upgrades;
+            return new List<UpgradeData>(database.GetAvailableUpgrades());
         }
 
         public virtual void IncrementUpgradeLevel(UpgradeType upgradeType)
         {
+            var upgradeData = GetUpgradeData(upgradeType);
+            if (upgradeData == null) return;
+
             var level = save.GetUpgradeLevel(upgradeType);
             save.SetUpgradeLevel(upgradeType, level + 1);
 
-            var upgradeData = database.GetUpgrade(upgradeType);
             upgradeData.SetLevel(level + 1);
             GameController.AchievementsManager?.Record(Achievements.AchievementMetric.PermanentUpgrades);
         }
@@ -98,7 +90,7 @@ namespace MrX.Upgrades
 
         public virtual UpgradeData GetUpgradeData(UpgradeType upgradeType)
         {
-            return database.GetUpgrade(upgradeType);
+            return UpgradesDatabase.IsAvailable(upgradeType) ? database.GetUpgrade(upgradeType) : null;
         }
 
         public virtual float GetUpgadeValue(UpgradeType upgradeType)
@@ -106,7 +98,7 @@ namespace MrX.Upgrades
             var data = GetUpgradeData(upgradeType);
             var level = GetUpgradeLevel(upgradeType);
 
-            if (level >= 0)
+            if (level >= 0 && data != null)
             {
                 return data.GetLevel(level).Value;
             }

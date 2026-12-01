@@ -1,5 +1,3 @@
-﻿using MrX.Enemy;
-
 namespace MrX.Abilities
 {
     public class BossSlayerAbilityBehavior : AbilityBehavior<BossSlayerAbilityData, BossSlayerAbilityLevel>
@@ -10,11 +8,6 @@ namespace MrX.Abilities
         {
             base.Init(data, levelId);
             StageController.Player.Stats.DamageToBossesMultiplierStat.AddMultiplier(damageToBossesMultiplier);
-
-            StageController.DoAfterRoomLoaded(() =>
-            {
-                StageController.Room.onBossfightStarted += OnBossfightStarted;
-            });
         }
 
         protected override void SetAbilityLevel(int levelId)
@@ -24,17 +17,9 @@ namespace MrX.Abilities
             damageToBossesMultiplier.Value = AbilityLevel.DamageToBossesMultiplier;
         }
 
-        protected virtual void OnBossfightStarted(EnemyData bossData)
-        {
-            StageController.Player.HealProportion(1f);
-        }
-
         public override void Clear()
         {
             StageController.Player.Stats.DamageToBossesMultiplierStat.RemoveMultiplier(damageToBossesMultiplier);
-
-            StageController.Room.onBossfightStarted -= OnBossfightStarted;
-
             base.Clear();
         }
     }

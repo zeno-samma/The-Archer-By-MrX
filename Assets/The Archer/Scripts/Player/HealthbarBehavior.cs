@@ -203,6 +203,9 @@ namespace MrX
             }
             else
             {
+                HP = Mathf.Min(HP, MaxHP);
+                whiteMaskCoroutine.StopIfExists();
+                maskT = HP / MaxHP;
                 Redraw();
             }
 
