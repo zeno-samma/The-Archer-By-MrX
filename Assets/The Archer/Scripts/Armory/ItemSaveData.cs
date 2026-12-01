@@ -27,14 +27,21 @@ namespace MrX.Armory
         public int Level
         {
             get => level;
-            set
-            {
-                var gainedLevels = value - level;
-                level = value; 
-                if (gainedLevels > 0)
-                    GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ItemUpgrades, gainedLevels);
-                OnItemLevelChanged?.Invoke(this, level);
-            }
+            set => PublishLevelChanged(SetLevelWithoutNotification(value));
+        }
+
+        internal int SetLevelWithoutNotification(int value)
+        {
+            var gainedLevels = value - level;
+            level = value;
+            return gainedLevels;
+        }
+
+        internal void PublishLevelChanged(int gainedLevels)
+        {
+            if (gainedLevels > 0)
+                GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ItemUpgrades, gainedLevels);
+            OnItemLevelChanged?.Invoke(this, level);
         }
 
         public event UnityAction<ItemSaveData, bool> OnItemEquipped;

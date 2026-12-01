@@ -18,76 +18,161 @@ MonoBehaviour:
     currencyId: gem
     amount: 10
   prizes:
-  - id: gold
-    enabled: 1
-    title: Gold
-    icon: {fileID: 21300000, guid: 05f378ff9ca9db843a4a433d68edd596, type: 3}
-    weight: 35
-    kind: 0
-    currencyId: gold
-    item: {fileID: 0}
-    material: 0
-    minimumAmount: 100
-    maximumAmount: 100
-    maxLevelDuplicateGold: 100
-  - id: iron
-    enabled: 1
-    title: Iron
-    icon: {fileID: 21300000, guid: a6badf9e07dcb814580bff7d07d5c325, type: 3}
-    weight: 20
-    kind: 3
-    currencyId: gold
-    item: {fileID: 0}
-    material: 0
-    minimumAmount: 3
-    maximumAmount: 5
-    maxLevelDuplicateGold: 100
-  - id: crystal
-    enabled: 1
-    title: Wood
-    icon: {fileID: 21300000, guid: d7bf4cc17d8504445a933a6d339bd765, type: 3}
-    weight: 30
-    kind: 3
-    currencyId: gold
-    item: {fileID: 0}
-    material: 4
-    minimumAmount: 3
-    maximumAmount: 5
-    maxLevelDuplicateGold: 100
-  - id: scroll
-    enabled: 0
-    title: Wood
-    icon: {fileID: 21300000, guid: d7bf4cc17d8504445a933a6d339bd765, type: 3}
-    weight: 15
-    kind: 3
-    currencyId: gold
-    item: {fileID: 0}
-    material: 4
-    minimumAmount: 3
-    maximumAmount: 5
-    maxLevelDuplicateGold: 100
-  - id: leather
-    enabled: 1
-    title: Leather
-    icon: {fileID: 21300000, guid: 327292e6adfe50f41b55a09430a372c2, type: 3}
-    weight: 10
-    kind: 3
-    currencyId: gold
-    item: {fileID: 0}
-    material: 3
-    minimumAmount: 3
-    maximumAmount: 5
-    maxLevelDuplicateGold: 100
   - id: gems
     enabled: 1
     title: Gems
     icon: {fileID: 21300000, guid: 876bb27359e28c34cb7d16c9a0d7f32b, type: 3}
-    weight: 5
+    weight: 3
     kind: 0
     currencyId: gem
-    item: {fileID: 0}
-    material: 0
-    minimumAmount: 20
-    maximumAmount: 20
-    maxLevelDuplicateGold: 100
+    minimumAmount: 100
+    maximumAmount: 100
+  - id: random-hero-shards
+    enabled: 1
+    title: Random Hero Shards
+    icon: {fileID: 21300000, guid: 8c8b9b5539deb47c2bc39f39921750e7, type: 3}
+    weight: 18
+    kind: 5
+    minimumAmount: 5
+    maximumAmount: 5
+  - id: gold
+    enabled: 1
+    title: Gold
+    icon: {fileID: 21300000, guid: 05f378ff9ca9db843a4a433d68edd596, type: 3}
+    weight: 16
+    kind: 0
+    currencyId: gold
+    minimumAmount: 500
+    maximumAmount: 500
+  - id: gold-small
+    enabled: 1
+    title: Gold
+    icon: {fileID: 21300000, guid: 05f378ff9ca9db843a4a433d68edd596, type: 3}
+    weight: 8
+    kind: 0
+    currencyId: gold
+    minimumAmount: 50
+    maximumAmount: 50
+  - id: random-good-rune
+    enabled: 1
+    title: Random Good Rune
+    icon: {fileID: 21300000, guid: c72933f8e75df431893ba60b22a00b73, type: 3}
+    weight: 26
+    kind: 6
+    minimumAmount: 1
+    maximumAmount: 1
+  - id: mystery-gift
+    enabled: 1
+    title: Mystery Gift
+    icon: {fileID: 21300000, guid: abea978fb81d846c7b86174454b440fa, type: 3}
+    weight: 1
+    kind: 7
+    minimumAmount: 1
+    maximumAmount: 1
+    giftRewards:
+    - kind: 0
+      currencyId: gold
+      amount: 300
+    - kind: 0
+      currencyId: gem
+      amount: 10
+    - kind: 3
+      material: 0
+      amount: 8
+    - kind: 3
+      material: 4
+      amount: 8
+    - kind: 3
+      material: 3
+      amount: 5
+  - id: silver-chest-key
+    enabled: 1
+    title: Silver Chest Key
+    icon: {fileID: 21300000, guid: d9da45c4fa5094e5c8446c9c9177dd62, type: 3}
+    weight: 8
+    kind: 0
+    currencyId: silver_chest_key
+    minimumAmount: 1
+    maximumAmount: 1
+  - id: gold-chest-key
+    enabled: 1
+    title: Gold Chest Key
+    icon: {fileID: 21300000, guid: f10f07ea60d01459eb3086bf51dce82e, type: 3}
+    weight: 2
+    kind: 0
+    currencyId: gold_chest_key
+    minimumAmount: 1
+    maximumAmount: 1
+  - id: crossbow-fragments
+    enabled: 1
+    title: Crossbow Fragments
+    icon: {fileID: 21300000, guid: 2c4f468a9abfa4561bfbe127dcc53273, type: 3}
+    weight: 18
+    kind: 2
+    item: {fileID: 11400000, guid: 08c949c12aad82946b69bc0cb17dc513, type: 2}
+    minimumAmount: 2
+    maximumAmount: 2
   animationSeconds: 4
+  wheelEvent:
+    enabled: 1
+    adSpinsPerDay: 3
+    seasonDays: 7
+    resetUtcOffsetHours: 7
+    androidRewardedAdUnitId:
+    milestones:
+    - spins: 3
+      prize:
+        id: milestone-gold
+        enabled: 1
+        title: Gold
+        icon: {fileID: 21300000, guid: 05f378ff9ca9db843a4a433d68edd596, type: 3}
+        weight: 0
+        kind: 0
+        currencyId: gold
+        item: {fileID: 0}
+        material: 0
+        minimumAmount: 800
+        maximumAmount: 800
+        maxLevelDuplicateGold: 100
+    - spins: 7
+      prize:
+        id: milestone-wood
+        enabled: 1
+        title: Wood
+        icon: {fileID: 21300000, guid: d7bf4cc17d8504445a933a6d339bd765, type: 3}
+        weight: 0
+        kind: 3
+        currencyId: gold
+        item: {fileID: 0}
+        material: 4
+        minimumAmount: 12
+        maximumAmount: 12
+        maxLevelDuplicateGold: 100
+    - spins: 12
+      prize:
+        id: milestone-gems
+        enabled: 1
+        title: Gems
+        icon: {fileID: 21300000, guid: 876bb27359e28c34cb7d16c9a0d7f32b, type: 3}
+        weight: 0
+        kind: 0
+        currencyId: gem
+        item: {fileID: 0}
+        material: 0
+        minimumAmount: 25
+        maximumAmount: 25
+        maxLevelDuplicateGold: 100
+    - spins: 18
+      prize:
+        id: milestone-leather
+        enabled: 1
+        title: Leather
+        icon: {fileID: 21300000, guid: 327292e6adfe50f41b55a09430a372c2, type: 3}
+        weight: 0
+        kind: 3
+        currencyId: gold
+        item: {fileID: 0}
+        material: 3
+        minimumAmount: 12
+        maximumAmount: 12
+        maxLevelDuplicateGold: 100

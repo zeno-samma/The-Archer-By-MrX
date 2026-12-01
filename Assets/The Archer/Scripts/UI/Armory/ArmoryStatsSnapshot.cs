@@ -44,7 +44,9 @@ namespace MrX.UI
         public static ArmoryStatsSnapshot Current(IUpgradesManager upgrades = null)
         {
             var armory = GameController.ArmoryManager;
-            return Calculate(armory.GetEquippedHeroLevel(), armory.GetEquippedItemLevels(), upgrades ?? GameController.UpgradesManager);
+            var snapshot = Calculate(armory.GetEquippedHeroLevel(), armory.GetEquippedItemLevels(), upgrades ?? GameController.UpgradesManager);
+            snapshot.Total.ApplyEquipmentRunes(armory.GetEquippedRunes());
+            return snapshot;
         }
         public string Details()
         {

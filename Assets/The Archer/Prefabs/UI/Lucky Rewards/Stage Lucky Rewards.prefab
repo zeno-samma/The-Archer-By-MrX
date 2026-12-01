@@ -55,7 +55,7 @@ MonoBehaviour:
   wheelButton: {fileID: 6109242698538239192}
   chestButton: {fileID: 3660800422557656206}
   wheelPopup: {fileID: 7773377528691761318}
-  chestPopup: {fileID: 6188406606169789880}
+  chestPopup: {fileID: 8954875492306573956}
 --- !u!1 &2136085167403139666
 GameObject:
   m_ObjectHideFlags: 0
@@ -121,7 +121,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: GEM CHEST
+  m_text: EQUIPMENT CHESTS
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 31407a7c0e0838c45b42b35e37f26b6c, type: 2}
   m_sharedMaterial: {fileID: 8476409113278532900, guid: 31407a7c0e0838c45b42b35e37f26b6c, type: 2}
@@ -152,7 +152,7 @@ MonoBehaviour:
   m_fontSizeBase: 48
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 31.199999
+  m_fontSizeMin: 26
   m_fontSizeMax: 48
   m_fontStyle: 0
   m_HorizontalAlignment: 2
@@ -812,22 +812,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 7001984049421555859, guid: 7012546730e541f459e642ce24417c2d, type: 3}
-      propertyPath: m_AnchorMax.x
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7001984049421555859, guid: 7012546730e541f459e642ce24417c2d, type: 3}
-      propertyPath: m_AnchorMax.y
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 7001984049421555859, guid: 7012546730e541f459e642ce24417c2d, type: 3}
-      propertyPath: m_SizeDelta.x
-      value: -128.89612
-      objectReference: {fileID: 0}
-    - target: {fileID: 7266032893110180549, guid: 7012546730e541f459e642ce24417c2d, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -0.000061035156
-      objectReference: {fileID: 0}
     - target: {fileID: 8522213669763001351, guid: 7012546730e541f459e642ce24417c2d, type: 3}
       propertyPath: m_Name
       value: Lucky Wheel Popup
@@ -953,10 +937,6 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: 8784108475474609539, guid: 8ba304ab3bf712f4f91b03a454dade6d, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -0.000061035156
-      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -967,14 +947,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 8395939498230009883, guid: 8ba304ab3bf712f4f91b03a454dade6d, type: 3}
   m_PrefabInstance: {fileID: 6259858169141483116}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &6188406606169789880 stripped
+--- !u!114 &8954875492306573956 stripped
 MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 233862635621123028, guid: 8ba304ab3bf712f4f91b03a454dade6d, type: 3}
+  m_CorrespondingSourceObject: {fileID: 3069590199962537192, guid: 8ba304ab3bf712f4f91b03a454dade6d, type: 3}
   m_PrefabInstance: {fileID: 6259858169141483116}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 87aba8634dade0d479431100c1611443, type: 3}
+  m_Script: {fileID: 11500000, guid: b645e69772a891e46bde7c6e898ebb78, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MrX.UI.LuckyRewardsPopup
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.UI.EquipmentChestPopup

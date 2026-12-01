@@ -13,7 +13,7 @@ namespace MrX.EditorTools
             var table = (LuckyRewardTable)target;
             EditorGUILayout.Space();
             if (!table.IsValid(out var total))
-            { EditorGUILayout.HelpBox("Invalid table: use a stable ID, positive gem price, unique reward IDs, valid quantities and positive total weight.", MessageType.Error); return; }
+            { EditorGUILayout.HelpBox("Invalid table: check the ID, gem price, reward weights and quantities. Wheel milestones need increasing spin counts and fixed currency or material amounts.", MessageType.Error); return; }
             EditorGUILayout.LabelField("Normalized chances", EditorStyles.boldLabel);
             foreach (var prize in table.prizes)
                 if (prize != null && prize.enabled && prize.weight > 0) EditorGUILayout.LabelField(prize.id, (prize.weight / total * 100).ToString("0.###") + "%");

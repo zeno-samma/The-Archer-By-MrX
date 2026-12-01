@@ -60,6 +60,23 @@ namespace MrX
             return true;
         }
 
+        internal bool TryWithdrawAndCommit(int requiredAmount, CurrencySave other, int otherAmount, System.Action commit)
+        {
+            if (commit == null || requiredAmount < 0 || otherAmount < 0 || !CanAfford(requiredAmount)) return false;
+            if (otherAmount > 0 && (other == null || ReferenceEquals(other, this) || !other.CanAfford(otherAmount))) return false;
+
+            // Debit both wallets before committing and publish only once observers can read the final state.
+            amount -= requiredAmount;
+            if (otherAmount > 0) other.amount -= otherAmount;
+            try { commit(); }
+            finally
+            {
+                try { if (requiredAmount > 0) OnAmountChanged?.Invoke(this); }
+                finally { if (otherAmount > 0) other.OnAmountChanged?.Invoke(other); }
+            }
+            return true;
+        }
+
         public virtual bool CanAfford(int requiredAmount)
         {
             return amount >= requiredAmount;

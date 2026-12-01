@@ -117,8 +117,8 @@ namespace MrX
         public static float GetDamageMultiplier(WuxingElement attackElement, WuxingElement bossElement)
         {
             if (!IsElement(attackElement) || !IsElement(bossElement)) return 1f;
-            if (Overcomes(attackElement) == bossElement) return 1.15f;
-            if (Overcomes(bossElement) == attackElement) return .90f;
+            if (Overcomes(attackElement) == bossElement) return 1.5f;
+            if (Overcomes(bossElement) == attackElement) return .75f;
             return 1f;
         }
 

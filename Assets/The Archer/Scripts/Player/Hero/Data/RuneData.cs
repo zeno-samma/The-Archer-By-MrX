@@ -5,19 +5,71 @@ using UnityEditor;
 
 namespace MrX.Armory
 {
+    public enum RuneQuality
+    {
+        Standard = 0,
+        Good = 1
+    }
+
+    public enum RuneBonusType
+    {
+        None = 0,
+        MaxHealth = 1,
+        ExtraFrontArrow = 2,
+        AttackSpeed = 3,
+        CriticalChance = 4,
+        CriticalDamage = 5,
+        AttackDamage = 6,
+        DebuffDuration = 7,
+        GoldGain = 8,
+        CombatExperience = 9,
+        FlatHPRecovery = 10
+    }
+
     [CreateAssetMenu(fileName = "Rune Data", menuName = "MrX Studio/Armory/Rune Data")]
     public sealed class RuneData : ScriptableObject
     {
         [SerializeField, HideInInspector] private string id;
         [SerializeField] private string runeName;
+        [SerializeField] private string shortName;
         [SerializeField] private Sprite icon;
+        [SerializeField] private RuneQuality quality;
         [Tooltip("The equipment group this rune can be inserted into.")]
         [SerializeField] private EquipmentSlot targetSlot;
+        [SerializeField] private RuneBonusType bonusType;
+        [Tooltip("Percentage points, or a flat amount for extra arrows and HP recovery.")]
+        [SerializeField, Min(0)] private float bonusAmount;
 
         public string Id => id;
         public string Name => string.IsNullOrEmpty(runeName) ? name : runeName;
+        public string ShortName => string.IsNullOrEmpty(shortName) ? Name : shortName;
         public Sprite Icon => icon;
+        public RuneQuality Quality => quality;
         public EquipmentSlot TargetSlot => targetSlot;
+        public RuneBonusType BonusType => bonusType;
+        public float BonusAmount => bonusAmount;
+
+        public string BonusDescription
+        {
+            get
+            {
+                string amount = bonusAmount.ToString("0.##");
+                return bonusType switch
+                {
+                    RuneBonusType.MaxHealth => $"Maximum HP +{amount}%",
+                    RuneBonusType.ExtraFrontArrow => $"Front arrows +{amount}",
+                    RuneBonusType.AttackSpeed => $"Attack speed +{amount}%",
+                    RuneBonusType.CriticalChance => $"Critical chance +{amount} pp",
+                    RuneBonusType.CriticalDamage => $"Critical damage +{amount}%",
+                    RuneBonusType.AttackDamage => $"Attack damage +{amount}%",
+                    RuneBonusType.DebuffDuration => $"Debuff duration +{amount}%",
+                    RuneBonusType.GoldGain => $"Wave gold +{amount}%",
+                    RuneBonusType.CombatExperience => $"Combat XP +{amount}%",
+                    RuneBonusType.FlatHPRecovery => $"HP recovery +{amount}",
+                    _ => string.Empty
+                };
+            }
+        }
 
 #if UNITY_EDITOR
         private void OnValidate()

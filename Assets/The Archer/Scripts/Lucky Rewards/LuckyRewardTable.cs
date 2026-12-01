@@ -8,7 +8,28 @@ using UnityEngine;
 
 namespace MrX.Rewards
 {
-    public enum LuckyRewardKind { Currency = 0, Equipment = 1, Fragments = 2, Material = 3, HeroShard = 4 }
+    public enum LuckyRewardKind
+    {
+        Currency = 0,
+        Equipment = 1,
+        Fragments = 2,
+        Material = 3,
+        HeroShard = 4,
+        RandomHeroShard = 5,
+        RandomGoodRune = 6,
+        MysteryGift = 7,
+        Rune = 8
+    }
+
+    [Serializable]
+    public sealed class LuckyGiftReward
+    {
+        public LuckyRewardKind kind;
+        public string currencyId = "gold";
+        public CraftingMaterial material;
+        [Min(1)] public int amount = 1;
+    }
+
     [Serializable]
     public sealed class LuckyPrize
     {
@@ -22,6 +43,7 @@ namespace MrX.Rewards
         public ItemData item;
         [NonSerialized] public HeroShardDefinition heroShard;
         public CraftingMaterial material;
+        public List<LuckyGiftReward> giftRewards;
         [Min(1)] public int minimumAmount = 1, maximumAmount = 1;
         [Min(1), Tooltip("Gold compensation if duplicate equipment is already at maximum level.")]
         public int maxLevelDuplicateGold = 100;
@@ -35,6 +57,8 @@ namespace MrX.Rewards
         public Price price = new Price("gem", 10);
         public List<LuckyPrize> prizes = new List<LuckyPrize>();
         [Min(.1f)] public float animationSeconds = 3.5f;
+        public LuckyWheelEventSettings wheelEvent = new LuckyWheelEventSettings();
+
         public bool IsValid(out double total)
         {
             total = 0;
@@ -46,11 +70,30 @@ namespace MrX.Rewards
                 if (float.IsNaN(prize.weight) || float.IsInfinity(prize.weight) || prize.weight < 0) return false;
                 if (prize.weight == 0) continue;
                 if (string.IsNullOrEmpty(prize.id) || !identities.Add(prize.id) || prize.minimumAmount < 1 || prize.maximumAmount < prize.minimumAmount || prize.maximumAmount > 1000000) return false;
-                if (prize.kind == LuckyRewardKind.HeroShard) return false;
+                if (!Enum.IsDefined(typeof(LuckyRewardKind), prize.kind) ||
+                    prize.kind == LuckyRewardKind.HeroShard || prize.kind == LuckyRewardKind.Rune) return false;
                 if (prize.kind == LuckyRewardKind.Equipment && (prize.minimumAmount != 1 || prize.maximumAmount != 1 || prize.maxLevelDuplicateGold < 1)) return false;
+                if ((prize.kind == LuckyRewardKind.RandomGoodRune || prize.kind == LuckyRewardKind.MysteryGift) &&
+                    (prize.minimumAmount != 1 || prize.maximumAmount != 1)) return false;
+                if (prize.kind == LuckyRewardKind.MysteryGift && !IsGiftValid(prize.giftRewards)) return false;
                 total += prize.weight;
             }
-            return total > 0 && !double.IsInfinity(total);
+            return total > 0 && !double.IsInfinity(total) &&
+                (wheelEvent == null || !wheelEvent.enabled || wheelEvent.IsValid());
+        }
+
+        private static bool IsGiftValid(List<LuckyGiftReward> rewards)
+        {
+            if (rewards == null || rewards.Count == 0) return false;
+            foreach (var reward in rewards)
+            {
+                if (reward == null || reward.amount < 1 || reward.amount > 1000000) return false;
+                if (reward.kind == LuckyRewardKind.Currency && !string.IsNullOrEmpty(reward.currencyId)) continue;
+                if (reward.kind == LuckyRewardKind.Material &&
+                    Enum.IsDefined(typeof(CraftingMaterial), reward.material)) continue;
+                return false;
+            }
+            return true;
         }
         public int Pick(double roll)
         {

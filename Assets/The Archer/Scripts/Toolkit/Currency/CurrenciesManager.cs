@@ -36,6 +36,7 @@ namespace MrX.Currency
 
                 currencies.Add(data.ID, save);
 
+                if (data.MenuOnly) continue;
                 var gameplaySave = GameController.SaveManager.GetSave<CurrencySave>(data.ID + ":___GAMEPLAY___");
                 gameplaySave.Init(data);
 
@@ -90,23 +91,17 @@ namespace MrX.Currency
 
         public virtual void ApplyGameplayAmounts()
         {
-            foreach(var id in currencies.Keys)
+            foreach (var entry in gameplayCurrencies)
             {
-                var currency = currencies[id];
-                var gameplayCurrency = gameplayCurrencies[id];
-
-                currency.Deposit(gameplayCurrency.Amount);
-                gameplayCurrency.Clear();
+                currencies[entry.Key].Deposit(entry.Value.Amount);
+                entry.Value.Clear();
             }
         }
 
         public virtual void EraseGameplayAmounts()
         {
-            foreach (var id in currencies.Keys)
-            {
-                var gameplayCurrency = gameplayCurrencies[id];
+            foreach (var gameplayCurrency in gameplayCurrencies.Values)
                 gameplayCurrency.Clear();
-            }
         }
 
         public virtual List<CurrencySave> GetAllCurrencies(bool gameplay)

@@ -16,6 +16,7 @@ namespace MrX
 
         [SerializeField] private int bagCapacity = 40;
         [SerializeField] private List<PendingEquipmentEntry> pendingEquipment = new List<PendingEquipmentEntry>();
+        [SerializeField] private List<RuneStack> awardedRunes = new List<RuneStack>();
         public int BagCapacity => System.Math.Max(40, bagCapacity);
         public int UsedSlots
         {
@@ -72,6 +73,53 @@ namespace MrX
         #region Items
 
         [System.Serializable] public class PendingEquipmentEntry { public string id; public int amount; }
+
+        [System.Serializable]
+        private sealed class RuneStack
+        {
+            public string id;
+            public int amount;
+        }
+
+        public bool CanReceiveRune(RuneData rune, int amount)
+        {
+            return rune != null && rune.Quality != RuneQuality.Standard && amount > 0 &&
+                RuneInventory.Find(rune.Id) == rune && RuneAmount(rune.Id) <= int.MaxValue - amount;
+        }
+
+        public bool TryReceiveRune(RuneData rune, int amount)
+        {
+            if (!CanReceiveRune(rune, amount)) return false;
+            awardedRunes ??= new List<RuneStack>();
+            var stack = FindRuneStack(rune.Id);
+            if (stack == null)
+            {
+                stack = new RuneStack { id = rune.Id };
+                awardedRunes.Add(stack);
+            }
+            stack.amount = System.Math.Max(0, stack.amount) + amount;
+            return true;
+        }
+
+        public int AvailableRuneAmount(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return 0;
+            int amount = RuneAmount(id);
+            if (amount == 0) return 0;
+            IReadOnlyList<ItemSaveData> owned = Items;
+            owned ??= items;
+            if (owned == null) return amount;
+
+            // All socketed copies still belong to the player. Removing a rune makes it available again.
+            foreach (var item in owned)
+                for (int i = 0; item != null && i < EquipmentRuneSockets.MaxSockets; i++)
+                    if (item.GetSocketedRuneId(i) == id && --amount == 0) return 0;
+
+            return amount;
+        }
+
+        private RuneStack FindRuneStack(string id) => awardedRunes?.Find(stack => stack != null && stack.id == id);
+        private int RuneAmount(string id) => System.Math.Max(0, FindRuneStack(id)?.amount ?? 0);
 
         public virtual ItemSaveData GetItem(string id)
         {

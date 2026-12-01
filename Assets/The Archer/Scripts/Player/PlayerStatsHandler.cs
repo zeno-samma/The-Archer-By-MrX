@@ -1,6 +1,7 @@
 using MrX.Armory;
 using MrX.StatusEffects;
 using System.Collections.Generic;
+using UnityEngine;
 
 namespace MrX.Player
 {
@@ -85,6 +86,10 @@ namespace MrX.Player
 
         public AdditiveStat ChanceToIncreaseRarity { get; protected set; } = 0;
 
+        public float RuneGoldBonus { get; private set; }
+        public float RuneExperienceBonus { get; private set; }
+        public float RuneDebuffDurationBonus { get; private set; }
+
         #endregion
 
         public virtual float GetDamageMultiplier(DamageType damageType)
@@ -115,6 +120,29 @@ namespace MrX.Player
         {
             var armory = GameController.ArmoryManager;
             Init(armory.GetEquippedHeroLevel(), armory.GetEquippedItemLevels());
+            ApplyEquipmentRunes(armory.GetEquippedRunes());
+        }
+
+        internal void ApplyEquipmentRunes(IEnumerable<RuneData> runes)
+        {
+            var totals = new float[(int)RuneBonusType.FlatHPRecovery + 1];
+            foreach (var rune in runes)
+            {
+                int index = (int)rune.BonusType;
+                if (index > 0 && index < totals.Length && rune.BonusAmount > 0 && !float.IsInfinity(rune.BonusAmount))
+                    totals[index] += rune.BonusAmount;
+            }
+
+            MaxHPStat.AddMultiplier(1f + totals[(int)RuneBonusType.MaxHealth] / 100f);
+            FrontArrowsCountStat.AddAdder(Mathf.Clamp(Mathf.FloorToInt(totals[(int)RuneBonusType.ExtraFrontArrow]), 0, 1));
+            AttackSpeedStat.AddMultiplier(1f + totals[(int)RuneBonusType.AttackSpeed] / 100f);
+            CritChanceStat.AddAdder(Mathf.RoundToInt(totals[(int)RuneBonusType.CriticalChance]));
+            CritDamageMultiplierStat.AddMultiplier(1f + totals[(int)RuneBonusType.CriticalDamage] / 100f);
+            AttackDamageStat.AddMultiplier(1f + totals[(int)RuneBonusType.AttackDamage] / 100f);
+            HPRecoveryStat.AddAdder(Mathf.RoundToInt(totals[(int)RuneBonusType.FlatHPRecovery]));
+            RuneDebuffDurationBonus = Mathf.Min(0.45f, totals[(int)RuneBonusType.DebuffDuration] / 100f);
+            RuneGoldBonus = Mathf.Min(0.20f, totals[(int)RuneBonusType.GoldGain] / 100f);
+            RuneExperienceBonus = Mathf.Min(0.30f, totals[(int)RuneBonusType.CombatExperience] / 100f);
         }
 
         // Shared by gameplay and the Armory snapshot, without spawning a player.

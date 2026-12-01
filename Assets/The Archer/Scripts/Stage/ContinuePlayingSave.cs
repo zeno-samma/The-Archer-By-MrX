@@ -1,4 +1,5 @@
 using MrX.Save;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -21,6 +22,7 @@ namespace MrX
         [SerializeField] private int lastEndlessWavePaid;
         [SerializeField] private int endlessWavesCleared;
         [SerializeField] private int nightmareKills;
+        [SerializeField] private int runeGoldRemainder;
         [SerializeField] private WuxingRunState wuxing = new WuxingRunState();
         internal WuxingRunState Wuxing => wuxing ??= new WuxingRunState();
         public bool IsEndlessRun => endlessRun;
@@ -34,6 +36,17 @@ namespace MrX
         {
             if (difficulty == StageDifficulty.Nightmare && nightmareKills < int.MaxValue)
                 nightmareKills++;
+        }
+
+        internal int AddWaveGoldRuneBonus(int gold, float bonus)
+        {
+            if (gold <= 0 || bonus <= 0f) return gold;
+
+            const int scale = 10000;
+            int rate = Mathf.RoundToInt(Mathf.Clamp01(bonus) * scale);
+            long scaledBonus = (long)gold * rate + runeGoldRemainder;
+            runeGoldRemainder = (int)(scaledBonus % scale);
+            return (int)Math.Min(int.MaxValue, gold + scaledBonus / scale);
         }
 
         public void RememberRun(StageData stage, StageDifficulty runDifficulty, int? layoutRevision = null)
@@ -177,6 +190,7 @@ namespace MrX
             lastEndlessWavePaid = 0;
             endlessWavesCleared = 0;
             nightmareKills = 0;
+            runeGoldRemainder = 0;
             wuxing = new WuxingRunState();
             HasUnfinishedStageData = false;
 

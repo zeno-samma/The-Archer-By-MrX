@@ -15,6 +15,15 @@ namespace MrX.Armory
         private static IReadOnlyList<RuneData> available;
         public static IReadOnlyList<RuneData> Available => available ??= LoadAvailable();
 
+        public static IEnumerable<RuneData> InBag(ArmorySave save)
+        {
+            foreach (var rune in Available)
+                if (HasAvailableCopy(rune, save)) yield return rune;
+        }
+
+        public static bool HasAvailableCopy(RuneData rune, ArmorySave save) =>
+            rune != null && (rune.Quality == RuneQuality.Standard || (save?.AvailableRuneAmount(rune.Id) ?? 0) > 0);
+
         public static RuneData Find(string id)
         {
             if (string.IsNullOrEmpty(id)) return null;

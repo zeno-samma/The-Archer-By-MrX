@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using MrX.Armory;
 using MrX.Crafting;
@@ -66,15 +67,125 @@ namespace MrX.EditorTools
                 try { errorService.TryPurchase(table, 0, 0, out _); } catch (InvalidOperationException) { }
                 check(errorWallets.Gems.Amount == 10 && errorDelivery.Total == 2 && errorSaves.Calls == 1 && errorService.Save.HasUnseen, "Throwing notification preserves complete purchase and recovery receipt");
                 delivery.Valid = false; check(reopened.State(table) == LuckyPurchaseResult.RewardUnavailable && wallets.Gems.Amount == balance, "Invalid delivery blocks before payment");
-                return "Lucky Rewards: " + checks + " transaction/selection checks + " + VerifyDelivery() + " real delivery checks passed. Player save untouched.";
+                return "Lucky Rewards: " + checks + " transaction/selection checks + " + VerifyDelivery() +
+                    " real delivery checks + " + VerifyWheelEvent() + " wheel event checks passed. Player save untouched.";
             }
             finally { UnityEngine.Object.DestroyImmediate(table); }
         }
+        public static int VerifyWheelEvent()
+        {
+            int checks = 0;
+            void Check(bool condition, string description)
+            {
+                if (!condition) throw new InvalidOperationException("Lucky Wheel: " + description);
+                checks++;
+            }
+
+            var path = LuckyRewardsAuthoring.DataFolder + "/Lucky Wheel.asset";
+            var table = AssetDatabase.LoadAssetAtPath<LuckyRewardTable>(path);
+            Check(table != null && table.IsValid(out var weight) && weight == 100 && table.wheelEvent.enabled, "production event has 100% weight");
+            double goldSelection = 0;
+            foreach (var prize in table.prizes.Where(prize => prize != null && prize.enabled && prize.weight > 0))
+            {
+                if (prize.id == "gold")
+                {
+                    goldSelection += prize.weight * .5;
+                    break;
+                }
+                goldSelection += prize.weight;
+            }
+            goldSelection /= 100;
+            Check(table.prizes[table.Pick(goldSelection)].id == "gold", "deterministic test draw selects large gold prize");
+            var initialTime = new DateTime(2026, 12, 1, 16, 55, 0, DateTimeKind.Utc);
+            var nextDay = new DateTime(2026, 12, 1, 17, 0, 0, DateTimeKind.Utc);
+            var nextSeason = new DateTime(2026, 12, 6, 17, 0, 0, DateTimeKind.Utc);
+            var now = initialTime;
+            Func<DateTime> clock = () => now;
+            var wallets = new Wallets();
+            wallets.Gems.Deposit(300);
+            var saves = new MemorySaves();
+            var delivery = new Delivery();
+            var constructor = typeof(LuckyRewardsService).GetConstructor(Flags, null,
+                new[] { typeof(ICurrenciesManager), typeof(ISaveManager), typeof(ILuckyRewardDelivery), typeof(Func<DateTime>) }, null);
+            var adMethod = typeof(LuckyRewardsService).GetMethod("TryAdSpin", Flags);
+
+            LuckyRewardsService CreateService() =>
+                (LuckyRewardsService)constructor.Invoke(new object[] { wallets, saves, delivery, clock });
+            var service = CreateService();
+
+            LuckyPurchaseResult EarnAd(out LuckyReceipt result)
+            {
+                var args = new object[] { table, goldSelection, 0d, null };
+                var state = (LuckyPurchaseResult)adMethod.Invoke(service, args);
+                result = (LuckyReceipt)args[3];
+                return state;
+            }
+
+            var progress = service.WheelProgress(table);
+            Check(progress.Spins == 0 && progress.AdSpinsRemaining == 3 && progress.SeasonEndsAtUtc == nextSeason, "fresh event countdown and quota");
+            Check(saves.Calls == 0 && service.AdSpinState(table) == LuckyPurchaseResult.Ready &&
+                saves.Calls == 0 && service.WheelProgress(table).AdSpinsRemaining == 3,
+                "checking ad availability changes neither quota nor save");
+            LuckyReceipt receipt = null;
+            for (int spin = 1; spin <= 3; spin++)
+            {
+                Check(EarnAd(out receipt) == LuckyPurchaseResult.Success &&
+                    service.WheelProgress(table).AdSpinsRemaining == 3 - spin && service.WheelProgress(table).Spins == spin,
+                    "verified ad advances both counters");
+                if (spin < 3) Check(service.Acknowledge(receipt.sequence), "acknowledge ad receipt");
+            }
+            Check(receipt.milestoneSpins == 3 && receipt.milestoneGrant.amount == 800 &&
+                wallets.Gems.Amount == 300 && delivery.Total == 2300, "third verified ad grants the milestone without charging gems");
+            Check(EarnAd(out _) == LuckyPurchaseResult.PendingReward && delivery.Total == 2300, "duplicate completion cannot grant an unseen spin");
+            saves.entries["Lucky Rewards"] = JsonUtility.FromJson<LuckyRewardsSave>(JsonUtility.ToJson(service.Save));
+            service = CreateService();
+            Check(service.Save.HasUnseen && service.Save.lastReceipt.milestoneGrant.amount == 800 &&
+                service.WheelProgress(table).IsEarned(3) && service.WheelProgress(table).AdSpinsRemaining == 0 &&
+                service.Acknowledge(receipt.sequence), "receipt and progress survive a save reload");
+            now = initialTime.AddDays(-1);
+            Check(EarnAd(out _) == LuckyPurchaseResult.NoAdSpinsRemaining, "clock rollback cannot restore consumed ad spins");
+            Check(service.TryPurchase(table, goldSelection, 0, out receipt) == LuckyPurchaseResult.Success &&
+                service.WheelProgress(table).Spins == 4 && receipt.milestoneSpins == 0 &&
+                wallets.Gems.Amount == 290 && service.Acknowledge(receipt.sequence),
+                "paid spin remains available after the free quota without repeating a milestone");
+            now = nextDay;
+            Check(service.WheelProgress(table).AdSpinsRemaining == 3 && service.WheelProgress(table).Spins == 4,
+                "midnight UTC+7 refreshes ads while preserving season progress");
+
+            for (int spin = 5; spin <= 18; spin++)
+            {
+                if (service.TryPurchase(table, goldSelection, 0, out receipt) != LuckyPurchaseResult.Success)
+                    throw new InvalidOperationException("Failed to earn paid wheel spin " + spin);
+                int expectedMilestone = spin == 7 || spin == 12 || spin == 18 ? spin : 0;
+                Check(receipt.milestoneSpins == expectedMilestone && service.Acknowledge(receipt.sequence), "paid spin issues only its exact milestone");
+            }
+            now = nextSeason;
+            progress = service.WheelProgress(table);
+            Check(progress.Spins == 0 && progress.AdSpinsRemaining == 3 && !progress.IsEarned(3) &&
+                progress.SeasonEndsAtUtc == nextSeason.AddDays(7), "start of a new week resets all milestones");
+
+            for (int spin = 0; spin < 2; spin++)
+                Check(EarnAd(out receipt) == LuckyPurchaseResult.Success && service.Acknowledge(receipt.sequence),
+                    "new season permits earning milestones again");
+            wallets.Gold.Deposit(int.MaxValue - 1250);
+            int savesBefore = saves.Calls;
+            Check(EarnAd(out _) == LuckyPurchaseResult.RewardUnavailable && service.WheelProgress(table).Spins == 2 &&
+                service.WheelProgress(table).AdSpinsRemaining == 1 && saves.Calls == savesBefore,
+                "combined reward overflow changes neither quota, milestones nor save");
+            wallets.Gold.Withdraw(100);
+            Check(EarnAd(out receipt) == LuckyPurchaseResult.Success && receipt.milestoneSpins == 3,
+                "milestone can be earned once again after a new season starts");
+            return checks;
+        }
+
         private static int VerifyDelivery()
         {
             int checks = 0; Action<bool, string> check = (ok, message) => { if (!ok) throw new Exception(message); checks++; };
+            var source = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory.Items
+                .First(item => item != null && item.Crafting != null && item.Crafting.enabled &&
+                    item.Crafting.requiredFragments > 0 && item.Crafting.IsValid());
             var achievements = typeof(GameController).GetProperty("AchievementsManager"); var previous = achievements.GetValue(null); achievements.SetValue(null, null);
-            var data = ScriptableObject.CreateInstance<ArmoryDatabase>(); var a = UnityEngine.Object.Instantiate(Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory.Items[0]);
+            var data = ScriptableObject.CreateInstance<ArmoryDatabase>(); var a = UnityEngine.Object.Instantiate(source);
             var b = UnityEngine.Object.Instantiate(a); var root = new GameObject("Isolated Reward Delivery"); var config = ScriptableObject.CreateInstance<ArmoryDashboardDatabase>();
             try
             {
@@ -113,14 +224,15 @@ namespace MrX.EditorTools
         }
         public static string VerifyLiveButton(bool wheel)
         {
+            if (!wheel) return VerifyChestDetails();
             var hub = UnityEngine.Object.FindAnyObjectByType<StageLuckyRewards>(); var original = hub.Service;
             var wallets = new Wallets(); wallets.Gems.Deposit(1000); var saves = new MemorySaves(); var delivery = new Delivery();
             var service = new LuckyRewardsService(wallets, saves, delivery); typeof(StageLuckyRewards).GetProperty("Service").SetValue(hub, service);
             LuckyRewardsPopup popup = null;
             try
             {
-                var button = (Button)typeof(StageLuckyRewards).GetField(wheel ? "wheelButton" : "chestButton", Flags).GetValue(hub); button.onClick.Invoke();
-                popup = (LuckyRewardsPopup)typeof(StageLuckyRewards).GetField(wheel ? "wheelPopup" : "chestPopup", Flags).GetValue(hub);
+                var button = (Button)typeof(StageLuckyRewards).GetField("wheelButton", Flags).GetValue(hub); button.onClick.Invoke();
+                popup = (LuckyRewardsPopup)typeof(StageLuckyRewards).GetField("wheelPopup", Flags).GetValue(hub);
                 var buy = (Button)typeof(LuckyRewardsPopup).GetField("purchaseButton", Flags).GetValue(popup); buy.onClick.Invoke(); buy.onClick.Invoke();
                 var table = (LuckyRewardTable)typeof(LuckyRewardsPopup).GetField("table", Flags).GetValue(popup);
                 if (wallets.Gems.Amount != 1000 - table.price.Amount || saves.Calls != 1 || delivery.Total < 1 || !service.Save.HasUnseen) throw new Exception("Authored purchase button failed or charged twice");
@@ -129,9 +241,39 @@ namespace MrX.EditorTools
                 if (!result.activeSelf) throw new Exception("Closing during animation lost visual result");
                 var next = (Button)typeof(LuckyRewardsPopup).GetField("continueButton", Flags).GetValue(popup); int granted = delivery.Total; next.onClick.Invoke(); next.onClick.Invoke();
                 if (service.Save.HasUnseen || delivery.Total != granted) throw new Exception("Continue duplicated reward");
-                return (wheel ? "Wheel" : "Chest") + ": live prefab button, double click, close/reopen animation recovery and Continue passed with isolated wallet/save.";
+                return "Wheel: live prefab button, double click, close/reopen animation recovery and Continue passed with isolated wallet/save.";
             }
             finally { if (popup != null) popup.Hide(); typeof(StageLuckyRewards).GetProperty("Service").SetValue(hub, original); }
+        }
+
+        private static string VerifyChestDetails()
+        {
+            var hub = UnityEngine.Object.FindAnyObjectByType<StageLuckyRewards>();
+            var popup = (EquipmentChestPopup)typeof(StageLuckyRewards).GetField("chestPopup", Flags).GetValue(hub);
+            var shortcut = (Button)typeof(StageLuckyRewards).GetField("chestButton", Flags).GetValue(hub);
+            shortcut.onClick.Invoke();
+            try
+            {
+                if (!popup || !popup.gameObject.activeInHierarchy) throw new Exception("Equipment Chest shortcut did not open.");
+                if (hub.ChestService.UnseenReceipt != null) throw new Exception("An equipment chest receipt is waiting for acknowledgement.");
+                var data = new SerializedObject(popup);
+                var cards = data.FindProperty("cards");
+                var rows = data.FindProperty("oddsRows");
+                if (cards.arraySize != 2 || rows.arraySize != 6) throw new Exception("Equipment Chest panel has incorrect prefab wiring.");
+                var close = (Button)data.FindProperty("closeOdds").objectReferenceValue;
+                var panel = (GameObject)data.FindProperty("oddsPanel").objectReferenceValue;
+                for (int i = 0; i < cards.arraySize; i++)
+                {
+                    var card = cards.GetArrayElementAtIndex(i);
+                    var info = (Button)card.FindPropertyRelative("details").objectReferenceValue;
+                    info.onClick.Invoke();
+                    if (!panel.activeInHierarchy) throw new Exception("A chest's info button did not open the odds panel.");
+                    close.onClick.Invoke();
+                    if (panel.activeInHierarchy) throw new Exception("The odds panel did not close.");
+                }
+                return "Equipment chests: shortcut, two cards, six odds rows, and both info button paths passed.";
+            }
+            finally { if (popup) popup.Hide(); }
         }
         public static string BeginAnimationCheck()
         {
@@ -158,7 +300,8 @@ namespace MrX.EditorTools
                     var disc = (RectTransform)typeof(LuckyRewardsPopup).GetField("wheelDisc", Flags).GetValue(popup);
                     if (Mathf.Abs(Mathf.DeltaAngle(disc.localEulerAngles.z, angles[service.Save.lastReceipt.prizeIndex])) > .02f) throw new Exception("Wheel pointer does not match actual reward");
                     int expected = table.prizes.FindAll(p => p != null && p.enabled && p.weight > 0).Count;
-                    var slices = popup.GetComponentsInChildren<LuckyWheelSlice>(); if (slices.Length != expected) throw new Exception("Additional configured rewards did not reuse slice prefab");
+                    var slices = popup.GetComponentsInChildren<LuckyWheelSlice>(true).Where(slice => slice.gameObject.activeSelf).ToArray();
+                    if (slices.Length != expected) throw new Exception("Additional configured rewards did not reuse slice prefab");
                     for (int i = 0; i < slices.Length; i++)
                     {
                         if (Mathf.Abs(slices[i].sector.fillAmount - 1f / slices.Length) > .00001f || slices[i].label.gameObject.activeSelf)
@@ -180,7 +323,12 @@ namespace MrX.EditorTools
         private sealed class Delivery : ILuckyRewardDelivery
         {
             public int Total; public bool Valid = true;
-            public bool Resolve(LuckyPrize prize, int amount, int gemCost, out LuckyGrant grant) { grant = new LuckyGrant { kind = prize.kind, amount = amount, title = "Isolated test reward" }; return Valid; }
+            public bool Resolve(LuckyPrize prize, int amount, int gemCost, out LuckyGrant grant)
+            {
+                grant = new LuckyGrant { kind = prize.kind, currencyId = prize.currencyId, material = prize.material,
+                    amount = amount, title = "Isolated test reward" };
+                return Valid;
+            }
             public void Grant(LuckyGrant grant) { Total += grant.amount; }
             public Sprite Icon(LuckyGrant grant) => null;
         }

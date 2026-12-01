@@ -200,7 +200,10 @@ namespace MrX
 
             if (!skipEnemies)
             {
-                WaitForLevelUpToEnd = StageController.ExperienceManager.WillLevelUp(CurrentWave.WaveDropExperience);
+                float waveXp = CurrentWave.WaveDropExperience;
+                if (CurrentWave.EnemySpawns.Count > 0)
+                    waveXp = StageController.ExperienceManager.GetCombatDropXP(waveXp);
+                WaitForLevelUpToEnd = StageController.ExperienceManager.WillLevelUp(waveXp);
 
                 EnemyData bossData = null;
                 for (int i = 0; i < CurrentWave.EnemySpawns.Count; i++)
@@ -382,10 +385,21 @@ namespace MrX
         {
             foreach (var reward in CurrentWave.Rewards)
             {
-                if (reward.Amount == 0) continue;
+                int amount = reward.Amount;
+                if (amount == 0) continue;
                 var currency = GameController.CurrenciesManager.GetCurrency(reward.CurrencyId, true);
-                if (currency != null) currency.Deposit(reward.Amount);
-                else Debug.LogWarning($"Trying to deposit {reward.Amount} to a {reward.CurrencyId} currency that is not in the Currencies Database");
+                if (currency == null)
+                {
+                    Debug.LogWarning($"Trying to deposit {amount} to a {reward.CurrencyId} currency that is not in the Currencies Database");
+                    continue;
+                }
+
+                if (reward.CurrencyId == "gold" && amount > 0)
+                {
+                    amount = ContinuePlayingSave.AddWaveGoldRuneBonus(amount, StageController.Player.Stats.RuneGoldBonus);
+                    amount = (int)Math.Min(amount, (long)int.MaxValue - currency.Amount);
+                }
+                currency.Deposit(amount);
             }
 
             if (CurrentWave.EnemySpawns.Count == 0)

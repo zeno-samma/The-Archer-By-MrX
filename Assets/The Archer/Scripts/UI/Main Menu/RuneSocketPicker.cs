@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using MrX.Armory;
 using TMPro;
@@ -12,18 +13,25 @@ namespace MrX.UI
     {
         [SerializeField] private TMP_Text title;
         [SerializeField] private TMP_Text currentRune;
+        [SerializeField] private TMP_Text currentBonus, pageLabel;
         [SerializeField] private Image currentIcon;
         [SerializeField] private Button closeButton;
         [SerializeField] private Button removeButton;
+        [SerializeField] private Button previousPageButton, nextPageButton;
         [SerializeField] private Choice[] choices;
 
         private Button opener;
         private Func<RuneData, bool> equip;
         private Func<bool> unequip;
+        private RuneData[] available = Array.Empty<RuneData>();
+        private readonly List<Button> navigation = new List<Button>();
+        private int page;
 
         private void Awake()
         {
             closeButton.onClick.AddListener(Close);
+            previousPageButton.onClick.AddListener(() => TurnPage(-1));
+            nextPageButton.onClick.AddListener(() => TurnPage(1));
             removeButton.onClick.AddListener(() =>
             {
                 if (unequip?.Invoke() == true) Close();
@@ -47,34 +55,67 @@ namespace MrX.UI
             unequip = occupied ? onUnequip : null;
             title.text = $"Rune Slot {slot + 1}";
             var rune = RuneInventory.Find(equippedId);
-            var available = RuneInventory.Available.Where(entry => EquipmentRuneSockets.IsCompatible(item, entry)).ToArray();
+            available = occupied ? Array.Empty<RuneData>()
+                : RuneInventory.InBag(GameController.ArmoryManager?.Bag?.Save)
+                    .Where(entry => EquipmentRuneSockets.IsCompatible(item, entry)).ToArray();
+            page = 0;
             currentRune.text = occupied ? rune?.Name ?? "Rune unavailable"
                 : available.Length > 0 ? "Choose a rune" : "No compatible runes.";
+            currentBonus.text = rune?.BonusDescription ?? string.Empty;
             currentIcon.sprite = rune?.Icon;
             currentIcon.gameObject.SetActive(currentIcon.sprite != null);
             removeButton.gameObject.SetActive(occupied);
 
-            var first = occupied ? removeButton : closeButton;
-            var previous = closeButton;
-            Button beforePrevious = null;
-            int cursor = 0;
+            var first = RefreshChoices();
+            transform.SetAsLastSibling();
+            gameObject.SetActive(true);
+            EventSystem.current?.SetSelectedGameObject(first.gameObject);
+        }
+
+        private Button RefreshChoices()
+        {
+            int pageCount = (available.Length + choices.Length - 1) / choices.Length;
+            bool hasPages = pageCount > 1;
+            pageLabel.gameObject.SetActive(hasPages);
+            pageLabel.text = $"{page + 1} / {pageCount}";
+            previousPageButton.gameObject.SetActive(hasPages);
+            nextPageButton.gameObject.SetActive(hasPages);
+            previousPageButton.interactable = page > 0;
+            nextPageButton.interactable = page < pageCount - 1;
+
+            navigation.Clear();
+            navigation.Add(closeButton);
+            if (removeButton.gameObject.activeSelf) navigation.Add(removeButton);
+            int cursor = page * choices.Length;
+            bool center = available.Length - cursor == 1;
             for (int i = 0; i < choices.Length; i++)
             {
                 var choice = choices[i];
-                bool show = !occupied && cursor < available.Length && (available.Length != 1 || i == choices.Length / 2);
-                if (!choice.Bind(show ? available[cursor++] : null)) continue;
-                if (first == closeButton) first = choice.Button;
-                SetNavigation(previous, beforePrevious, choice.Button);
-                SetNavigation(choice.Button, previous, closeButton);
-                beforePrevious = previous;
-                previous = choice.Button;
+                bool show = cursor < available.Length && (!center || i == choices.Length / 2);
+                if (choice.Bind(show ? available[cursor++] : null)) navigation.Add(choice.Button);
             }
-            SetNavigation(closeButton, previous == closeButton ? first : previous, first);
-            if (occupied) SetNavigation(removeButton, closeButton, closeButton);
+            if (hasPages && previousPageButton.interactable) navigation.Add(previousPageButton);
+            if (hasPages && nextPageButton.interactable) navigation.Add(nextPageButton);
+            for (int i = 0; i < navigation.Count; i++)
+            {
+                var before = navigation[(i + navigation.Count - 1) % navigation.Count];
+                var after = navigation[(i + 1) % navigation.Count];
+                SetNavigation(navigation[i], before, after);
+            }
+            return navigation.Count > 1 ? navigation[1] : closeButton;
+        }
 
-            transform.SetAsLastSibling();
-            gameObject.SetActive(true);
-            if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(first.gameObject);
+        private void TurnPage(int delta)
+        {
+            int next = page + delta;
+            if (next < 0 || next * choices.Length >= available.Length) return;
+
+            page = next;
+            var first = RefreshChoices();
+            var selected = EventSystem.current?.currentSelectedGameObject;
+            if (selected == null || !selected.TryGetComponent<Button>(out var button) ||
+                !button.isActiveAndEnabled || !button.interactable)
+                EventSystem.current?.SetSelectedGameObject(first.gameObject);
         }
 
         private void OnDisable()
@@ -122,7 +163,8 @@ namespace MrX.UI
                 if (available)
                 {
                     icon.sprite = rune.Icon;
-                    label.text = rune.Name;
+                    string bonus = rune.BonusDescription;
+                    label.text = string.IsNullOrEmpty(bonus) ? rune.Name : $"{rune.ShortName}\n{bonus}";
                 }
 
                 return available;

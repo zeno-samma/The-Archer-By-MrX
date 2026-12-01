@@ -12,6 +12,7 @@ namespace MrX.UI
     public sealed class RuneArmoryPopup : MonoBehaviour
     {
         [SerializeField] private TMP_Text runeName, targetName, status;
+        [SerializeField] private TMP_Text bonusDescription;
         [SerializeField] private Image runeIcon;
         [SerializeField] private Button closeButton, refineButton, socketButton;
         [SerializeField] private RectTransform equipmentList;
@@ -54,6 +55,7 @@ namespace MrX.UI
 
             runeName.text = rune.Name;
             targetName.text = $"For {rune.TargetSlot}";
+            bonusDescription.text = rune.BonusDescription;
             runeIcon.sprite = rune.Icon;
             BindEquipment();
         }

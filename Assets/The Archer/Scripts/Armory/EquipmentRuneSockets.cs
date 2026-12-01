@@ -16,7 +16,8 @@ namespace MrX.Armory
 
         public static bool CanSocket(ItemData item, ItemSaveData save, int index, RuneData rune) =>
             IsCompatible(item, rune) && index >= 0 && index < GetUnlockedCount(item, save) &&
-            GetRuneId(save, index) == null && RuneInventory.Find(rune.Id) == rune;
+            GetRuneId(save, index) == null && RuneInventory.Find(rune.Id) == rune &&
+            RuneInventory.HasAvailableCopy(rune, GameController.ArmoryManager?.Bag?.Save);
 
         public static int GetUnlockedCount(ItemData item, ItemSaveData save)
         {

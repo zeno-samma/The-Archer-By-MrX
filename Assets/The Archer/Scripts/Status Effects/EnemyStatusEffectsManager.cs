@@ -72,6 +72,7 @@ namespace MrX.StatusEffects
             newBurningEffect.Duration = duration;
             newBurningEffect.DamageInterval = damageInterval;
             newBurningEffect.EffectDamageMultiplier = damageMultiplier;
+            newBurningEffect.IsEnemyOwned = true;
 
             return newBurningEffect;
         }

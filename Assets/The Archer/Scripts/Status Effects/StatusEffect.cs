@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MrX.Enemy;
 using UnityEngine;
 
 namespace MrX.StatusEffects
@@ -11,6 +12,7 @@ namespace MrX.StatusEffects
         public float ArrowDamageMultiplier { get; set; } = 1f;
         public float EffectDamageMultiplier { get; set; } = 1f;
         public float DamageInterval { get; set; } = 1f;
+        internal bool IsEnemyOwned { get; set; }
 
         protected List<StatusEffectTargetData> targets;
 
@@ -21,9 +23,21 @@ namespace MrX.StatusEffects
 
         public virtual void ApplyToTarget(IProjectileTarget target, float damage)
         {
-            var damageInterval = EffectDamageMultiplier == 0 ? Duration + 1 : DamageInterval;
+            float duration = target.GetStatusEffectDurationMultiplier(Type) * Duration;
+            float damageInterval = EffectDamageMultiplier == 0 ? float.PositiveInfinity : DamageInterval;
+            var player = StageController.Player;
+            if (!IsEnemyOwned && target is EnemyBehavior && player != null)
+            {
+                float bonus = player.Stats.RuneDebuffDurationBonus;
+                if (bonus > 0f)
+                {
+                    duration *= 1f + bonus;
+                    // Abilities without damage over time use Duration + 1 to suppress ticks.
+                    if (DamageInterval == Duration + 1f) damageInterval = float.PositiveInfinity;
+                }
+            }
 
-            var targetData = new StatusEffectTargetData(target, target.GetStatusEffectDurationMultiplier(Type) * Duration, damageInterval, damage * EffectDamageMultiplier);
+            var targetData = new StatusEffectTargetData(target, duration, damageInterval, damage * EffectDamageMultiplier);
             targets.Add(targetData);
 
             target.SubscribeOnDefeat(OnTargetDefeated);

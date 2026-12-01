@@ -13,7 +13,7 @@ using UnityEngine.UI;
 
 namespace MrX.EditorTools
 {
-    public static class LuckyRewardsAuthoring
+    public static partial class LuckyRewardsAuthoring
     {
         public const string Folder = "Assets/The Archer/Prefabs/UI/Lucky Rewards";
         public const string DataFolder = "Assets/The Archer/Scriptables/Lucky Rewards";
@@ -38,22 +38,22 @@ namespace MrX.EditorTools
                 var entry = list.GetArrayElementAtIndex(i); entry.FindPropertyRelative("id").stringValue = "gem"; entry.FindPropertyRelative("name").stringValue = "Gem"; entry.FindPropertyRelative("icon").objectReferenceValue = gem;
                 so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(currencies);
             }
-            var wheel = Table("Lucky Wheel", true); var chest = Table("Gem Chest", false);
+            var wheel = Table("Lucky Wheel", true);
             var row = AssetDatabase.LoadAssetAtPath<LuckyPrizeView>(Folder + "/Prize Row.prefab") ?? BuildPrizeRow();
             var slice = AssetDatabase.LoadAssetAtPath<LuckyWheelSlice>(Folder + "/Wheel Slice.prefab") ?? BuildSlice();
             var wheelPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/Lucky Wheel Popup.prefab") ?? BuildPopup(wheel, true, row, slice);
-            var chestPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/Gem Chest Popup.prefab") ?? BuildPopup(chest, false, row, slice);
+            var chestPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(EquipmentChestPopupPath) ?? BuildEquipmentChestPopup(null);
             var shortcuts = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/Stage Lucky Rewards.prefab");
             if (shortcuts == null)
             {
                 var root = Root("Stage Lucky Rewards"); root.sizeDelta = new Vector2(3840, 2160); var hub = root.gameObject.AddComponent<StageLuckyRewards>();
                 var spin = Button(root, "Lucky Wheel Shortcut", "LUCKY WHEEL", .82f, .54f, .94f, .75f);
-                var open = Button(root, "Gem Chest Shortcut", "GEM CHEST", .82f, .3f, .94f, .51f);
+                var open = Button(root, "Gem Chest Shortcut", "EQUIPMENT CHESTS", .82f, .3f, .94f, .51f);
                 Icon(spin.transform, "Wheel Icon", wheelArt, .1f, .23f, .9f, .95f); Icon(open.transform, "Chest Icon", chestArt, .1f, .23f, .9f, .95f);
                 Place(spin.GetComponentInChildren<TMP_Text>().rectTransform, .02f, .01f, .98f, .24f); Place(open.GetComponentInChildren<TMP_Text>().rectTransform, .02f, .01f, .98f, .24f);
                 var wp = (GameObject)PrefabUtility.InstantiatePrefab(wheelPrefab, root); Stretch((RectTransform)wp.transform); wp.SetActive(false);
                 var cp = (GameObject)PrefabUtility.InstantiatePrefab(chestPrefab, root); Stretch((RectTransform)cp.transform); cp.SetActive(false);
-                Field(hub, "wheelButton", spin); Field(hub, "chestButton", open); Field(hub, "wheelPopup", wp.GetComponent<LuckyRewardsPopup>()); Field(hub, "chestPopup", cp.GetComponent<LuckyRewardsPopup>());
+                Field(hub, "wheelButton", spin); Field(hub, "chestButton", open); Field(hub, "wheelPopup", wp.GetComponent<LuckyRewardsPopup>()); Field(hub, "chestPopup", cp.GetComponent<EquipmentChestPopup>());
                 shortcuts = PrefabUtility.SaveAsPrefabAsset(root.gameObject, Folder + "/Stage Lucky Rewards.prefab"); Object.DestroyImmediate(root.gameObject);
             }
             var stage = Object.FindAnyObjectByType<MainMenuStagesPageBehavior>();

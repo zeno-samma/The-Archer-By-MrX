@@ -266,6 +266,20 @@ namespace MrX
             return levels;
         }
 
+        public IEnumerable<RuneData> GetEquippedRunes()
+        {
+            foreach (var item in EquippedItems.Values)
+            {
+                var owned = save.GetItem(item.Id);
+                int unlocked = EquipmentRuneSockets.GetUnlockedCount(item, owned);
+                for (int slot = 0; slot < unlocked; slot++)
+                {
+                    var rune = RuneInventory.Find(EquipmentRuneSockets.GetRuneId(owned, slot));
+                    if (EquipmentRuneSockets.IsCompatible(item, rune)) yield return rune;
+                }
+            }
+        }
+
 
         protected virtual void InitHeroes()
         {
@@ -363,11 +377,53 @@ namespace MrX
             { save.QueueEquipment(id); OnInventoryChanged?.Invoke(); return; }
             // save.AddItem(id);
             var itemSave = save.AddItem(id);
-            GameController.AchievementsManager?.RecordItemOwned(id);
-
             BindItemEquipment(itemSave);
-            Crafting?.Service.OnItemUnlocked(id);
+            PublishItemUnlocked(id);
             OnInventoryChanged?.Invoke();
+        }
+
+        internal void GrantEquipmentLoot(IReadOnlyList<ItemData> items, System.Action commitRewards)
+        {
+            var unlocked = new List<ItemSaveData>();
+            var upgrades = new Dictionary<ItemSaveData, int>();
+            foreach (var item in items)
+            {
+                var owned = save.GetItem(item.Id);
+                if (owned != null)
+                {
+                    if (owned.Level >= item.ItemLevelCount - 1) continue;
+                    int gained = owned.SetLevelWithoutNotification(owned.Level + 1);
+                    upgrades.TryGetValue(owned, out int previous);
+                    upgrades[owned] = gained + previous;
+                }
+                else if (save.HasBagSpace)
+                {
+                    var itemSave = save.AddItem(item.Id);
+                    BindItemEquipment(itemSave);
+                    unlocked.Add(itemSave);
+                }
+                else
+                {
+                    save.QueueEquipment(item.Id);
+                }
+            }
+
+            // Commit the receipt and any compensation before equipment listeners can save.
+            try { commitRewards(); }
+            finally
+            {
+                foreach (var item in unlocked)
+                    PublishItemUnlocked(item.Id);
+                foreach (var upgrade in upgrades)
+                    upgrade.Key.PublishLevelChanged(upgrade.Value);
+                if (items.Count > 0) OnInventoryChanged?.Invoke();
+            }
+        }
+
+        private void PublishItemUnlocked(string id)
+        {
+            GameController.AchievementsManager?.RecordItemOwned(id);
+            Crafting?.Service.OnItemUnlocked(id);
         }
 
         public string GetItemDeletionBlockReason(string id)

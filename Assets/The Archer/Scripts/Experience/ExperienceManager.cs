@@ -111,6 +111,12 @@ namespace MrX
             MrX.Progression.PlayerProgression.RecordEarnedXp(xp);
         }
 
+        public float GetCombatDropXP(float xp)
+        {
+            var player = StageController.Player;
+            return player != null && xp > 0f ? xp * (1f + player.Stats.RuneExperienceBonus) : xp;
+        }
+
         protected virtual IEnumerator IncreaseLevelCoroutine()
         {
             while(TempXP >= TargetXP)

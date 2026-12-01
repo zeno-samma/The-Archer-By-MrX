@@ -13,5 +13,8 @@ namespace MrX.Currency
 
         [SerializeField] Sprite icon;
         public Sprite Icon => icon;
+
+        [SerializeField, Tooltip("Use the permanent wallet only for this currency.")] bool menuOnly;
+        public bool MenuOnly => menuOnly;
     }
 }

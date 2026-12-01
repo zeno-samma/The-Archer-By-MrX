@@ -148,6 +148,7 @@ namespace MrX.UI
             {
                 listening = true; Armory.OnInventoryChanged += MarkDirty; Armory.OnItemEquipmentChanged += MarkDirty;
                 Armory.OnSelectedHeroChanged += MarkDirty; Armory.Bag.Changed += MarkDirty;
+                EquipmentRuneSockets.Changed += OnRuneSocketsChanged;
                 if (Armory.Crafting != null) Armory.Crafting.Changed += MarkDirty;
                 foreach (var upgrade in GameController.UpgradesManager.GetAllUpgrades()) upgrade.onUpgradeLevelChanged += OnUpgrade;
             }
@@ -161,6 +162,7 @@ namespace MrX.UI
             {
                 listening = false; Armory.OnInventoryChanged -= MarkDirty; Armory.OnItemEquipmentChanged -= MarkDirty;
                 Armory.OnSelectedHeroChanged -= MarkDirty; Armory.Bag.Changed -= MarkDirty;
+                EquipmentRuneSockets.Changed -= OnRuneSocketsChanged;
                 if (Armory.Crafting != null) Armory.Crafting.Changed -= MarkDirty;
                 foreach (var upgrade in GameController.UpgradesManager.GetAllUpgrades()) upgrade.onUpgradeLevelChanged -= OnUpgrade;
             }
@@ -181,6 +183,7 @@ namespace MrX.UI
         }
         public void MarkDirty() { if (listening) { dirty = true; enabled = true; } }
         private void OnItemLevel(ItemSaveData item, int level) => MarkDirty();
+        private void OnRuneSocketsChanged(ItemSaveData item) => MarkDirty();
         private void OnHeroLevel(HeroSaveData hero, int level) => MarkDirty();
         private void OnUpgrade(int level) => MarkDirty();
         private void LateUpdate() { if (dirty && listening) { dirty = false; BindSaves(); Refresh(); } }
@@ -251,7 +254,7 @@ namespace MrX.UI
             capacity.gameObject.SetActive(showCapacity && !showingRunes);
             expand.gameObject.SetActive(showExpand && !showingRunes);
             filterButton.gameObject.SetActive(showFilter && !showingRunes);
-            visibleRunes = showingRunes ? RuneInventory.Available : Array.Empty<RuneData>();
+            visibleRunes = showingRunes ? new List<RuneData>(RuneInventory.InBag(Armory.Bag.Save)) : Array.Empty<RuneData>();
             visibleItems.Clear();
             visibleStacks.Clear();
 
@@ -347,8 +350,10 @@ namespace MrX.UI
                     Place(cell.icon.rectTransform, empty ? 0 : .1f, empty ? 0 : .18f,
                         empty ? 1 : itemData != null ? .76f : .9f, empty ? 1 : .92f);
                 cell.label.gameObject.SetActive(!empty);
-                cell.label.text = cell.rune?.Name ?? (cell.item != null
+                cell.label.text = cell.rune?.ShortName ?? (cell.item != null
                     ? "Lv." + (cell.item.Level + 1) : cell.stack != null ? "× " + cell.stack.amount.ToString("N0") : "");
+                if (cell.rune != null && cell.rune.Quality != RuneQuality.Standard)
+                    cell.label.text += " ×" + Armory.Bag.Save.AvailableRuneAmount(cell.rune.Id).ToString("N0");
                 Place(cell.label.rectTransform, .05f, .02f, .95f, .25f);
             }
             if (inventoryTabs != null) inventoryTabs.Render(showingRunes, FirstCell());

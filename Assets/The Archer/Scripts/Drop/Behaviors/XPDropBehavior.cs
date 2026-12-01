@@ -8,7 +8,8 @@ namespace MrX.Drop
         {
             base.OnPickedUp();
 
-            StageController.ExperienceManager.AddXP(XPAmount);
+            var experience = StageController.ExperienceManager;
+            experience.AddXP(experience.GetCombatDropXP(XPAmount));
 
             gameObject.SetActive(false);
         }
