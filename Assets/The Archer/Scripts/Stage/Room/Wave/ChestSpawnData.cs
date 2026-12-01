@@ -8,9 +8,9 @@ namespace MrX
     [System.Serializable]
     public class ChestSpawnData
     {
-        // The unique id of an enemy (GUID)
         [SerializeField] protected ChestType chestType;
-        public ChestType ChestType => chestType;
+        // Keep the retired ID readable in old room layouts.
+        public ChestType ChestType => chestType == ChestType.Health ? ChestType.Evil : chestType;
 
         [SerializeField] protected TransformData transformData;
 
@@ -37,7 +37,7 @@ namespace MrX
 
         public void SaveToSerializedProperty(SerializedProperty property)
         {
-            property.FindPropertyRelative("chestType").intValue = (int)chestType;
+            property.FindPropertyRelative("chestType").intValue = (int)ChestType;
             transformData.SaveToSerializedProperty(property.FindPropertyRelative("transformData"));
         }
 

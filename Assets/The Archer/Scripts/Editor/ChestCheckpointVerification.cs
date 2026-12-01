@@ -22,6 +22,9 @@ namespace MrX.EditorTools
                 checks++;
             }
 
+            var legacyChest = JsonUtility.FromJson<ChestSpawnData>("{\"chestType\":0}");
+            Check(legacyChest.ChestType == ChestType.Evil, "Legacy health chests must spawn as Evil.");
+
             var legacyPending = JsonUtility.FromJson<ContinuePlayingSave>("{\"hasUnfinishedStageData\":true,\"killedAllEnemies\":true}");
             Check(legacyPending.KilledAllEnemies && !HasPaid(legacyPending) && !IsResolved(legacyPending, 0),
                 "An unpaid legacy chest wave must be available after combat was skipped.");

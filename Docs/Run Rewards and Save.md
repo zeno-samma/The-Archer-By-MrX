@@ -21,7 +21,7 @@ Save cũ đã có cờ `claimed` từ phiên bản cấp ngay được giữ ngu
 ### Tiếp tục phòng và nhận thưởng
 
 - Nếu wave đã hết quái, game khôi phục những rương boss còn trên sàn bằng kết quả đã quay. Trang bị và mảnh hero vẫn cần được nhặt để đưa vào phần thưởng cuối run. Wave đang đánh dở tiếp tục theo cơ chế chơi lại wave.
-- Rương sự kiện được theo dõi theo vị trí trong danh sách `Chest Spawns` của wave. Rương Hồi máu hoặc Evil đang chờ quyết định sẽ xuất hiện lại. Khi người chơi đã quyết định, lựa chọn được lưu cùng hiệu ứng đã áp dụng. Wave đã trả thưởng lượt chỉ tiếp tục các bước còn lại, ví dụ nhặt rương trên sàn.
+- Rương sự kiện được theo dõi theo vị trí trong danh sách `Chest Spawns` của wave. Rương Evil đang chờ quyết định sẽ xuất hiện lại. Rương Hồi máu chưa mở trong bố cục cũ xuất hiện dưới dạng rương Evil. Khi người chơi đã quyết định, lựa chọn được lưu cùng hiệu ứng đã áp dụng. Wave đã trả thưởng lượt chỉ tiếp tục các bước còn lại, ví dụ nhặt rương trên sàn.
 - Game kiểm tra ID stage, phiên bản layout và thứ tự room/wave trước khi tải checkpoint. Layout cũ còn được đăng ký vẫn có thể chơi tiếp. Nếu layout hoặc vị trí đã lưu không còn hợp lệ, game kết toán vật phẩm đã nhặt, tiền trong run và XP hồ sơ một lần rồi trả quyền chọn trận cho người chơi.
 
 ### Bảo vệ file save JSON
