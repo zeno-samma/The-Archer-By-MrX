@@ -1,5 +1,7 @@
 using MrX.Audio;
+using MrX.Enemy;
 using MrX.Extensions;
+using MrX.StatusEffects;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,6 +9,10 @@ namespace MrX.Projectile
 {
     public class SimpleProjectile : AbstractProjectile
     {
+        private const float MetalKnockbackMultiplier = 1.4f;
+        private WuxingElement weaponSealElement;
+        private StatusEffect weaponSealEffect;
+
         public IProjectileTarget TargetToIgnore { get; set; }
 
         public float Speed { get; set; }
@@ -119,6 +125,12 @@ namespace MrX.Projectile
             MaxRicochetCount = maxRecochetCount;
         }
 
+        public void SetWeaponSeal(WuxingElement element, StatusEffect effect)
+        {
+            weaponSealElement = element;
+            weaponSealEffect = effect;
+        }
+
         public virtual void ResetOverrides()
         {
             Target = null;
@@ -143,6 +155,8 @@ namespace MrX.Projectile
             IsCriticalHit = false;
 
             IsLaunched = false;
+            weaponSealElement = WuxingElement.None;
+            weaponSealEffect = null;
         }
 
         protected virtual void TryRicochet(IProjectileTarget target)
@@ -224,14 +238,38 @@ namespace MrX.Projectile
             {
                 if (target == TargetToIgnore) return;
 
-                target.TakeDamage(GetDamage(), GetDamageType(), IsCriticalHit);
-                target.ShowHitEffect(transform.forward, true);
+                float directDamage = GetDamage();
+                var element = weaponSealElement;
+                var sealEffect = weaponSealEffect;
+                var enemy = target as EnemyBehavior;
+                float elementMultiplier = element != WuxingElement.None && enemy != null
+                    ? WuxingEncounter.GetBossDamageMultiplier(element, enemy)
+                    : 1f;
+
+                target.TakeDamage(directDamage * elementMultiplier, GetDamageType(), IsCriticalHit);
+                var hitDirection = transform.forward;
+                if (enemy != null && element == WuxingElement.Metal)
+                {
+                    hitDirection *= MetalKnockbackMultiplier;
+                }
+                target.ShowHitEffect(hitDirection, true);
 
                 if (target.IsAlive)
                 {
+                    bool useSealEffect = enemy != null && sealEffect != null;
                     for (int i = 0; i < appliedStatusEffects.Count; i++)
                     {
-                        appliedStatusEffects[i].ApplyToTarget(target, GetDamage());
+                        var effect = appliedStatusEffects[i];
+                        effect.ApplyToTarget(target, directDamage);
+                        if (useSealEffect && effect.Type == sealEffect.Type)
+                        {
+                            useSealEffect = false;
+                        }
+                    }
+
+                    if (useSealEffect)
+                    {
+                        sealEffect.ApplyToTarget(target, directDamage);
                     }
                 }
 

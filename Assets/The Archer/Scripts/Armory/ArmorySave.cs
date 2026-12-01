@@ -17,7 +17,20 @@ namespace MrX
         [SerializeField] private int bagCapacity = 40;
         [SerializeField] private List<PendingEquipmentEntry> pendingEquipment = new List<PendingEquipmentEntry>();
         public int BagCapacity => System.Math.Max(40, bagCapacity);
-        public int UsedSlots => Items == null ? (items == null ? 0 : items.Length) : Items.Count;
+        public int UsedSlots
+        {
+            get
+            {
+                IReadOnlyList<ItemSaveData> owned = Items;
+                owned ??= items;
+                if (owned == null) return 0;
+
+                int used = 0;
+                for (int i = 0; i < owned.Count; i++)
+                    if (owned[i] != null && !owned[i].IsEquipped) used++;
+                return used;
+            }
+        }
         public bool HasBagSpace => UsedSlots < BagCapacity;
         public List<PendingEquipmentEntry> PendingEquipment => pendingEquipment;
         public void SetBagCapacity(int capacity) { bagCapacity = System.Math.Max(BagCapacity, capacity); }
@@ -52,7 +65,7 @@ namespace MrX
             }
             if (pendingEquipment == null) pendingEquipment = new List<PendingEquipmentEntry>();
             pendingEquipment.RemoveAll(entry => entry == null || string.IsNullOrEmpty(entry.id) || entry.amount <= 0);
-            // Old saves keep all equipment, even if their count exceeds 40.
+            // Keep all items in bags from old saves, even if their count exceeds 40.
             bagCapacity = System.Math.Max(BagCapacity, UsedSlots);
         }
 

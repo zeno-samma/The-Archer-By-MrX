@@ -81,12 +81,26 @@ namespace MrX.UI.Armory
                 : reason ?? "Delete item";
         }
 
+        private void OnEnable() => EquipmentRuneSockets.Changed += OnRuneSocketsChanged;
+
+        private void OnDisable() => EquipmentRuneSockets.Changed -= OnRuneSocketsChanged;
+
+        private void OnRuneSocketsChanged(ItemSaveData changed)
+        {
+            if (changed == SaveData && Data != null) RefreshDeleteButton();
+        }
+
         protected override void SelectButtonsGamepad()
         {
             if (sockets != null && sockets.IsPickerOpen) return;
 
             if (deleteConfirmation != null && deleteConfirmation.activeSelf)
                 EventSystem.current?.SetSelectedGameObject(cancelDeleteButton.gameObject);
+            else if (!selectButton.IsInteractable())
+            {
+                var fallback = upgradeButton.ButtonEnabled ? upgradeButton.Button : closeButton;
+                EventSystem.current?.SetSelectedGameObject(fallback.gameObject);
+            }
             else
                 base.SelectButtonsGamepad();
         }
@@ -171,35 +185,23 @@ namespace MrX.UI.Armory
                 InitButtonsUpgradable();
             }
 
+            RefreshEquipmentButton();
             RefreshDeleteButton();
+        }
+
+        private void RefreshEquipmentButton()
+        {
+            bool equipped = SaveData.IsEquipped;
+            string blockReason = equipped ? GameController.ArmoryManager.GetItemUnequipBlockReason(Data.Id) : null;
+            selectButtonText.text = blockReason ?? (equipped ? "Unequip" : "Equip");
+            selectButton.interactable = blockReason == null;
+            if (!useAuthoredPresentation)
+                selectButton.image.sprite = selectButton.interactable ? selectButtonSprite : disabledButtonSprite;
         }
 
         protected virtual void InitButtonsUpgradable()
         {
             var nextLevel = Data.GetItemLevel(SaveData.Level + 1);
-
-            if (SaveData.IsEquipped)
-            {
-                selectButtonText.text = "Unequip";
-
-                if (Data.ItemType == ItemType.Weapon)
-                {
-                    selectButton.enabled = false;
-                    if (!useAuthoredPresentation) selectButton.image.sprite = disabledButtonSprite;
-                }
-                else
-                {
-                    selectButton.enabled = true;
-                    if (!useAuthoredPresentation) selectButton.image.sprite = selectButtonSprite;
-                }
-            }
-            else
-            {
-                selectButtonText.text = "Equip";
-
-                selectButton.enabled = true;
-                if (!useAuthoredPresentation) selectButton.image.sprite = selectButtonSprite;
-            }
 
             upgradeButtonLabel.gameObject.SetActive(true);
             upgradeButtonText.gameObject.SetActive(true);
@@ -223,29 +225,6 @@ namespace MrX.UI.Armory
 
         protected virtual void InitButtonsMaxLevel()
         {
-            if (SaveData.IsEquipped)
-            {
-                selectButtonText.text = "Unequip";
-
-                if (Data.ItemType == ItemType.Weapon)
-                {
-                    selectButton.enabled = false;
-                    if (!useAuthoredPresentation) selectButton.image.sprite = disabledButtonSprite;
-                }
-                else
-                {
-                    selectButton.enabled = true;
-                    if (!useAuthoredPresentation) selectButton.image.sprite = selectButtonSprite;
-                }
-            }
-            else
-            {
-                selectButtonText.text = "Equip";
-
-                selectButton.enabled = true;
-                if (!useAuthoredPresentation) selectButton.image.sprite = selectButtonSprite;
-            }
-
             upgradeButtonLabel.gameObject.SetActive(false);
             upgradeButtonText.gameObject.SetActive(false);
             maxLvlButtonText.gameObject.SetActive(true);
@@ -309,25 +288,11 @@ namespace MrX.UI.Armory
 
         protected override void OnSelectButtonClicked()
         {
-            // Debug.Log($"[EQUIP BUTTON] Clicked | Frame: {Time.frameCount}");
-            GameController.AudioManager.PlayButtonClick();
-            SaveData.IsEquipped = !SaveData.IsEquipped;
-            GameController.SaveManager.Save(false);
+            if (GameController.ArmoryManager.TrySetItemEquipped(Data.Id, !SaveData.IsEquipped))
+                GameController.AudioManager.PlayButtonClick();
 
             InitVisuals();
-
-            if (Data.ItemType == ItemType.Weapon)
-            {
-                if (upgradeButton.ButtonEnabled)
-                {
-                    EventSystem.current.SetSelectedGameObject(upgradeButton.Button.gameObject);
-                }
-                else
-                {
-                    EventSystem.current.SetSelectedGameObject(null);
-                }
-            }
-            // Debug.Log("[EQUIP] BUTTON FINISHED");
+            SelectButtonsGamepad();
         }
 
         protected override void OnUpgradeButtonClicked()
@@ -340,17 +305,7 @@ namespace MrX.UI.Armory
 
             InitVisuals();
 
-            if (!upgradeButton.ButtonEnabled)
-            {
-                if (SaveData.IsEquipped && Data.ItemType == ItemType.Weapon)
-                {
-                    EventSystem.current.SetSelectedGameObject(null);
-                }
-                else
-                {
-                    EventSystem.current.SetSelectedGameObject(selectButton.gameObject);
-                }
-            }
+            if (!upgradeButton.ButtonEnabled) SelectButtonsGamepad();
         }
     }
 }

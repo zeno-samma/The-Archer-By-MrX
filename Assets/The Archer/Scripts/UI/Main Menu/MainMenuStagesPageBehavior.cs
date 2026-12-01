@@ -536,6 +536,12 @@ namespace MrX.UI
             GameController.AudioManager.PlayButtonClick();
             var stage = StageDatabase.GetStageData(StageSave.SelectedStageId);
             if (!StageSave.CanPlayDifficulty(stage, selectedDifficulty)) return;
+            if (!GameController.ArmoryManager.HasEquippedWeapon)
+            {
+                screen.InfoPopup.Show("Equip a weapon before starting.");
+                ListenForInfoPopupClose();
+                return;
+            }
             if (!GameController.TryStartNewRun(stage, selectedDifficulty))
                 GetComponentInChildren<MenuEconomyPanel>(true)?.ShowInsufficientEnergy();
         }
@@ -587,6 +593,11 @@ namespace MrX.UI
             GameController.AudioManager.PlayButtonClick();
 
             GameController.MainMenuScreenBehavior.InfoPopup.Show();
+            ListenForInfoPopupClose();
+        }
+
+        private void ListenForInfoPopupClose()
+        {
             GameController.MainMenuScreenBehavior.InfoPopup.onPopupClosed += OnInfoPopupClosed;
 
             UnsubscribeFromInputEvents();

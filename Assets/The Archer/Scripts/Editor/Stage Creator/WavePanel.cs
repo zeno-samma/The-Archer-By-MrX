@@ -117,6 +117,7 @@ namespace MrX.StageCreator
             DrawGroupDropDown(waveProperty);
             DrawRoomMusicProperty(waveProperty);
             DrawCustomEndWaveDelayProperty(waveProperty);
+            DrawWuxingToggle(waveProperty);
             DrawTestWaveButton();
             EditorGUILayout.EndVertical();
 
@@ -388,6 +389,15 @@ namespace MrX.StageCreator
                 EditorGUILayout.PropertyField(customWaveEndDelayProperty, GUIContent.none, GUILayout.Width(50));
             }
 
+            EditorGUILayout.EndHorizontal();
+        }
+
+        private static void DrawWuxingToggle(SerializedProperty waveProperty)
+        {
+            EditorGUILayout.BeginHorizontal();
+            EditorGUILayout.LabelField(new GUIContent("Ngũ Hành", "Assign a random element to the first boss in this wave on Hard."),
+                GUILayout.Width(70));
+            EditorGUILayout.PropertyField(waveProperty.FindPropertyRelative("useWuxingBoss"), GUIContent.none, GUILayout.Width(24));
             EditorGUILayout.EndHorizontal();
         }
 

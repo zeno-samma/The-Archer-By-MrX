@@ -283,6 +283,8 @@ namespace MrX.Save
             else Debug.LogException(error);
         }
 
+        internal void SaveGameplayCheckpoint() => ForceSave();
+
         private void ForceSave()
         {
             if (SaveDatabase == null || fileWritesBlocked) return;

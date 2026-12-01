@@ -133,7 +133,11 @@ namespace MrX.UI
             showCapacity = capacity.gameObject.activeSelf;
             showExpand = expand.gameObject.activeSelf;
             showFilter = filterButton.gameObject.activeSelf;
-            foreach (var cell in cells) cell.button.onClick.AddListener(() => OpenCell(cell));
+            foreach (var cell in cells)
+            {
+                if (cell.lockIcon != null) cell.lockIcon.gameObject.SetActive(false);
+                cell.button.onClick.AddListener(() => OpenCell(cell));
+            }
             for (int i = 0; i < heroButtons.Count; i++) { var id = heroIds[i]; heroButtons[i].onClick.AddListener(() => GameController.MainMenuScreenBehavior.ExpandedHeroPopup.Show(Armory.GetAllHeroDataList().Find(h => h.Id == id), Armory.GetHeroSave(id))); }
             modal.Find("Panel/Close").GetComponent<Button>().onClick.AddListener(CloseModal);
         }
@@ -220,7 +224,7 @@ namespace MrX.UI
                 }
                 runePopup.Open(cell.rune, cell.button);
             }
-            else if (cell.item != null)
+            else if (cell.item != null && !cell.item.IsEquipped)
                 GameController.MainMenuScreenBehavior.ExpandedItemPopup.Show(Armory.GetItemData(cell.item.Id), cell.item);
             else if (cell.stack != null)
                 ShowStack(cell.stack);
@@ -273,8 +277,12 @@ namespace MrX.UI
             capacity.text = bag.Save.UsedSlots + " / " + bag.Save.BagCapacity;
             expand.interactable = bag.NextCapacity > bag.Save.BagCapacity;
             foreach (var item in Armory.GetItemSaveList())
-            { var data = Armory.GetItemData(item.Id); if (data != null && (filter == null || data.ItemType == filter)) visibleItems.Add(item); }
-            visibleItems.Sort((a, c) => { int equipped = c.IsEquipped.CompareTo(a.IsEquipped); return equipped != 0 ? equipped : string.CompareOrdinal(a.Id, c.Id); });
+            {
+                if (item.IsEquipped) continue;
+                var data = Armory.GetItemData(item.Id);
+                if (data != null && (filter == null || data.ItemType == filter)) visibleItems.Add(item);
+            }
+            visibleItems.Sort((left, right) => string.CompareOrdinal(left.Id, right.Id));
             if (filter == null && Armory.Crafting != null)
             {
                 var warehouse = Armory.Crafting.Service.Inventory;
@@ -299,9 +307,6 @@ namespace MrX.UI
             cell.icon = Rect(button.transform, "Item or Empty Icon", .1f, .18f, .9f, .92f).gameObject.AddComponent<Image>();
             cell.icon.preserveAspect = true; cell.icon.raycastTarget = false;
             cell.label = button.GetComponentInChildren<TMP_Text>(); Place(cell.label.rectTransform, .05f, .02f, .95f, .25f);
-            cell.lockIcon = Rect(button.transform, "Equipped", .72f, .73f, .96f, .97f).gameObject.AddComponent<Image>();
-            cell.lockIcon.sprite = art.lockIcon; cell.lockIcon.preserveAspect = true; cell.lockIcon.raycastTarget = false;
-            button.onClick.AddListener(() => { if (cell.item != null) GameController.MainMenuScreenBehavior.ExpandedItemPopup.Show(Armory.GetItemData(cell.item.Id), cell.item); });
             return cell;
         }
 #endif
@@ -345,8 +350,6 @@ namespace MrX.UI
                 cell.label.text = cell.rune?.Name ?? (cell.item != null
                     ? "Lv." + (cell.item.Level + 1) : cell.stack != null ? "× " + cell.stack.amount.ToString("N0") : "");
                 Place(cell.label.rectTransform, .05f, .02f, .95f, .25f);
-                cell.lockIcon.gameObject.SetActive(cell.item != null && cell.item.IsEquipped);
-                if (cell.item != null) Place(cell.lockIcon.rectTransform, .04f, .73f, .24f, .96f);
             }
             if (inventoryTabs != null) inventoryTabs.Render(showingRunes, FirstCell());
         }

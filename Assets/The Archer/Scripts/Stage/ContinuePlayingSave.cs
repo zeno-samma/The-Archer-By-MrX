@@ -21,6 +21,8 @@ namespace MrX
         [SerializeField] private int lastEndlessWavePaid;
         [SerializeField] private int endlessWavesCleared;
         [SerializeField] private int nightmareKills;
+        [SerializeField] private WuxingRunState wuxing = new WuxingRunState();
+        internal WuxingRunState Wuxing => wuxing ??= new WuxingRunState();
         public bool IsEndlessRun => endlessRun;
         public int EndlessCycle => endlessCycle;
         public int EndlessWaveOffset => endlessWaveOffset;
@@ -129,6 +131,7 @@ namespace MrX
             killedAllEnemies = false;
             waveRewardsPaid = false;
             resolvedChestIndices?.Clear();
+            wuxing?.ResetWave();
         }
 
         public int XPLevel { get => xpLevel; set => xpLevel = value; }
@@ -174,6 +177,7 @@ namespace MrX
             lastEndlessWavePaid = 0;
             endlessWavesCleared = 0;
             nightmareKills = 0;
+            wuxing = new WuxingRunState();
             HasUnfinishedStageData = false;
 
             ActiveRoomId = 0;

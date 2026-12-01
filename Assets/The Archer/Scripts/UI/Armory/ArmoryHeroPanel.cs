@@ -226,6 +226,7 @@ namespace MrX.UI.Armory
                 var slot = slots[i];
                 if (slot?.SlotRect == null) continue;
                 var data = GameController.ArmoryManager.GetEquippedItemData(slot.Position);
+                if (slot.Position == EquipmentSlot.Weapon) heroPreviewBehavior.SetWeaponData(data as WeaponData);
                 if (data != null)
                 {
                     var card = cardsPool.GetEntity();
@@ -244,10 +245,6 @@ namespace MrX.UI.Armory
                     if (useAuthoredSlotScale)
                         card.RectTransform.localScale = Vector3.one * (slot.SlotRect.lossyScale.x / cardsParent.lossyScale.x);
 
-                    if (slot.Position == EquipmentSlot.Weapon)
-                    {
-                        heroPreviewBehavior.SetWeaponData(data as WeaponData);
-                    }
                 }
             }
         }

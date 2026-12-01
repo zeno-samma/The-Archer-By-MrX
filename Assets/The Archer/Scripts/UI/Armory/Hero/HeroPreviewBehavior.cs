@@ -67,6 +67,13 @@ namespace MrX.UI
             if (weapon != null)
             {
                 Destroy(weapon);
+                weapon = null;
+            }
+
+            if (weaponData == null)
+            {
+                if (hero != null) OnHeroChanged();
+                return;
             }
 
             weapon = Instantiate(weaponData.WeaponPrefab);

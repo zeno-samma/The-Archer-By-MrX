@@ -19,6 +19,7 @@ namespace MrX.UI
         [SerializeField] protected ArmoryTabBehavior itemsTab;
         [SerializeField] protected ArmoryTabBehavior heroesTab;
         [SerializeField] private ArmoryDashboard dashboard;
+        private WuxingGearControl wuxingGear;
 
         protected override void Start()
         {
@@ -70,6 +71,13 @@ namespace MrX.UI
         {
             // Debug.Log("Click Armory");
             base.MoveCenter();
+            if (wuxingGear == null && transform.Find("Stats Panel") is RectTransform stats)
+            {
+                var prefab = Resources.Load<GameObject>("Wuxing Gear Control");
+                if (prefab != null && prefab.TryGetComponent(out WuxingGearControl view))
+                    wuxingGear = Instantiate(view, stats, false);
+            }
+            if (wuxingGear != null) wuxingGear.Bind((RectTransform)transform);
 
             if (dashboard != null)
             {
@@ -102,9 +110,13 @@ namespace MrX.UI
             if (dashboard != null) { dashboard.MarkDirty(); return; }
             EasingManager.DoNextFrame(() =>
             {
-                heroPanel.CalculateNavigation(itemsGrid.GetFirstItemSelectable());
+                var firstItem = itemsGrid.GetFirstItemSelectable();
+                var lastEquipment = heroPanel.GetLowestSelectable();
+                if (wuxingGear != null)
+                    wuxingGear.LinkNavigation(lastEquipment, firstItem);
 
-                itemsGrid.CalculateNavigation(heroPanel.GetLowestSelectable());
+                heroPanel.CalculateNavigation(wuxingGear != null ? wuxingGear.Selectable : firstItem);
+                itemsGrid.CalculateNavigation(wuxingGear != null ? wuxingGear.Selectable : lastEquipment);
                 heroesGrid.CalculateNavigation(null);
             });
         }
@@ -163,6 +175,7 @@ namespace MrX.UI
 
         public override void MoveLeft()
         {
+            if (wuxingGear != null) wuxingGear.Close();
             if (dashboard != null) dashboard.Hide();
             base.MoveLeft();
 
@@ -171,6 +184,7 @@ namespace MrX.UI
 
         public override void MoveRight()
         {
+            if (wuxingGear != null) wuxingGear.Close();
             if (dashboard != null) dashboard.Hide();
             base.MoveRight();
 

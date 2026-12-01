@@ -15,6 +15,8 @@ namespace MrX
         public const string EntryDifficultyKey = "MrX.StageDifficultyTrial.EntryDifficulty";
         public const string SeededKey = "MrX.StageDifficultyTrial.Seeded";
         public const string BalanceDatabaseKey = "MrX.StageDifficultyTrial.BalanceDatabase";
+        public const string StartingRoomKey = "MrX.StageDifficultyTrial.StartingRoom";
+        public const string StartingWaveKey = "MrX.StageDifficultyTrial.StartingWave";
         public const string SourceDatabasePath = "Assets/The Archer/Scriptables/Stages/Stage Database.asset";
         public const string ChallengeDatabasePath = "Assets/Stage Balance Playtest/Editor/Content/Challenge Trial Database.asset";
 
@@ -30,6 +32,21 @@ namespace MrX
             if (balanceDatabase == null || UnityEditor.AssetDatabase.GetAssetPath(balanceDatabase) != path)
                 balanceDatabase = UnityEditor.AssetDatabase.LoadAssetAtPath<StageDatabase>(path);
             return balanceDatabase != null && balanceDatabase != source ? balanceDatabase.Stages : stages;
+        }
+
+        public static bool TryGetStartingWave(StageData stage, StageDifficulty difficulty, out int roomIndex, out int waveIndex)
+        {
+            roomIndex = -1;
+            waveIndex = -1;
+            if (!IsActive || stage == null || stage.StageId != UnityEditor.SessionState.GetString(StageKey, "") ||
+                (int)difficulty != UnityEditor.SessionState.GetInt(EntryDifficultyKey, -1)) return false;
+
+            roomIndex = UnityEditor.SessionState.GetInt(StartingRoomKey, -1);
+            waveIndex = UnityEditor.SessionState.GetInt(StartingWaveKey, -1);
+            if (roomIndex < 0 || roomIndex >= stage.RoomsCount) return false;
+
+            var waves = stage.GetRoom(roomIndex).Waves;
+            return waveIndex >= 0 && waveIndex < waves.Length && waves[waveIndex].UseWuxingBoss;
         }
 #endif
 
@@ -57,6 +74,7 @@ namespace MrX
             {
                 var entry = (StageDifficulty)UnityEditor.SessionState.GetInt(EntryDifficultyKey, 0);
                 if (entry == StageDifficulty.Nightmare && save.CanPlayDifficulty(stage, entry)) return entry;
+                if (TryGetStartingWave(stage, entry, out _, out _) && save.CanPlayDifficulty(stage, entry)) return entry;
                 if (string.IsNullOrEmpty(UnityEditor.SessionState.GetString(BalanceDatabaseKey, ""))) return fallback;
                 if (IsValid(entry) && !save.IsDifficultyCompleted(stage, entry)) return entry;
             }

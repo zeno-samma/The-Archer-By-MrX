@@ -187,7 +187,7 @@ namespace MrX
 
             var testingData = stageSave.GetTestingData();
 
-            if (testingData != null)
+            if (testingData != null && ArmoryManager?.HasEquippedWeapon == true)
             {
                 var save = SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
                 save.Disable();
@@ -205,7 +205,7 @@ namespace MrX
 
         public static bool TryStartNewRun(StageData stage, StageDifficulty difficulty)
         {
-            if (instance == null || stage == null || MenuEconomy == null ||
+            if (instance == null || stage == null || MenuEconomy == null || ArmoryManager?.HasEquippedWeapon != true ||
                 !CanChangeScene(SceneSettings.GameScene.SceneName)) return false;
             var stages = SaveManager.GetSave<StageSave>("Stage");
             if (!stages.CanPlayDifficulty(stage, difficulty)) return false;
@@ -278,7 +278,8 @@ namespace MrX
         // A continuation or an explicit Editor test uses a prepaid entry path.
         private static void LoadPrepaidStage()
         {
-            if (instance == null || !CanChangeScene(SceneSettings.GameScene.SceneName)) return;
+            if (instance == null || ArmoryManager?.HasEquippedWeapon != true ||
+                !CanChangeScene(SceneSettings.GameScene.SceneName)) return;
             changingScene = true;
             instance.StartCoroutine(ChangeScene(SceneSettings.MainMenuScene.SceneName, SceneSettings.GameScene.SceneName));
 

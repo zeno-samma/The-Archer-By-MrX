@@ -3,6 +3,7 @@ using MrX.Extensions;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace MrX.UI
@@ -40,10 +41,17 @@ namespace MrX.UI
             rectWidth = descriptionRect.sizeDelta.x;
         }
 
-        public virtual void Show()
+        public virtual void Show() => Show(null);
+
+        public void Show(string description)
         {
             gameObject.SetActive(true);
-            UpdateText();
+            if (description == null) UpdateText();
+            else
+            {
+                descriptionText.SetText(description);
+                descriptionText.ForceMeshUpdate();
+            }
 
             sizeEasingCoroutine.StopIfExists();
             alphaEasingCoroutine.StopIfExists();
@@ -59,6 +67,7 @@ namespace MrX.UI
             descriptionRect.sizeDelta = startRectSize;
             sizeEasingCoroutine = descriptionRect.DoSizeDelta(targetRectSize, 0.3f, 0.1f).SetEasing(EasingType.QuadOut).SetOnFinish(() => {
                 infoButton.enabled = true;
+                EventSystem.current?.SetSelectedGameObject(infoButton.gameObject);
                 SubscribeToInputEvents();
             });
         }
@@ -114,6 +123,7 @@ namespace MrX.UI
 
         protected virtual void OnDisable()
         {
+            if (GameController.InputManager != null) UnsubscribeFromInputEvents();
             sizeEasingCoroutine.StopIfExists();
             alphaEasingCoroutine.StopIfExists();
         }

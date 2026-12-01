@@ -21,6 +21,7 @@ namespace MrX
 
         protected Dictionary<EquipmentSlot, ItemData> EquippedItems { get; set; }
         public HeroData EquippedHero { get; protected set; }
+        public bool HasEquippedWeapon => GetEquippedItemData(EquipmentSlot.Weapon) is WeaponData;
 
         public event UnityAction OnItemEquipmentChanged;
         public event UnityAction OnSelectedHeroChanged;
@@ -97,7 +98,7 @@ namespace MrX
                     }
                 }
 
-                itemSave.OnItemEquipped += OnItemEquippedEventFired;
+                BindItemEquipment(itemSave);
             }
 
             var equippedRing = GetEquippedItemSave(EquipmentSlot.Ring);
@@ -123,10 +124,40 @@ namespace MrX
                             itemSave.IsEquipped = true;
                         }
 
-                        itemSave.OnItemEquipped += OnItemEquippedEventFired;
+                        BindItemEquipment(itemSave);
                     }
                 }
             }
+            save.SetBagCapacity(save.UsedSlots);
+        }
+
+        private void BindItemEquipment(ItemSaveData item)
+        {
+            item.CanChangeEquipment = CanChangeItemEquipment;
+            item.OnItemEquipped -= OnItemEquippedEventFired;
+            item.OnItemEquipped += OnItemEquippedEventFired;
+        }
+
+        private bool CanChangeItemEquipment(ItemSaveData item, bool equipped) =>
+            save.GetItem(item.Id) == item && database.GetItem(item.Id) != null &&
+            (equipped || save.HasBagSpace);
+
+        public string GetItemUnequipBlockReason(string id)
+        {
+            var item = save.GetItem(id);
+            if (item == null || database.GetItem(id) == null) return "Item unavailable";
+            return item.IsEquipped && !save.HasBagSpace ? "Bag is full" : null;
+        }
+
+        public bool TrySetItemEquipped(string id, bool equipped)
+        {
+            var item = save.GetItem(id);
+            if (item == null || item.IsEquipped == equipped || !CanChangeItemEquipment(item, equipped))
+                return false;
+
+            item.IsEquipped = equipped;
+            GameController.SaveManager.Save(false);
+            return true;
         }
 
         public virtual List<AbilityType> GetEquippedItemAndHeroAbilities()
@@ -207,6 +238,8 @@ namespace MrX
             }
 
             OnItemEquipmentChanged?.Invoke();
+            if (isEquipped && save.HasBagSpace && save.PendingEquipment.Count > 0)
+                ClaimPendingEquipment();
         }
 
         public virtual ItemData GetEquippedItemData(ItemType itemType) =>
@@ -214,6 +247,7 @@ namespace MrX
 
         public virtual ItemData GetEquippedItemData(EquipmentSlot slot)
         {
+            if (EquippedItems == null) return null;
             EquippedItems.TryGetValue(slot, out ItemData itemData);
 
             return itemData;
@@ -331,12 +365,7 @@ namespace MrX
             var itemSave = save.AddItem(id);
             GameController.AchievementsManager?.RecordItemOwned(id);
 
-            // Đăng ký sự kiện lắng nghe ngay khi item được mở khóa
-            if (itemSave != null)
-            {
-                itemSave.OnItemEquipped -= OnItemEquippedEventFired; // Hủy đăng ký cũ nếu có để tránh bị duplicate
-                itemSave.OnItemEquipped += OnItemEquippedEventFired; // Đăng ký sự kiện mới
-            }
+            BindItemEquipment(itemSave);
             Crafting?.Service.OnItemUnlocked(id);
             OnInventoryChanged?.Invoke();
         }
@@ -346,6 +375,7 @@ namespace MrX
             var item = database.GetItem(id);
             var owned = save.GetItem(id);
             if (item == null || owned == null) return "Item unavailable";
+            if (owned.HasSocketedRunes()) return "Remove runes first";
             if (item.IsDefaultItem || item.IsUnlockedByDefault) return "Starter item protected";
             if (owned.IsEquipped || GetEquippedItemData(item.ItemType) == item) return "Unequip first";
             if (item.ItemType == ItemType.Weapon &&
@@ -359,6 +389,7 @@ namespace MrX
             if (GetItemDeletionBlockReason(id) != null) return false;
 
             var owned = save.GetItem(id);
+            owned.CanChangeEquipment = null;
             owned.OnItemEquipped -= OnItemEquippedEventFired;
             save.RemoveItem(id);
             ClaimPendingEquipment();

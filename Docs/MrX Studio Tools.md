@@ -139,6 +139,8 @@ Trong **Edit Mode**, chọn stage ở danh sách và cuộn đến mục **Night
 
 Để chơi thử, giữ **Main Menu** và **Game** cùng mở, chọn **Start at Difficulty → Nightmare** rồi bấm **Play Difficulty Trial**. Bản thử dùng hồ sơ riêng và mở sẵn điều kiện của độ khó. Trong **Play Mode**, Stage Creator hiển thị cấu hình ở chế độ chỉ đọc. Khi đang chơi Endless, cửa sổ hiển thị vòng, phòng và số wave tính từ đầu lượt.
 
+Trong **Wave Settings**, bật **Ngũ Hành** để boss của wave nhận một hệ ngẫu nhiên ở độ khó Hard. Để thử Skeleton Warrior, mở **Main Menu** trong Edit Mode, chọn **Tools → MrX Studio → Play Ngũ Hành Trial**. Chọn một Ấn dưới chân hero trong **Armory**, sau đó bấm **Start** tại **Haunted House · Hard** để vào thẳng wave boss. Ấn có hiệu lực suốt lượt chơi. Kỹ năng cùng hệ dùng hiệu ứng theo cấp của kỹ năng, còn các kỹ năng khác hệ có thể hoạt động song song. Bản thử dùng hồ sơ riêng.
+
 ## 15. Tools Guide và Readme
 
 **Tools Guide** mở file Markdown này bằng ứng dụng mặc định của máy. **Readme** mở cửa sổ có tiêu đề MrX Studio, nút mở hướng dẫn dự án và phần tài liệu template gốc bên dưới. Link hướng dẫn mẫu, email và nguồn asset cũ chỉ là tài liệu tham khảo gốc.

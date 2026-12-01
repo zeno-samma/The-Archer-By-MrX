@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -18,6 +19,7 @@ namespace MrX.Armory
             get => isEquipped; 
             set
             {
+                if (isEquipped == value || CanChangeEquipment?.Invoke(this, value) == false) return;
                 isEquipped = value;
                 OnItemEquipped?.Invoke(this, value);
             }
@@ -38,9 +40,20 @@ namespace MrX.Armory
         public event UnityAction<ItemSaveData, bool> OnItemEquipped;
         public event UnityAction<ItemSaveData, int> OnItemLevelChanged;
 
+        internal Func<ItemSaveData, bool, bool> CanChangeEquipment { private get; set; }
         internal bool IsSecondRingSlot { get => isSecondRingSlot; set => isSecondRingSlot = value; }
 
         internal void SetUnequippedWithoutEvent() => isEquipped = false;
+
+        internal bool HasSocketedRunes()
+        {
+            if (socketedRuneIds == null) return false;
+
+            foreach (string runeId in socketedRuneIds)
+                if (!string.IsNullOrEmpty(runeId)) return true;
+
+            return false;
+        }
 
         internal string GetSocketedRuneId(int index) =>
             socketedRuneIds != null && index < socketedRuneIds.Length ? socketedRuneIds[index] : null;

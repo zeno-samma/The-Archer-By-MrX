@@ -226,10 +226,16 @@ namespace MrX
                 ? ContinuePlayingSave.Difficulty
                 : StageDifficulty.Basic;
             ContinuePlayingSave.RememberRun(registeredStage, CurrentDifficulty, StageData.LayoutRevision);
+            WuxingEncounter.BeginRun(ContinuePlayingSave);
 
             RoomsShuffler = new RoomsShuffler(StageData);
 
             Instantiate(playerPrefab);
+        }
+
+        private void OnDestroy()
+        {
+            if (instance == this) WuxingEncounter.EndRun();
         }
 
         protected virtual void InitStageFromTestingData()
@@ -255,6 +261,14 @@ namespace MrX
 
         protected virtual void InitStageFromStart()
         {
+#if UNITY_EDITOR
+            if (StageDifficultyTrial.TryGetStartingWave(StageData, CurrentDifficulty, out int roomIndex, out int trialWaveIndex))
+            {
+                CurrentRoomIndex = RoomsShuffler.GetRoomIndex(StageData.GetRoom(roomIndex));
+                Room.Init(RoomsShuffler.GetActiveRoomData(), trialWaveIndex, StageData.ShowAbilitySelector, false, false);
+                return;
+            }
+#endif
             CurrentRoomIndex = 0;
 
             var roomData = RoomsShuffler.GetActiveRoomData();
@@ -566,6 +580,7 @@ namespace MrX
                 DropManager.GrantPickedUpItems();
                 GameController.CurrenciesManager.ApplyGameplayAmounts();
                 ContinuePlayingSave.Disable();
+                WuxingEncounter.EndRun();
                 GameController.DailyQuestsManager?.FlushPending();
                 GameController.AchievementsManager?.FlushPending();
                 GameController.ArmoryManager.Crafting?.FlushPending();

@@ -137,6 +137,39 @@ namespace MrX
 
         public void LoadWave(bool skipEnemies = false)
         {
+            WuxingEncounter.EndEncounter();
+            if (!skipEnemies && CurrentWave.UseWuxingBoss && StageController.CurrentDifficulty == StageDifficulty.Hard)
+            {
+                foreach (var spawn in CurrentWave.EnemySpawns)
+                {
+                    var enemy = StageController.EnemiesSpawner.EnemiesDatabase.GetEnemy(spawn.EnemyType);
+                    if (enemy == null || !enemy.IsBoss) continue;
+
+                    WuxingEncounter.BeginEncounter(spawn.EnemyType);
+                    if (WuxingEncounter.IsPreviewing)
+                    {
+                        StartCoroutine(WaitForWuxingPreview());
+                        return;
+                    }
+                    break;
+                }
+            }
+
+            SpawnWave(skipEnemies);
+        }
+
+        private IEnumerator WaitForWuxingPreview()
+        {
+            yield return new WaitUntil(() => !StageController.GameScreen.HasAnyOpenedPage());
+            if (StageController.IsResultFinalized) yield break;
+
+            StageController.GameScreen.ShowWuxingPreview();
+            yield return new WaitUntil(() => !WuxingEncounter.IsPreviewing || StageController.IsResultFinalized);
+            if (!StageController.IsResultFinalized) SpawnWave(false);
+        }
+
+        private void SpawnWave(bool skipEnemies)
+        {
             var enemyCounts = new Dictionary<string, int>();
 
             foreach (var spawn in CurrentWave.EnemySpawns)
@@ -238,6 +271,7 @@ namespace MrX
 
         protected virtual IEnumerator EndWave()
         {
+            WuxingEncounter.EndEncounter();
             int endlessWave = StageController.CurrentEndlessWave;
             bool applyWaveRewards = !ContinuePlayingSave.IsWaveRewardPaid(endlessWave);
             if (applyWaveRewards)

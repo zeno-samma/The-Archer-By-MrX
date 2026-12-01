@@ -81,34 +81,31 @@ namespace MrX.StatusEffects
             appliedStatusEffects.Add(type);
             appliedStatusEffects.Sort(StatusEffectsComparator);
 
-            effectData = statusEffectsDictionary[appliedStatusEffects[0]];
-
-            renderersHandler.SetStatusEffect(effectData.RimData);
-
-            var particlesEffectData = statusEffectsDictionary[type];
+            // The rim has a display priority. Particles and audio belong to the effect just applied.
+            renderersHandler.SetStatusEffect(statusEffectsDictionary[appliedStatusEffects[0]].RimData);
 
             if (effectData.ParticlePrefab != null)
             {
                 foreach (var renderer in renderersHandler.GetRenderers())
                 {
-                    var particle = StageController.ParticlesManager.GetParticle(particlesEffectData.ParticlePrefab);
+                    var particle = StageController.ParticlesManager.GetParticle(effectData.ParticlePrefab);
 
                     particle.transform.SetParent(renderer.transform);
                     particle.transform.ResetLocal();
 
-                    if (particlesEffectData.ChangeParticleShapeToMesh)
+                    if (effectData.ChangeParticleShapeToMesh)
                     {
                         var meshParticle = particle.GetComponent<MeshParticleBehavior>();
                         meshParticle.Init(renderer);
                     }
 
-                    if (effectsParticles.ContainsKey(particlesEffectData.Type))
+                    if (effectsParticles.TryGetValue(type, out var particles))
                     {
-                        effectsParticles[particlesEffectData.Type].Add(particle);
+                        particles.Add(particle);
                     }
                     else
                     {
-                        effectsParticles.Add(particlesEffectData.Type, new List<ParticleSystem> { particle });
+                        effectsParticles.Add(type, new List<ParticleSystem> { particle });
                     }
                 }
             }
@@ -177,7 +174,7 @@ namespace MrX.StatusEffects
             [SerializeField] protected StatusEffectType type;
             public StatusEffectType Type => type;
 
-            [Tooltip("Cooldown period after a status effect expires before others can be applied")]
+            [Tooltip("Cooldown before this status effect can be applied again after it expires")]
             [SerializeField] protected float cooldown = 1f;
             public float Cooldown => cooldown;
 

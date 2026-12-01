@@ -24892,6 +24892,7 @@ GameObject:
   m_Component:
   - component: {fileID: 862687831411475583}
   - component: {fileID: 2125520560592305741}
+  - component: {fileID: 7199289046257130481}
   m_Layer: 5
   m_Name: Delete Confirmation
   m_TagString: Untagged
@@ -24944,6 +24945,23 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 12
   m_TargetDisplay: 0
+--- !u!114 &7199289046257130481
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5942508527297641996}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dc42784cf147c0c48a680349fa168899, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.GraphicRaycaster
+  m_IgnoreReversedGraphics: 1
+  m_BlockingObjects: 0
+  m_BlockingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
 --- !u!1 &5977202167103742396
 GameObject:
   m_ObjectHideFlags: 0

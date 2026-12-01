@@ -2,6 +2,7 @@ using MrX.Abilities.UI;
 using MrX.Easing;
 using MrX.Enemy;
 using MrX.Extensions;
+using MrX.Localization;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -41,6 +42,8 @@ namespace MrX.UI
         [Space]
         [SerializeField] protected ExperienceUI experienceUI;
         [SerializeField] protected BossfightProgressbarBehavior bossfightProgressbar;
+        private WuxingEncounterBanner wuxingBanner;
+        private bool WuxingBannerOpen => wuxingBanner != null && wuxingBanner.isActiveAndEnabled;
 
         public WorldSpaceTextManager WorldSpaceTextManager => worldSpaceTextManager;
 
@@ -104,6 +107,7 @@ namespace MrX.UI
 
         public void PrepareForResult()
         {
+            if (wuxingBanner != null) wuxingBanner.gameObject.SetActive(false);
             abilitySelector.CancelForResult();
             pauseWindow.gameObject.SetActive(false);
             evilChestUI.gameObject.SetActive(false); hpChestUI.gameObject.SetActive(false);
@@ -135,7 +139,23 @@ namespace MrX.UI
             StageController.Room.onWaveEnded += OnBossfightEnded;
 
             experienceUI.Hide();
-            bossfightProgressbar.Show(bossData.Name);
+            string name = bossData.Name;
+            if (WuxingEncounter.BossElement != WuxingElement.None)
+                name = $"{name} · {MenuLanguage.Text(WuxingUiText.Name(WuxingEncounter.BossElement))}";
+            bossfightProgressbar.Show(name);
+        }
+
+        public void ShowWuxingPreview()
+        {
+            if (wuxingBanner == null)
+            {
+                var prefab = Resources.Load<GameObject>("Wuxing Encounter Banner");
+                if (prefab != null && prefab.TryGetComponent(out WuxingEncounterBanner view))
+                    wuxingBanner = Instantiate(view, transform, false);
+            }
+
+            if (wuxingBanner != null) wuxingBanner.Show();
+            else WuxingEncounter.ConfirmPreview();
         }
 
         protected virtual void OnBossfightEnded()
@@ -148,6 +168,7 @@ namespace MrX.UI
 
         protected virtual void OnPauseButtonClicked()
         {
+            if (WuxingBannerOpen) return;
             GameController.AudioManager.PlayButtonClick();
             pauseWindow.Show();
         }
@@ -179,7 +200,8 @@ namespace MrX.UI
 
         public virtual bool HasAnyOpenedPage()
         {
-            return pauseWindow.IsOpen || abilitySelector.IsOpen || evilChestUI.IsOpen || hpChestUI.IsOpen || stageFailedScreen.IsOpen || stageComleteScreen.IsOpen;
+            return WuxingBannerOpen || pauseWindow.IsOpen || abilitySelector.IsOpen || evilChestUI.IsOpen ||
+                hpChestUI.IsOpen || stageFailedScreen.IsOpen || stageComleteScreen.IsOpen;
         }
     }
 }

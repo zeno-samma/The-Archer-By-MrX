@@ -280,7 +280,7 @@ namespace MrX
 
             if (!IsMovingAlowed) return;
 
-            var input = GameController.InputManager.MovementValue.X0Y();
+            var input = WuxingEncounter.IsPreviewing ? Vector3.zero : GameController.InputManager.MovementValue.X0Y();
             var joysticPower = input.magnitude;
 
             // Preventing player position change during navigation in pause menu
