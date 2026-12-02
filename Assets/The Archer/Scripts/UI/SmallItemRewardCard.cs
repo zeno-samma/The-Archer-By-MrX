@@ -1,4 +1,5 @@
 using MrX.Armory;
+using MrX.Localization;
 using MrX.Rewards;
 using TMPro;
 using UnityEngine;
@@ -14,11 +15,12 @@ namespace MrX.UI
             var item = string.IsNullOrEmpty(reward.itemId) ? null : GameController.ArmoryManager.GetItemData(reward.itemId);
             itemTypeBackgroundImage.gameObject.SetActive(item != null);
             itemTypeIconImage.gameObject.SetActive(item != null);
-            rarityBackgroundImage.enabled = reward.kind != LuckyRewardKind.HeroShard;
+            rarityBackgroundImage.enabled = item != null;
             if (item != null) SetItem(item);
             SetIcon(new LuckyRewardDelivery(GameController.ArmoryManager, GameController.CurrenciesManager).Icon(reward));
             SetAmount(reward.amount); amountText.gameObject.SetActive(true);
-            if (rewardName != null) rewardName.text = reward.title + (reward.pendingDelivery ? "\n(Pending delivery)" : reward.queuedEquipment ? "\n(Bag pending)" : "");
+            if (rewardName != null) rewardName.text = MenuLanguage.Text(reward.DisplayTitle) +
+                (reward.pendingDelivery ? "\n(Pending delivery)" : reward.queuedEquipment ? "\n(Bag pending)" : "");
         }
         [SerializeField] protected Image rarityBackgroundImage;
         [SerializeField] protected Image itemTypeBackgroundImage;

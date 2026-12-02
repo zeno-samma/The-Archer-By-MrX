@@ -1277,21 +1277,21 @@ MonoBehaviour:
     spanish:
     portuguese:
     french:
-  - english: "Hero Shards"
-    vietnamese: "M\u1ea3nh anh h\u00f9ng"
-    spanish:
-    portuguese:
-    french:
-  - english: "{0} / {1} shards"
-    vietnamese: "{0} / {1} m\u1ea3nh"
-    spanish:
-    portuguese:
-    french:
-  - english: "{0:loc} Hero Shards"
-    vietnamese: "M\u1ea3nh {0}"
-    spanish:
-    portuguese:
-    french:
+  - english: "Hero Cards"
+    vietnamese: "Thẻ hero"
+    spanish: "Cartas de héroe"
+    portuguese: "Cartas de herói"
+    french: "Cartes de héros"
+  - english: "{0} / {1} cards"
+    vietnamese: "{0} / {1} thẻ"
+    spanish: "{0} / {1} cartas"
+    portuguese: "{0} / {1} cartas"
+    french: "{0} / {1} cartes"
+  - english: "{0:loc} Hero Cards"
+    vietnamese: "Thẻ {0}"
+    spanish: "Cartas de {0}"
+    portuguese: "Cartas de {0}"
+    french: "Cartes de {0}"
   - english: "{0} Gold"
     vietnamese: "{0} v\u00e0ng"
     spanish:
@@ -1442,21 +1442,16 @@ MonoBehaviour:
     spanish:
     portuguese:
     french:
-  - english: "Random Hero Shards"
-    vietnamese: "Mảnh hero ngẫu nhiên"
-    spanish: "Fragmentos de héroe al azar"
-    portuguese: "Fragmentos de herói aleatórios"
-    french: "Fragments de héros aléatoires"
-  - english: "Ranger shards"
-    vietnamese: "Mảnh Ranger"
-    spanish: "Fragmentos de Ranger"
-    portuguese: "Fragmentos de Ranger"
-    french: "Fragments de Ranger"
-  - english: "Mage shards"
-    vietnamese: "Mảnh Mage"
-    spanish: "Fragmentos de Mage"
-    portuguese: "Fragmentos de Mage"
-    french: "Fragments de Mage"
+  - english: "Random Hero Cards"
+    vietnamese: "Thẻ hero ngẫu nhiên"
+    spanish: "Cartas de héroe al azar"
+    portuguese: "Cartas de herói aleatórias"
+    french: "Cartes de héros aléatoires"
+  - english: "Mage"
+    vietnamese: "Pháp sư"
+    spanish: "Mago"
+    portuguese: "Mago"
+    french: "Mage"
   - english: "Random Good Rune"
     vietnamese: "Rune Tốt ngẫu nhiên"
     spanish: "Runa buena al azar"
@@ -2272,21 +2267,61 @@ MonoBehaviour:
     spanish:
     portuguese:
     french:
+  - english: "+ HAMMERS"
+    vietnamese: "+ BÚA ĐỤC LỖ"
+    spanish: "+ MARTILLOS"
+    portuguese: "+ MARTELOS"
+    french: "+ MARTEAUX"
+  - english: "Equipment >"
+    vietnamese: "Trang bị >"
+    spanish: "Equipo >"
+    portuguese: "Equipamento >"
+    french: "Équipement >"
+  - english: "Hero Cards >"
+    vietnamese: "Thẻ hero >"
+    spanish: "Cartas de héroe >"
+    portuguese: "Cartas de herói >"
+    french: "Cartes de héros >"
+  - english: "Runes >"
+    vietnamese: "Rune >"
+    spanish: "Runas >"
+    portuguese: "Runas >"
+    french: "Runes >"
+  - english: "Grant ×{0}"
+    vietnamese: "Cấp ×{0}"
+    spanish: "Dar ×{0}"
+    portuguese: "Conceder ×{0}"
+    french: "Donner ×{0}"
+  - english: "For {0:loc} · {1} in bag"
+    vietnamese: "Ô {0} · {1} trong túi"
+    spanish: "Para {0} · {1} en la bolsa"
+    portuguese: "Para {0} · {1} na bolsa"
+    french: "Pour {0} · {1} dans le sac"
+  - english: "{0} owned"
+    vietnamese: "Đang có {0}"
+    spanish: "{0} disponibles"
+    portuguese: "{0} disponíveis"
+    french: "{0} disponibles"
+  - english: "Select registered rune."
+    vietnamese: "Chọn một rune trong danh sách."
+    spanish: "Selecciona una runa de la lista."
+    portuguese: "Selecione uma runa da lista."
+    french: "Choisissez une rune dans la liste."
   - english: "+ 1 ITEM"
     vietnamese: "+ 1 V\u1eacT PH\u1ea8M"
     spanish:
     portuguese:
     french:
-  - english: "Cannot grant Hero Shards."
-    vietnamese: "Ch\u01b0a th\u1ec3 c\u1ea5p m\u1ea3nh anh h\u00f9ng."
-    spanish:
-    portuguese:
-    french:
-  - english: "+{0} {1:loc} Hero Shards (saved)"
-    vietnamese: "\u0110\u00e3 l\u01b0u +{0} m\u1ea3nh {1}"
-    spanish:
-    portuguese:
-    french:
+  - english: "Cannot grant Hero Cards."
+    vietnamese: "Chưa thể cấp thẻ hero."
+    spanish: "No se pueden otorgar cartas de héroe."
+    portuguese: "Não foi possível conceder cartas de herói."
+    french: "Impossible d’attribuer des cartes de héros."
+  - english: "+{0} {1:loc} Hero Cards (saved)"
+    vietnamese: "Đã lưu +{0} thẻ {1}"
+    spanish: "+{0} cartas de {1} (guardadas)"
+    portuguese: "+{0} cartas de {1} (salvas)"
+    french: "+{0} cartes de {1} (enregistrées)"
   - english: "Dragon Tooth"
     vietnamese: "Nanh r\u1ed3ng"
     spanish:
@@ -2579,16 +2614,6 @@ MonoBehaviour:
     french:
   - english: "Need more XP"
     vietnamese: "C\u1ea7n th\u00eam kinh nghi\u1ec7m"
-    spanish:
-    portuguese:
-    french:
-  - english: "Not enough shards"
-    vietnamese: "Thi\u1ebfu m\u1ea3nh"
-    spanish:
-    portuguese:
-    french:
-  - english: "Collect hero shards"
-    vietnamese: "Thu th\u1eadp m\u1ea3nh anh h\u00f9ng"
     spanish:
     portuguese:
     french:
@@ -3732,6 +3757,36 @@ MonoBehaviour:
     spanish: Equipo compatible
     portuguese: Equipamento compatível
     french: Équipement compatible
+  - english: Compatible equipment slot
+    vietnamese: Ô trang bị phù hợp
+    spanish: Ranura de equipo compatible
+    portuguese: Espaço de equipamento compatível
+    french: Emplacement d’équipement compatible
+  - english: Empty equipment slot
+    vietnamese: Chưa gắn trang bị
+    spanish: Ranura de equipo vacía
+    portuguese: Espaço de equipamento vazio
+    french: Emplacement d’équipement vide
+  - english: No compatible equipment slot.
+    vietnamese: Không có ô trang bị phù hợp.
+    spanish: No hay una ranura de equipo compatible.
+    portuguese: Não há um espaço de equipamento compatível.
+    french: Aucun emplacement d’équipement compatible.
+  - english: No copies of this rune in the bag.
+    vietnamese: Túi đã hết rune loại này.
+    spanish: No quedan copias de esta runa en la bolsa.
+    portuguese: Não há cópias desta runa na bolsa.
+    french: Aucun exemplaire de cette rune dans le sac.
+  - english: "Open a socket from the hero's equipment slot."
+    vietnamese: Chọn ô trang bị của hero để đục thêm lỗ.
+    spanish: Abre un hueco desde la ranura de equipo del héroe.
+    portuguese: Abra um encaixe pelo espaço de equipamento do herói.
+    french: Ouvrez un emplacement depuis la case d’équipement du héros.
+  - english: All rune sockets are occupied.
+    vietnamese: Tất cả lỗ khảm đã có rune.
+    spanish: Todas las ranuras de runa están ocupadas.
+    portuguese: Todos os encaixes de runa estão ocupados.
+    french: Tous les emplacements de rune sont occupés.
   - english: Refine
     vietnamese: Tinh luyện
     spanish: Refinar
@@ -3997,11 +4052,11 @@ MonoBehaviour:
     spanish: 'Malus'
     portuguese: 'Efeitos negativos'
     french: 'Malus'
-  - english: '{0} · Star {1}'
-    vietnamese: '{0} · Sao thứ {1}'
-    spanish: '{0} · Estrella {1}'
-    portuguese: '{0} · Estrela {1}'
-    french: '{0} · Étoile {1}'
+  - english: '{0} · Chest {1}'
+    vietnamese: '{0} · Rương {1}'
+    spanish: '{0} · Cofre {1}'
+    portuguese: '{0} · Baú {1}'
+    french: '{0} · Coffre {1}'
   - english: 'Clear this stage.'
     vietnamese: 'Vượt qua ải này.'
     spanish: 'Supera esta fase.'
@@ -4032,11 +4087,11 @@ MonoBehaviour:
     spanish: 'Premio disponible.'
     portuguese: 'Prêmio disponível.'
     french: 'Prix disponible.'
-  - english: 'Star not achieved yet.'
-    vietnamese: 'Chưa đạt sao này.'
-    spanish: 'Estrella aún sin conseguir.'
-    portuguese: 'Estrela ainda não conquistada.'
-    french: 'Étoile non obtenue.'
+  - english: 'Chest locked.'
+    vietnamese: 'Rương đang khóa.'
+    spanish: 'Cofre bloqueado.'
+    portuguese: 'Baú bloqueado.'
+    french: 'Coffre verrouillé.'
   - english: 'Socket Hammer'
     vietnamese: 'Búa đục lỗ'
     spanish: 'Martillo de ranura'

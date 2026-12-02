@@ -41,8 +41,8 @@ namespace MrX.EditorTools
             {
                 EditorGUILayout.LabelField("Chi phí lên cấp tối đa", EditorStyles.boldLabel);
                 ProgressionCostInspector.DrawValue($"Trang bị đã đăng ký ({items.Count})", equipment.Format());
-                ProgressionCostInspector.DrawValue($"Hero ({heroes.Length})", $"{heroTotal.Format()} + {heroes.Sum(hero => (long)hero.Shards):N0} mảnh riêng");
-                EditorGUILayout.HelpBox("Gán trang bị mới vào danh sách Items bên dưới để tự thêm dòng và cộng giá nâng từ cấp 1. Hero tính giá mở khóa ban đầu, các cấp nâng và mảnh yêu cầu.", MessageType.None);
+                ProgressionCostInspector.DrawValue($"Hero ({heroes.Length})", $"{heroTotal.Format()} + {heroes.Sum(hero => (long)hero.Shards):N0} thẻ hero");
+                EditorGUILayout.HelpBox("Gán trang bị mới vào danh sách Items bên dưới để tự thêm dòng và cộng giá nâng từ cấp 1. Hero tính giá mở khóa ban đầu, các cấp nâng và thẻ yêu cầu.", MessageType.None);
                 if (emptySlots > 0 || duplicates > 0)
                     EditorGUILayout.HelpBox($"Danh sách Items có {emptySlots} ô trống hoặc thiếu asset và {duplicates} mục trùng.", MessageType.Warning);
 
@@ -63,7 +63,7 @@ namespace MrX.EditorTools
                 if (showHeroes)
                     foreach (var hero in heroes)
                         ProgressionCostInspector.DrawAsset(hero.Asset, hero.Asset ? hero.Asset.Name : "Thiếu hero", hero.Asset ? hero.Asset.HeroLevelCount : 0,
-                            $"{hero.Cost.Format()} + {hero.Shards:N0} mảnh riêng");
+                            $"{hero.Cost.Format()} + {hero.Shards:N0} thẻ hero");
             }
 
             if (DrawDefaultInspector()) Repaint();
@@ -180,8 +180,8 @@ namespace MrX.EditorTools
                 int shards = HeroShardBudget(hero);
                 EditorGUILayout.LabelField("Chi phí hero lên cấp tối đa", EditorStyles.boldLabel);
                 DrawValue("Mở khóa ban đầu", unlocked ? "Đã mở sẵn" : HeroUnlockBudget(hero).Format());
-                DrawValue("Nâng từ cấp 1", $"{upgrade.Format()} + {shards:N0} mảnh riêng");
-                if (!unlocked) DrawValue("Mở khóa và nâng tối đa", $"{HeroBudget(hero).Format()} + {shards:N0} mảnh riêng");
+                DrawValue("Nâng từ cấp 1", $"{upgrade.Format()} + {shards:N0} thẻ hero");
+                if (!unlocked) DrawValue("Mở khóa và nâng tối đa", $"{HeroBudget(hero).Format()} + {shards:N0} thẻ hero");
                 if (hero.HeroLevelCount > 0) EditorGUILayout.LabelField($"Cấp tối đa {hero.HeroLevelCount}");
             }
         }

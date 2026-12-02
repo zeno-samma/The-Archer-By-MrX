@@ -19,7 +19,6 @@ namespace MrX.UI.Armory
         public ItemLevel ItemLevel { get; protected set; }
 
         public RectTransform RectTransform { get; protected set; }
-        private EquipmentRuneIndicators runeIndicators;
 
         protected override void Awake()
         {
@@ -82,15 +81,8 @@ namespace MrX.UI.Armory
             return GameController.ArmoryManager?.GetItemTypeData(itemType)?.ItemTypeIcon;
         }
 
-        internal void ShowRuneIndicators()
-        {
-            if (runeIndicators == null) runeIndicators = EquipmentRuneIndicators.CreateFor(RectTransform);
-            if (runeIndicators != null) runeIndicators.Bind(ItemData, SaveData);
-        }
-
         public override void Clear()
         {
-            if (runeIndicators != null) runeIndicators.Bind(null, null);
             base.Clear();
 
             if (SaveData != null)

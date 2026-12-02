@@ -111,7 +111,7 @@ namespace MrX.Rewards
             if (hero == null || string.IsNullOrEmpty(hero.Id) || hero.Shard != shard || amount < 1 || amount > 1000000) return null;
             if (armory != null && armory.GetHeroData(hero.Id) != hero) return null;
 
-            var grant = new LuckyGrant { kind = LuckyRewardKind.HeroShard, heroId = hero.Id, amount = amount, title = hero.Name + " shards" };
+            var grant = new LuckyGrant { kind = LuckyRewardKind.HeroShard, heroId = hero.Id, amount = amount, title = hero.Name + " Hero Cards" };
             var receipt = new BossChestReceipt { key = shardKey, runToken = token, grant = grant };
             AddReceipt(receipt);
             return receipt;

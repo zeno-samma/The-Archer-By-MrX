@@ -8,61 +8,62 @@ namespace MrX.Armory
         public const int MaxSockets = 5;
         public const string HammerCurrencyId = "socket_hammer";
         public const int HammerCost = 10;
-        public static event Action<ItemSaveData> Changed;
-        private static bool unlocking;
+        public static event Action<EquipmentSlot> Changed;
+        private static bool changingSockets;
+        private static ArmorySave Save => GameController.ArmoryManager?.EquipmentSlotsSave;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetState()
         {
             Changed = null;
-            unlocking = false;
+            changingSockets = false;
         }
 
-        public static bool IsCompatible(ItemData item, RuneData rune) =>
-            item != null && rune != null && item.RuneTargetSlot == rune.TargetSlot;
+        public static bool IsValidSlot(EquipmentSlot slot) =>
+            slot is EquipmentSlot.Weapon or EquipmentSlot.Armor or EquipmentSlot.Helmet or
+                EquipmentSlot.Ring or EquipmentSlot.Necklace or EquipmentSlot.Boots;
 
-        internal static bool IsEquipped(ItemData item, ItemSaveData save)
-        {
-            var armory = GameController.ArmoryManager;
-            return armory != null && MatchesItem(item, save) && save.IsEquipped &&
-                armory.GetEquippedItemData(item.RuneTargetSlot) == item &&
-                ReferenceEquals(armory.GetEquippedItemSave(item.RuneTargetSlot), save);
-        }
+        public static bool IsCompatible(EquipmentSlot slot, RuneData rune) =>
+            IsValidSlot(slot) && rune != null && (rune.TargetSlot == slot ||
+                (slot == EquipmentSlot.Ring && rune.TargetSlot == EquipmentSlot.SecondRing));
 
-        public static bool CanSocket(ItemData item, ItemSaveData save, int index, RuneData rune) =>
-            IsCompatible(item, rune) && index >= 0 && index < GetUnlockedCount(item, save) && IsEquipped(item, save) &&
-            GetRuneId(save, index) == null && RuneInventory.Find(rune.Id) == rune &&
-            RuneInventory.HasAvailableCopy(rune, GameController.ArmoryManager?.Bag?.Save);
+        public static bool CanSocket(EquipmentSlot slot, int index, RuneData rune) =>
+            IsCompatible(slot, rune) && index >= 0 && index < GetUnlockedCount(slot) &&
+            GetRuneId(slot, index) == null && RuneInventory.Find(rune.Id) == rune &&
+            RuneInventory.HasAvailableCopy(rune, Save);
 
-        public static int GetUnlockedCount(ItemData item, ItemSaveData save) =>
-            MatchesItem(item, save) && save.Level >= 0 ? save.OpenedRuneSocketCount : 0;
+        public static int GetUnlockedCount(EquipmentSlot slot) =>
+            Save?.GetUnlockedRuneSocketCount(slot) ?? 0;
+
+        public static string GetRuneId(EquipmentSlot slot, int index) =>
+            Save?.GetSocketedRuneId(slot, index);
 
         public static int GetHammerBalance() =>
             GameController.CurrenciesManager?.GetCurrency(HammerCurrencyId, false)?.Amount ?? 0;
 
-        public static bool CanUnlockNext(ItemData item, ItemSaveData save)
+        public static bool CanUnlockNext(EquipmentSlot slot)
         {
-            int unlocked = GetUnlockedCount(item, save);
-            return unlocked > 0 && unlocked < MaxSockets &&
-                GameController.ArmoryManager?.OwnsItem(item, save) == true && GetHammerBalance() >= HammerCost;
+            int unlocked = GetUnlockedCount(slot);
+            return unlocked > 0 && unlocked < MaxSockets && GetHammerBalance() >= HammerCost;
         }
 
-        public static bool TryUnlockNext(ItemData item, ItemSaveData save, int expectedUnlockedCount = -1)
+        public static bool TryUnlockNext(EquipmentSlot slot, int expectedUnlockedCount = -1)
         {
-            if (unlocking || !CanUnlockNext(item, save) ||
-                (expectedUnlockedCount >= 0 && expectedUnlockedCount != GetUnlockedCount(item, save)))
+            if (changingSockets || !CanUnlockNext(slot) ||
+                (expectedUnlockedCount >= 0 && expectedUnlockedCount != GetUnlockedCount(slot)))
                 return false;
 
+            var save = Save;
             var persistence = GameController.SaveManager;
             if (persistence == null) return false;
             var wallet = GameController.CurrenciesManager.GetCurrency(HammerCurrencyId, false);
-            unlocking = true;
+            changingSockets = true;
             bool committed = false;
             try
             {
                 return wallet.TryWithdrawAndCommit(HammerCost, () =>
                 {
-                    save.OpenNextRuneSocket();
+                    save.OpenNextRuneSocket(slot);
                     committed = true;
                 });
             }
@@ -73,40 +74,41 @@ namespace MrX.Armory
                     if (committed)
                     {
                         persistence.Save(false);
-                        Changed?.Invoke(save);
+                        Changed?.Invoke(slot);
                     }
                 }
-                finally { unlocking = false; }
+                finally { changingSockets = false; }
             }
         }
 
-        public static string GetRuneId(ItemSaveData save, int index)
+        public static bool TrySocket(EquipmentSlot slot, int index, RuneData rune)
         {
-            if (save == null || index < 0 || index >= MaxSockets) return null;
-
-            string runeId = save.GetSocketedRuneId(index);
-            return string.IsNullOrEmpty(runeId) ? null : runeId;
+            if (changingSockets || !CanSocket(slot, index, rune)) return false;
+            return TrySetRuneId(slot, index, rune.Id);
         }
 
-        public static bool TrySocket(ItemData item, ItemSaveData save, int index, RuneData rune)
+        public static bool TryRemove(EquipmentSlot slot, int index, RuneData expectedRune = null)
         {
-            if (!CanSocket(item, save, index, rune)) return false;
-
-            save.SetSocketedRuneId(index, rune.Id);
-            Changed?.Invoke(save);
-            return true;
+            string current = GetRuneId(slot, index);
+            if (changingSockets || current == null || (expectedRune != null && current != expectedRune.Id)) return false;
+            return TrySetRuneId(slot, index, null);
         }
 
-        public static bool TryRemove(ItemData item, ItemSaveData save, int index)
+        private static bool TrySetRuneId(EquipmentSlot slot, int index, string runeId)
         {
-            if (!MatchesItem(item, save) || GetRuneId(save, index) == null) return false;
+            var persistence = GameController.SaveManager;
+            var save = Save;
+            if (persistence == null || save == null) return false;
 
-            save.SetSocketedRuneId(index, null);
-            Changed?.Invoke(save);
-            return true;
+            changingSockets = true;
+            try
+            {
+                save.SetSocketedRuneId(slot, index, runeId);
+                persistence.Save(false);
+                Changed?.Invoke(slot);
+                return true;
+            }
+            finally { changingSockets = false; }
         }
-
-        private static bool MatchesItem(ItemData item, ItemSaveData save) =>
-            item != null && save != null && !string.IsNullOrEmpty(item.Id) && item.Id == save.Id;
     }
 }

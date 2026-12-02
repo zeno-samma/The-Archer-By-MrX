@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using MrX.Armory;
 using MrX.Currency;
+using MrX.Progression;
 using MrX.Save;
 using MrX.UI;
 using MrX.Upgrades;
+using MrX.Weapon;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -90,9 +93,68 @@ namespace MrX.EditorTools
                     "Retired upgrades reject purchases without spending gold or changing saved levels");
                 VerifyRetiredUpgrades(check);
                 VerifySavedLoadout(check);
+                if (!Application.isPlaying)
+                {
+                    VerifyHeroProgression(check);
+                    VerifySlotRunes(check, upgrades);
+                }
                 return "Armory / Upgrades: " + checks + " isolated checks passed. Player data untouched.";
             }
             finally { UnityEngine.Object.DestroyImmediate(config); upgrades.Dispose(); }
+        }
+
+        private static void VerifyHeroProgression(Action<bool, string> check)
+        {
+            var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
+            var hero = database.GetDefaultHero();
+            check(hero.HeroLevelCount == 60 && HeroSaveData.GetUpgradeCardCost(0) == 75 &&
+                HeroSaveData.GetUpgradeCardCost(1) == 150 && HeroSaveData.GetUpgradeCardCost(2) == 225 &&
+                HeroSaveData.GetUpgradeCardCost(58) == 4425,
+                "Card cost grows by 75 per hero level through level 60");
+
+            var save = new HeroSaveData(hero.Id) { IsUnlocked = true };
+            save.TryAddShards(74);
+            check(!save.TryUpgradeWithShards(hero.HeroLevelCount) && save.Level == 0 && save.Shards == 74,
+                "Insufficient hero cards leave the existing level and balance intact");
+            save.TryAddShards(132750 - save.Shards);
+            for (int index = 0; index < hero.HeroLevelCount - 1; index++)
+                if (!save.TryUpgradeWithShards(hero.HeroLevelCount))
+                    throw new InvalidOperationException($"Could not upgrade hero at level {index + 1}");
+            check(save.Level == 59 && save.Shards == 0 && !save.TryUpgradeWithShards(hero.HeroLevelCount),
+                "Exactly 132,750 cards pay for level 60, with no further upgrade");
+            var restored = JsonUtility.FromJson<HeroSaveData>(JsonUtility.ToJson(save));
+            check(restored.Level == 59 && restored.Shards == 0 && restored.IsUnlocked,
+                "The existing save fields retain level 60 and the card balance");
+
+            foreach (var registered in database.Heroes)
+            {
+                if (!registered || registered.AuthoredLevelCount == 0 || registered.AuthoredLevelCount == registered.HeroLevelCount) continue;
+
+                int authoredIndex = registered.AuthoredLevelCount - 1;
+                var authored = registered.GetHeroLevel(authoredIndex);
+                var upgraded = registered.GetHeroLevel(59);
+                float expectedMultiplier = 1f + (59 - authoredIndex) * .01f;
+                check(upgraded.Price.Amount == 0 &&
+                    Mathf.Approximately(upgraded.GetStatValue(StatType.HP), authored.GetStatValue(StatType.HP) * expectedMultiplier) &&
+                    Mathf.Approximately(upgraded.GetStatValue(StatType.Damage), authored.GetStatValue(StatType.Damage) * expectedMultiplier) &&
+                    upgraded.GetStatValue(StatType.HPRecovery) == authored.GetStatValue(StatType.HPRecovery) &&
+                    upgraded.AttachedAbilities == authored.AttachedAbilities,
+                    $"{registered.Name} keeps authored skills and advances only HP and damage in generated levels");
+            }
+
+            var saveManager = typeof(GameController).GetProperty(nameof(GameController.SaveManager));
+            var previous = GameController.SaveManager;
+            var progression = JsonUtility.FromJson<PlayerProgressionSave>($"{{\"totalXp\":{PlayerXpCurve.MaxTotalXp}}}");
+            try
+            {
+                saveManager.SetValue(null, new MemorySaves { Profile = progression });
+                check(PlayerProgression.Current.Level > 5 &&
+                    HeroProgression.GetEffectiveLevelIndex(hero, new HeroSaveData(hero.Id) { IsUnlocked = true }) ==
+                        Mathf.Min(4, hero.AuthoredLevelCount - 1) &&
+                    HeroProgression.GetEffectiveLevelIndex(hero, restored) == 59,
+                    "Account level grants up to level-five stats, while purchased level 60 applies its own stats");
+            }
+            finally { saveManager.SetValue(null, previous); }
         }
 
         private static void VerifyRetiredUpgrades(Action<bool, string> check)
@@ -158,36 +220,155 @@ namespace MrX.EditorTools
                 initHeroes.Invoke(manager, null);
                 check(manager.EquippedHero == alternate && restored.GetHeroSave(alternate.Id).IsEquipped &&
                     !restored.GetHeroSave(starter.Id).IsEquipped, "Reload retains the player's alternate hero");
-
-                var item = database.Items.Find(entry => entry.IsDefaultItem);
-                var rune = new List<RuneData>(RuneInventory.Available).Find(entry => entry.TargetSlot == item.RuneTargetSlot);
-                var owned = restored.AddItem(item.Id);
-                typeof(ItemSaveData).GetMethod("SetLevelWithoutNotification", fields).Invoke(owned, new object[] { item.ItemLevelCount - 1 });
-                check(EquipmentRuneSockets.GetUnlockedCount(item, owned) == 1,
-                    "Equipment level never opens extra rune sockets");
-                typeof(ItemSaveData).GetMethod("OpenNextRuneSocket", fields).Invoke(owned, null);
-                restored.Flush();
-                restored = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(restored));
-                restored.Init();
-                owned = restored.GetItem(item.Id);
-                check(EquipmentRuneSockets.GetUnlockedCount(item, owned) == 2,
-                    "A newly opened socket persists even without an inserted rune");
-
-                int legacySocket = EquipmentRuneSockets.MaxSockets - 1;
-                var previousSockets = new string[EquipmentRuneSockets.MaxSockets];
-                previousSockets[legacySocket] = rune.Id;
-                typeof(ItemSaveData).GetField("socketedRuneIds", fields).SetValue(owned, previousSockets);
-                restored.TryReceiveRune(rune, 1);
-                int before = restored.AvailableRuneAmount(rune.Id);
-                check(EquipmentRuneSockets.GetUnlockedCount(item, owned) == EquipmentRuneSockets.MaxSockets &&
-                    EquipmentRuneSockets.TryRemove(item, owned, legacySocket) &&
-                    EquipmentRuneSockets.GetUnlockedCount(item, owned) == EquipmentRuneSockets.MaxSockets &&
-                    restored.AvailableRuneAmount(rune.Id) == before + 1,
-                    "Previously used sockets stay open and their runes can be returned to the bag");
-                check(!EquipmentRuneSockets.TrySocket(item, owned, 0, rune),
-                    "Owned unequipped equipment cannot be socketed");
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        private static void VerifySlotRunes(Action<bool, string> check, IUpgradesManager upgrades)
+        {
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
+            var armorItems = database.Items.Where(item => item.RuneTargetSlot == EquipmentSlot.Armor &&
+                !item.IsDefaultItem && !item.IsUnlockedByDefault && item.ItemLevelCount > 0).Take(2).ToArray();
+            var helmet = database.Items.Find(item => item.RuneTargetSlot == EquipmentSlot.Helmet &&
+                !item.IsDefaultItem && !item.IsUnlockedByDefault && item.ItemLevelCount > 0);
+            var defaultWeapon = database.Items.Find(item => item.RuneTargetSlot == EquipmentSlot.Weapon && item.IsDefaultItem);
+            var backupWeapon = database.Items.Find(item => item is WeaponData && !item.IsDefaultItem && item.ItemLevelCount > 0);
+            var damageRune = RuneInventory.Available.First(rune => rune.TargetSlot == EquipmentSlot.Armor &&
+                rune.BonusType == RuneBonusType.AttackDamage && rune.BonusAmount > 0);
+            var otherRunes = RuneInventory.Available.Where(rune => rune.TargetSlot == EquipmentSlot.Armor &&
+                rune.BonusType != RuneBonusType.AttackDamage).Take(5).ToArray();
+            var legacyStandard = otherRunes.First(rune => rune.Quality == RuneQuality.Standard && !rune.IsUnlockedByDefault);
+            check(armorItems.Length == 2 && helmet != null && defaultWeapon != null && backupWeapon != null && otherRunes.Length == 5,
+                "The production catalogue provides equipment and runes for verifying slot migration");
+
+            var root = new GameObject("Isolated equipment slot runes");
+            root.SetActive(false);
+            var manager = root.AddComponent<ArmoryManager>();
+            var previousArmory = GameController.ArmoryManager;
+            var previousSaves = GameController.SaveManager;
+            var previousWallets = GameController.CurrenciesManager;
+            var wallets = new MemoryCurrencies();
+            var persistence = new MemorySaves();
+            var save = new ArmorySave();
+            save.Init();
+            var bagArmor = save.AddItem(armorItems[0].Id);
+            var equippedArmor = save.AddItem(armorItems[1].Id);
+            equippedArmor.IsEquipped = true;
+            var bagHelmet = save.AddItem(helmet.Id);
+            save.AddItem(backupWeapon.Id);
+            typeof(ItemSaveData).GetMethod("SetLevelWithoutNotification", fields)
+                .Invoke(bagHelmet, new object[] { helmet.ItemLevelCount - 1 });
+            var legacySockets = typeof(ItemSaveData).GetField("socketedRuneIds", fields);
+            var legacyCount = typeof(ItemSaveData).GetField("openedRuneSocketCount", fields);
+            var legacyRunes = otherRunes.Append(damageRune).ToArray();
+            foreach (var rune in legacyRunes)
+                if (rune != legacyStandard && save.AvailableRuneAmount(rune.Id) == 0)
+                    save.TryReceiveRune(rune, 1);
+            legacySockets.SetValue(bagArmor, otherRunes.Take(4).Select(rune => rune.Id).ToArray());
+            legacySockets.SetValue(equippedArmor, new[] { damageRune.Id, null, null, null, otherRunes[4].Id });
+            legacyCount.SetValue(bagHelmet, 3);
+            typeof(ArmorySave).GetField("migratedStandardRuneOwnership", fields).SetValue(save, false);
+            typeof(ArmoryManager).GetField("database", fields).SetValue(manager, database);
+            try
+            {
+                typeof(GameController).GetProperty(nameof(GameController.ArmoryManager)).SetValue(null, manager);
+                typeof(GameController).GetProperty(nameof(GameController.SaveManager)).SetValue(null, persistence);
+                typeof(GameController).GetProperty(nameof(GameController.CurrenciesManager)).SetValue(null, wallets);
+                Load(RoundTrip(save));
+
+                const EquipmentSlot slot = EquipmentSlot.Armor;
+                int capacity = EquipmentRuneSockets.MaxSockets;
+                check(EquipmentRuneSockets.GetUnlockedCount(slot) == capacity &&
+                    EquipmentRuneSockets.GetRuneId(slot, 0) == damageRune.Id &&
+                    EquipmentRuneSockets.GetRuneId(slot, 4) == otherRunes[4].Id,
+                    "Migration preserves the equipped armor's exact rune positions before processing the bag armor");
+                var migratedSlots = Enumerable.Range(0, capacity).Select(index => EquipmentRuneSockets.GetRuneId(slot, index)).ToArray();
+                check(migratedSlots.All(id => !string.IsNullOrEmpty(id)) &&
+                    legacyRunes.Sum(rune => save.AvailableRuneAmount(rune.Id)) == 1 &&
+                    legacyRunes.All(rune => save.AvailableRuneAmount(rune.Id) + migratedSlots.Count(id => id == rune.Id) == 1),
+                    "Migration fills spare open indices and returns the one surplus rune without losing or duplicating copies");
+                check(EquipmentRuneSockets.GetUnlockedCount(EquipmentSlot.Helmet) == 3 &&
+                    EquipmentRuneSockets.GetUnlockedCount(EquipmentSlot.Boots) == 1,
+                    "Already drilled empty slots persist and a fresh slot has exactly one opening");
+
+                var loaded = RoundTrip(save);
+                Load(loaded);
+                check(migratedSlots.SequenceEqual(Enumerable.Range(0, capacity).Select(index => EquipmentRuneSockets.GetRuneId(slot, index))) &&
+                    legacyRunes.Sum(rune => save.AvailableRuneAmount(rune.Id)) == 1,
+                    "Repeating initialization after saving does not re-migrate runes or duplicate the refund");
+
+                float Baseline() => ArmoryStatsSnapshot.Calculate(manager.GetEquippedHeroLevel(), manager.GetEquippedItemLevels(), upgrades)
+                    .Total.AttackDamageStat.Value;
+                float Damage() => ArmoryStatsSnapshot.Current(upgrades).Total.AttackDamageStat.Value;
+                float runeMultiplier = 1 + damageRune.BonusAmount / 100f;
+                check(manager.GetEquippedRunes().Contains(damageRune) && Mathf.Approximately(Damage(), Baseline() * runeMultiplier),
+                    "An occupied armor slot contributes its rune to total Attack Damage");
+                check(!manager.TryDeleteItem(equippedArmor.Id) && manager.TrySetItemEquipped(bagArmor.Id, true) &&
+                    EquipmentRuneSockets.GetRuneId(slot, 0) == damageRune.Id &&
+                    manager.GetEquippedRunes().Contains(damageRune) && Mathf.Approximately(Damage(), Baseline() * runeMultiplier),
+                    "Equipped armor cannot be deleted and a replacement inherits the slot rune and its bonus");
+                check(manager.TryDeleteItem(equippedArmor.Id) && !manager.IsItemUnlocked(equippedArmor.Id) &&
+                    EquipmentRuneSockets.GetRuneId(slot, 0) == damageRune.Id,
+                    "Deleting the old armor from the bag leaves the rune on the central slot");
+                check(manager.TrySetItemEquipped(bagArmor.Id, false) && manager.GetEquippedItemData(slot) == null &&
+                    EquipmentRuneSockets.GetRuneId(slot, 0) == damageRune.Id &&
+                    !manager.GetEquippedRunes().Contains(damageRune) && Mathf.Approximately(Damage(), Baseline()) &&
+                    save.AvailableRuneAmount(damageRune.Id) == 0,
+                    "An empty slot retains the rune reservation and exposes no combat bonus");
+                check(!EquipmentRuneSockets.TryRemove(slot, 0, otherRunes[0]) &&
+                    EquipmentRuneSockets.TryRemove(slot, 0, damageRune) && save.AvailableRuneAmount(damageRune.Id) == 1 &&
+                    !EquipmentRuneSockets.TrySocket(EquipmentSlot.Helmet, 0, damageRune) &&
+                    EquipmentRuneSockets.TrySocket(slot, 0, damageRune) && save.AvailableRuneAmount(damageRune.Id) == 0,
+                    "Rune actions validate the expected rune and its target slot, and support empty equipment slots");
+                check(manager.TrySetItemEquipped(bagArmor.Id, true) && Mathf.Approximately(Damage(), Baseline() * runeMultiplier),
+                    "Re-equipping restores the retained rune bonus");
+
+                wallets.Hammers.Deposit(EquipmentRuneSockets.HammerCost);
+                int before = persistence.Calls;
+                check(EquipmentRuneSockets.TryUnlockNext(EquipmentSlot.Helmet, 3) &&
+                    EquipmentRuneSockets.GetUnlockedCount(EquipmentSlot.Helmet) == 4 &&
+                    wallets.Hammers.Amount == 0 && persistence.Calls == before + 1,
+                    "Drilling an empty slot consumes the hammer cost and persists immediately");
+                wallets.Hammers.Deposit(EquipmentRuneSockets.HammerCost);
+                check(!EquipmentRuneSockets.TryUnlockNext(EquipmentSlot.Helmet, 3) &&
+                    wallets.Hammers.Amount == EquipmentRuneSockets.HammerCost && persistence.Calls == before + 1,
+                    "A stale drilling confirmation spends nothing even when there are enough hammers");
+                check(manager.TrySetItemEquipped(backupWeapon.Id, true) && manager.IsItemUnlocked(defaultWeapon.Id) &&
+                    manager.TryDeleteItem(defaultWeapon.Id), "An unequipped starter weapon can be deleted from the bag");
+                Load(RoundTrip(save));
+                check(EquipmentRuneSockets.GetUnlockedCount(EquipmentSlot.Helmet) == 4 &&
+                    EquipmentRuneSockets.GetRuneId(slot, 0) == damageRune.Id &&
+                    manager.GetEquippedRunes().Contains(damageRune),
+                    "Round-trip keeps drilled openings, rune assignments, and the occupied slot's bonus");
+                check(!manager.IsItemUnlocked(defaultWeapon.Id) && manager.HasEquippedWeapon,
+                    "Reload preserves deletion of a starter weapon while retaining the equipped replacement");
+            }
+            finally
+            {
+                typeof(GameController).GetProperty(nameof(GameController.ArmoryManager)).SetValue(null, previousArmory);
+                typeof(GameController).GetProperty(nameof(GameController.SaveManager)).SetValue(null, previousSaves);
+                typeof(GameController).GetProperty(nameof(GameController.CurrenciesManager)).SetValue(null, previousWallets);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+
+            static ArmorySave RoundTrip(ArmorySave source)
+            {
+                source.Flush();
+                var restored = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(source));
+                restored.Init();
+                return restored;
+            }
+
+            void Load(ArmorySave inventory)
+            {
+                save = inventory;
+                typeof(ArmoryManager).GetField("save", fields).SetValue(manager, inventory);
+                typeof(ArmoryManager).GetProperty(nameof(ArmoryManager.Bag)).SetValue(manager,
+                    new InventoryBagService(inventory, null, wallets, persistence));
+                typeof(ArmoryManager).GetMethod("InitItems", fields).Invoke(manager, null);
+                typeof(ArmoryManager).GetMethod("InitHeroes", fields).Invoke(manager, null);
+            }
         }
 
         public static string VerifyLiveBagButton()
@@ -254,14 +435,16 @@ namespace MrX.EditorTools
         private sealed class MemorySaves : ISaveManager
         {
             public int Calls;
+            public PlayerProgressionSave Profile;
             public T GetSave<T>(int id) where T : ISave, new() => new T();
-            public T GetSave<T>(string id) where T : ISave, new() => new T();
+            public T GetSave<T>(string id) where T : ISave, new() => Profile is T profile ? profile : new T();
             public void Save(bool multithreading = false) { Calls++; }
         }
         private sealed class MemoryCurrencies : ICurrenciesManager
         {
-            public readonly CurrencySave Meta = new CurrencySave(), Gameplay = new CurrencySave();
-            public CurrencySave GetCurrency(string id, bool gameplay) => id == "gold" ? gameplay ? Gameplay : Meta : null;
+            public readonly CurrencySave Meta = new CurrencySave(), Gameplay = new CurrencySave(), Hammers = new CurrencySave();
+            public CurrencySave GetCurrency(string id, bool gameplay) => id == "gold" ? gameplay ? Gameplay : Meta :
+                !gameplay && id == EquipmentRuneSockets.HammerCurrencyId ? Hammers : null;
             public CurrencySave GetDefaultCurrency(bool gameplay) => gameplay ? Gameplay : Meta;
             public List<CurrencySave> GetAllCurrencies(bool gameplay) => new List<CurrencySave> { GetDefaultCurrency(gameplay) };
             public void ApplyGameplayAmounts() { Meta.Deposit(Gameplay.Amount); Gameplay.Clear(); }

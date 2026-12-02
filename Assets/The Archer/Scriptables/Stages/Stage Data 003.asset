@@ -55,52 +55,70 @@ MonoBehaviour:
   nextAbilityRerollMultiplier: 2
   basicStarRewards:
     oneStar:
-      heroShards: 50
+      heroCards: 50
       gold: 80
       gems: 8
       hammers: 0
+      silverKeys: 0
+      goldKeys: 0
     twoStars:
-      heroShards: 100
+      heroCards: 100
       gold: 160
       gems: 0
       hammers: 10
+      silverKeys: 0
+      goldKeys: 0
     threeStars:
-      heroShards: 150
+      heroCards: 150
       gold: 360
       gems: 50
       hammers: 30
+      silverKeys: 0
+      goldKeys: 0
   intermediateStarRewards:
     oneStar:
-      heroShards: 50
-      gold: 80
-      gems: 8
+      heroCards: 65
+      gold: 100
+      gems: 10
       hammers: 0
+      silverKeys: 0
+      goldKeys: 0
     twoStars:
-      heroShards: 100
-      gold: 160
+      heroCards: 125
+      gold: 200
       gems: 0
-      hammers: 10
+      hammers: 13
+      silverKeys: 0
+      goldKeys: 0
     threeStars:
-      heroShards: 150
-      gold: 360
-      gems: 50
-      hammers: 30
+      heroCards: 190
+      gold: 450
+      gems: 63
+      hammers: 38
+      silverKeys: 0
+      goldKeys: 0
   hardStarRewards:
     oneStar:
-      heroShards: 50
-      gold: 80
-      gems: 8
+      heroCards: 80
+      gold: 130
+      gems: 13
       hammers: 0
+      silverKeys: 1
+      goldKeys: 0
     twoStars:
-      heroShards: 100
-      gold: 160
+      heroCards: 160
+      gold: 255
       gems: 0
-      hammers: 10
+      hammers: 16
+      silverKeys: 1
+      goldKeys: 0
     threeStars:
-      heroShards: 150
-      gold: 360
-      gems: 50
-      hammers: 30
+      heroCards: 240
+      gold: 575
+      gems: 80
+      hammers: 48
+      silverKeys: 0
+      goldKeys: 1
   rooms:
   - prefabs:
     - prefab: {fileID: 8217289688581069273, guid: cf83e171255955d49b2faedf147ff36a, type: 3}

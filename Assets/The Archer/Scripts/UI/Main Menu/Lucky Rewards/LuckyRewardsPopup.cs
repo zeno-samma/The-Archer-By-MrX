@@ -443,7 +443,7 @@ namespace MrX.UI
 
         private void BindReceipt(LuckyReceipt receipt)
         {
-            resultTitle.text = Translate(receipt.grant.title);
+            resultTitle.text = Translate(receipt.grant.DisplayTitle);
             resultAmount.text = AmountLabel(receipt.grant.amount, receipt.grant.amount) + "\n" +
                 Translate(receipt.grant.queuedEquipment ? "Queued for your bag" : "Added to your inventory.");
             resultIcon.sprite = service.Delivery.Icon(receipt.grant);
@@ -453,7 +453,7 @@ namespace MrX.UI
             milestoneBonus.SetActive(receipt.milestoneSpins > 0 && bonus != null && bonus.amount > 0);
             if (!milestoneBonus.activeSelf) return;
             milestoneBonusTitle.text = Format("Milestone {0} spins", receipt.milestoneSpins);
-            milestoneBonusAmount.text = Translate(bonus.title) + "  " + AmountLabel(bonus.amount, bonus.amount);
+            milestoneBonusAmount.text = Translate(bonus.DisplayTitle) + "  " + AmountLabel(bonus.amount, bonus.amount);
             milestoneBonusIcon.sprite = service.Delivery.Icon(bonus);
         }
 

@@ -36,7 +36,7 @@ namespace MrX.Armory
         [Tooltip("Give one copy to the player if they do not own this rune when Armory loads.")]
         [SerializeField] private bool isUnlockedByDefault;
         [SerializeField] private RuneQuality quality;
-        [Tooltip("The equipment group this rune can be inserted into.")]
+        [Tooltip("The hero equipment slot this rune can be inserted into.")]
         [SerializeField] private EquipmentSlot targetSlot;
         [SerializeField] private RuneBonusType bonusType;
         [Tooltip("Percentage points, or a flat amount for extra arrows and HP recovery.")]

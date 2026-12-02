@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MrX.Armory;
-using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -21,6 +20,8 @@ namespace MrX.UI
         [SerializeField] private TMP_Text actionLabel;
         [SerializeField] private Button previousPageButton, nextPageButton;
         [SerializeField] private Choice[] choices;
+
+        internal event Action Closed;
 
         private Button opener;
         private Func<RuneData, bool> equip;
@@ -48,18 +49,36 @@ namespace MrX.UI
             }
         }
 
-        internal void Open(ItemData item, int slot, string equippedId, Button source,
+        internal void OpenSlot(EquipmentSlot slot, int index, Button source)
+        {
+            int opened = EquipmentRuneSockets.GetUnlockedCount(slot);
+            if (index < 0 || opened == 0 || index > opened || index >= EquipmentRuneSockets.MaxSockets) return;
+
+            if (index == opened)
+            {
+                OpenUnlock(slot, index, source, () => EquipmentRuneSockets.TryUnlockNext(slot, index));
+                return;
+            }
+
+            string equippedId = EquipmentRuneSockets.GetRuneId(slot, index);
+            Open(slot, index, equippedId, source,
+                rune => EquipmentRuneSockets.TrySocket(slot, index, rune),
+                () => EquipmentRuneSockets.GetRuneId(slot, index) == equippedId &&
+                    EquipmentRuneSockets.TryRemove(slot, index));
+        }
+
+        private void Open(EquipmentSlot slot, int index, string equippedId, Button source,
             Func<RuneData, bool> onEquip, Func<bool> onUnequip)
         {
             opener = source;
             bool occupied = !string.IsNullOrEmpty(equippedId);
             equip = occupied ? null : onEquip;
             confirmAction = occupied ? onUnequip : null;
-            title.text = $"Rune Slot {slot + 1}";
+            title.text = $"Rune Slot {index + 1}";
             var rune = RuneInventory.Find(equippedId);
             available = occupied ? Array.Empty<RuneData>()
                 : RuneInventory.InBag(GameController.ArmoryManager?.Bag?.Save)
-                    .Where(entry => EquipmentRuneSockets.IsCompatible(item, entry)).ToArray();
+                    .Where(entry => EquipmentRuneSockets.CanSocket(slot, index, entry)).ToArray();
             page = 0;
             currentRune.text = occupied ? rune?.Name ?? "Rune unavailable"
                 : available.Length > 0 ? "Choose a rune" : "No compatible runes.";
@@ -68,28 +87,26 @@ namespace MrX.UI
             currentIcon.gameObject.SetActive(currentIcon.sprite != null);
             removeButton.gameObject.SetActive(occupied);
             removeButton.interactable = occupied;
-            actionLabel.text = MenuLanguage.Text("Remove Rune");
+            actionLabel.text = "Remove Rune";
 
             Show();
         }
 
-        internal void OpenUnlock(ItemData item, ItemSaveData save, int slot, Button source, Func<bool> onUnlock)
+        private void OpenUnlock(EquipmentSlot slot, int index, Button source, Func<bool> onUnlock)
         {
             opener = source;
             equip = null;
             confirmAction = onUnlock;
             available = Array.Empty<RuneData>();
             page = 0;
-            title.text = string.Format(MenuLanguage.Text("Open rune slot {0}"), slot + 1);
-            currentRune.text = item.ItemName;
-            currentBonus.text = string.Format(MenuLanguage.Text("Hammers owned {0} / {1} needed"),
-                EquipmentRuneSockets.GetHammerBalance(), EquipmentRuneSockets.HammerCost);
-            currentIcon.sprite = GameController.CurrenciesManager
-                .GetCurrency(EquipmentRuneSockets.HammerCurrencyId, false)?.Data?.Icon;
+            title.text = $"Open rune slot {index + 1}";
+            currentRune.text = slot.ToString();
+            currentBonus.text = $"Hammers owned {EquipmentRuneSockets.GetHammerBalance()} / {EquipmentRuneSockets.HammerCost} needed";
+            currentIcon.sprite = GameController.CurrenciesManager?.GetCurrency(EquipmentRuneSockets.HammerCurrencyId, false)?.Data?.Icon;
             currentIcon.gameObject.SetActive(currentIcon.sprite != null);
             removeButton.gameObject.SetActive(true);
-            removeButton.interactable = EquipmentRuneSockets.CanUnlockNext(item, save);
-            actionLabel.text = MenuLanguage.Text("Use hammers");
+            removeButton.interactable = EquipmentRuneSockets.CanUnlockNext(slot);
+            actionLabel.text = "Use hammers";
             Show();
         }
 
@@ -156,10 +173,12 @@ namespace MrX.UI
 
         internal void Close()
         {
+            if (!gameObject.activeSelf) return;
             var selection = opener;
             gameObject.SetActive(false);
             if (selection != null && selection.isActiveAndEnabled && selection.interactable && EventSystem.current != null)
                 EventSystem.current.SetSelectedGameObject(selection.gameObject);
+            Closed?.Invoke();
         }
 
         private static void SetNavigation(Button button, Button previous, Button next)

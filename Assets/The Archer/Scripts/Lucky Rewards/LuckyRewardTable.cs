@@ -42,6 +42,7 @@ namespace MrX.Rewards
         public string currencyId = "gold";
         public ItemData item;
         [NonSerialized] public HeroShardDefinition heroShard;
+        [NonSerialized] public RuneData rune;
         public CraftingMaterial material;
         public List<LuckyGiftReward> giftRewards;
         [Min(1)] public int minimumAmount = 1, maximumAmount = 1;

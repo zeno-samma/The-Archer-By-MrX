@@ -10,11 +10,22 @@ Cập nhật 19/10/2026. Các đường dẫn dưới đây tính từ gốc d�
 - Tiếp tục từ màn kết quả hoặc gọi kết thúc lặp không cấp lại thưởng. Hồi sinh chưa được xem là kết thúc run.
 - Rương chưa nhặt không được tính thưởng. Túi đầy dùng hàng chờ trang bị hiện có; thẻ kết quả ghi Bag pending. Đồ trùng theo quy tắc tăng level cũ; món MAX có bồi thường vàng theo cấu hình.
 
+### Thưởng mỗi lần thắng run
+
+| Độ khó | Tổng thẻ hero | Búa đục lỗ | Rune thường ngẫu nhiên |
+| --- | ---: | ---: | ---: |
+| Cơ bản | 40 | 3 | 1 |
+| Trung bình | 60 | 5 | 2 |
+| Khó | 80 | 7 | 3 |
+
+Chỉnh bảng tại `Scriptables/Stages/Stage Database.asset`, mục **Rewards for winning a run**. Mỗi thẻ được quay riêng trong danh sách hero đã mở khóa. Mỗi rune được quay riêng từ danh mục Rune Inventory và có thuộc tính. Phần thưởng được kết toán cùng chiến lợi phẩm của run và xuất hiện trên màn chiến thắng. Các lượt thua, bỏ trận, thử Stage Creator và Nightmare chạy vô hạn không cấp phần thưởng thắng run. Thưởng xem quảng cáo trên màn kết quả bỏ qua ba loại phần thưởng thắng này.
+
 ## Sao hoàn thành ải
 
 - Basic, Intermediate và Hard lưu kỷ lục sao riêng. Vượt ải được 1 sao, kết thúc với ít nhất 50% HP được 2 sao và đầy HP được 3 sao. Kỷ lục sao cao nhất được giữ khi chơi lại. Nightmare tiếp tục dùng kỷ lục wave và số quái.
-- Bấm từng sao trên trang chọn ải để xem điều kiện và nhận phần thưởng một lần. Khi nhận, thẻ hero được cộng cho hero đã mở khóa đang được chọn. Chỉnh từng mốc trong Inspector của asset `StageData`.
-- Búa nhận từ phần thưởng sao được lưu trong ví lâu dài. Trong Armory, chọn lỗ khóa kế tiếp trên trang bị để xem số búa cần và xác nhận mở lỗ.
+- Bấm từng rương trên trang chọn ải để xem điều kiện và nhận phần thưởng một lần. Mỗi thẻ hero được quay riêng trong danh sách hero đã mở khóa. Chỉnh từng mốc trong Inspector của asset `StageData`.
+- Ba ải đang dùng đều có mốc thưởng. Lấy mốc Cơ bản của Secrets Pyramid làm gốc, Ancient Temple tăng khoảng 15% và Haunted House tăng khoảng 30%. Mốc Trung bình và Khó tăng lần lượt khoảng 25% và 60% so với Cơ bản của cùng ải, sau khi làm tròn. Ở Khó, rương 1 và 2 mỗi rương thêm một chìa bạc cho Rương Chiến Binh. Rương 3 thêm một chìa vàng cho Rương Vinh Quang.
+- Búa nhận từ phần thưởng sao được lưu trong ví lâu dài. Trong Armory, bấm lỗ khóa kế tiếp ở ô trang bị của hero để xem số búa cần và xác nhận mở lỗ.
 
 ## Ghi save và tiếp tục run
 
@@ -26,7 +37,7 @@ Save cũ đã có cờ `claimed` từ phiên bản cấp ngay được giữ ngu
 
 ### Tiếp tục phòng và nhận thưởng
 
-- Nếu wave đã hết quái, game khôi phục những rương boss còn trên sàn bằng kết quả đã quay. Trang bị và mảnh hero vẫn cần được nhặt để đưa vào phần thưởng cuối run. Wave đang đánh dở tiếp tục theo cơ chế chơi lại wave.
+- Nếu wave đã hết quái, game khôi phục những rương boss còn trên sàn bằng kết quả đã quay. Trang bị và thẻ hero vẫn cần được nhặt để đưa vào phần thưởng cuối run. Wave đang đánh dở tiếp tục theo cơ chế chơi lại wave.
 - Rương sự kiện được theo dõi theo vị trí trong danh sách `Chest Spawns` của wave. Rương Evil đang chờ quyết định sẽ xuất hiện lại. Rương Hồi máu chưa mở trong bố cục cũ xuất hiện dưới dạng rương Evil. Khi người chơi đã quyết định, lựa chọn được lưu cùng hiệu ứng đã áp dụng. Wave đã trả thưởng lượt chỉ tiếp tục các bước còn lại, ví dụ nhặt rương trên sàn.
 - Game kiểm tra ID stage, phiên bản layout và thứ tự room/wave trước khi tải checkpoint. Layout cũ còn được đăng ký vẫn có thể chơi tiếp. Nếu layout hoặc vị trí đã lưu không còn hợp lệ, game kết toán vật phẩm đã nhặt, tiền trong run và XP hồ sơ một lần rồi trả quyền chọn trận cho người chơi.
 
@@ -97,7 +108,7 @@ Khi từ chối tiếp tục một checkpoint ở menu, các món đã nhặt c�
 
 ## Kết quả đã xác minh
 
-Ngày 30/11/2026, Unity 6000.6.2f1 chạy đạt 82 ca tự động cho kết toán thưởng, checkpoint rương và xác thực layout. Thêm 11 ca Play Mode trên hồ sơ riêng đạt, gồm tải lại checkpoint từ đĩa sau khi chốt rương Evil, chỉ nhặt rương mảnh hero một lần và xử lý checkpoint sai phiên bản tại menu. Mã C# biên dịch được với cấu hình Editor và Android. Chưa chạy trên điện thoại.
+Ngày 30/11/2026, Unity 6000.6.2f1 chạy đạt 82 ca tự động cho kết toán thưởng, checkpoint rương và xác thực layout. Thêm 11 ca Play Mode trên hồ sơ riêng đạt, gồm tải lại checkpoint từ đĩa sau khi chốt rương Evil, chỉ nhặt rương thẻ hero một lần và xử lý checkpoint sai phiên bản tại menu. Mã C# biên dịch được với cấu hình Editor và Android. Chưa chạy trên điện thoại.
 
 30 kiểm tra độc lập của kết toán run đạt; cùng các suite liên quan và gameplay regression là 230 kiểm tra đạt. Đã thử Play cho thắng, thua, kill/pickup thật, restore checkpoint, túi đầy, callback lặp và từ chối resume. Ví gem trên năm tab mới cập nhật đúng cùng ví lâu dài. Console lượt cuối không có error/warning; save thật giữ nguyên hash. Chưa kiểm tra build thiết bị/profiler. Xem chi tiết tại [Verification](Verification%202026-10-19.md).
 

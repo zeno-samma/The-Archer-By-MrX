@@ -24,6 +24,7 @@ namespace MrX.UI
 
         private readonly List<Button> navigation = new List<Button>();
         private RuneData rune;
+        private EquipmentSlot slot;
         private RuneEquipmentOption equipmentOption;
         private RuneEquipmentOption target;
         private ArmoryManager armory;
@@ -49,6 +50,7 @@ namespace MrX.UI
             armory = currentArmory;
             opener = source;
             rune = data;
+            slot = rune.TargetSlot.ToItemType().ToEquipmentSlot();
             transform.SetAsLastSibling();
             menu.DisableDock();
             gameObject.SetActive(true);
@@ -56,7 +58,7 @@ namespace MrX.UI
             cancelAction.performed += OnCancel;
 
             runeName.text = rune.Name;
-            targetName.text = $"For {rune.TargetSlot}";
+            targetName.text = $"For {slot}";
             bonusDescription.text = rune.BonusDescription;
             runeIcon.sprite = rune.Icon;
             armory.OnItemEquipmentChanged += BindEquipment;
@@ -68,10 +70,7 @@ namespace MrX.UI
             if (gameObject.activeSelf) gameObject.SetActive(false);
         }
 
-        private void OnCancel(InputAction.CallbackContext _)
-        {
-            if (!socketPanel.TryClosePicker()) Close();
-        }
+        private void OnCancel(InputAction.CallbackContext _) => Close();
 
         private void OnDisable()
         {
@@ -90,13 +89,11 @@ namespace MrX.UI
 
         private void BindEquipment()
         {
-            var item = armory.GetEquippedItemData(rune.TargetSlot);
-            var save = armory.GetEquippedItemSave(rune.TargetSlot);
-            bool compatible = EquipmentRuneSockets.IsCompatible(item, rune) && EquipmentRuneSockets.IsEquipped(item, save);
+            bool compatible = EquipmentRuneSockets.GetUnlockedCount(slot) > 0;
             if (compatible)
             {
                 if (equipmentOption == null) equipmentOption = Instantiate(optionTemplate, equipmentList, false);
-                equipmentOption.Bind(item, save, SelectEquipment, RevealRow);
+                equipmentOption.Bind(slot, armory.GetEquippedItemData(slot), SelectEquipment, RevealRow);
             }
             if (equipmentOption != null) equipmentOption.gameObject.SetActive(compatible);
 
@@ -138,13 +135,14 @@ namespace MrX.UI
         {
             socketPanel.gameObject.SetActive(target != null);
             if (target != null)
-                socketPanel.BindForSelection(target.Item, target.Save, rune, selectedSocket, SelectSocket, (RectTransform)transform);
+                socketPanel.BindForSelection(slot, rune, selectedSocket, SelectSocket);
 
             socketButton.interactable = target != null &&
-                EquipmentRuneSockets.CanSocket(target.Item, target.Save, selectedSocket, rune);
-            status.text = target == null ? "Equip a compatible item to socket this rune."
+                EquipmentRuneSockets.CanSocket(slot, selectedSocket, rune);
+            status.text = target == null ? "No compatible equipment slot."
                 : !RuneInventory.HasAvailableCopy(rune, armory.Bag.Save) ? "No copies of this rune in the bag."
-                : selectedSocket < 0 ? "This equipment has no open sockets."
+                : selectedSocket < 0 ? EquipmentRuneSockets.GetUnlockedCount(slot) < EquipmentRuneSockets.MaxSockets
+                    ? "Open a socket from the hero's equipment slot." : "All rune sockets are occupied."
                 : "Select an empty socket.";
             UpdateNavigation();
         }
@@ -152,12 +150,11 @@ namespace MrX.UI
         private void Socket()
         {
             if (target == null) return;
-            if (!EquipmentRuneSockets.TrySocket(target.Item, target.Save, selectedSocket, rune))
+            if (!EquipmentRuneSockets.TrySocket(slot, selectedSocket, rune))
             {
                 BindEquipment();
                 return;
             }
-            GameController.SaveManager.Save(false);
             selectedSocket = FirstFreeSocket(target);
             RepaintSelection();
             status.text = "Rune socketed.";
@@ -173,8 +170,8 @@ namespace MrX.UI
         private int FirstFreeSocket(RuneEquipmentOption row)
         {
             if (row == null) return -1;
-            for (int index = 0; index < EquipmentRuneSockets.GetUnlockedCount(row.Item, row.Save); index++)
-                if (EquipmentRuneSockets.CanSocket(row.Item, row.Save, index, rune)) return index;
+            for (int index = 0; index < EquipmentRuneSockets.GetUnlockedCount(slot); index++)
+                if (EquipmentRuneSockets.CanSocket(slot, index, rune)) return index;
             return -1;
         }
 

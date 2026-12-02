@@ -1,5 +1,6 @@
 using MrX.Armory;
 using MrX.Save;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -20,6 +21,9 @@ namespace MrX
         [SerializeField] private List<PendingEquipmentEntry> pendingEquipment = new List<PendingEquipmentEntry>();
         [SerializeField] private List<RuneStack> awardedRunes = new List<RuneStack>();
         [SerializeField] private bool migratedStandardRuneOwnership;
+        [SerializeField] private List<EquipmentSlotRunes> equipmentSlotRunes = new List<EquipmentSlotRunes>();
+        [SerializeField] private bool migratedEquipmentSlotRunes;
+        [SerializeField] private List<string> deletedStarterItems = new List<string>();
         public int BagCapacity => System.Math.Max(DefaultBagCapacity, bagCapacity);
         public int UsedSlots
         {
@@ -88,6 +92,65 @@ namespace MrX
             public int amount;
         }
 
+        [Serializable]
+        private sealed class EquipmentSlotRunes
+        {
+            public EquipmentSlot slot;
+            public int openedSockets = 1;
+            public string[] runeIds = new string[EquipmentRuneSockets.MaxSockets];
+
+            public int OpenedCount => Mathf.Clamp(openedSockets, 1, EquipmentRuneSockets.MaxSockets);
+            public string GetRuneId(int index) => runeIds != null && index < runeIds.Length &&
+                !string.IsNullOrEmpty(runeIds[index]) ? runeIds[index] : null;
+
+            public void SetRuneId(int index, string runeId)
+            {
+                if (runeIds == null || runeIds.Length != EquipmentRuneSockets.MaxSockets)
+                    Array.Resize(ref runeIds, EquipmentRuneSockets.MaxSockets);
+                runeIds[index] = runeId;
+            }
+        }
+
+        private EquipmentSlotRunes FindEquipmentSlotRunes(EquipmentSlot slot) =>
+            equipmentSlotRunes?.Find(state => state != null && state.slot == slot);
+
+        private EquipmentSlotRunes GetOrCreateEquipmentSlotRunes(EquipmentSlot slot)
+        {
+            var state = FindEquipmentSlotRunes(slot);
+            if (state != null) return state;
+
+            state = new EquipmentSlotRunes { slot = slot };
+            equipmentSlotRunes ??= new List<EquipmentSlotRunes>();
+            equipmentSlotRunes.Add(state);
+            return state;
+        }
+
+        internal int GetUnlockedRuneSocketCount(EquipmentSlot slot) => EquipmentRuneSockets.IsValidSlot(slot)
+            ? FindEquipmentSlotRunes(slot)?.OpenedCount ?? 1
+            : 0;
+
+        internal string GetSocketedRuneId(EquipmentSlot slot, int index) =>
+            index >= 0 && index < GetUnlockedRuneSocketCount(slot)
+                ? FindEquipmentSlotRunes(slot)?.GetRuneId(index) : null;
+
+        internal void OpenNextRuneSocket(EquipmentSlot slot)
+        {
+            var state = GetOrCreateEquipmentSlotRunes(slot);
+            state.openedSockets = Mathf.Min(state.OpenedCount + 1, EquipmentRuneSockets.MaxSockets);
+        }
+
+        internal void SetSocketedRuneId(EquipmentSlot slot, int index, string runeId) =>
+            GetOrCreateEquipmentSlotRunes(slot).SetRuneId(index, runeId);
+
+        internal bool WasStarterItemDeleted(string id) => deletedStarterItems?.Contains(id) == true;
+
+        internal void MarkStarterItemDeleted(string id)
+        {
+            if (WasStarterItemDeleted(id)) return;
+            deletedStarterItems ??= new List<string>();
+            deletedStarterItems.Add(id);
+        }
+
         public bool CanReceiveRune(RuneData rune, int amount)
         {
             return rune != null && amount > 0 &&
@@ -97,15 +160,20 @@ namespace MrX
         public bool TryReceiveRune(RuneData rune, int amount)
         {
             if (!CanReceiveRune(rune, amount)) return false;
+            CreditRune(rune.Id, amount);
+            return true;
+        }
+
+        private void CreditRune(string id, int amount)
+        {
             awardedRunes ??= new List<RuneStack>();
-            var stack = FindRuneStack(rune.Id);
+            var stack = FindRuneStack(id);
             if (stack == null)
             {
-                stack = new RuneStack { id = rune.Id };
+                stack = new RuneStack { id = id };
                 awardedRunes.Add(stack);
             }
             stack.amount = System.Math.Max(0, stack.amount) + amount;
-            return true;
         }
 
         public int AvailableRuneAmount(string id)
@@ -115,18 +183,109 @@ namespace MrX
             if (amount == 0) return 0;
             IReadOnlyList<ItemSaveData> owned = Items;
             owned ??= items;
-            if (owned == null) return amount;
-
             // All socketed copies still belong to the player. Removing a rune makes it available again.
-            foreach (var item in owned)
-                for (int i = 0; item != null && i < EquipmentRuneSockets.MaxSockets; i++)
-                    if (item.GetSocketedRuneId(i) == id && --amount == 0) return 0;
+            if (equipmentSlotRunes != null)
+            {
+                foreach (var state in equipmentSlotRunes)
+                {
+                    if (state == null || !EquipmentRuneSockets.IsValidSlot(state.slot)) continue;
+                    for (int index = 0; index < state.OpenedCount; index++)
+                        if (state.GetRuneId(index) == id && --amount == 0) return 0;
+                }
+            }
+            if (!migratedEquipmentSlotRunes && owned != null)
+            {
+                foreach (var item in owned)
+                {
+                    var legacyRunes = item?.LegacySocketedRuneIds;
+                    if (legacyRunes == null) continue;
+                    foreach (string runeId in legacyRunes)
+                        if (runeId == id && --amount == 0) return 0;
+                }
+            }
 
             return amount;
         }
 
         private RuneStack FindRuneStack(string id) => awardedRunes?.Find(stack => stack != null && stack.id == id);
         private int RuneAmount(string id) => System.Math.Max(0, FindRuneStack(id)?.amount ?? 0);
+
+        internal void MigrateEquipmentSlotRunes(ArmoryDatabase database)
+        {
+            if (migratedEquipmentSlotRunes || database == null) return;
+
+            var equipped = new Dictionary<EquipmentSlot, ItemSaveData>();
+            var legacyItems = new List<(ItemSaveData Item, EquipmentSlotRunes State)>();
+            var legacyRuneCounts = new Dictionary<string, int>(StringComparer.Ordinal);
+            foreach (var item in Items)
+            {
+                if (item == null) continue;
+                var runeIds = item.LegacySocketedRuneIds;
+                if (runeIds != null)
+                {
+                    foreach (string id in runeIds)
+                    {
+                        if (string.IsNullOrEmpty(id)) continue;
+                        legacyRuneCounts.TryGetValue(id, out int count);
+                        if (count < int.MaxValue) legacyRuneCounts[id] = count + 1;
+                    }
+                }
+
+                var data = database.GetItem(item.Id);
+                if (data == null || !EquipmentRuneSockets.IsValidSlot(data.RuneTargetSlot)) continue;
+
+                var slot = data.RuneTargetSlot;
+                var state = GetOrCreateEquipmentSlotRunes(slot);
+                state.openedSockets = Mathf.Max(state.OpenedCount, item.LegacyOpenedRuneSocketCount);
+                if (runeIds == null || runeIds.Length == 0) continue;
+
+                legacyItems.Add((item, state));
+                if (item.IsEquipped && (!equipped.TryGetValue(slot, out var previous) ||
+                    (slot == EquipmentSlot.Ring && item.IsSecondRingSlot && !previous.IsSecondRingSlot)))
+                    equipped[slot] = item;
+            }
+
+            // Preserve overflow and any valid ownership from older saves before
+            // clearing the item fields. Even obsolete rune IDs remain in inventory.
+            foreach (var entry in legacyRuneCounts)
+            {
+                int missing = entry.Value - RuneAmount(entry.Key);
+                if (missing > 0) CreditRune(entry.Key, missing);
+            }
+
+            foreach (var entry in equipped)
+            {
+                var state = FindEquipmentSlotRunes(entry.Key);
+                var runeIds = entry.Value.LegacySocketedRuneIds;
+                for (int index = 0; index < runeIds.Length && index < state.OpenedCount; index++)
+                    if (state.GetRuneId(index) == null && EquipmentRuneSockets.IsCompatible(entry.Key, RuneInventory.Find(runeIds[index])))
+                        state.SetRuneId(index, runeIds[index]);
+            }
+
+            foreach (var entry in legacyItems)
+            {
+                var state = entry.State;
+                if (equipped.TryGetValue(state.slot, out var equippedItem) && entry.Item == equippedItem) continue;
+
+                var runeIds = entry.Item.LegacySocketedRuneIds;
+                for (int index = 0; index < runeIds.Length; index++)
+                {
+                    string runeId = runeIds[index];
+                    if (!EquipmentRuneSockets.IsCompatible(state.slot, RuneInventory.Find(runeId))) continue;
+
+                    int target = index;
+                    if (target >= state.OpenedCount || state.GetRuneId(target) != null)
+                    {
+                        target = 0;
+                        while (target < state.OpenedCount && state.GetRuneId(target) != null) target++;
+                    }
+                    if (target < state.OpenedCount) state.SetRuneId(target, runeId);
+                }
+            }
+
+            foreach (var item in Items) item?.ClearLegacyRuneSockets();
+            migratedEquipmentSlotRunes = true;
+        }
 
         private void MigrateStandardRuneOwnership()
         {
@@ -137,10 +296,11 @@ namespace MrX
             var socketedCounts = new Dictionary<RuneData, int>();
             foreach (var item in Items)
             {
-                if (item == null || !item.HasSocketedRunes()) continue;
-                for (int index = 0; index < EquipmentRuneSockets.MaxSockets; index++)
+                var runeIds = item?.LegacySocketedRuneIds;
+                if (runeIds == null) continue;
+                foreach (string id in runeIds)
                 {
-                    var rune = RuneInventory.Find(item.GetSocketedRuneId(index));
+                    var rune = RuneInventory.Find(id);
                     if (rune == null || rune.Quality != RuneQuality.Standard) continue;
                     socketedCounts.TryGetValue(rune, out int count);
                     socketedCounts[rune] = count + 1;

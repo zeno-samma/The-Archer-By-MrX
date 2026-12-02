@@ -12,5 +12,12 @@ namespace MrX
         public StatType StatType => statType;
         public float Value => value;
         public bool IsVisibleOnUI => isVisibleOnUI;
+
+        internal StatData WithValue(float newValue) => new StatData
+        {
+            statType = statType,
+            value = newValue,
+            isVisibleOnUI = isVisibleOnUI
+        };
     }
 }

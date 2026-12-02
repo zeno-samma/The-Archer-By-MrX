@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace MrX.Development
 {
-    [CreateAssetMenu(menuName = "MrX Studio/Hero Shard")]
+    [CreateAssetMenu(menuName = "MrX Studio/Hero Card")]
     public sealed class HeroShardDefinition : ScriptableObject
     {
         [SerializeField] private HeroData hero;

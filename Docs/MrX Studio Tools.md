@@ -28,7 +28,7 @@ Mở **Tools → MrX Studio → Progression Balance**, chọn ải và độ kh�
 
 Sau playtest, bảng đọc lại khi mở cửa sổ hoặc khi trở về Edit Mode. Nút **Đọc lại** cũng nạp thay đổi từ thư mục CSV đang chọn. **Tính cả lượt thua** lấy trung bình trên mọi lượt đã chốt thưởng của đúng ải và độ khó. Khi thiếu dữ liệu, bảng vẫn hiện chi phí và yêu cầu mở khóa. Bảng boss đối chiếu hệ số hiện tại với số lần qua wave, thời gian clear và sát thương người chơi chịu. Có thể bật mẫu Stage Trial và lọc theo đúng món trang bị lẫn cấp đã chọn. Dự báo kinh tế dùng lượt thường được chơi từ đầu.
 
-Unity Editor và Development Build ghi `run_summary_v2.csv` và `boss_wave_v1.csv` trong thư mục dữ liệu của game. Khi một lượt có trên cả hai phiên bản, bảng ưu tiên v2. V1 vẫn dùng cho vàng, ngọc, XP và thời gian. Mốc hero cần v2 để đo số mảnh thực nhận theo từng hero. Log của profile thử cô lập nằm trong thư mục Verification và dùng để đối chiếu boss khi bật Stage Trial. Chọn thư mục CSV lấy từ thiết bị để nạp dữ liệu của thiết bị. CSV phòng và wave cũ chỉ có thông tin phòng/wave riêng lẻ.
+Unity Editor và Development Build ghi `run_summary_v2.csv` và `boss_wave_v1.csv` trong thư mục dữ liệu của game. Khi một lượt có trên cả hai phiên bản, bảng ưu tiên v2. V1 vẫn dùng cho vàng, ngọc, XP và thời gian. Mốc hero cần v2 để đo số thẻ thực nhận theo từng hero. Log của profile thử cô lập nằm trong thư mục Verification và dùng để đối chiếu boss khi bật Stage Trial. Chọn thư mục CSV lấy từ thiết bị để nạp dữ liệu của thiết bị. CSV phòng và wave cũ chỉ có thông tin phòng/wave riêng lẻ.
 
 Thời gian theo giá nâng cấp giả định trang bị đã sở hữu. Chờ rơi đồ, kết quả rương, Rune và các thành tựu có điều kiện riêng cần đánh giá bằng dữ liệu tương ứng. Bảng cảnh báo những chỉ tiêu thành tựu vượt giới hạn nội dung đang đăng ký.
 
@@ -37,15 +37,15 @@ Thời gian theo giá nâng cấp giả định trang bị đã sở hữu. Ch�
 | Asset | Thông tin hiển thị |
 | --- | --- |
 | `Scriptables/Stages/Stage Database.asset` và từng Stage Data | Thưởng Gold, Gem và XP trong trận lấy từ wave đã cấu hình. Với các lượt thắng đầy đủ có trong telemetry cục bộ, Inspector hiện thêm trung bình Gold, Gem, XP tài khoản và thời gian. Từng Stage Data hiện tối đa 5 lượt thắng gần nhất. |
-| `Scriptables/Armory/Armory Database.asset` và từng Item Data | Tổng giá nâng từ cấp 1 đến tối đa. Thêm Item Data vào `Items` để Inspector tự thêm dòng và tính lại tổng. Đổi giá hoặc cấp trên Item Data cũng cập nhật bảng. Bảng tổng hợp có thêm chi phí mở khóa, nâng cấp và mảnh của hero. |
-| `Scriptables/Armory/Heroes/Hero Data 003.asset` và `Mage.asset` | Giá mở khóa ban đầu và tổng tiền lẫn mảnh cần để lên tối đa cho từng hero. |
+| `Scriptables/Armory/Armory Database.asset` và từng Item Data | Tổng giá nâng từ cấp 1 đến tối đa. Thêm Item Data vào `Items` để Inspector tự thêm dòng và tính lại tổng. Đổi giá hoặc cấp trên Item Data cũng cập nhật bảng. Bảng tổng hợp có thêm chi phí mở khóa, nâng cấp và số thẻ của từng hero. |
+| `Scriptables/Armory/Heroes/Hero Data 003.asset` và `Mage.asset` | Giá mở khóa ban đầu và tổng số vàng, thẻ cần để lên tối đa cho từng hero. |
 | `Scriptables/Upgrades/Upgrades Database.asset` và từng Upgrade Data | Chi phí từng nâng cấp vĩnh viễn và tổng chi phí thực trả từ cấp khởi đầu. |
 | `Scriptables/Resources/Armory Dashboard Database.asset` | Sức chứa đầu và cuối, số lần mua và tổng giá mở rộng túi. |
-| `Scriptables/Resources/Account Progression.asset`, `Crafting Database.asset` và `Rune Inventory.asset` | XP tài khoản cần để đạt tối đa và mở trang. Phần rèn hiện tổng mảnh và nguyên liệu theo danh sách công thức đang dùng. Rune hiện cách mở lỗ và chi phí khảm. |
+| `Scriptables/Resources/Account Progression.asset`, `Crafting Database.asset` và `Rune Inventory.asset` | XP tài khoản cần để đạt tối đa và mở trang. Phần rèn hiện tổng mảnh và nguyên liệu theo danh sách công thức đang dùng. Rune hiện cách mở lỗ theo vị trí trang bị và chi phí đục lỗ. |
 | `Scriptables/Resources/Daily Quests Database.asset` và `Achievements Database.asset` | Tổng thưởng hằng ngày và thưởng thành tựu một lần theo cấu hình. |
 | `Scriptables/Lucky Rewards/Lucky Wheel.asset`, `Warrior Chest.asset`, `Glory Chest.asset` và `Scriptables/Pets/ArcBornPet.asset` | Giá lượt quay, vàng thưởng mốc vòng quay, giá mở rương, loại chìa và chi phí hồi phục Pet. |
 
-Trong Stage Data, bấm **Nạp lại telemetry** sau lượt test. Mục dự báo trong **Progression Balance** lấy số vàng mỗi lượt và thời gian chơi để quy đổi chi phí thành số lượt và giờ chơi. Hero cần đồng thời đủ tiền và mảnh dành riêng cho từng hero.
+Trong Stage Data, bấm **Nạp lại telemetry** sau lượt test. Mục dự báo trong **Progression Balance** lấy số vàng mỗi lượt và thời gian chơi để quy đổi chi phí thành số lượt và giờ chơi. Hero cần đồng thời đủ vàng và thẻ dành riêng cho hero đó.
 
 ## 2. Các lệnh nhanh ở đầu menu
 
@@ -76,11 +76,13 @@ Các lệnh cấp tiền/mở stage làm thay đổi tiến trình đang dùng. 
 
 Rương Chiến Binh và Rương Vinh Quang trả đúng một rune ngẫu nhiên mỗi lượt. Mở ×10 nhận tổng cộng 10 rune, kể cả khi trùng loại. Bậc Common và Uncommon cho Rune Standard. Bậc Rare trở lên cho Rune Good. Chỉnh loại và xác suất trong từng asset rương. Bảo hiểm tối đa 10 lượt, ngưỡng Rare+ ở Rương Chiến Binh và Mystic+ ở Rương Vinh Quang. Mỗi chìa thay cho một lượt của rương tương ứng.
 
-Vòng Quay May Mắn có 3 lượt qua quảng cáo mỗi ngày. Các mốc trong mùa gồm 3 lượt nhận 800 vàng, 7 lượt nhận 5 mảnh của một hero ngẫu nhiên, 12 lượt nhận 70 ngọc và 18 lượt nhận 5 Chìa Vàng mở Rương Vinh Quang.
+Vòng Quay May Mắn có 3 lượt qua quảng cáo mỗi ngày. Các mốc trong mùa gồm 3 lượt nhận 800 vàng, 7 lượt nhận 5 thẻ của một hero ngẫu nhiên, 12 lượt nhận 70 ngọc và 18 lượt nhận 5 Chìa Vàng mở Rương Vinh Quang.
 
-Để cấp sẵn một bản rune, bật **Is Unlocked By Default** trong Inspector của Rune Data đã đăng ký ở `Scriptables/Resources/Rune Inventory.asset`. Khi nạp Armory, người chơi sẽ nhận một bản nếu chưa sở hữu rune đó. Túi chỉ hiện các bản còn rời. Rune từng khảm trong save cũ được giữ theo đúng số ô đã khảm.
+Để cấp sẵn một bản rune, bật **Is Unlocked By Default** trong Inspector của Rune Data đã đăng ký ở `Scriptables/Resources/Rune Inventory.asset`. Khi nạp Armory, người chơi sẽ nhận một bản nếu chưa sở hữu rune đó. Túi chỉ hiện các bản còn rời. Lỗ khảm và rune đi theo vị trí trang bị khi thay hoặc tháo món đang đeo. Ô trống giữ rune đã khảm và chỉ kích hoạt lại hiệu ứng khi được lắp trang bị.
 
-Thử việc đầy túi bằng hồ sơ test hoặc DEV; trang bị mới nhận khi đầy túi được lưu chờ, không tự bỏ. Mặc định túi 40 ô, mở thêm 10 ô bằng gold theo giá Inspector.
+Khi chuyển dữ liệu lưu cũ, mỗi vị trí giữ số lỗ lớn nhất đã mở trong các món cùng loại. Rune của món đang đeo được giữ đúng lỗ trước. Rune tương thích từ các món còn lại được chuyển vào lỗ đã mở còn trống. Các bản dư trở về túi rune.
+
+Thử việc đầy túi bằng hồ sơ test hoặc DEV; trang bị mới nhận khi đầy túi được lưu chờ, không tự bỏ. Mặc định túi 40 ô, mở thêm 10 ô bằng gold theo giá Inspector. Có thể xóa trang bị đang ở trong túi, trừ vũ khí sở hữu cuối cùng. Rune của vị trí trang bị vẫn được giữ.
 
 ## 5. Daily Quests — nhiệm vụ hằng ngày
 
@@ -137,9 +139,9 @@ Giá thử nghiệm hiện tại là 10 gem/vòng quay và 30 gem/rương, có t
 
 **Install Developer Tools and Editor Preview** yêu cầu mở **Main Menu** và không Play. Lệnh thiết lập Developer Tools prefab/settings nếu thiếu, cập nhật tên mẫu nhân vật, aspect ảnh tĩnh và preview màn đầu. Stage Page được lưu thành variant riêng để không sửa Hero Panel dùng chung của Armory. Đây là thiết lập ban đầu; dùng `Prefabs/UI/Stage/Stage Page.prefab` cho chỉnh tay về sau.
 
-Trong Play Mode, nút **DEV** ở bên trái Stage mở bảng cấp Gold/Gem/item. Mức tiền mặc định 100 / 1.000 / 10.000 / 100.000, bấm **AMOUNT** để chuyển mức. Mũi tên chọn trang bị; **+ 1 ITEM** cấp một món. Các lần cấp này ghi vào hồ sơ thật ngay.
+Trong Play Mode, nút **DEV** trên trang Stage mở bảng cấp vàng, ngọc và búa đục lỗ. Bấm tên nhóm trang bị, thẻ tướng hoặc rune để đổi nhóm, rồi dùng mũi tên chọn phần thưởng cụ thể. **AMOUNT** áp dụng cho tài nguyên, thẻ tướng và rune. Mỗi lần cấp trang bị nhận một món. Các lần cấp này ghi vào hồ sơ thật ngay.
 
-Tắt tại `Scriptables/Developer Tools Settings.asset` bằng **Tools Enabled**, hoặc tắt GameObject Developer Tools. Mặc định chỉ cho Editor và Development Build; **Allow In Release Builds** tắt. Khi chuẩn bị phát hành, bỏ **Tools Enabled** nếu muốn loại công cụ khỏi màn hình trong mọi chế độ. Xem [hướng dẫn DEV/Stage](Developer%20Tools%20and%20Stage%20Preview.md).
+Tắt tại `Scriptables/Developer Tools Settings.asset` bằng **Tools Enabled**, hoặc tắt GameObject Developer Tools. Cấu hình hiện tại bật DEV trong Editor. **Allow In Development Builds** và **Allow In Release Builds** đều đang tắt. Xem [hướng dẫn DEV/Stage](Developer%20Tools%20and%20Stage%20Preview.md).
 
 ## 11. Abilities Tester — Shift+A
 

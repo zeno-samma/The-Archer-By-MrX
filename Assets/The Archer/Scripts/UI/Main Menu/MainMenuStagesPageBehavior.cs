@@ -37,22 +37,31 @@ namespace MrX.UI
         [SerializeField] private Sprite lockedDifficultySprite;
         [SerializeField] private Color selectedDifficultyLabelColor = new Color(0.04f, 0.12f, 0.24f);
 
-        [Header("Stage Star Rewards")]
+        private const int StarRewardTiers = 3;
+
+        [Header("Stage Reward Chests")]
         [SerializeField] private Button[] starRewardButtons;
-        [SerializeField] private Sprite earnedStarSprite;
-        [SerializeField] private Sprite unearnedStarSprite;
+        [SerializeField] private RewardChestIcons[] starRewardChestIcons;
+        [SerializeField] private Color lockedChestColor = new Color(0.46f, 0.50f, 0.58f);
         [SerializeField] private GameObject starRewardPopup;
         [SerializeField] private TMP_Text starRewardTitle;
         [SerializeField] private TMP_Text starRewardRequirement;
-        [SerializeField] private TMP_Text starRewardContents;
+        [Tooltip("Amount labels for hero cards, gold, gems, and socket hammers, in that order. Each label is a direct child of its tile.")]
+        [SerializeField] private TMP_Text[] starRewardAmounts;
         [SerializeField] private TMP_Text starRewardStatus;
         [SerializeField] private Button starRewardClaim;
         [SerializeField] private TMP_Text starRewardClaimLabel;
         [SerializeField] private Button starRewardClose;
-        [SerializeField] private TMP_Text starRewardCloseLabel;
         private Button openStarButton;
         private StageDifficulty openStarDifficulty;
         private int openStarNumber;
+
+        [System.Serializable]
+        private struct RewardChestIcons
+        {
+            public Sprite closed;
+            public Sprite opened;
+        }
 
         [Header("Buttons")]
         [SerializeField] protected Button playButton;
@@ -365,16 +374,24 @@ namespace MrX.UI
 
         private void RefreshStarRewards(StageData stage)
         {
-            if (starRewardButtons == null) return;
+            if (starRewardButtons == null || starRewardChestIcons == null ||
+                starRewardChestIcons.Length < StarRewardTiers) return;
+
             for (int index = 0; index < starRewardButtons.Length; index++)
             {
-                var difficulty = (StageDifficulty)(index / 3);
-                int star = index % 3 + 1;
+                var difficulty = (StageDifficulty)(index / StarRewardTiers);
+                int tier = index % StarRewardTiers;
+                int star = tier + 1;
                 var image = starRewardButtons[index].image;
-                bool achieved = StageSave.GetBestStars(stage, difficulty) >= star;
-                image.sprite = achieved ? earnedStarSprite : unearnedStarSprite;
-                image.color = StageSave.IsStarRewardClaimed(stage, difficulty, star)
-                    ? new Color(0.73f, 0.73f, 0.73f) : Color.white;
+                bool claimed = StageSave.IsStarRewardClaimed(stage, difficulty, star);
+                bool claimable = !claimed && StageSave.GetBestStars(stage, difficulty) >= star &&
+                    stage.GetStarReward(difficulty, star)?.HasRewards == true;
+
+                var chestIcons = starRewardChestIcons[tier];
+                image.sprite = claimed ? chestIcons.opened : chestIcons.closed;
+                image.color = claimed || claimable ? Color.white : lockedChestColor;
+                if (image.TryGetComponent<Outline>(out var outline))
+                    outline.enabled = claimable;
             }
         }
 
@@ -383,8 +400,8 @@ namespace MrX.UI
             var screen = GameController.MainMenuScreenBehavior;
             if (!screen.IsDockEnabled || screen.CurrentPage != this) return;
 
-            openStarDifficulty = (StageDifficulty)(index / 3);
-            openStarNumber = index % 3 + 1;
+            openStarDifficulty = (StageDifficulty)(index / StarRewardTiers);
+            openStarNumber = index % StarRewardTiers + 1;
             openStarButton = starRewardButtons[index];
             GameController.AudioManager.PlayButtonClick();
             UnsubscribeFromInputEvents();
@@ -403,7 +420,7 @@ namespace MrX.UI
             bool claimed = StageSave.IsStarRewardClaimed(stage, openStarDifficulty, openStarNumber);
             bool hasRewards = reward != null && reward.HasRewards;
 
-            starRewardTitle.text = string.Format(MenuLanguage.Text("{0} · Star {1}"),
+            starRewardTitle.text = string.Format(MenuLanguage.Text("{0} · Chest {1}"),
                 MenuLanguage.Text(openStarDifficulty.ToString()), openStarNumber);
             starRewardRequirement.text = MenuLanguage.Text(openStarNumber switch
             {
@@ -411,27 +428,26 @@ namespace MrX.UI
                 2 => "Clear this stage with at least 50% HP.",
                 _ => "Clear this stage with full HP."
             });
-            var contents = new System.Collections.Generic.List<string>(4);
-            if (hasRewards)
-            {
-                if (reward.HeroShards > 0)
-                {
-                    var hero = GameController.ArmoryManager?.EquippedHero;
-                    string shards = MenuLanguage.Text("Hero Shards");
-                    contents.Add(hero == null ? $"{reward.HeroShards:N0} × {shards}" :
-                        $"{reward.HeroShards:N0} × {shards} · {MenuLanguage.Text(hero.Name)}");
-                }
-                if (reward.Gold > 0) contents.Add($"{reward.Gold:N0} × {MenuLanguage.Text("Gold")}");
-                if (reward.Gems > 0) contents.Add($"{reward.Gems:N0} × {MenuLanguage.Text("Gems")}");
-                if (reward.Hammers > 0) contents.Add($"{reward.Hammers:N0} × {MenuLanguage.Text("Socket Hammer")}");
-            }
-            starRewardContents.text = string.Join("\n", contents);
+            SetStarRewardAmount(starRewardAmounts[0], reward?.HeroCards ?? 0);
+            SetStarRewardAmount(starRewardAmounts[1], reward?.Gold ?? 0);
+            SetStarRewardAmount(starRewardAmounts[2], reward?.Gems ?? 0);
+            SetStarRewardAmount(starRewardAmounts[3], reward?.Hammers ?? 0);
+            SetStarRewardAmount(starRewardAmounts[4], reward?.SilverKeys ?? 0);
+            SetStarRewardAmount(starRewardAmounts[5], reward?.GoldKeys ?? 0);
             starRewardClaim.interactable = achieved && hasRewards && !claimed;
+            var closeNavigation = starRewardClose.navigation;
+            closeNavigation.mode = starRewardClaim.interactable ? Navigation.Mode.Explicit : Navigation.Mode.None;
+            starRewardClose.navigation = closeNavigation;
             starRewardClaimLabel.text = MenuLanguage.Text("Claim reward");
-            starRewardCloseLabel.text = MenuLanguage.Text("Close");
             starRewardStatus.text = MenuLanguage.Text(message ?? (claimed ? "Reward claimed." :
                 !hasRewards ? "Reward configuration unavailable." :
-                achieved ? "Reward available." : "Star not achieved yet."));
+                achieved ? "Reward available." : "Chest locked."));
+        }
+
+        private static void SetStarRewardAmount(TMP_Text label, int amount)
+        {
+            if (amount > 0) label.text = $"×{amount:N0}";
+            label.transform.parent.gameObject.SetActive(amount > 0);
         }
 
         private void ClaimStarReward()
@@ -445,8 +461,7 @@ namespace MrX.UI
 
             GameController.AudioManager.PlayButtonClick();
             RefreshStarRewards(stage);
-            RefreshStarRewardPopup();
-            EventSystem.current?.SetSelectedGameObject(starRewardClose.gameObject);
+            CloseStarReward();
         }
 
         private void OnStarRewardCancel(InputAction.CallbackContext _) => CloseStarReward();

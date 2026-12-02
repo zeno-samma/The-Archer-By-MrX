@@ -73,21 +73,20 @@ namespace MrX.UI.Armory
         private void RefreshDeleteButton()
         {
             if (deleteButton == null) return;
+            bool canDeleteFromBag = !SaveData.IsEquipped;
+            deleteButton.gameObject.SetActive(canDeleteFromBag);
+            if (!canDeleteFromBag)
+            {
+                deleteButton.interactable = false;
+                return;
+            }
+
             string reason = GameController.ArmoryManager.GetItemDeletionBlockReason(Data.Id);
             deleteButton.interactable = reason == null;
             deleteLabel.text = useAuthoredPresentation
                 ? reason == "Starter item protected" ? "Protected"
                     : reason == "Last weapon protected" ? "Last weapon" : reason ?? "Delete"
                 : reason ?? "Delete item";
-        }
-
-        private void OnEnable() => EquipmentRuneSockets.Changed += OnRuneSocketsChanged;
-
-        private void OnDisable() => EquipmentRuneSockets.Changed -= OnRuneSocketsChanged;
-
-        private void OnRuneSocketsChanged(ItemSaveData changed)
-        {
-            if (changed == SaveData && Data != null) RefreshDeleteButton();
         }
 
         protected override void SelectButtonsGamepad()
@@ -129,6 +128,7 @@ namespace MrX.UI.Armory
 
         public virtual void Show(ItemData data, ItemSaveData saveData)
         {
+            if (GameController.MainMenuScreenBehavior?.IsDockEnabled == false) return;
             gameObject.SetActive(true);
 
             Data = data;
@@ -165,7 +165,11 @@ namespace MrX.UI.Armory
             statsGrid.Init(Data, true, SaveData.Level);
 
             InitAbilities();
-            if (sockets != null) sockets.Bind(Data, SaveData, (RectTransform)transform);
+            if (sockets != null)
+            {
+                sockets.gameObject.SetActive(SaveData.IsEquipped);
+                if (SaveData.IsEquipped) sockets.Bind(Data.RuneTargetSlot, (RectTransform)transform);
+            }
 
             if (!useAuthoredPresentation)
             {

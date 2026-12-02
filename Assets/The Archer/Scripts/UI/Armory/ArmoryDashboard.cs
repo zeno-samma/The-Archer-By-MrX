@@ -183,7 +183,7 @@ namespace MrX.UI
         }
         public void MarkDirty() { if (listening) { dirty = true; enabled = true; } }
         private void OnItemLevel(ItemSaveData item, int level) => MarkDirty();
-        private void OnRuneSocketsChanged(ItemSaveData item) => MarkDirty();
+        private void OnRuneSocketsChanged(EquipmentSlot slot) => MarkDirty();
         private void OnHeroLevel(HeroSaveData hero, int level) => MarkDirty();
         private void OnUpgrade(int level) => MarkDirty();
         private void LateUpdate() { if (dirty && listening) { dirty = false; BindSaves(); Refresh(); } }
@@ -342,9 +342,6 @@ namespace MrX.UI
                 bool empty = cell.item == null && cell.stack == null && cell.rune == null;
                 cell.button.interactable = !empty; cell.button.image.enabled = !empty;
                 var itemData = cell.item != null ? Armory.GetItemData(cell.item.Id) : null;
-                if (itemData != null && cell.runeIndicators == null)
-                    cell.runeIndicators = EquipmentRuneIndicators.CreateFor(rect);
-                if (cell.runeIndicators != null) cell.runeIndicators.Bind(itemData, cell.item);
                 if (cell.rune != null && cell.runeBadge == null)
                     cell.runeBadge = RuneEquipmentBadge.CreateFor(rect);
                 if (cell.runeBadge != null) cell.runeBadge.Bind(cell.rune);
@@ -355,7 +352,7 @@ namespace MrX.UI
                     Place(cell.icon.rectTransform, .23f, .20f, .93f, .88f);
                 else
                     Place(cell.icon.rectTransform, empty ? 0 : .1f, empty ? 0 : .18f,
-                        empty ? 1 : itemData != null ? .76f : .9f, empty ? 1 : .92f);
+                        empty ? 1 : .9f, empty ? 1 : .92f);
                 cell.label.gameObject.SetActive(!empty);
                 cell.label.text = cell.rune?.ShortName ?? (cell.item != null
                     ? "Lv." + (cell.item.Level + 1) : cell.stack != null ? "× " + cell.stack.amount.ToString("N0") : "");
@@ -444,7 +441,6 @@ namespace MrX.UI
             [NonSerialized] public ItemSaveData item;
             [NonSerialized] public InventoryStack stack;
             [NonSerialized] public RuneData rune;
-            [NonSerialized] public EquipmentRuneIndicators runeIndicators;
             [NonSerialized] public RuneEquipmentBadge runeBadge;
         }
 #if UNITY_EDITOR

@@ -13,6 +13,7 @@ namespace MrX
     {
         [SerializeField] protected ArmoryDatabase database;
         protected ArmorySave save;
+        internal ArmorySave EquipmentSlotsSave => save;
         public EquipmentForge Forge { get; private set; }
         public MrX.Crafting.CraftingManager Crafting { get; private set; }
         public InventoryBagService Bag { get; private set; }
@@ -60,6 +61,7 @@ namespace MrX
 
         protected virtual void InitItems()
         {
+            save.MigrateEquipmentSlotRunes(database);
             EquippedItems = new Dictionary<EquipmentSlot, ItemData>();
 
             var itemSaves = save.GetItems();
@@ -110,7 +112,7 @@ namespace MrX
                 if (itemData.IsDefaultItem || itemData.IsUnlockedByDefault)
                 {
                     var itemSave = save.GetItem(itemData.Id);
-                    if (itemSave == null)
+                    if (itemSave == null && !save.WasStarterItemDeleted(itemData.Id))
                     {
                         itemSave = save.AddItem(itemData.Id);
 
@@ -268,14 +270,18 @@ namespace MrX
 
         public IEnumerable<RuneData> GetEquippedRunes()
         {
-            foreach (var item in EquippedItems.Values)
+            foreach (var equipped in EquippedItems)
             {
+                var slot = equipped.Key;
+                var item = equipped.Value;
                 var owned = save.GetItem(item.Id);
-                int unlocked = EquipmentRuneSockets.GetUnlockedCount(item, owned);
-                for (int slot = 0; slot < unlocked; slot++)
+                if (owned == null || !owned.IsEquipped || owned.Level < 0 || owned.Level >= item.ItemLevelCount) continue;
+
+                int unlocked = save.GetUnlockedRuneSocketCount(slot);
+                for (int index = 0; index < unlocked; index++)
                 {
-                    var rune = RuneInventory.Find(EquipmentRuneSockets.GetRuneId(owned, slot));
-                    if (EquipmentRuneSockets.IsCompatible(item, rune)) yield return rune;
+                    var rune = RuneInventory.Find(save.GetSocketedRuneId(slot, index));
+                    if (EquipmentRuneSockets.IsCompatible(slot, rune)) yield return rune;
                 }
             }
         }
@@ -422,9 +428,7 @@ namespace MrX
             var item = database.GetItem(id);
             var owned = save.GetItem(id);
             if (item == null || owned == null) return "Item unavailable";
-            if (owned.HasSocketedRunes()) return "Remove runes first";
-            if (item.IsDefaultItem || item.IsUnlockedByDefault) return "Starter item protected";
-            if (owned.IsEquipped || GetEquippedItemData(item.ItemType) == item) return "Unequip first";
+            if (owned.IsEquipped || GetEquippedItemData(item.RuneTargetSlot) == item) return "Unequip first";
             if (item.ItemType == ItemType.Weapon &&
                 !save.GetItems().Exists(other => other.Id != id && database.GetItem(other.Id)?.ItemType == ItemType.Weapon))
                 return "Last weapon protected";
@@ -435,9 +439,11 @@ namespace MrX
         {
             if (GetItemDeletionBlockReason(id) != null) return false;
 
+            var item = database.GetItem(id);
             var owned = save.GetItem(id);
             owned.CanChangeEquipment = null;
             owned.OnItemEquipped -= OnItemEquippedEventFired;
+            if (item.IsDefaultItem || item.IsUnlockedByDefault) save.MarkStarterItemDeleted(id);
             save.RemoveItem(id);
             ClaimPendingEquipment();
             GameController.SaveManager.Save(false);
@@ -483,10 +489,6 @@ namespace MrX
         {
             return database.GetItem(id);
         }
-
-        internal bool OwnsItem(ItemData item, ItemSaveData owned) =>
-            item != null && owned != null && save?.IsInitialized == true &&
-            database.GetItem(item.Id) == item && ReferenceEquals(save.GetItem(item.Id), owned);
 
         public virtual List<ItemSaveData> GetItemSaveList()
         {

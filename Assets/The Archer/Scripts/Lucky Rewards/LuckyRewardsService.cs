@@ -17,6 +17,19 @@ namespace MrX.Rewards
         public int amount;
         public bool queuedEquipment;
         public bool pendingDelivery;
+
+        public string DisplayTitle
+        {
+            get
+            {
+                // Older receipts store the previous hero reward label.
+                const string previousSuffix = " shards";
+                return kind == LuckyRewardKind.HeroShard && title != null &&
+                    title.EndsWith(previousSuffix, StringComparison.OrdinalIgnoreCase)
+                    ? title.Substring(0, title.Length - previousSuffix.Length) + " Hero Cards"
+                    : title;
+            }
+        }
     }
     [Serializable] public sealed class LuckyReceipt
     {

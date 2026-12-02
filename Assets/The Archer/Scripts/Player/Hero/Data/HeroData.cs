@@ -14,6 +14,8 @@ namespace MrX.Armory
     [CreateAssetMenu(fileName = "Hero Data 001", menuName = "MrX Studio/Armory/Hero Data")]
     public class HeroData: ScriptableObject
     {
+        public const int MaxLevel = 60;
+
         [SerializeField, HideInInspector] protected int dataVersion;
         public int DataVersion => dataVersion;
 
@@ -29,6 +31,7 @@ namespace MrX.Armory
         [SerializeField] protected bool isUnlockedByDefault;
 
         [Space]
+        [Tooltip("Authored levels override the automatic progression. Each later level adds 1% of the last authored level's base HP and damage.")]
         [SerializeField] protected List<HeroLevel> heroLevels;
 
         public string Id => guid;
@@ -41,12 +44,19 @@ namespace MrX.Armory
         public bool IsDefaultHero => isDefaultHero;
         public bool IsUnlockedByDefault => isUnlockedByDefault;
 
-        public int HeroLevelCount => heroLevels?.Count ?? 0;
+        public int AuthoredLevelCount => Mathf.Min(heroLevels?.Count ?? 0, MaxLevel);
+        public int HeroLevelCount => AuthoredLevelCount > 0 ? MaxLevel : 0;
         public List<HeroLevel> HeroLevels => heroLevels;
 
         public virtual HeroLevel GetHeroLevel(int levelId)
         {
-            return heroLevels[levelId];
+            if (levelId < 0 || levelId >= HeroLevelCount)
+                throw new ArgumentOutOfRangeException(nameof(levelId));
+
+            int authoredLevels = AuthoredLevelCount;
+            if (levelId < authoredLevels) return heroLevels[levelId];
+
+            return heroLevels[authoredLevels - 1].Extend(levelId - authoredLevels + 1);
         }
 
         public virtual void RecalculateId()
@@ -70,6 +80,9 @@ namespace MrX.Armory
     [System.Serializable]
     public class HeroLevel
     {
+        private const float ExtraLevelBaseStatIncrease = 0.01f;
+        private static readonly Price ExtraLevelPrice = new Price("gold", 0);
+
         [Obsolete("Migrating to Price")]
         [SerializeField, HideInInspector] protected int cost;
         [SerializeField] protected Price price;
@@ -87,6 +100,30 @@ namespace MrX.Armory
         public ItemRarityType HeroRarity => heroRarity;
         public List<StatData> Stats => stats;
         public List<AbilityType> AttachedAbilities => attachedAbilities;
+
+        internal HeroLevel Extend(int additionalLevels)
+        {
+            float multiplier = 1f + additionalLevels * ExtraLevelBaseStatIncrease;
+            var extendedStats = new List<StatData>(stats?.Count ?? 0);
+            if (stats != null)
+            {
+                foreach (var stat in stats)
+                {
+                    if (stat == null) continue;
+                    extendedStats.Add(stat.StatType is StatType.HP or StatType.Damage
+                        ? stat.WithValue(stat.Value * multiplier)
+                        : stat);
+                }
+            }
+
+            return new HeroLevel
+            {
+                price = ExtraLevelPrice,
+                heroRarity = heroRarity,
+                stats = extendedStats,
+                attachedAbilities = attachedAbilities
+            };
+        }
 
         public float GetStatValue(StatType statType)
         {

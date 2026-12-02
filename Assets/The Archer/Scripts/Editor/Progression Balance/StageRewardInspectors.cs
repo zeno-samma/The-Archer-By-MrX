@@ -110,7 +110,7 @@ namespace MrX.EditorTools
             foreach (var shard in rewards.Shards.OrderBy(shard => shard.Key, StringComparer.Ordinal))
             {
                 var hero = armory?.Heroes?.FirstOrDefault(candidate => candidate && candidate.Id == shard.Key);
-                EditorGUILayout.LabelField($"Mảnh {hero?.Name ?? shard.Key}", shard.Value.ToString("N0"));
+                EditorGUILayout.LabelField($"Thẻ {hero?.Name ?? shard.Key}", shard.Value.ToString("N0"));
             }
 
             if (endless)

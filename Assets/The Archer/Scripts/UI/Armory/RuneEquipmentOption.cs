@@ -15,24 +15,20 @@ namespace MrX.UI
         [SerializeField] private GameObject selected;
 
         public Button Button => button;
-        public ItemData Item { get; private set; }
-        public ItemSaveData Save { get; private set; }
-
         private Action<RuneEquipmentOption> onSelect;
         private Action<RuneEquipmentOption> onFocus;
 
         private void Awake() => button.onClick.AddListener(Select);
 
-        public void Bind(ItemData item, ItemSaveData save, Action<RuneEquipmentOption> select,
+        public void Bind(EquipmentSlot slot, ItemData item, Action<RuneEquipmentOption> select,
             Action<RuneEquipmentOption> focus)
         {
-            Item = item;
-            Save = save;
             onSelect = select;
             onFocus = focus;
-            icon.sprite = item.Icon;
-            title.text = item.ItemName;
-            detail.text = $"Level {save.Level + 1}";
+            icon.sprite = GameController.ArmoryManager?.GetItemTypeData(slot.ToItemType())?.ItemTypeIcon;
+            icon.enabled = icon.sprite != null;
+            title.text = slot.ToString();
+            detail.text = item != null ? item.ItemName : "Empty equipment slot";
             SetSelected(false);
         }
 

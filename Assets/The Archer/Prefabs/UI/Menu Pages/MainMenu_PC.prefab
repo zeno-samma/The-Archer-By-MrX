@@ -18105,6 +18105,22 @@ PrefabInstance:
     - target: {fileID: 2554054777618111596, guid: 858350d49df8f1a47943447237602aa2, type: 3}
       propertyPath: amountLabel
       value: 
+      objectReference: {fileID: 8108362000172300005}
+    - target: {fileID: 2554054777618111596, guid: 858350d49df8f1a47943447237602aa2, type: 3}
+      propertyPath: hammerButton
+      value:
+      objectReference: {fileID: 8108362000172300001}
+    - target: {fileID: 2554054777618111596, guid: 858350d49df8f1a47943447237602aa2, type: 3}
+      propertyPath: categoryButton
+      value:
+      objectReference: {fileID: 8108362000172300002}
+    - target: {fileID: 2554054777618111596, guid: 858350d49df8f1a47943447237602aa2, type: 3}
+      propertyPath: categoryLabel
+      value:
+      objectReference: {fileID: 8108362000172300003}
+    - target: {fileID: 2554054777618111596, guid: 858350d49df8f1a47943447237602aa2, type: 3}
+      propertyPath: grantItemLabel
+      value:
       objectReference: {fileID: 30129849804180153}
     - target: {fileID: 2554054777618111596, guid: 858350d49df8f1a47943447237602aa2, type: 3}
       propertyPath: closeButton
@@ -19490,3 +19506,47 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 180116594929279941, guid: 9675e5336549a6a4bbb728b5a0c2e269, type: 3}
   m_PrefabInstance: {fileID: 8623242534647001799}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8108362000172300001 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8108362000172000005, guid: 303e3e479eb383249a98498df31267a0, type: 3}
+  m_PrefabInstance: {fileID: 2412383635904352743}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &8108362000172300002 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8108362000172000015, guid: 303e3e479eb383249a98498df31267a0, type: 3}
+  m_PrefabInstance: {fileID: 2412383635904352743}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &8108362000172300003 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7950219696497269103, guid: 303e3e479eb383249a98498df31267a0, type: 3}
+  m_PrefabInstance: {fileID: 2412383635904352743}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &8108362000172300005 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1912274608460477359, guid: 303e3e479eb383249a98498df31267a0, type: 3}
+  m_PrefabInstance: {fileID: 2412383635904352743}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI

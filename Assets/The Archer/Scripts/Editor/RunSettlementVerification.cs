@@ -5,6 +5,8 @@ using System.Linq;
 using System.Reflection;
 using MrX.Armory;
 using MrX.Crafting;
+using MrX.Currency;
+using MrX.Drop;
 using MrX.Rewards;
 using MrX.Save;
 using MrX.UI;
@@ -112,7 +114,8 @@ namespace MrX.EditorTools
                 foreach(var guid in AssetDatabase.FindAssets("t:BossChestRewards"))check(AssetDatabase.LoadAssetAtPath<BossChestRewards>(AssetDatabase.GUIDToAssetPath(guid)).IsValid(out _),"Fallback table valid");
                 VerifyHeroShards(check, item);
                 VerifyPendingBossDrops(check, table);
-                return "Run settlement: "+n+" isolated selection, no-save pickup, stage-rate, migration, hero shard, resume and settlement checks passed.";
+                VerifyStageClearRewards(check);
+                return "Run settlement: "+n+" isolated selection, no-save pickup, stage-rate, migration, hero cards, resume and settlement checks passed.";
             }
             finally { UnityEngine.Object.DestroyImmediate(table); }
         }
@@ -245,6 +248,98 @@ namespace MrX.EditorTools
                 "Nightmare restores loot from the current cycle only");
         }
 
+        private static void VerifyStageClearRewards(Action<bool, string> check)
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var stages = AssetDatabase.LoadAssetAtPath<StageDatabase>(StageDifficultyTrial.SourceDatabasePath);
+            var database = UnityEngine.Object.Instantiate(Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory);
+            var locked = AssetDatabase.LoadAssetAtPath<HeroData>("Assets/The Archer/Scriptables/Armory/Heroes/Hero Data 002.asset");
+            if (!database.Heroes.Contains(locked)) database.Heroes.Add(locked);
+            var root = new GameObject("Isolated stage clear rewards");
+            root.SetActive(false);
+            var previousArmory = GameController.ArmoryManager;
+            var previousWallets = GameController.CurrenciesManager;
+            var previousRandom = UnityEngine.Random.state;
+            try
+            {
+                var wallets = new ClearRewardWallets();
+                var armory = root.AddComponent<ArmoryManager>();
+                var inventory = new ArmorySave();
+                inventory.Init();
+                typeof(ArmoryManager).GetField("database", flags).SetValue(armory, database);
+                typeof(ArmoryManager).GetField("save", flags).SetValue(armory, inventory);
+                typeof(ArmoryManager).GetProperty(nameof(ArmoryManager.Bag)).SetValue(armory, new InventoryBagService(inventory, null, wallets, null));
+                typeof(GameController).GetProperty(nameof(GameController.ArmoryManager)).SetValue(null, armory);
+                typeof(GameController).GetProperty(nameof(GameController.CurrenciesManager)).SetValue(null, wallets);
+                UnityEngine.Random.InitState(1729);
+
+                var ranger = armory.GetHeroSave(database.Heroes.Find(hero => hero.Name == "Ranger").Id);
+                var mage = armory.GetHeroSave(database.Heroes.Find(hero => hero.Name == "Mage").Id);
+                var lockedHero = armory.GetHeroSave(locked.Id);
+                ranger.IsUnlocked = true;
+                ranger.IsEquipped = true;
+                mage.IsUnlocked = true;
+                var grantClear = typeof(DropManager).GetMethod("GrantClearReward", flags);
+                var tryGrant = typeof(StageClearReward).GetMethod("TryGrant", flags);
+
+                check(stages.GetClearReward(StageDifficulty.Nightmare) == null, "Nightmare has no successful clear reward");
+                var basicReward = stages.GetClearReward(StageDifficulty.Basic);
+                var missingWallet = new object[] { armory, null, null };
+                check(!(bool)tryGrant.Invoke(basicReward, missingWallet) &&
+                    ((List<LuckyGrant>)missingWallet[2]).Count == 0 && ranger.Shards == 0 && mage.Shards == 0,
+                    "Missing hammer wallet leaves an ungrantable clear reward without partial card payout");
+
+                foreach (var scenario in new[]
+                {
+                    (Difficulty: StageDifficulty.Basic, Cards: 40, Hammers: 3, Runes: 1),
+                    (Difficulty: StageDifficulty.Intermediate, Cards: 60, Hammers: 5, Runes: 2),
+                    (Difficulty: StageDifficulty.Hard, Cards: 80, Hammers: 7, Runes: 3)
+                })
+                {
+                    var manager = root.AddComponent<DropManager>();
+                    grantClear.Invoke(manager, new object[] { null });
+                    check(manager.ResultItems.Count == 0, "Missing clear reward leaves result rows empty");
+                    var runeAmounts = RuneInventory.Available.ToDictionary(rune => rune.Id, rune => inventory.AvailableRuneAmount(rune.Id));
+                    int rangerBefore = ranger.Shards;
+                    int mageBefore = mage.Shards;
+                    int hammersBefore = wallets.Hammers.Amount;
+                    if (scenario.Difficulty == StageDifficulty.Hard) mage.IsUnlocked = false;
+                    var reward = stages.GetClearReward(scenario.Difficulty);
+                    grantClear.Invoke(manager, new object[] { reward });
+                    int rangerGained = ranger.Shards - rangerBefore;
+                    int mageGained = mage.Shards - mageBefore;
+                    var runeGrants = manager.ResultItems.Where(grant => grant.kind == LuckyRewardKind.Rune).ToArray();
+                    check(rangerGained + mageGained == scenario.Cards && rangerGained > 0 &&
+                        (scenario.Difficulty == StageDifficulty.Hard ? mageGained == 0 : mageGained > 0) && lockedHero.Shards == 0 &&
+                        manager.ResultItems.Where(grant => grant.kind == LuckyRewardKind.HeroShard).Sum(grant => grant.amount) == scenario.Cards &&
+                        manager.ResultItems.Where(grant => grant.kind == LuckyRewardKind.HeroShard && grant.heroId == ranger.Id).Sum(grant => grant.amount) == rangerGained &&
+                        manager.ResultItems.Where(grant => grant.kind == LuckyRewardKind.HeroShard && grant.heroId == mage.Id).Sum(grant => grant.amount) == mageGained,
+                        $"{scenario.Difficulty} clear grants its exact cards only to unlocked registered heroes and preserves the result identities");
+                    check(wallets.Hammers.Amount - hammersBefore == scenario.Hammers &&
+                        manager.ResultItems.Find(grant => grant.currencyId == EquipmentRuneSockets.HammerCurrencyId)?.amount == scenario.Hammers,
+                        $"{scenario.Difficulty} clear delivers and shows its exact hammer count");
+                    check(runeGrants.Sum(grant => grant.amount) == scenario.Runes &&
+                        RuneInventory.Available.Sum(rune => inventory.AvailableRuneAmount(rune.Id) - runeAmounts[rune.Id]) == scenario.Runes &&
+                        runeGrants.All(grant => RuneInventory.Find(grant.runeId)?.Quality == RuneQuality.Standard &&
+                            inventory.AvailableRuneAmount(grant.runeId) - runeAmounts[grant.runeId] == grant.amount),
+                        $"{scenario.Difficulty} clear delivers and shows only its exact random Common runes");
+                    grantClear.Invoke(manager, new object[] { reward });
+                    check(ranger.Shards - rangerBefore == rangerGained && mage.Shards - mageBefore == mageGained &&
+                        wallets.Hammers.Amount - hammersBefore == scenario.Hammers &&
+                        RuneInventory.Available.Sum(rune => inventory.AvailableRuneAmount(rune.Id) - runeAmounts[rune.Id]) == scenario.Runes,
+                        $"{scenario.Difficulty} clear cannot pay twice for the same run");
+                }
+            }
+            finally
+            {
+                typeof(GameController).GetProperty(nameof(GameController.ArmoryManager)).SetValue(null, previousArmory);
+                typeof(GameController).GetProperty(nameof(GameController.CurrenciesManager)).SetValue(null, previousWallets);
+                UnityEngine.Random.state = previousRandom;
+                UnityEngine.Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(database);
+            }
+        }
+
         private static EnemyDropData Drop(ItemData item, float chance, float? highHpChance = null)
         {
             var format = System.Globalization.CultureInfo.InvariantCulture;
@@ -293,26 +388,54 @@ namespace MrX.EditorTools
         {
             VerifyNoWrites();
             var armory=GameController.ArmoryManager;
+            var stage = UnityEngine.Object.FindAnyObjectByType<StageController>();
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var testingData = typeof(StageController).GetProperty("TestingData", flags).GetValue(stage);
+            var clearReward = victory && !StageController.IsEndlessRun && testingData == null && !StageDifficultyTrial.IsActive
+                ? stage.StageDatabase.GetClearReward(StageController.CurrentDifficulty)
+                : null;
+            var heroAmounts = armory.GetAllHeroDataList().ToDictionary(hero => hero.Id, hero => armory.GetHeroSave(hero.Id).Shards);
+            var hammers = GameController.CurrenciesManager.GetCurrency(EquipmentRuneSockets.HammerCurrencyId, false);
+            int hammerAmount = hammers.Amount;
             var runeAmounts = RuneInventory.Available.ToDictionary(rune => rune.Id, rune => armory.Bag.Save.AvailableRuneAmount(rune.Id));
             if(victory){StageController.CurrentRoomIndex=StageController.StageData.RoomsCount-1;StageController.OnExitReached(null);}else StageController.ForceFail();
-            if (runeAmounts.Any(entry => armory.Bag.Save.AvailableRuneAmount(entry.Key) != entry.Value))
-                throw new Exception("Settling a stage changed rune ownership");
+            int heroCardsGained = heroAmounts.Sum(entry => armory.GetHeroSave(entry.Key).Shards - entry.Value);
+            int commonRunesGained = RuneInventory.Available.Where(rune => rune.Quality == RuneQuality.Standard)
+                .Sum(rune => armory.Bag.Save.AvailableRuneAmount(rune.Id) - runeAmounts[rune.Id]);
+            if (heroCardsGained != (clearReward?.HeroCards ?? 0) || hammers.Amount - hammerAmount != (clearReward?.Hammers ?? 0)
+                || commonRunesGained != (clearReward?.CommonRunes ?? 0) ||
+                RuneInventory.Available.Any(rune => rune.Quality != RuneQuality.Standard && armory.Bag.Save.AvailableRuneAmount(rune.Id) != runeAmounts[rune.Id]))
+                throw new Exception("Run settlement awarded an unexpected clear bonus");
             if(!armory.IsItemUnlocked(itemId)||armory.Crafting.Service.Inventory.Count(CraftingInventorySave.FragmentKey(itemId))!=fragments+8)throw new Exception("Settlement missing rewards");
             if(GameController.CurrenciesManager.GetCurrency("gold",false).Amount!=gold+gameplayGold||GameController.CurrenciesManager.GetCurrency("gold",true).Amount!=0)throw new Exception("Gold settlement incorrect");
             var resultItems = StageController.DropManager.ResultItems;
-            if(resultItems.Count!=2||resultItems.Find(g=>g.kind==LuckyRewardKind.Fragments)?.amount!=8)throw new Exception("Result loot not aggregated");
+            if(resultItems.Count(g => g.kind == LuckyRewardKind.Equipment || g.kind == LuckyRewardKind.Fragments) != 2 ||
+                resultItems.Find(g=>g.kind==LuckyRewardKind.Fragments)?.amount!=8)throw new Exception("Result loot not aggregated");
+            if (resultItems.Where(grant => grant.kind == LuckyRewardKind.HeroShard).Sum(grant => grant.amount) != heroCardsGained ||
+                resultItems.Where(grant => grant.kind == LuckyRewardKind.Rune).Sum(grant => grant.amount) != commonRunesGained ||
+                resultItems.Where(grant => grant.currencyId == EquipmentRuneSockets.HammerCurrencyId).Sum(grant => grant.amount) != hammers.Amount - hammerAmount)
+                throw new Exception("Result rows do not match the clear bonus credited to inventory");
             if(StageController.DropManager.ResultCurrencies["gold"]!=gameplayGold)throw new Exception("Result currency snapshot missing");
             var after=File.ReadAllText(path);if(after==before)throw new Exception("Final result not persisted");
             StageController.FinalizeRunRewards();StageController.ForceFail();
             if(File.ReadAllText(path)!=after||armory.Crafting.Service.Inventory.Count(CraftingInventorySave.FragmentKey(itemId))!=fragments+8)throw new Exception("Repeated result grants/writes twice");
             if(victory&&!StageController.GameScreen.StageCompleteScreen.IsOpen||!victory&&!StageController.GameScreen.StageFailedScreen.IsOpen)throw new Exception("Result screen missing");
-            return (victory?"Victory":"Defeat")+": gold, equipment and stacked fragments granted/saved once; result screen populated; repeated finalization ignored.";
+            return (victory?"Victory":"Defeat")+": run loot and applicable clear bonus granted/saved once; result screen populated; repeated finalization ignored.";
         }
         private sealed class Delivery:ILuckyRewardDelivery
         {
             public int Total; public bool Valid=true;
             public bool Resolve(LuckyPrize p,int amount,int cost,out LuckyGrant g){g=new LuckyGrant{kind=p.kind,amount=amount};return Valid;}
             public void Grant(LuckyGrant g){Total+=g.amount;}public Sprite Icon(LuckyGrant g)=>null;
+        }
+        private sealed class ClearRewardWallets : ICurrenciesManager
+        {
+            public CurrencySave Hammers { get; } = new CurrencySave();
+            public CurrencySave GetCurrency(string id, bool gameplay) => !gameplay && id == EquipmentRuneSockets.HammerCurrencyId ? Hammers : null;
+            public CurrencySave GetDefaultCurrency(bool gameplay) => GetCurrency(EquipmentRuneSockets.HammerCurrencyId, gameplay);
+            public List<CurrencySave> GetAllCurrencies(bool gameplay) => gameplay ? new List<CurrencySave>() : new List<CurrencySave> { Hammers };
+            public void ApplyGameplayAmounts() { }
+            public void EraseGameplayAmounts() { }
         }
         private sealed class Saves:ISaveManager
         {

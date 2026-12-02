@@ -86,9 +86,12 @@ namespace MrX.UI
         {
             bool enoughCurrency = currency != null && currency.CanAfford(price.Amount);
             bool enoughShards = save != null && save.CanUpgradeWithShards(levelCount);
+            bool showCurrencyCost = price == null || price.Amount != 0;
+            currencyIcon.enabled = showCurrencyCost;
+            currencyCost.enabled = showCurrencyCost;
             if (currency?.Data.Icon) currencyIcon.sprite = currency.Data.Icon;
             currencyCost.text = currency == null ? "Unavailable" : $"{currency.Data.Name}\n{currency.Amount:N0} / {price.Amount:N0}";
-            shardCost.text = save == null ? "Unavailable" : $"Hero Shards\n{save.Shards:N0} / {save.ShardsToUpgrade:N0}";
+            shardCost.text = save == null ? "Unavailable" : $"Hero Cards\n{save.Shards:N0} / {save.ShardsToUpgrade:N0}";
             currencyCost.color = enoughCurrency ? Color.white : Insufficient;
             shardCost.color = enoughShards ? Color.white : Insufficient;
             confirm.interactable = enoughCurrency && enoughShards;

@@ -1,5 +1,6 @@
 using MrX.Armory;
 using MrX.Extensions;
+using MrX.Localization;
 using MrX.Pool;
 using MrX.UI;
 using MrX.Rewards;
@@ -22,6 +23,7 @@ namespace MrX.Drop
         public List<LuckyGrant> ResultItems { get; } = new List<LuckyGrant>();
         public Dictionary<string, int> ResultCurrencies { get; } = new Dictionary<string, int>();
         private bool itemsGranted;
+        private bool clearRewardGranted;
         protected List<TextIndicatorBehavior> aliveItemIndicators = new List<TextIndicatorBehavior>();
 
         public List<ItemDropSaveData> PickedUpItems { get; protected set; } = new List<ItemDropSaveData>();
@@ -98,12 +100,27 @@ namespace MrX.Drop
             foreach (var grant in GameController.ArmoryManager.BossChests.GetCollected(token)) AddResult(grant);
         }
 
+        internal void GrantClearReward(StageClearReward reward)
+        {
+            if (clearRewardGranted || reward == null) return;
+            clearRewardGranted = true;
+            if (!reward.TryGrant(GameController.ArmoryManager, GameController.CurrenciesManager, out var rewards))
+            {
+                clearRewardGranted = false;
+                Debug.LogWarning("The stage clear reward could not be granted. Check the hero, hammer, and rune inventories.");
+                return;
+            }
+
+            foreach (var grant in rewards) AddResult(grant);
+        }
+
         private void AddResult(LuckyGrant grant)
         {
             var row = ResultItems.Find(g => g.kind == grant.kind &&
                 (grant.kind == LuckyRewardKind.HeroShard
                     ? g.heroId == grant.heroId
-                    : g.itemId == grant.itemId && g.currencyId == grant.currencyId && g.material == grant.material));
+                    : g.itemId == grant.itemId && g.currencyId == grant.currencyId &&
+                        g.runeId == grant.runeId && g.material == grant.material));
             if (row != null)
             {
                 row.amount = (int)System.Math.Min(int.MaxValue, (long)row.amount + grant.amount);
@@ -117,6 +134,7 @@ namespace MrX.Drop
                 kind = grant.kind,
                 itemId = grant.itemId,
                 heroId = grant.heroId,
+                runeId = grant.runeId,
                 currencyId = grant.currencyId,
                 material = grant.material,
                 amount = grant.amount,
@@ -266,7 +284,7 @@ namespace MrX.Drop
                 : null;
             if (item == null && shardIcon == null) return;
 
-            var label = grant.title + " x" + grant.amount;
+            var label = MenuLanguage.Text(grant.DisplayTitle) + " x" + grant.amount;
             var indicator = StageController.GameScreen.WorldSpaceTextManager.SpawnText(StageController.Player.transform, Vector2.zero, label, WorldSpaceTextType.ItemPickUp);
             if (indicator is ItemTextIndicatorBehavior view)
             {

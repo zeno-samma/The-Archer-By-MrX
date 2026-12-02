@@ -9,7 +9,8 @@ namespace MrX
     {
         [SerializeField] protected Rewards.BossChestRewards bossChestRewards;
         public Rewards.BossChestRewards BossChestRewards => bossChestRewards;
-        [Tooltip("Guaranteed hero shard drop for this boss. Set a difficulty's amount to zero to disable it.")]
+        [InspectorName("Hero Card Drop")]
+        [Tooltip("Guaranteed hero card drop for this boss. Set a difficulty's amount to zero to disable it.")]
         [SerializeField] private HeroShardDrop heroShardDrop = new HeroShardDrop();
         public HeroShardDrop HeroShardDrop => heroShardDrop;
 

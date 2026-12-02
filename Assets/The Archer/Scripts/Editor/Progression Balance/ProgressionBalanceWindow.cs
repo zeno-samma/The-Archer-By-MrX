@@ -214,12 +214,12 @@ namespace MrX.EditorTools
                 int shardsRequired = HeroShardBudget(hero);
                 double? rate = economy.ShardsPerSample(hero.Id);
                 string details = shardsRequired <= 0 ? "" : rate.HasValue
-                    ? $" · {rate.Value:N2} mảnh/lượt" : " · Chưa có log đo mảnh hero";
+                    ? $" · {rate.Value:N2} thẻ/lượt" : " · Chưa có log đo thẻ hero";
                 double? currencyAttempts = price.Attempts(economy.Gold, economy.Gems);
                 double? shardAttempts = Attempts(shardsRequired, rate ?? 0);
                 double? attempts = currencyAttempts.HasValue && shardAttempts.HasValue
                     ? Math.Max(currencyAttempts.Value, shardAttempts.Value) : null;
-                Milestone("Max hero " + hero.Name, $"{price.Format()} + {shardsRequired:N0} mảnh riêng{details}", attempts);
+                Milestone("Max hero " + hero.Name, $"{price.Format()} + {shardsRequired:N0} thẻ hero{details}", attempts);
             }
 
             var blockers = ImpossibleAchievements(database).ToArray();

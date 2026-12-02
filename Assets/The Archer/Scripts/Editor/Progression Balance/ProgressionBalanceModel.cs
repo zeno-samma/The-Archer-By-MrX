@@ -185,7 +185,7 @@ namespace MrX.EditorTools
                 budget.Unknown.Add("Thiếu hero hoặc cấp");
                 return budget;
             }
-            for (int level = 1; level < hero.HeroLevelCount; level++)
+            for (int level = 1; level < hero.AuthoredLevelCount; level++)
                 budget.Add(hero.GetHeroLevel(level)?.Price);
             return budget;
         }
@@ -209,13 +209,9 @@ namespace MrX.EditorTools
 
         internal static int HeroShardBudget(HeroData hero)
         {
-            var heroSave = new HeroSaveData(hero.Id);
             int total = 0;
             for (int level = 0; level < hero.HeroLevelCount - 1; level++)
-            {
-                heroSave.Level = level;
-                total += heroSave.ShardsToUpgrade;
-            }
+                total += HeroSaveData.GetUpgradeCardCost(level);
             return total;
         }
 

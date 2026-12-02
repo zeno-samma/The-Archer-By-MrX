@@ -20,8 +20,14 @@ namespace MrX.UI
         [SerializeField] private Image itemIcon;
         [SerializeField] private Button addXpButton, resetXpButton;
         [SerializeField] private TMP_Text addXpLabel;
+        [SerializeField] private Button hammerButton, categoryButton;
+        [SerializeField] private TMP_Text categoryLabel, grantItemLabel;
+
+        private enum GrantCategory { Equipment, HeroCards, Runes }
+
         private DeveloperGrantService service;
         private readonly List<HeroShardDefinition> shardEntries = new();
+        private GrantCategory category;
         private int amountIndex = 1, itemIndex;
         private bool ownsDock;
         private GameObject previousSelection;
@@ -36,6 +42,8 @@ namespace MrX.UI
             openButton.onClick.AddListener(Open); closeButton.onClick.AddListener(Close);
             amountButton.onClick.AddListener(() => { amountIndex++; Refresh(); });
             goldButton.onClick.AddListener(() => Currency("gold")); gemButton.onClick.AddListener(() => Currency("gem"));
+            if (hammerButton) hammerButton.onClick.AddListener(() => Currency(EquipmentRuneSockets.HammerCurrencyId));
+            if (categoryButton) categoryButton.onClick.AddListener(SelectNextCategory);
             previousItem.onClick.AddListener(() => SelectItem(-1)); nextItem.onClick.AddListener(() => SelectItem(1));
             grantItem.onClick.AddListener(GrantItem);
             if (addXpButton) addXpButton.onClick.AddListener(() => ChangeXp(false));
@@ -63,10 +71,26 @@ namespace MrX.UI
         }
         private int Amount => settings && settings.currencyAmounts != null && settings.currencyAmounts.Length > 0 ?
             settings.currencyAmounts[amountIndex % settings.currencyAmounts.Length] : 0;
-        private HeroShardDefinition Shard => itemIndex < shardEntries.Count ? shardEntries[itemIndex] : null;
-        private int EntryCount => shardEntries.Count + (settings && settings.armory ? settings.armory.ItemsCount : 0);
-        private ItemData Item => itemIndex >= shardEntries.Count && itemIndex < EntryCount
-            ? settings.armory.Items[itemIndex - shardEntries.Count] : null;
+        private HeroShardDefinition Shard => category == GrantCategory.HeroCards && itemIndex < shardEntries.Count
+            ? shardEntries[itemIndex] : null;
+        private RuneData Rune => category == GrantCategory.Runes && itemIndex < RuneInventory.Available.Count
+            ? RuneInventory.Available[itemIndex] : null;
+        private int EntryCount => category switch
+        {
+            GrantCategory.HeroCards => shardEntries.Count,
+            GrantCategory.Runes => RuneInventory.Available.Count,
+            _ => settings && settings.armory ? settings.armory.ItemsCount : 0
+        };
+        private ItemData Item => category == GrantCategory.Equipment && itemIndex < EntryCount
+            ? settings.armory.Items[itemIndex] : null;
+
+        private void SelectNextCategory()
+        {
+            category = category == GrantCategory.Runes ? GrantCategory.Equipment : category + 1;
+            itemIndex = 0;
+            Refresh();
+        }
+
         private void SelectItem(int direction)
         {
             int count = EntryCount;
@@ -78,17 +102,40 @@ namespace MrX.UI
             itemIndex = Mathf.Clamp(itemIndex, 0, Mathf.Max(0, EntryCount - 1));
             amountLabel.text = "AMOUNT: " + Amount.ToString("N0") + "   >";
             goldButton.interactable = gemButton.interactable = Amount > 0;
+            if (hammerButton) hammerButton.interactable = Amount > 0;
             if (addXpButton) addXpButton.interactable = Amount > 0;
             if (addXpLabel) addXpLabel.text = $"+{Amount:N0} XP";
+            if (categoryLabel) categoryLabel.text = category switch
+            {
+                GrantCategory.HeroCards => "Hero Cards  >",
+                GrantCategory.Runes => "Runes  >",
+                _ => "Equipment  >"
+            };
+            previousItem.interactable = nextItem.interactable = EntryCount > 1;
             var item = Item;
             var shard = Shard;
-            var heroSave = shard && shard.Hero ? GameController.ArmoryManager.GetHeroSave(shard.Hero.Id) : null;
-            itemLabel.text = shard && shard.Hero
-                ? $"{shard.Hero.Name} Hero Shard\n{heroSave?.Shards ?? 0} owned · +{shard.GrantAmount}"
-                : item ? $"{item.ItemName}\n{itemIndex + 1} / {EntryCount}" : "No reward registered";
-            itemIcon.sprite = shard ? shard.Icon : item ? item.Icon : null;
+            var rune = Rune;
+            var armory = GameController.ArmoryManager;
+            var heroSave = shard && shard.Hero ? armory?.GetHeroSave(shard.Hero.Id) : null;
+            if (rune)
+            {
+                var slot = rune.TargetSlot.ToItemType().ToEquipmentSlot();
+                itemLabel.text = $"{rune.Name}\nFor {slot} · {armory?.Bag?.Save.AvailableRuneAmount(rune.Id) ?? 0:N0} in bag";
+                itemIcon.sprite = rune.Icon;
+            }
+            else if (shard && shard.Hero)
+            {
+                itemLabel.text = $"{shard.Hero.Name} Hero Cards\n{heroSave?.Shards ?? 0:N0} owned";
+                itemIcon.sprite = shard.Icon;
+            }
+            else
+            {
+                itemLabel.text = item ? $"{item.ItemName}\n{itemIndex + 1} / {EntryCount}" : "No reward registered";
+                itemIcon.sprite = item ? item.Icon : null;
+            }
             itemIcon.enabled = itemIcon.sprite != null;
-            grantItem.interactable = heroSave != null || item != null;
+            grantItem.interactable = item != null || (Amount > 0 && (heroSave != null || rune != null));
+            if (grantItemLabel) grantItemLabel.text = $"Grant ×{(category == GrantCategory.Equipment ? 1 : Amount):N0}";
         }
         private static string XpStatus() =>
             $"Account XP: {PlayerProgression.TotalXp:N0} | Lv. {PlayerProgression.Current.Level}";
@@ -104,24 +151,14 @@ namespace MrX.UI
         { service.GrantCurrency(id, Amount, out var message); status.text = message; }
         private void GrantItem()
         {
-            var shard = Shard;
-            if (!shard)
+            string message;
+            switch (category)
             {
-                service.GrantItem(Item, out var message);
-                status.text = message;
-                return;
+                case GrantCategory.HeroCards: service.GrantHeroCards(Shard, Amount, out message); break;
+                case GrantCategory.Runes: service.GrantRune(Rune, Amount, out message); break;
+                default: service.GrantItem(Item, out message); break;
             }
-
-            if (!settings.IsAvailable) return;
-            var heroSave = shard.Hero ? GameController.ArmoryManager.GetHeroSave(shard.Hero.Id) : null;
-            if (heroSave?.TryAddShards(shard.GrantAmount) != true)
-            {
-                status.text = "Cannot grant Hero Shards.";
-                return;
-            }
-
-            GameController.SaveManager.Save(false);
-            status.text = $"+{shard.GrantAmount} {shard.Hero.Name} Hero Shards (saved)";
+            status.text = message;
             Refresh();
         }
         private void Cancel(UnityEngine.InputSystem.InputAction.CallbackContext context) => Close();

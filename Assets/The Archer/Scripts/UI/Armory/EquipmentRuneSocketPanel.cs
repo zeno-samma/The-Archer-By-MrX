@@ -12,8 +12,7 @@ namespace MrX.UI
         [SerializeField] private TMP_Text title;
         [SerializeField] private SlotView[] sockets;
 
-        private ItemData item;
-        private ItemSaveData save;
+        private EquipmentSlot? equipmentSlot;
         private RuneSocketPicker picker;
         private RectTransform popupRoot;
         private Action<int> onSocketSelected;
@@ -29,23 +28,19 @@ namespace MrX.UI
             }
         }
 
-        public void Bind(ItemData data, ItemSaveData saveData, RectTransform owner)
+        public void Bind(EquipmentSlot slot, RectTransform owner)
         {
-            if (item != data || save != saveData) Clear();
-            item = data;
-            save = saveData;
+            if (equipmentSlot != slot || onSocketSelected != null) Clear();
+            equipmentSlot = slot;
             popupRoot = owner;
             Render(null, -1);
         }
 
-        public void BindForSelection(ItemData data, ItemSaveData saveData, RuneData rune, int selected,
-            Action<int> onSelect, RectTransform owner)
+        public void BindForSelection(EquipmentSlot slot, RuneData rune, int selected, Action<int> onSelect)
         {
-            if (item != data || save != saveData) Clear();
-            item = data;
-            save = saveData;
+            if (equipmentSlot != slot || onSocketSelected == null) Clear();
+            equipmentSlot = slot;
             onSocketSelected = onSelect;
-            popupRoot = owner;
             Render(rune, selected);
         }
 
@@ -59,11 +54,22 @@ namespace MrX.UI
         {
             TryClosePicker();
             onSocketSelected = null;
-            item = null;
-            save = null;
+            equipmentSlot = null;
+            popupRoot = null;
         }
 
-        private void OnDisable() => Clear();
+        private void OnEnable() => EquipmentRuneSockets.Changed += OnSocketsChanged;
+
+        private void OnDisable()
+        {
+            EquipmentRuneSockets.Changed -= OnSocketsChanged;
+            Clear();
+        }
+
+        private void OnSocketsChanged(EquipmentSlot slot)
+        {
+            if (equipmentSlot == slot && onSocketSelected == null) Render(null, -1);
+        }
 
         public bool TryClosePicker()
         {
@@ -74,37 +80,14 @@ namespace MrX.UI
 
         private void OpenSocket(int index)
         {
-            if (!sockets[index].Button.interactable) return;
-
-            int unlocked = EquipmentRuneSockets.GetUnlockedCount(item, save);
-            if (index == unlocked && unlocked > 0)
-            {
-                if (!EnsurePicker()) return;
-                picker.OpenUnlock(item, save, index, sockets[index].Button, () =>
-                {
-                    if (!EquipmentRuneSockets.TryUnlockNext(item, save, index)) return false;
-                    if (onSocketSelected != null) onSocketSelected(index);
-                    else Render(null, -1);
-                    return true;
-                });
-                return;
-            }
-
+            if (!sockets[index].Button.interactable || !equipmentSlot.HasValue) return;
             if (onSocketSelected != null)
             {
                 onSocketSelected(index);
                 return;
             }
 
-            string runeId = EquipmentRuneSockets.GetRuneId(save, index);
-            if (runeId == null && (index >= unlocked ||
-                !EquipmentRuneSockets.IsEquipped(item, save))) return;
-
-            if (!EnsurePicker()) return;
-
-            picker.Open(item, index, runeId, sockets[index].Button,
-                rune => Commit(EquipmentRuneSockets.TrySocket(item, save, index, rune)),
-                () => Commit(EquipmentRuneSockets.TryRemove(item, save, index)));
+            if (EnsurePicker()) picker.OpenSlot(equipmentSlot.Value, index, sockets[index].Button);
         }
 
         private bool EnsurePicker()
@@ -116,26 +99,19 @@ namespace MrX.UI
             return true;
         }
 
-        private bool Commit(bool changed)
-        {
-            if (!changed) return false;
-            GameController.SaveManager.Save(false);
-            Render(null, -1);
-            return true;
-        }
-
         private void Render(RuneData rune, int selected)
         {
-            int unlocked = EquipmentRuneSockets.GetUnlockedCount(item, save);
-            bool canAddRune = onSocketSelected == null && EquipmentRuneSockets.IsEquipped(item, save);
+            if (!equipmentSlot.HasValue) return;
+            EquipmentSlot slot = equipmentSlot.Value;
+            int unlocked = EquipmentRuneSockets.GetUnlockedCount(slot);
             title.text = $"Rune sockets {unlocked}/{EquipmentRuneSockets.MaxSockets}";
 
             for (int index = 0; index < sockets.Length; index++)
             {
-                string runeId = EquipmentRuneSockets.GetRuneId(save, index);
-                bool nextSocket = unlocked > 0 && index == unlocked;
-                bool available = nextSocket || (onSocketSelected == null ? runeId != null || (index < unlocked && canAddRune)
-                    : EquipmentRuneSockets.CanSocket(item, save, index, rune));
+                string runeId = EquipmentRuneSockets.GetRuneId(slot, index);
+                bool nextSocket = onSocketSelected == null && unlocked > 0 && index == unlocked;
+                bool available = onSocketSelected == null ? index < unlocked || nextSocket
+                    : EquipmentRuneSockets.CanSocket(slot, index, rune);
                 sockets[index].Bind(index < unlocked, available, index == selected, nextSocket, runeId);
             }
         }

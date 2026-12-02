@@ -34,7 +34,9 @@ Các giá trị dưới đây chưa cộng trang bị, nâng cấp mua bằng v�
 | Mage | 4 | 42 | 130 | 1,77 | 5,4 | 7% | 3 |
 | Mage | 5 | 46 | 138 | 1,80 | 5,5 | 8% | 3 |
 
-Lên cấp 2–5 cần lần lượt 100 / 300 / 600 / 900 vàng và 5 / 10 / 15 / 20 mảnh hero. Cấp 5 tiếp tục mở ability sẵn có của mỗi hero.
+Hero có tối đa 60 cấp. Để lên cấp đích, cần số thẻ của hero đó bằng 75 × (cấp đích − 1). Cấp 2, 3 và 4 cần 75, 150 và 225 thẻ. Cấp 60 cần 4.425 thẻ, tổng số thẻ từ cấp 1 đến 60 là 132.750 mỗi hero.
+
+Ranger và Mage giữ giá 100 / 300 / 600 / 900 vàng ở cấp 2–5, tổng 1.900 vàng. Cấp 6–60 dùng thẻ hero. Mỗi cấp thêm 1% HP và sát thương gốc ở cấp 5 theo đường thẳng. Cấp 60 có 155% HP và sát thương gốc của cấp 5, cùng kỹ năng và các chỉ số còn lại của cấp 5. Cấp tài khoản có thể áp dụng chỉ số hero tới cấp 5. Các mức tăng từ cấp 6 cần nâng bằng thẻ.
 
 | Vũ khí | ATK cộng thêm, cấp 1 → 9 | Hệ số tốc độ đánh, cấp 1 → 9 | Vai trò |
 | --- | --- | --- | --- |

@@ -92,7 +92,7 @@ namespace MrX.UI
             bool unlocked = save?.IsUnlocked == true;
             var left = details.Find("Group_Left");
             SetText(left, "Text_Lv", (index + 1).ToString());
-            BindShardProgress(left, "Text_Exp", hero, save, " shards");
+            BindShardProgress(left, "Text_Exp", hero, save, " cards");
             RefreshUpgradeButton(hero, save);
             SetText(left, "Text_Rank", level.HeroRarity.ToString());
             SetText(left, "Text_Info", hero.Name);
@@ -118,7 +118,7 @@ namespace MrX.UI
             var parent = details.Find("Group_Right/Ability");
             var seen = new System.Collections.Generic.HashSet<AbilityType>();
             int rowIndex = 0;
-            for (int i = 0; i < hero.HeroLevelCount && rowIndex < parent.childCount; i++)
+            for (int i = 0; i < hero.AuthoredLevelCount && rowIndex < parent.childCount; i++)
             {
                 var skills = hero.GetHeroLevel(i).AttachedAbilities;
                 if (skills == null) continue;
@@ -186,7 +186,7 @@ namespace MrX.UI
             bool canPreview = upgradePopup != null && HasNextLevel(hero, save);
             var label = save?.IsUnlocked != true ? "Locked"
                 : GetLevel(hero, save) >= hero.HeroLevelCount - 1 ? "MAX" : "Upgrade";
-            if (currency != null)
+            if (currency != null && price.Amount > 0)
                 label = $"{price.Amount:N0} {currency.Data.Name}";
 
             SetText(upgradeButton.transform, "Text_Gold", label);

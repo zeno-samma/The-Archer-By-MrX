@@ -592,6 +592,8 @@ namespace MrX
                 }
                 DropManager.GrantPickedUpItems();
                 GameController.CurrenciesManager.ApplyGameplayAmounts();
+                if (outcome == "Win" && !ResultWasEndless && instance.TestingData == null && !StageDifficultyTrial.IsActive)
+                    DropManager.GrantClearReward(instance.stageDatabase.GetClearReward(CurrentDifficulty));
                 ContinuePlayingSave.Disable();
                 WuxingEncounter.EndRun();
                 GameController.DailyQuestsManager?.FlushPending();

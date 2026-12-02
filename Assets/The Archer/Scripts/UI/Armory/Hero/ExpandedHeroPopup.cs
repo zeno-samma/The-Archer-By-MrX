@@ -136,7 +136,7 @@ namespace MrX.UI.Armory
             var abilities = new List<AbilityType>();
             var cards = new List<ArmoryAbilityCard>();
 
-            for (int i = 0; i < Data.HeroLevelCount; i++)
+            for (int i = 0; i < Data.AuthoredLevelCount; i++)
             {
                 var heroLevel = Data.GetHeroLevel(i);
                 if (heroLevel.AttachedAbilities != null && heroLevel.AttachedAbilities.Count > 0)

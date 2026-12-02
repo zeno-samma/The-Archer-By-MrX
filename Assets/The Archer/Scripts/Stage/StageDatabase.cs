@@ -20,6 +20,19 @@ namespace MrX
             }
         }
 
+        [Header("Rewards for winning a run")]
+        [SerializeField] private StageClearReward basicClearReward = new StageClearReward(40, 3, 1);
+        [SerializeField] private StageClearReward intermediateClearReward = new StageClearReward(60, 5, 2);
+        [SerializeField] private StageClearReward hardClearReward = new StageClearReward(80, 7, 3);
+
+        public StageClearReward GetClearReward(StageDifficulty difficulty) => difficulty switch
+        {
+            StageDifficulty.Basic => basicClearReward,
+            StageDifficulty.Intermediate => intermediateClearReward,
+            StageDifficulty.Hard => hardClearReward,
+            _ => null
+        };
+
 #if UNITY_EDITOR
         [Header("Editor Settings")]
 

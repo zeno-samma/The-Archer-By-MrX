@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MrX.Armory;
 using MrX.Progression;
 using MrX.Rewards;
 using MrX.Save;
@@ -112,13 +113,17 @@ namespace MrX.UI
 
             foreach (var reward in StageController.DropManager.ResultItems)
             {
-                if (reward.amount <= 0 || reward.kind == LuckyRewardKind.HeroShard || reward.kind == LuckyRewardKind.Rune) continue;
+                if (!CanDoubleLoot(reward)) continue;
                 if (reward.kind == LuckyRewardKind.Currency)
                     AddCurrencyBonus(reward.currencyId, reward.amount);
                 else
                     lootBonuses.Add(reward);
             }
         }
+
+        internal static bool CanDoubleLoot(LuckyGrant reward) => reward.amount > 0 &&
+            reward.kind != LuckyRewardKind.HeroShard && reward.kind != LuckyRewardKind.Rune &&
+            (reward.kind != LuckyRewardKind.Currency || reward.currencyId != EquipmentRuneSockets.HammerCurrencyId);
 
         private void AddCurrencyBonus(string id, int amount)
         {

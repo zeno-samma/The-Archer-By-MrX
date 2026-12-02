@@ -11,7 +11,7 @@ namespace MrX.Development
         public bool allowInReleaseBuilds;
         public ArmoryDatabase armory;
         public HeroShardDefinition heroShard;
-        public int[] currencyAmounts = { 100, 1000, 10000, 100000 };
+        public int[] currencyAmounts = { 100, 1000, 10, 1, 5, 25, 50, 10000, 100000 };
         public event System.Action Changed;
         public bool Allows(bool editor, bool developmentBuild) => toolsEnabled &&
             (editor || (developmentBuild ? allowInDevelopmentBuilds : allowInReleaseBuilds));

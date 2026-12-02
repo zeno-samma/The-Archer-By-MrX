@@ -50,33 +50,18 @@ namespace MrX.Armory
 
         internal Func<ItemSaveData, bool, bool> CanChangeEquipment { private get; set; }
         internal bool IsSecondRingSlot { get => isSecondRingSlot; set => isSecondRingSlot = value; }
-        // Legacy saves only allocated entries for sockets that already held a rune.
-        internal int OpenedRuneSocketCount => Mathf.Clamp(
+        // Keep these fields readable until the Armory has migrated old item data.
+        internal int LegacyOpenedRuneSocketCount => Mathf.Clamp(
             Mathf.Max(openedRuneSocketCount, socketedRuneIds?.Length ?? 0), 1, EquipmentRuneSockets.MaxSockets);
 
-        internal void OpenNextRuneSocket() => openedRuneSocketCount = OpenedRuneSocketCount + 1;
+        internal string[] LegacySocketedRuneIds => socketedRuneIds;
 
         internal void SetUnequippedWithoutEvent() => isEquipped = false;
 
-        internal bool HasSocketedRunes()
+        internal void ClearLegacyRuneSockets()
         {
-            if (socketedRuneIds == null) return false;
-
-            foreach (string runeId in socketedRuneIds)
-                if (!string.IsNullOrEmpty(runeId)) return true;
-
-            return false;
-        }
-
-        internal string GetSocketedRuneId(int index) =>
-            socketedRuneIds != null && index < socketedRuneIds.Length ? socketedRuneIds[index] : null;
-
-        internal void SetSocketedRuneId(int index, string runeId)
-        {
-            if (socketedRuneIds == null || index >= socketedRuneIds.Length)
-                System.Array.Resize(ref socketedRuneIds, index + 1);
-
-            socketedRuneIds[index] = runeId;
+            socketedRuneIds = null;
+            openedRuneSocketCount = 0;
         }
 
         public ItemSaveData(string id)

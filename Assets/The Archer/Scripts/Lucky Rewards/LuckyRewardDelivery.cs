@@ -23,7 +23,7 @@ namespace MrX.Rewards
             switch (prize.kind)
             {
                 case LuckyRewardKind.Currency:
-                    var wallet = wallets.GetCurrency(prize.currencyId, false); if (wallet == null) return false;
+                    var wallet = wallets?.GetCurrency(prize.currencyId, false); if (wallet == null) return false;
                     long remaining = (long)wallet.Amount - (prize.currencyId == "gem" ? gemCost : 0);
                     if (remaining + amount > int.MaxValue) return false;
                     output.title = wallet.Data != null ? wallet.Data.Name : prize.currencyId; break;
@@ -66,13 +66,17 @@ namespace MrX.Rewards
                     foreach (var hero in heroes)
                         if (hero != null && ResolveHeroShard(hero.Shard, amount, out var shard)) shards.Add(shard);
                     return Select(shards, choiceRoll, out grant);
+                case LuckyRewardKind.Rune:
                 case LuckyRewardKind.RandomGoodRune:
-                    var runes = new List<LuckyGrant>();
                     var inventory = armory?.Bag?.Save;
                     if (inventory == null) return false;
+                    if (prize.kind == LuckyRewardKind.Rune)
+                        return ResolveRune(inventory, prize.rune, amount, out grant);
+
+                    var runes = new List<LuckyGrant>();
                     foreach (var rune in RuneInventory.Available)
-                        if (rune.Quality == RuneQuality.Good && inventory.CanReceiveRune(rune, amount))
-                            runes.Add(new LuckyGrant { kind = LuckyRewardKind.Rune, runeId = rune.Id, title = rune.Name, amount = amount });
+                        if (rune.Quality == RuneQuality.Good && ResolveRune(inventory, rune, amount, out var resolvedRune))
+                            runes.Add(resolvedRune);
                     return Select(runes, choiceRoll, out grant);
                 case LuckyRewardKind.MysteryGift:
                     var gifts = new List<LuckyGrant>();
@@ -89,13 +93,21 @@ namespace MrX.Rewards
             grant = output; return true;
         }
 
+        private static bool ResolveRune(ArmorySave inventory, RuneData rune, int amount, out LuckyGrant grant)
+        {
+            grant = null;
+            if (!inventory.CanReceiveRune(rune, amount)) return false;
+            grant = new LuckyGrant { kind = LuckyRewardKind.Rune, runeId = rune.Id, title = rune.Name, amount = amount };
+            return true;
+        }
+
         private bool ResolveHeroShard(HeroShardDefinition shard, int amount, out LuckyGrant grant)
         {
             grant = null;
             var hero = shard != null ? shard.Hero : null;
             if (hero == null || string.IsNullOrEmpty(hero.Id) || hero.Shard != shard || armory?.GetHeroData(hero.Id) != hero) return false;
             if (!CanReceiveHeroShards(hero.Id, amount)) return false;
-            grant = new LuckyGrant { kind = LuckyRewardKind.HeroShard, heroId = hero.Id, title = hero.Name + " shards", amount = amount };
+            grant = new LuckyGrant { kind = LuckyRewardKind.HeroShard, heroId = hero.Id, title = hero.Name + " Hero Cards", amount = amount };
             return true;
         }
 
@@ -127,7 +139,8 @@ namespace MrX.Rewards
                     if (hero != null) armory.GetHeroSave(hero.Id)?.TryAddShards(grant.amount);
                     break;
                 case LuckyRewardKind.Rune:
-                    armory.Bag.Save.TryReceiveRune(RuneInventory.Find(grant.runeId), grant.amount);
+                    if (armory?.Bag?.Save?.TryReceiveRune(RuneInventory.Find(grant.runeId), grant.amount) == true)
+                        armory.NotifyRuneInventoryChanged();
                     break;
             }
         }
@@ -136,7 +149,11 @@ namespace MrX.Rewards
             if (grant == null) return null;
             if (grant.kind == LuckyRewardKind.Currency) return wallets.GetCurrency(grant.currencyId, false)?.Data?.Icon;
             if (grant.kind == LuckyRewardKind.Equipment || grant.kind == LuckyRewardKind.Fragments) return armory.GetItemData(grant.itemId)?.Icon;
-            if (grant.kind == LuckyRewardKind.HeroShard) return !string.IsNullOrEmpty(grant.heroId) ? armory.GetHeroData(grant.heroId)?.Shard?.Icon : null;
+            if (grant.kind == LuckyRewardKind.HeroShard)
+            {
+                var hero = !string.IsNullOrEmpty(grant.heroId) ? armory.GetHeroData(grant.heroId) : null;
+                return hero?.Shard?.Icon ?? hero?.Icon;
+            }
             if (grant.kind == LuckyRewardKind.Rune) return RuneInventory.Find(grant.runeId)?.Icon;
             if (armory.Crafting != null)
                 foreach (var material in armory.Crafting.Database.materials) if (material.material == grant.material) return material.icon;

@@ -1,3 +1,4 @@
+using MrX.Armory;
 using UnityEngine;
 using UnityEngine.Events;
 
@@ -17,7 +18,10 @@ namespace MrX
 
         public string Id => id;
         public int Shards => shards;
-        public int ShardsToUpgrade => 5 * (Mathf.Max(0, level) + 1);
+        public int ShardsToUpgrade => GetUpgradeCardCost(level);
+
+        public static int GetUpgradeCardCost(int currentLevelIndex) =>
+            currentLevelIndex >= HeroData.MaxLevel - 1 ? 0 : 75 * (Mathf.Max(0, currentLevelIndex) + 1);
 
         public bool TryAddShards(int amount)
         {
@@ -27,7 +31,7 @@ namespace MrX
         }
 
         public bool CanUpgradeWithShards(int levelCount) =>
-            IsUnlocked && level >= 0 && level < levelCount - 1 && shards >= ShardsToUpgrade;
+            IsUnlocked && level >= 0 && level < Mathf.Clamp(levelCount, 0, HeroData.MaxLevel) - 1 && shards >= ShardsToUpgrade;
 
         public bool TryUpgradeWithShards(int levelCount)
         {

@@ -37,7 +37,7 @@ namespace MrX.UI.Armory
         private bool isInitialized;
         [SerializeField] private bool useAuthoredSlotScale;
         private Vector3[] authoredSlotScales;
-        private bool showRuneIndicators;
+        private MainMenuArmoryPageBehavior armoryPage;
 
         internal RectTransform SlotGroup
         {
@@ -100,7 +100,7 @@ namespace MrX.UI.Armory
         {
             if (isInitialized) return;
             isInitialized = true;
-            showRuneIndicators = GetComponentInParent<MainMenuArmoryPageBehavior>() != null;
+            armoryPage = GetComponentInParent<MainMenuArmoryPageBehavior>();
             cardsPool = new PoolComponent<ItemCardBehavior>(itemCardPrefab, slots.Count, cardsParent);
 
             if (useAuthoredSlotScale)
@@ -233,7 +233,6 @@ namespace MrX.UI.Armory
                     var itemSave = GameController.ArmoryManager.GetEquippedItemSave(slot.Position);
 
                     card.SetData(data, itemSave);
-                    if (showRuneIndicators) card.ShowRuneIndicators();
                     // // --- BẮT ĐẦU DEBUG ---
                     // Debug.Log($"[DEBUG] Slot: {slot.SlotRect.name} | AnchoredPos: {slot.SlotRect.anchoredPosition} | WorldPos: {slot.SlotRect.position} | SizeDelta: {slot.SlotRect.sizeDelta}");
                     card.RectTransform.anchoredPosition = slot.SlotRect.anchoredPosition;
@@ -246,6 +245,13 @@ namespace MrX.UI.Armory
                         card.RectTransform.localScale = Vector3.one * (slot.SlotRect.lossyScale.x / cardsParent.lossyScale.x);
 
                 }
+
+                if (armoryPage == null || !EquipmentRuneSockets.IsValidSlot(slot.Position)) continue;
+                if (slot.RuneIndicators == null) slot.RuneIndicators = EquipmentRuneIndicators.CreateFor(cardsParent);
+                if (slot.RuneIndicators == null) continue;
+                slot.RuneIndicators.Bind(slot.Position, data == null, armoryPage.OpenEquipmentRuneSlot);
+                slot.RuneIndicators.transform.SetAsLastSibling();
+                slot.AlignRuneIndicators(cardsParent);
             }
         }
 
@@ -266,6 +272,7 @@ namespace MrX.UI.Armory
                 var slot = slots[i];
                 if (slot?.SlotRect == null) continue;
                 slot.SlotRect.localScale = (useAuthoredSlotScale ? authoredSlotScales[i] : Vector3.one) * value;
+                slot.AlignRuneIndicators(cardsParent);
             }
 
             for (int i = 0; i < equippedCards.Count; i++)
@@ -323,7 +330,10 @@ namespace MrX.UI.Armory
                     .FirstOrDefault();
 
                 var leftSelectable = leftCard != null ? leftCard.Selectable : null;
-                var rightSelectable = rightCard != null ? rightCard.Selectable : null;
+                var socketSlot = slots.Find(candidate => candidate?.RuneIndicators != null &&
+                    GameController.ArmoryManager.GetEquippedItemData(candidate.Position) == card.ItemData);
+                var rightSelectable = socketSlot?.RuneIndicators.FirstButton ??
+                    (rightCard != null ? rightCard.Selectable : null);
                 var upSelectable = topCards != null ? topCards.Selectable : null;
                 var downSelectable = bottomCards != null ? bottomCards.Selectable : firstCard;
 
@@ -335,7 +345,8 @@ namespace MrX.UI.Armory
         {
             if (equippedCards.Count == 0)
             {
-                return null;
+                return slots.Where(slot => slot?.RuneIndicators != null && slot.RuneIndicators.isActiveAndEnabled)
+                    .OrderBy(slot => slot.SlotRect.position.y).FirstOrDefault()?.RuneIndicators.FirstButton;
             }
 
             equippedCards.Sort(PositionsComparator);
@@ -361,6 +372,8 @@ namespace MrX.UI.Armory
             heroPreviewBehavior.Clear();
 
             ClearSlots();
+            foreach (var slot in slots)
+                if (slot?.RuneIndicators != null) slot.RuneIndicators.gameObject.SetActive(false);
             // Debug.Log($"[HERO UNSUBSCRIBE CLEAR] ID: {debugPanelId} | Frame: {Time.frameCount}");
             GameController.ArmoryManager.OnItemEquipmentChanged -= OnItemEquipmentChanged;
             GameController.ArmoryManager.OnSelectedHeroChanged -= OnSelectedHeroChanged;
@@ -386,6 +399,17 @@ namespace MrX.UI.Armory
 
             public EquipmentSlot Position => itemType;
             public RectTransform SlotRect => slotRect;
+            public EquipmentRuneIndicators RuneIndicators { get; set; }
+
+            public void AlignRuneIndicators(RectTransform parent)
+            {
+                if (RuneIndicators == null || Mathf.Approximately(parent.lossyScale.x, 0f)) return;
+                var rect = (RectTransform)RuneIndicators.transform;
+                rect.anchorMin = rect.anchorMax = new Vector2(.5f, .5f);
+                rect.sizeDelta = slotRect.rect.size;
+                rect.position = slotRect.TransformPoint(slotRect.rect.center);
+                rect.localScale = Vector3.one * (slotRect.lossyScale.x / parent.lossyScale.x);
+            }
         }
     }
 }

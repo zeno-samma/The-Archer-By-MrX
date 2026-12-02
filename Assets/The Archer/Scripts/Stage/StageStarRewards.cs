@@ -2,22 +2,27 @@ using System;
 using System.Collections.Generic;
 using MrX.Armory;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace MrX
 {
     [Serializable]
     public sealed class StageStarReward
     {
-        [SerializeField, Min(0)] private int heroShards;
+        [SerializeField, Min(0), FormerlySerializedAs("heroShards")] private int heroCards;
         [SerializeField, Min(0)] private int gold;
         [SerializeField, Min(0)] private int gems;
         [SerializeField, Min(0)] private int hammers;
+        [SerializeField, Min(0)] private int silverKeys;
+        [SerializeField, Min(0)] private int goldKeys;
 
-        public int HeroShards => Mathf.Max(0, heroShards);
+        public int HeroCards => Mathf.Max(0, heroCards);
         public int Gold => Mathf.Max(0, gold);
         public int Gems => Mathf.Max(0, gems);
         public int Hammers => Mathf.Max(0, hammers);
-        public bool HasRewards => HeroShards > 0 || Gold > 0 || Gems > 0 || Hammers > 0;
+        public int SilverKeys => Mathf.Max(0, silverKeys);
+        public int GoldKeys => Mathf.Max(0, goldKeys);
+        public bool HasRewards => HeroCards > 0 || Gold > 0 || Gems > 0 || Hammers > 0 || SilverKeys > 0 || GoldKeys > 0;
     }
 
     [Serializable]
@@ -54,7 +59,7 @@ namespace MrX
             return hp >= maxHP * .5f ? 2 : 1;
         }
 
-        public static bool TryClaim(StageData stage, StageDifficulty difficulty, int star, HeroData hero = null)
+        public static bool TryClaim(StageData stage, StageDifficulty difficulty, int star)
         {
             if (claiming || stage == null || !Supports(difficulty)) return false;
 
@@ -68,16 +73,6 @@ namespace MrX
             if (progress == null || progress.GetBestStars(stage, difficulty) < star ||
                 progress.IsStarRewardClaimed(stage, difficulty, star)) return false;
 
-            var armory = GameController.ArmoryManager;
-            HeroSaveData recipient = null;
-            if (reward.HeroShards > 0)
-            {
-                hero = hero != null ? hero : armory?.EquippedHero;
-                if (hero == null || armory?.GetHeroData(hero.Id) != hero) return false;
-                recipient = armory.GetHeroSave(hero.Id);
-                if (recipient?.IsUnlocked != true || recipient.Shards > int.MaxValue - reward.HeroShards) return false;
-            }
-
             var deposits = new Dictionary<CurrencySave, int>();
             bool QueueCurrency(string currencyId, int amount)
             {
@@ -87,15 +82,19 @@ namespace MrX
             }
 
             if (!QueueCurrency("gold", reward.Gold) || !QueueCurrency("gem", reward.Gems) ||
-                !QueueCurrency(EquipmentRuneSockets.HammerCurrencyId, reward.Hammers)) return false;
+                !QueueCurrency(EquipmentRuneSockets.HammerCurrencyId, reward.Hammers) ||
+                !QueueCurrency("silver_chest_key", reward.SilverKeys) || !QueueCurrency("gold_chest_key", reward.GoldKeys)) return false;
 
             claiming = true;
             try
             {
                 if (!CurrencySave.TryDepositRewards(deposits, () =>
                     {
-                        if (!progress.TryMarkStarRewardClaimed(stage, difficulty, star)) return false;
-                        recipient?.TryAddShards(reward.HeroShards);
+                        if (!TryRollHeroCards(GameController.ArmoryManager, reward.HeroCards, out var cards) ||
+                            !progress.TryMarkStarRewardClaimed(stage, difficulty, star)) return false;
+
+                        foreach (var grant in cards)
+                            if (grant.Value > 0) grant.Key.TryAddShards(grant.Value);
                         return true;
                     })) return false;
 
@@ -106,6 +105,41 @@ namespace MrX
             {
                 claiming = false;
             }
+        }
+
+        internal static bool TryRollHeroCards(ArmoryManager armory, int amount, out Dictionary<HeroSaveData, int> grants)
+        {
+            grants = new Dictionary<HeroSaveData, int>();
+            if (amount == 0) return true;
+
+            var heroes = armory?.GetAllHeroDataList();
+            if (heroes == null) return false;
+
+            var eligible = new List<HeroSaveData>();
+            long availableSpace = 0;
+            foreach (var hero in heroes)
+            {
+                if (hero == null || string.IsNullOrEmpty(hero.Id)) continue;
+
+                var save = armory.GetHeroSave(hero.Id);
+                if (save?.IsUnlocked != true || save.Shards == int.MaxValue || !grants.TryAdd(save, 0)) continue;
+
+                eligible.Add(save);
+                availableSpace += int.MaxValue - (long)save.Shards;
+            }
+            if (availableSpace < amount) return false;
+
+            while (amount > 0 && eligible.Count > 1)
+            {
+                int index = UnityEngine.Random.Range(0, eligible.Count);
+                var hero = eligible[index];
+                int count = ++grants[hero];
+                amount--;
+                if (count == int.MaxValue - (long)hero.Shards) eligible.RemoveAt(index);
+            }
+
+            if (amount > 0) grants[eligible[0]] += amount;
+            return true;
         }
     }
 }
