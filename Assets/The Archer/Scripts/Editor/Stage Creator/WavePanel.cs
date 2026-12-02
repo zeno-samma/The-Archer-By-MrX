@@ -395,7 +395,7 @@ namespace MrX.StageCreator
         private static void DrawWuxingToggle(SerializedProperty waveProperty)
         {
             EditorGUILayout.BeginHorizontal();
-            EditorGUILayout.LabelField(new GUIContent("Ngũ Hành", "Assign a random element to the first boss in this wave on Hard."),
+            EditorGUILayout.LabelField(new GUIContent("Ngũ Hành", "Assign a random element to the first boss in this wave. Hard shows an encounter preview."),
                 GUILayout.Width(70));
             EditorGUILayout.PropertyField(waveProperty.FindPropertyRelative("useWuxingBoss"), GUIContent.none, GUILayout.Width(24));
             EditorGUILayout.EndHorizontal();

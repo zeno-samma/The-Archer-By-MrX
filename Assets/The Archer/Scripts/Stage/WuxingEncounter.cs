@@ -81,7 +81,7 @@ namespace MrX
 
         internal static void EndEncounter() => hasBoss = false;
 
-        internal static void BeginEncounter(EnemyType type)
+        internal static void BeginEncounter(EnemyType type, bool showPreview)
         {
             hasBoss = true;
             bossType = type;
@@ -89,7 +89,12 @@ namespace MrX
             if (!IsElement(run.boss))
             {
                 run.boss = (WuxingElement)UnityEngine.Random.Range((int)WuxingElement.Metal, (int)WuxingElement.Fire + 1);
-                run.confirmed = false;
+                run.confirmed = !showPreview;
+                SaveCheckpoint();
+            }
+            else if (!showPreview && !run.confirmed)
+            {
+                run.confirmed = true;
                 SaveCheckpoint();
             }
         }

@@ -2,7 +2,6 @@ using MrX.Abilities.UI;
 using MrX.Easing;
 using MrX.Enemy;
 using MrX.Extensions;
-using MrX.Localization;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -139,9 +138,10 @@ namespace MrX.UI
             StageController.Room.onWaveEnded += OnBossfightEnded;
 
             experienceUI.Hide();
-            string name = bossData.Name;
-            if (WuxingEncounter.BossElement != WuxingElement.None)
-                name = $"{name} · {MenuLanguage.Text(WuxingUiText.Name(WuxingEncounter.BossElement))}";
+            var element = WuxingEncounter.BossElement;
+            string name = element == WuxingElement.None
+                ? bossData.Name
+                : $"{bossData.Name} (Element: {WuxingUiText.Name(element)})";
             bossfightProgressbar.Show(name);
         }
 

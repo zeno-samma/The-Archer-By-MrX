@@ -140,14 +140,14 @@ namespace MrX
         public void LoadWave(bool skipEnemies = false)
         {
             WuxingEncounter.EndEncounter();
-            if (!skipEnemies && CurrentWave.UseWuxingBoss && StageController.CurrentDifficulty == StageDifficulty.Hard)
+            if (!skipEnemies && CurrentWave.UseWuxingBoss)
             {
                 foreach (var spawn in CurrentWave.EnemySpawns)
                 {
                     var enemy = StageController.EnemiesSpawner.EnemiesDatabase.GetEnemy(spawn.EnemyType);
                     if (enemy == null || !enemy.IsBoss) continue;
 
-                    WuxingEncounter.BeginEncounter(spawn.EnemyType);
+                    WuxingEncounter.BeginEncounter(spawn.EnemyType, showPreview: StageController.CurrentDifficulty == StageDifficulty.Hard);
                     if (WuxingEncounter.IsPreviewing)
                     {
                         StartCoroutine(WaitForWuxingPreview());
