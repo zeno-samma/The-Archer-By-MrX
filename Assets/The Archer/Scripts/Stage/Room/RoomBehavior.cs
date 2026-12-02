@@ -5,12 +5,20 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 using UnityEngine.Events;
 
 namespace MrX
 {
     public class RoomBehavior : MonoBehaviour
     {
+        private static readonly Vector3[] NightmarePartnerOffsets =
+        {
+            new Vector3(2.35f, 0, 4.2f), new Vector3(-2.35f, 0, 4.2f),
+            new Vector3(2.35f, 0, 5.5f), new Vector3(-2.35f, 0, 5.5f),
+            new Vector3(0, 0, 5.5f)
+        };
+
         protected List<RoomExitBehavior> exits = new List<RoomExitBehavior>();
         protected List<EnemyBehavior> aliveEnemies = new List<EnemyBehavior>();
         protected List<ChestBehavior> chests = new List<ChestBehavior>();
@@ -31,6 +39,10 @@ namespace MrX
         public int CurrentWaveIndex { get => ContinuePlayingSave.ActiveWaveId; protected set => ContinuePlayingSave.ActiveWaveId = value; }
 
         public int AliveEnemiesCount => aliveEnemies.Count;
+        internal EnemyData NightmarePartner { get; private set; }
+        private Vector3 nightmarePartnerPosition;
+        private Quaternion nightmarePartnerRotation;
+        private EnemyBehavior deferredBossDrop;
         public bool IsLoaded { get; protected set; } = false;
         public bool WaitForLevelUpToEnd { get; protected set; } = false;
 
@@ -87,7 +99,7 @@ namespace MrX
             // ConsoleTimer.Instance.ResetSession();
             // 1. Bắt đầu phiên đếm
             // ConsoleTimer.Instance.StartTimer($"Room {CurrentWave.Icon.name} {RoomId}");
-            RunTelemetry.BeginRoom(StageController.CurrentRoomIndex + 1,
+            RunTelemetry.BeginRoom(StageController.NightmareRoomCompletion ?? (StageController.CurrentRoomIndex + 1),
                 CurrentWave.Icon != null ? CurrentWave.Icon.name : "Unknown");
         }
 
@@ -139,15 +151,23 @@ namespace MrX
 
         public void LoadWave(bool skipEnemies = false)
         {
+            NightmarePartner = null;
+            deferredBossDrop = null;
             WuxingEncounter.EndEncounter();
-            if (!skipEnemies && CurrentWave.UseWuxingBoss)
+            var secondaryBoss = StageController.NightmareSecondaryBoss;
+            if (!skipEnemies && (CurrentWave.UseWuxingBoss || secondaryBoss.HasValue))
             {
                 foreach (var spawn in CurrentWave.EnemySpawns)
                 {
                     var enemy = StageController.EnemiesSpawner.EnemiesDatabase.GetEnemy(spawn.EnemyType);
                     if (enemy == null || !enemy.IsBoss) continue;
 
-                    WuxingEncounter.BeginEncounter(spawn.EnemyType, showPreview: StageController.CurrentDifficulty == StageDifficulty.Hard);
+                    if (secondaryBoss.HasValue) PrepareNightmarePartner(spawn, secondaryBoss.Value);
+                    bool showPreview = StageController.CurrentDifficulty == StageDifficulty.Hard;
+                    if (NightmarePartner != null)
+                        WuxingEncounter.BeginDuoEncounter(spawn.EnemyType, showPreview, NightmarePartner.EnemyType);
+                    else if (CurrentWave.UseWuxingBoss)
+                        WuxingEncounter.BeginEncounter(spawn.EnemyType, showPreview);
                     if (WuxingEncounter.IsPreviewing)
                     {
                         StartCoroutine(WaitForWuxingPreview());
@@ -158,6 +178,29 @@ namespace MrX
             }
 
             SpawnWave(skipEnemies);
+        }
+
+        private void PrepareNightmarePartner(EnemySpawnData primaryBoss, EnemyType type)
+        {
+            var partner = StageController.EnemiesSpawner.EnemiesDatabase.GetEnemy(type);
+            if (partner == null || !partner.IsBoss || primaryBoss.EnemyType == type || partner.Prefab == null ||
+                !partner.Prefab.TryGetComponent<NavMeshAgent>(out var agent)) return;
+
+            var primaryTransform = primaryBoss.TransformData;
+            var filter = new NavMeshQueryFilter { agentTypeID = agent.agentTypeID, areaMask = agent.areaMask };
+            foreach (var offset in NightmarePartnerOffsets)
+            {
+                var proposed = primaryTransform.Position + primaryTransform.Rotation * offset;
+                if (!NavMesh.SamplePosition(proposed, out var hit, 0.75f, filter)) continue;
+                if ((RoomData.PlayerSpawnPoint - hit.position).sqrMagnitude < 9f) continue;
+                if (CurrentWave.EnemySpawns.Exists(spawn => (spawn.TransformData.Position - hit.position).sqrMagnitude < 2.25f)) continue;
+
+                NightmarePartner = partner;
+                nightmarePartnerPosition = hit.position;
+                nightmarePartnerRotation = primaryTransform.Rotation;
+                return;
+            }
+            Debug.LogWarning($"[Nightmare] No valid spawn position for {type} in the duo room; using its primary boss.");
         }
 
         private IEnumerator WaitForWuxingPreview()
@@ -187,6 +230,12 @@ namespace MrX
                     bossTypes.Add(type);
             }
 
+            if (NightmarePartner != null)
+            {
+                string type = NightmarePartner.EnemyType.ToString();
+                enemyCounts.Add(type, 1);
+                bossTypes.Add(type);
+            }
             var composition = new List<string>();
 
             foreach (var enemy in enemyCounts)
@@ -194,13 +243,14 @@ namespace MrX
                 composition.Add($"{enemy.Key}:{enemy.Value}");
             }
             StageController.RecalculateEnemyMultipliers();
+            int enemyCount = CurrentWave.EnemySpawns.Count + (NightmarePartner != null ? 1 : 0);
             RunTelemetry.BeginWave(
                 CurrentWaveIndex + 1,
                 CurrentWave.Icon != null ? CurrentWave.Icon.name : "Unknown",
                 string.Join("|", composition),
-                CurrentWave.EnemySpawns.Count,
+                enemyCount,
                 string.Join("|", bossTypes));
-            pendingEnemySpawns = skipEnemies ? 0 : CurrentWave.EnemySpawns.Count;
+            pendingEnemySpawns = skipEnemies ? 0 : enemyCount;
             WaitForLevelUpToEnd = false;
 
             if (skipEnemies) StageController.DropManager.RestorePendingBossChests();
@@ -232,6 +282,13 @@ namespace MrX
 
                     spawn.Init(spawnData);
 
+                    spawn.onEnemySpawned += OnEnemySpawned;
+                }
+
+                if (NightmarePartner != null)
+                {
+                    var spawn = StageController.EnemiesSpawner.GetBossSpawn();
+                    spawn.InitNightmarePartner(NightmarePartner.EnemyType, nightmarePartnerPosition, nightmarePartnerRotation);
                     spawn.onEnemySpawned += OnEnemySpawned;
                 }
 
@@ -269,9 +326,9 @@ namespace MrX
             {
                 GameController.AudioManager.PlayMusic(RoomData.RoomMusic, true);
             }
-            else if (StageController.StageData.StageMusic != null)
+            else if (StageController.CurrentRoomStage.StageMusic != null)
             {
-                GameController.AudioManager.PlayMusic(StageController.StageData.StageMusic, true);
+                GameController.AudioManager.PlayMusic(StageController.CurrentRoomStage.StageMusic, true);
             }
             else
             {
@@ -300,9 +357,9 @@ namespace MrX
                 {
                     GameController.AudioManager.PlayMusic(RoomData.RoomMusic, true);
                 }
-                else if (StageController.StageData.StageMusic != null)
+                else if (StageController.CurrentRoomStage.StageMusic != null)
                 {
-                    GameController.AudioManager.PlayMusic(StageController.StageData.StageMusic, true);
+                    GameController.AudioManager.PlayMusic(StageController.CurrentRoomStage.StageMusic, true);
                 }
                 else
                 {
@@ -449,8 +506,8 @@ namespace MrX
 
         protected virtual void EndRoom()
         {
-            var completion = StageController.CurrentNightmareCycle * StageController.StageData.RoomsCount +
-                StageController.CurrentRoomIndex + 1;
+            var completion = StageController.NightmareRoomCompletion ??
+                (StageController.CurrentNightmareCycle * StageController.StageData.RoomsCount + StageController.CurrentRoomIndex + 1);
             if (ContinuePlayingSave.AchievementRoomWatermark < completion)
             {
                 ContinuePlayingSave.AchievementRoomWatermark = completion;
@@ -551,6 +608,13 @@ namespace MrX
                     GameController.AchievementsManager?.Record(Achievements.AchievementMetric.BossesDefeated);
             }
 
+            // A room restored before the partner dies must not pay the primary boss again.
+            if (NightmarePartner != null && enemy.Data != null && enemy.Data.IsBoss && enemy.UseDrop)
+            {
+                deferredBossDrop = enemy;
+                return;
+            }
+
             var experiencePerWave = CurrentWave.WaveDropExperience;
             var experiencePerEnemy = experiencePerWave / CurrentWave.EnemySpawns.Count;
             enemy.Drop(experiencePerEnemy);
@@ -578,6 +642,11 @@ namespace MrX
 
             if (aliveEnemies.Count == 0 && pendingEnemySpawns == 0)
             {
+                if (deferredBossDrop != null)
+                {
+                    deferredBossDrop.Drop(CurrentWave.WaveDropExperience / CurrentWave.EnemySpawns.Count);
+                    deferredBossDrop = null;
+                }
                 onAllEnemiesDefeated?.Invoke();
 
                 ContinuePlayingSave.KilledAllEnemies = true;

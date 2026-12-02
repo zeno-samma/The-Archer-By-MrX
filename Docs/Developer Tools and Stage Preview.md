@@ -8,6 +8,8 @@ Thao tác trên bảng thật lưu vào hồ sơ người chơi ngay. Vàng, ng�
 
 ## Bật/tắt và build
 
+Trong tab **Màn chơi**, tích ô của từng stage để mở mọi độ khó mà stage đó hỗ trợ. Danh sách lấy từ Stage Database. Lựa chọn được lưu theo ID stage trong hồ sơ DEV và có thể bỏ tích để trả về các độ khó mà hồ sơ đã mở theo tiến trình. Các stage được tích cũng tham gia kho phòng Ác Mộng khi bắt đầu lượt mới. Lượt thử được đánh dấu trong telemetry và không cộng hoàn thành chiến dịch, sao, quà hoàn thành hay kỷ lục Ác Mộng.
+
 Chọn `Assets/The Archer/Scriptables/Developer Tools Settings.asset` trong Inspector:
 
 - **Tools Enabled**: công tắc chung. Tắt thì ẩn nút DEV, đóng bảng đang mở và từ chối cấp tiếp.

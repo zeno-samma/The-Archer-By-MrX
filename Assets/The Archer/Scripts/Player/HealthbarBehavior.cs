@@ -24,6 +24,7 @@ namespace MrX
 
         [Space]
         [SerializeField] protected TMP_Text hpText;
+        [SerializeField] private bool showMaxHP;
 
         [Space]
         [SerializeField] protected float whiteMaskDuration = 0.3f;
@@ -223,7 +224,8 @@ namespace MrX
 
             if (hpText != null)
             {
-                hpText.text = Mathf.CeilToInt(HP).ToString();
+                int displayedHP = Mathf.CeilToInt(HP);
+                hpText.text = showMaxHP ? $"{displayedHP}/{Mathf.CeilToInt(MaxHP)}" : displayedHP.ToString();
             }
 
             if (invincibilityMaskTransform != null)

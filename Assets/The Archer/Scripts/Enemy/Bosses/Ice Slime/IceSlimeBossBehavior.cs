@@ -71,7 +71,7 @@ namespace MrX.Enemy
         protected List<AbstractProjectile> projectiles = new List<AbstractProjectile>();
         protected List<IceSphereBehavior> iceSpheres = new List<IceSphereBehavior>();
         private bool pursuingWithCrystals;
-        private bool InChallengeSecondPhase => StageController.StageData.UseChallengeBossPatterns &&
+        private bool InChallengeSecondPhase => StageController.CurrentRoomStage.UseChallengeBossPatterns &&
             healthbar.HP <= healthbar.MaxHP * 0.55f;
 
         protected float IceSphereDamage => Damage * iceSphereDamageMultiplier;

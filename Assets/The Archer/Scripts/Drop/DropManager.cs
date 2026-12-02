@@ -247,6 +247,9 @@ namespace MrX.Drop
 
         public virtual ItemDropSaveData CreateItemDropSaveData(ItemData itemData)
         {
+            if (StageController.TryGetNightmareRoomOrigin(out int sourceStage, out int sourceRoom, out int sourceWave))
+                return new ItemDropSaveData(sourceStage, sourceRoom, sourceWave, itemData.Id);
+
             var roomsShuffler = StageController.RoomsShuffler;
             var roomData = roomsShuffler.GetActiveRoomData();
             var realRoomIndex = StageController.StageData.Rooms.IndexOf(roomData);

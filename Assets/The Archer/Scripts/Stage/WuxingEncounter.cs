@@ -55,6 +55,7 @@ namespace MrX
         private static WuxingRunState run;
         private static bool hasBoss;
         private static EnemyType bossType;
+        private static EnemyType? partnerBossType;
 
         public static WuxingElement CombatElement => run?.main ?? WuxingElement.None;
         public static WuxingElement BossElement => hasBoss ? run.boss : WuxingElement.None;
@@ -79,12 +80,19 @@ namespace MrX
                 run.main = WuxingLoadoutSave.Load().Element;
         }
 
-        internal static void EndEncounter() => hasBoss = false;
+        internal static void EndEncounter()
+        {
+            hasBoss = false;
+            partnerBossType = null;
+        }
 
-        internal static void BeginEncounter(EnemyType type, bool showPreview)
+        internal static void BeginEncounter(EnemyType type, bool showPreview) => BeginDuoEncounter(type, showPreview, null);
+
+        internal static void BeginDuoEncounter(EnemyType type, bool showPreview, EnemyType? partner)
         {
             hasBoss = true;
             bossType = type;
+            partnerBossType = partner;
 
             if (!IsElement(run.boss))
             {
@@ -115,7 +123,8 @@ namespace MrX
         public static float GetBossDamageMultiplier(WuxingElement attackElement, EnemyBehavior enemy)
         {
             var target = enemy?.Data;
-            return hasBoss && run.confirmed && target != null && target.IsBoss && target.EnemyType == bossType
+            return hasBoss && run.confirmed && target != null && target.IsBoss &&
+                (target.EnemyType == bossType || target.EnemyType == partnerBossType)
                 ? GetDamageMultiplier(attackElement, BossElement) : 1f;
         }
 

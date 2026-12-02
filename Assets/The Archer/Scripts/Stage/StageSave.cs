@@ -1,4 +1,5 @@
 using MrX.Save;
+using MrX.Development;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -19,6 +20,8 @@ namespace MrX
         [SerializeField] protected TestingData testingData;
 
         [SerializeField] protected ItemDropSaveData[] itemDrops;
+        [SerializeField] private List<string> developerStageIds;
+        private DeveloperToolsSettings developerTools;
 
         public event UnityAction<int> onSelectedStageChanged;
 
@@ -41,7 +44,28 @@ namespace MrX
 
         public virtual bool IsStageUnlocked(StageData stageData)
         {
-            return GetStageSave(stageData).IsUnlocked;
+            return IsDeveloperStageUnlocked(stageData) || IsCampaignStageUnlocked(stageData);
+        }
+
+        internal bool IsCampaignStageUnlocked(StageData stage) => GetStageSave(stage).IsUnlocked;
+
+        internal void SetDeveloperToolsSettings(DeveloperToolsSettings settings) => developerTools = settings;
+
+        internal bool HasDeveloperStageUnlocks =>
+            developerTools != null && developerTools.IsAvailable && developerStageIds?.Count > 0;
+
+        internal bool IsDeveloperStageUnlocked(StageData stage) =>
+            stage != null && HasDeveloperStageUnlocks && developerStageIds.Contains(stage.StageId);
+
+        internal bool SetDeveloperStageUnlocked(StageData stage, bool enabled)
+        {
+            if (stage == null || string.IsNullOrEmpty(stage.StageId) ||
+                developerTools == null || !developerTools.IsAvailable) return false;
+            if (!enabled) return developerStageIds?.Remove(stage.StageId) == true;
+            developerStageIds ??= new List<string>();
+            if (developerStageIds.Contains(stage.StageId)) return false;
+            developerStageIds.Add(stage.StageId);
+            return true;
         }
 
         public virtual void UnlockStage(StageData stageData)
@@ -75,13 +99,18 @@ namespace MrX
         }
 
         public bool CanPlayDifficulty(StageData stage, StageDifficulty difficulty) =>
-            IsStageUnlocked(stage) && StageDifficultyTrial.IsValid(difficulty) &&
-            (difficulty == StageDifficulty.Basic ||
+            stage != null && StageDifficultyTrial.IsValid(difficulty) &&
+            (CanPlayCampaignDifficulty(stage, difficulty) ||
+                (IsDeveloperStageUnlocked(stage) && (difficulty == StageDifficulty.Basic || stage.UsesDifficulties)));
+
+        private bool CanPlayCampaignDifficulty(StageData stage, StageDifficulty difficulty) =>
+            IsCampaignStageUnlocked(stage) && (difficulty == StageDifficulty.Basic ||
                 (stage.UsesDifficulties && HasClearedThrough(stage, (StageDifficulty)((int)difficulty - 1))));
 
         public void CompleteDifficulty(StageData stage, StageDifficulty difficulty)
         {
-            if (CanPlayDifficulty(stage, difficulty)) GetStageSave(stage).CompleteDifficulty(difficulty);
+            if (stage != null && StageDifficultyTrial.IsValid(difficulty) && CanPlayCampaignDifficulty(stage, difficulty))
+                GetStageSave(stage).CompleteDifficulty(difficulty);
         }
 
         public int GetBestStars(StageData stage, StageDifficulty difficulty) =>

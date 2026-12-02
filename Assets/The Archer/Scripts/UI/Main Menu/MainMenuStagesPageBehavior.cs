@@ -175,7 +175,7 @@ namespace MrX.UI
         {
             var firstStage = StageDatabase.GetStageData(0);
 
-            if (!StageSave.IsStageUnlocked(firstStage))
+            if (!StageSave.IsCampaignStageUnlocked(firstStage))
             {
                 StageSave.UnlockStage(firstStage);
             }
@@ -212,7 +212,7 @@ namespace MrX.UI
 
         protected virtual bool CheckStageUnlockStatus(StageData stageData, int stageIndex)
         {
-            if (StageSave.IsStageUnlocked(stageData)) return false;
+            if (StageSave.IsCampaignStageUnlocked(stageData)) return false;
 
             if (stageData.UsesDifficulties)
             {
@@ -290,6 +290,23 @@ namespace MrX.UI
 
             RefreshStageLockNotice(stageData, stageId);
             RefreshDifficultySelector(stageData);
+        }
+
+        internal void RefreshDeveloperStageAccess()
+        {
+            if (StageSave == null || stageSelector == null) return;
+            int index = StageSave.SelectedStageId;
+            var stage = stageDatabase.GetStageData(index);
+            if (stage == null) return;
+
+            var previousDifficulty = selectedDifficulty;
+            InitStage(index);
+            if (previousDifficulty != selectedDifficulty && StageSave.CanPlayDifficulty(stage, previousDifficulty))
+            {
+                selectedDifficulty = previousDifficulty;
+                RefreshDifficultySelector(stage);
+            }
+            stageSelector.InitStage(index);
         }
 
         private void RefreshStageLockNotice(StageData stage, int stageIndex)

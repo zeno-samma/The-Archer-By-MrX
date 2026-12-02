@@ -43,6 +43,7 @@ namespace MrX
         internal static void MarkDailyAchievementTrial() => ContinuePlayingSave?.MarkDailyAchievementTrial();
 
         private bool roomTransitionPending;
+        private NightmareRoomEncounter[] nightmareEncounters;
         private static double damageDealt;
         private static double statisticsStartedAt;
         private static double pausedAt;
@@ -124,7 +125,27 @@ namespace MrX
         public static float EnemyHPMultiplier { get; protected set; }
 
         public static int StageIndex { get; protected set; }
-        public static bool IsLastRoom => CurrentRoomIndex == StageData.RoomsCount - 1;
+        private static int ActiveRoomCount => instance?.nightmareEncounters?.Length ?? StageData.RoomsCount;
+        public static bool IsLastRoom => CurrentRoomIndex == ActiveRoomCount - 1;
+        private static bool HasMixedNightmareRoom => instance?.nightmareEncounters != null &&
+            CurrentRoomIndex >= 0 && CurrentRoomIndex < instance.nightmareEncounters.Length;
+        internal static int? NightmareRoomCompletion => HasMixedNightmareRoom
+            ? EndlessWaveOffset + CurrentRoomIndex + 1 : null;
+        internal static StageData CurrentRoomStage => HasMixedNightmareRoom
+            ? instance.nightmareEncounters[CurrentRoomIndex].SourceStage : StageData;
+        internal static EnemyType? NightmareSecondaryBoss => HasMixedNightmareRoom
+            ? instance.nightmareEncounters[CurrentRoomIndex].SecondaryBoss : null;
+
+        internal static bool TryGetNightmareRoomOrigin(out int stageIndex, out int roomIndex, out int waveIndex)
+        {
+            stageIndex = roomIndex = waveIndex = -1;
+            if (!HasMixedNightmareRoom) return false;
+            var encounter = instance.nightmareEncounters[CurrentRoomIndex];
+            stageIndex = System.Array.IndexOf(instance.stageDatabase.Stages, encounter.SourceStage);
+            roomIndex = encounter.SourceRoomIndex;
+            waveIndex = encounter.SourceWaveIndex;
+            return stageIndex >= 0;
+        }
 
         public static RoomsShuffler RoomsShuffler { get; protected set; }
 
@@ -235,12 +256,14 @@ namespace MrX
                 ? ContinuePlayingSave.Difficulty
                 : StageDifficulty.Basic;
             ContinuePlayingSave.RememberRun(registeredStage, CurrentDifficulty, StageData.LayoutRevision);
-            if (TestingData != null || StageDifficultyTrial.IsActive) MarkDailyAchievementTrial();
+            bool isTestRun = TestingData != null || StageDifficultyTrial.IsActive || ContinuePlayingSave.IsDeveloperStageTest;
+            if (isTestRun) MarkDailyAchievementTrial();
             WuxingEncounter.BeginRun(ContinuePlayingSave);
             RunTelemetry.BeginBalanceRun(ContinuePlayingSave.RunToken, registeredStage, CurrentDifficulty,
-                ContinuePlayingSave.HasUnfinishedStageData, TestingData != null || StageDifficultyTrial.IsActive);
+                ContinuePlayingSave.HasUnfinishedStageData, isTestRun);
 
-            RoomsShuffler = new RoomsShuffler(StageData);
+            RoomsShuffler = ContinuePlayingSave.NightmareRooms != null || CanStartMixedNightmare
+                ? null : new RoomsShuffler(StageData);
 
             Instantiate(playerPrefab);
         }
@@ -248,6 +271,33 @@ namespace MrX
         private void OnDestroy()
         {
             if (instance == this) WuxingEncounter.EndRun();
+        }
+
+        private bool CanStartMixedNightmare => stageDatabase.MixNightmareRooms && IsEndlessRun &&
+            !ContinuePlayingSave.HasUnfinishedStageData && TestingData == null && !StageDifficultyTrial.IsActive;
+
+        private bool TryInstallNightmareRooms(NightmareRoomPlan plan)
+        {
+            if (plan == null || !plan.TryResolve(stageDatabase, out var encounters)) return false;
+            nightmareEncounters = encounters;
+            RoomsShuffler = new RoomsShuffler(ContinuePlayingSave, encounters);
+            ContinuePlayingSave.NightmareRooms = plan;
+            return true;
+        }
+
+        private void InitNightmareRooms(EnemiesDatabase enemies)
+        {
+            var savedPlan = ContinuePlayingSave.NightmareRooms;
+            if (savedPlan != null)
+            {
+                if (!TryInstallNightmareRooms(savedPlan))
+                    throw new System.InvalidOperationException("Cannot load the saved Nightmare room order.");
+                return;
+            }
+
+            var plan = NightmareRoomPlanner.Create(stageDatabase, StageSave, enemies, Random.Range(1, int.MaxValue));
+            if (!TryInstallNightmareRooms(plan))
+                RoomsShuffler = new RoomsShuffler(StageData);
         }
 
         protected virtual void InitStageFromTestingData()
@@ -297,7 +347,8 @@ namespace MrX
             GameController.UpgradesManager.OnStageLoaded();
 
             RoomBuilder = new RoomBuilder(Room);
-            RoomBuilder.Init(StageData);
+            if (nightmareEncounters != null) RoomBuilder.InitRooms(RoomsShuffler.RoomOrder);
+            else RoomBuilder.Init(StageData);
 
             if (TestingData != null && TestingData.IsActive)
             {
@@ -320,9 +371,9 @@ namespace MrX
             {
                 GameController.AudioManager.PlayMusic(Room.RoomData.RoomMusic, true);
             }
-            else if (StageData.StageMusic != null)
+            else if (CurrentRoomStage.StageMusic != null)
             {
-                GameController.AudioManager.PlayMusic(StageData.StageMusic, true);
+                GameController.AudioManager.PlayMusic(CurrentRoomStage.StageMusic, true);
             }
             else
             {
@@ -429,6 +480,7 @@ namespace MrX
         public static void RegisterEnemiesSpawner(EnemiesSpawner spawner)
         {
             EnemiesSpawner = spawner;
+            if (RoomsShuffler == null) instance.InitNightmareRooms(spawner.EnemiesDatabase);
             EnemiesSpawner.Init(StageData);
         }
 
@@ -452,7 +504,7 @@ namespace MrX
 
         public static void OnExitReached(RoomExitBehavior roomExitBehavior)//người chơi đã đi đến cổng thoát
         {
-            if (instance == null || IsResultFinalized || settlingResult || instance.roomTransitionPending || CurrentRoomIndex >= StageData.RoomsCount) return;
+            if (instance == null || IsResultFinalized || settlingResult || instance.roomTransitionPending || CurrentRoomIndex >= ActiveRoomCount) return;
             if (IsEndlessRun && IsLastRoom)
             {
                 instance.roomTransitionPending = true;
@@ -462,23 +514,26 @@ namespace MrX
 
             CurrentRoomIndex++;
 
-            if (CurrentRoomIndex >= StageData.RoomsCount)
+            if (CurrentRoomIndex >= ActiveRoomCount)
             {
                 var registeredStage = instance.stageDatabase.GetStageData(StageIndex);
-                if (!registeredStage.UsesDifficulties)
-                    StageSave.CompleteStage(registeredStage);
-                else if (instance.TestingData == null)
+                if (!ContinuePlayingSave.IsDeveloperStageTest)
                 {
-                    bool firstHardClear = CurrentDifficulty == StageDifficulty.Hard &&
-                        !StageSave.IsDifficultyCompleted(registeredStage, StageDifficulty.Hard);
-                    StageSave.CompleteDifficulty(registeredStage, CurrentDifficulty);
-                    ResultUnlockedNightmare = firstHardClear && StageSave.CanPlayDifficulty(registeredStage, StageDifficulty.Nightmare);
-                }
-                if (instance.TestingData == null && !StageDifficultyTrial.IsActive)
-                    StageSave.RecordStarClear(registeredStage, CurrentDifficulty, Player.HP, Player.MaxHP);
+                    if (!registeredStage.UsesDifficulties)
+                        StageSave.CompleteStage(registeredStage);
+                    else if (instance.TestingData == null)
+                    {
+                        bool firstHardClear = CurrentDifficulty == StageDifficulty.Hard &&
+                            !StageSave.IsDifficultyCompleted(registeredStage, StageDifficulty.Hard);
+                        StageSave.CompleteDifficulty(registeredStage, CurrentDifficulty);
+                        ResultUnlockedNightmare = firstHardClear && StageSave.CanPlayDifficulty(registeredStage, StageDifficulty.Nightmare);
+                    }
+                    if (instance.TestingData == null && !StageDifficultyTrial.IsActive)
+                        StageSave.RecordStarClear(registeredStage, CurrentDifficulty, Player.HP, Player.MaxHP);
 
-                GameController.AchievementsManager?.RecordStageClear(registeredStage.StageId);
-                GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.ClearStages);
+                    GameController.AchievementsManager?.RecordStageClear(registeredStage.StageId);
+                    GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.ClearStages);
+                }
 
                 FinalizeRunRewards("Win", completedNaturally: true);
                 GameScreen.StageCompleteScreen.Show();
@@ -505,7 +560,19 @@ namespace MrX
         {
             if (instance == null || IsResultFinalized || settlingResult) return;
 
-            ContinuePlayingSave.AdvanceEndlessCycle(RoomsShuffler.GetWaveCount());
+            int completedWaves = RoomsShuffler.GetWaveCount();
+            if (ContinuePlayingSave.NightmareRooms != null)
+            {
+                var next = NightmareRoomPlanner.Next(ContinuePlayingSave.NightmareRooms);
+                if (!instance.TryInstallNightmareRooms(next))
+                {
+                    Debug.LogError("Nightmare could not load the next room order.");
+                    ForceFail();
+                    return;
+                }
+                RoomBuilder.InitRooms(RoomsShuffler.RoomOrder);
+            }
+            ContinuePlayingSave.AdvanceEndlessCycle(completedWaves);
             LoadNextRoom();
         }
 
@@ -536,9 +603,9 @@ namespace MrX
             {
                 GameController.AudioManager.PlayMusic(Room.RoomData.RoomMusic, true);
             }
-            else if (StageData.StageMusic != null)
+            else if (CurrentRoomStage.StageMusic != null)
             {
-                GameController.AudioManager.PlayMusic(StageData.StageMusic, true);
+                GameController.AudioManager.PlayMusic(CurrentRoomStage.StageMusic, true);
             }
             else
             {
@@ -601,12 +668,14 @@ namespace MrX
                 {
                     var registeredStage = instance.stageDatabase.GetStageData(StageIndex);
                     ResultEndlessWaves = ContinuePlayingSave.EndlessWavesCleared;
-                    StageSave.RecordNightmareResult(registeredStage, ResultEndlessWaves, ResultNightmareKills);
+                    if (!ContinuePlayingSave.IsDeveloperStageTest)
+                        StageSave.RecordNightmareResult(registeredStage, ResultEndlessWaves, ResultNightmareKills);
                     ResultNightmareBestWave = StageSave.GetNightmareBestWave(registeredStage);
                 }
                 DropManager.GrantPickedUpItems();
                 GameController.CurrenciesManager.ApplyGameplayAmounts();
-                if (outcome == "Win" && !ResultWasEndless && instance.TestingData == null && !StageDifficultyTrial.IsActive)
+                if (outcome == "Win" && !ResultWasEndless && instance.TestingData == null &&
+                    !StageDifficultyTrial.IsActive && !ContinuePlayingSave.IsDeveloperStageTest)
                     DropManager.GrantClearReward(instance.stageDatabase.GetClearReward(CurrentDifficulty));
                 ContinuePlayingSave.Disable();
                 if (recordBasicRun)
@@ -635,7 +704,17 @@ namespace MrX
 
         public static void RecalculateEnemyMultipliers()//tính toán lại các hệ số nhân sát thương và máu của kẻ thù
         {
-            var multipliers = StageData.GetEnemyMultipliers(CurrentDifficulty, CurrentRoomIndex, Room.CurrentWaveIndex, CurrentNightmareCycle);
+            int roomIndex = CurrentRoomIndex;
+            int waveIndex = Room.CurrentWaveIndex;
+            if (HasMixedNightmareRoom)
+            {
+                // Keep the selected stage's difficulty curve across the new sequence of single-wave rooms.
+                float progress = roomIndex / (float)Mathf.Max(1, ActiveRoomCount - 1);
+                roomIndex = Mathf.RoundToInt(progress * (StageData.RoomsCount - 1));
+                if (StageData.RoomsCount == 1)
+                    waveIndex = Mathf.RoundToInt(progress * (StageData.GetRoom(0).Waves.Length - 1));
+            }
+            var multipliers = StageData.GetEnemyMultipliers(CurrentDifficulty, roomIndex, waveIndex, CurrentNightmareCycle);
             EnemyDamageMultiplier = multipliers.x;
             EnemyHPMultiplier = multipliers.y;
         }

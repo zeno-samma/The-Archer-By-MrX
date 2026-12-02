@@ -3,6 +3,7 @@ using MrX.Development;
 using MrX.Armory;
 using MrX.Rewards;
 using MrX.Progression;
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -22,19 +23,31 @@ namespace MrX.UI
         [SerializeField] private TMP_Text addXpLabel;
         [SerializeField] private Button hammerButton, categoryButton;
         [SerializeField] private TMP_Text categoryLabel, grantItemLabel;
+        [SerializeField] private Button grantsTabButton, stagesTabButton;
+        [SerializeField] private GameObject[] grantsView;
+        [SerializeField] private GameObject stagesView;
+        [SerializeField] private ScrollRect stageScroll;
+        [SerializeField] private Toggle stageRowTemplate;
 
         private enum GrantCategory { Equipment, HeroCards, Runes }
 
         private DeveloperGrantService service;
         private readonly List<HeroShardDefinition> shardEntries = new();
+        private readonly List<Toggle> stageRows = new();
+        private StageSave stageProgress;
+        private ContinuePlayingSave currentRun;
         private GrantCategory category;
         private int amountIndex = 1, itemIndex;
         private bool ownsDock;
         private GameObject previousSelection;
         private void Start()
         {
+            if (!openButton || !closeButton || !panel || !shortcut) return;
             service = new DeveloperGrantService(settings, new LuckyRewardDelivery(GameController.ArmoryManager,
                 GameController.CurrenciesManager), GameController.SaveManager, Application.isEditor, Debug.isDebugBuild);
+            stageProgress = GameController.SaveManager.GetSave<StageSave>("Stage");
+            stageProgress.SetDeveloperToolsSettings(settings);
+            currentRun = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
             if (settings && settings.heroShard) shardEntries.Add(settings.heroShard);
             if (settings && settings.armory)
                 foreach (var hero in settings.armory.Heroes)
@@ -48,6 +61,8 @@ namespace MrX.UI
             grantItem.onClick.AddListener(GrantItem);
             if (addXpButton) addXpButton.onClick.AddListener(() => ChangeXp(false));
             if (resetXpButton) resetXpButton.onClick.AddListener(() => ChangeXp(true));
+            if (grantsTabButton) grantsTabButton.onClick.AddListener(() => ShowStagesTab(false));
+            if (stagesTabButton) stagesTabButton.onClick.AddListener(() => ShowStagesTab(true));
             if (settings) settings.Changed += Availability;
             Availability(); Refresh();
         }
@@ -56,6 +71,8 @@ namespace MrX.UI
             bool available = settings && settings.IsAvailable;
             shortcut.SetActive(available);
             if (!available) Close();
+            if (GameController.MainMenuScreenBehavior?.CurrentPage is MainMenuStagesPageBehavior stagesPage)
+                stagesPage.RefreshDeveloperStageAccess();
         }
         private void Open()
         {
@@ -66,8 +83,72 @@ namespace MrX.UI
             panel.GetComponent<Canvas>().overrideSorting = true;
             GameController.InputManager.InputAsset.UI.Cancel.performed += Cancel;
             status.text = addXpButton ? XpStatus() : "Grants are saved to this player profile.";
+            ShowStagesTab(false);
             Refresh();
             if (EventSystem.current) EventSystem.current.SetSelectedGameObject(goldButton.gameObject);
+        }
+
+        private void ShowStagesTab(bool showStages)
+        {
+            if (grantsView == null || !stagesView || !grantsTabButton || !stagesTabButton) return;
+            foreach (var section in grantsView)
+                if (section) section.SetActive(!showStages);
+            stagesView.SetActive(showStages);
+            grantsTabButton.interactable = showStages;
+            stagesTabButton.interactable = !showStages;
+            if (showStages)
+            {
+                RefreshStageRows();
+                Canvas.ForceUpdateCanvases();
+                if (stageScroll) stageScroll.verticalNormalizedPosition = 1f;
+            }
+            if (EventSystem.current)
+            {
+                GameObject focus = showStages && stageRows.Count > 0 && stageRows[0].gameObject.activeInHierarchy &&
+                    stageRows[0].interactable ? stageRows[0].gameObject : showStages ? grantsTabButton.gameObject : goldButton.gameObject;
+                EventSystem.current.SetSelectedGameObject(focus);
+            }
+        }
+
+        private void RefreshStageRows()
+        {
+            if (!stageScroll || !stageScroll.content || !stageRowTemplate) return;
+            var page = GameController.MainMenuScreenBehavior?.CurrentPage as MainMenuStagesPageBehavior;
+            var database = page != null ? page.StageDatabase : null;
+            var stages = database != null ? database.Stages : null;
+            int visibleRows = 0;
+            for (int stageIndex = 0; stages != null && stageIndex < stages.Length; stageIndex++)
+            {
+                var stage = stages[stageIndex];
+                if (stage == null || string.IsNullOrEmpty(stage.StageId)) continue;
+                if (visibleRows == stageRows.Count)
+                    stageRows.Add(Instantiate(stageRowTemplate, stageScroll.content));
+                var row = stageRows[visibleRows++];
+                row.onValueChanged.RemoveAllListeners();
+                row.SetIsOnWithoutNotify(stageProgress.IsDeveloperStageUnlocked(stage));
+                row.interactable = !currentRun.HasUnfinishedStageData;
+                var stageNumber = string.Format(MenuLanguage.Text("Stage {0}"), stageIndex + 1);
+                row.GetComponentInChildren<TMP_Text>(true).text = $"{stageNumber} · {MenuLanguage.Text(stage.StageName)}";
+                row.onValueChanged.AddListener(unlocked => ChangeStageUnlock(database, stage, row, unlocked));
+                row.gameObject.SetActive(true);
+            }
+            for (int i = visibleRows; i < stageRows.Count; i++)
+                stageRows[i].gameObject.SetActive(false);
+        }
+
+        private void ChangeStageUnlock(StageDatabase database, StageData stage, Toggle row, bool unlocked)
+        {
+            if (!ownsDock || !stagesView.activeInHierarchy)
+            {
+                row.SetIsOnWithoutNotify(stageProgress.IsDeveloperStageUnlocked(stage));
+                return;
+            }
+
+            bool applied = service.SetStageUnlockedForTesting(database, stage, unlocked, out string message);
+            status.text = message;
+            if (!applied) row.SetIsOnWithoutNotify(stageProgress.IsDeveloperStageUnlocked(stage));
+            else if (GameController.MainMenuScreenBehavior?.CurrentPage is MainMenuStagesPageBehavior stagesPage)
+                stagesPage.RefreshDeveloperStageAccess();
         }
         private int Amount => settings && settings.currencyAmounts != null && settings.currencyAmounts.Length > 0 ?
             settings.currencyAmounts[amountIndex % settings.currencyAmounts.Length] : 0;
@@ -171,7 +252,7 @@ namespace MrX.UI
             if (GameController.MainMenuScreenBehavior != null) GameController.MainMenuScreenBehavior.EnableDock();
             if (EventSystem.current && previousSelection && previousSelection.activeInHierarchy) EventSystem.current.SetSelectedGameObject(previousSelection);
         }
-        private void OnDisable() => Close();
+        private void OnDisable() { if (panel) Close(); }
         private void OnDestroy() { if (settings) settings.Changed -= Availability; }
     }
 }

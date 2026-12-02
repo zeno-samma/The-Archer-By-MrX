@@ -7,6 +7,8 @@ namespace MrX
     public class StageDatabase : ScriptableObject
     {
         [SerializeField] protected StageData[] stages;
+        [SerializeField] private bool mixNightmareRooms;
+        internal bool MixNightmareRooms => mixNightmareRooms;
         public int StagesAmount => Stages.Length;
         public StageData[] Stages
         {
@@ -96,8 +98,17 @@ namespace MrX
             if (stageIndex < 0 || stageIndex >= activeStages.Length) return false;
             var stage = activeStages[stageIndex];
             if (stage == null || string.IsNullOrEmpty(stage.StageId) ||
-                !stage.TryGetRunLayout(run.StageLayoutRevision, out var candidate) ||
-                !RoomsShuffler.HasValidCheckpoint(candidate, run)) return false;
+                !stage.TryGetRunLayout(run.StageLayoutRevision, out var candidate)) return false;
+
+            var mixedRooms = run.NightmareRooms;
+            if (mixedRooms != null)
+            {
+                if (run.Difficulty != StageDifficulty.Nightmare || !run.IsEndlessRun ||
+                    mixedRooms.Cycle != run.EndlessCycle ||
+                    run.ActiveWaveId != 0 || run.ActiveRoomId < 0 || run.ActiveRoomId >= mixedRooms.Count ||
+                    !mixedRooms.TryResolve(this, out _)) return false;
+            }
+            else if (!RoomsShuffler.HasValidCheckpoint(candidate, run)) return false;
 
             layout = candidate;
             return true;

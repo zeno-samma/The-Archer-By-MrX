@@ -9,6 +9,7 @@ namespace MrX
         protected Dictionary<RoomData, List<WaveData>> shuffledWavesDictionary = new Dictionary<RoomData, List<WaveData>>();
 
         protected ContinuePlayingSave ContinuePlayingSave;
+        internal IReadOnlyList<RoomData> RoomOrder => shuffledRooms;
 
         public RoomsShuffler(StageData stageData)
         {
@@ -22,6 +23,16 @@ namespace MrX
             {
                 Shuffle(stageData);
                 Save(stageData);
+            }
+        }
+
+        internal RoomsShuffler(ContinuePlayingSave run, NightmareRoomEncounter[] encounters)
+        {
+            ContinuePlayingSave = run;
+            foreach (var encounter in encounters)
+            {
+                shuffledRooms.Add(encounter.Room);
+                shuffledWavesDictionary.Add(encounter.Room, new List<WaveData>(encounter.Room.Waves));
             }
         }
 

@@ -1,6 +1,7 @@
 using MrX.Armory;
 using MrX.Rewards;
 using MrX.Save;
+using System;
 
 namespace MrX.Development
 {
@@ -44,6 +45,40 @@ namespace MrX.Development
             { message = "Select registered equipment."; return false; }
             return Grant(new LuckyPrize { kind = LuckyRewardKind.Equipment, item = item }, 1, out message);
         }
+
+        internal bool SetStageUnlockedForTesting(StageDatabase database, StageData stage, bool unlocked, out string message)
+        {
+            message = "Developer tools disabled.";
+            if (!settings || !settings.Allows(editor, developmentBuild) || saves == null || busy) return false;
+            if (stage == null || string.IsNullOrEmpty(stage.StageId) || database?.Stages == null ||
+                Array.IndexOf(database.Stages, stage) < 0)
+            {
+                message = "Select a registered stage.";
+                return false;
+            }
+
+            var run = saves.GetSave<ContinuePlayingSave>("Continue Playing");
+            if (run.HasUnfinishedStageData)
+            {
+                message = "Finish the current run before changing stage unlocks.";
+                return false;
+            }
+
+            busy = true;
+            try
+            {
+                var progress = saves.GetSave<StageSave>("Stage");
+                if (progress.IsDeveloperStageUnlocked(stage) != unlocked)
+                {
+                    if (!progress.SetDeveloperStageUnlocked(stage, unlocked)) return false;
+                    saves.Save();
+                }
+                message = unlocked ? "Stage unlocked for testing." : "Stage test unlock removed.";
+                return true;
+            }
+            finally { busy = false; }
+        }
+
         private bool Grant(LuckyPrize prize, int amount, out string message)
         {
             message = "Developer tools disabled.";

@@ -167,6 +167,14 @@ namespace MrX.Enemy
             lootSpawnIndex = StageController.Room != null ? StageController.Room.CurrentWave.EnemySpawns.IndexOf(spawn) : -1;
         }
 
+        internal void SpawnNightmarePartner(Vector3 position, Quaternion rotation)
+        {
+            Spawn(position, rotation, useDrop: false);
+            Damage = (float)Damage * 0.65f;
+            CollisionDamage = Damage * collisionDamageMultiplier;
+            healthbar.Init(healthbar.MaxHP * 0.7f);
+        }
+
         public virtual void Spawn(Vector3 position, Quaternion rotation, bool useDrop = true)
         {
             bossChestDropped = false; lootSpawnPosition = position; lootSpawnIndex = -1;

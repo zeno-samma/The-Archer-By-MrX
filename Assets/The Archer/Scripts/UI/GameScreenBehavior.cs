@@ -139,9 +139,11 @@ namespace MrX.UI
 
             experienceUI.Hide();
             var element = WuxingEncounter.BossElement;
+            var partner = StageController.Room.NightmarePartner;
+            string bosses = partner != null ? $"{bossData.Name} + {partner.Name}" : bossData.Name;
             string name = element == WuxingElement.None
-                ? bossData.Name
-                : $"{bossData.Name} (Element: {WuxingUiText.Name(element)})";
+                ? bosses
+                : $"{bosses} (Element: {WuxingUiText.Name(element)})";
             bossfightProgressbar.Show(name);
         }
 

@@ -65,7 +65,7 @@ namespace MrX.Enemy
         protected int handsCounter = 0;
         private int waveVolleyIndex;
         private Vector3 waveAim;
-        private bool UsesChallengePatterns => StageController.StageData.UseChallengeBossPatterns;
+        private bool UsesChallengePatterns => StageController.CurrentRoomStage.UseChallengeBossPatterns;
 
         public float WaveDamage => Damage * waveDamageMultiplier;
         public float ProjectileDamage => Damage * projectileDamageMultiplier;

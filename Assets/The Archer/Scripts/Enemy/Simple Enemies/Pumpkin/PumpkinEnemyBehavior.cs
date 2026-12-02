@@ -112,6 +112,8 @@ namespace MrX.Enemy
 
         public override void OnAttackEventFired()
         {
+            if (!IsAlive || Target == null || !Target.IsAlive || StageController.IsResultFinalized) return;
+
             LookAtPlayer = false;
 
             var projectile = StageController.ProjectilesManager.GetProjectile(projectilePrefab);

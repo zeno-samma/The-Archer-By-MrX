@@ -15,14 +15,14 @@ namespace MrX
             parentTransform = room.transform;
         }
 
-        public virtual void Init(StageData stageData)
+        public virtual void Init(StageData stageData) => InitRooms(stageData.Rooms);
+
+        internal void InitRooms(IEnumerable<RoomData> rooms)
         {
             var prefabsDictionary = new Dictionary<GameObject, int>();
 
-            for (int i = 0; i < stageData.RoomsCount; i++)
+            foreach (var roomData in rooms)
             {
-                var roomData = stageData.GetRoom(i);
-
                 var roomPrefabsDictionary = new Dictionary<GameObject, int>();
 
                 for (int j = 0; j < roomData.Prefabs.Length; j++)

@@ -47,6 +47,16 @@ namespace MrX
         [SerializeField, HideInInspector] private bool replacesEvilChestEncounter;
         internal bool ReplacesEvilChestEncounter => replacesEvilChestEncounter;
 
+        // Each played encounter needs its own identity for wave indexing and rewards.
+        internal WaveData CopyForNightmare()
+        {
+            var copy = (WaveData)MemberwiseClone();
+            copy.enemySpawns = new List<EnemySpawnData>(enemySpawns);
+            copy.chestSpawns = new List<ChestSpawnData>(chestSpawns);
+            copy.rewards = new List<Price>(rewards);
+            return copy;
+        }
+
 #if UNITY_EDITOR
 
         public void SaveToSerializedProperty(SerializedProperty property)

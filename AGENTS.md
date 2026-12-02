@@ -134,6 +134,9 @@ Hệ số HP/damage enemy hiện tính riêng theo công thức: **hệ số g�
 
 - Giữ cấu trúc spawn, reward, transform, camera confinement và group khi chỉnh stage data.
 - Không để wave chờ vô hạn vì enemy/chest đã biến mất nhưng chưa báo kết thúc vòng đời.
+- Bản thử Ác Mộng dùng `Mix Nightmare Rooms` trên Stage Database. Run mới rút phòng chiến đấu từ các stage đã vượt Khó, mỗi bố cục đi cùng đội hình và vị trí spawn đã author. Mỗi vòng có ba phòng boss, cách nhau 7–9 lượt chạm trán. Một wave chiến đấu trong room nhiều wave được dùng như một phòng riêng trong run trộn.
+- `NightmareRoomPlan` lưu nguồn stage, phiên bản bố cục, thứ tự phòng và các mục còn lại trong kho rút. Khi tiếp tục run, khôi phục kế hoạch đã lưu và xác minh bố cục trước khi vào Game. Checkpoint Ác Mộng tạo trước bản thử dùng dữ liệu xáo trộn cũ.
+- Cặp boss thử nghiệm là Cactus và Skeleton Warrior. Cả hai dùng chung hệ Ngũ hành của lượt chạm trán. Phòng chờ đủ hai boss và quái phụ. Rương boss chính chỉ cấp khi hoàn tất lượt chạm trán.
 - Khi summon enemy, dùng `Room.SpawnAdditionalEnemy` hoặc tích hợp tương đương để room theo dõi đúng số quái.
 - Khi đổi thứ tự hoặc số lượng room/wave, kiểm tra dữ liệu shuffle và chỉ số đã lưu trong run cũ.
 - Các bố cục ải dùng wave quái thường ở vị trí từng có Evil Chest. Wave đã có quái giữ đội hình và bỏ rương. Save cũ đang ở wave chỉ có rương sẽ chơi đợt quái thay thế nếu phần thưởng wave chưa được ghi nhận. Nhóm xáo trộn, chỉ số room/wave và mốc thưởng 50%/100% HP dùng như trước.

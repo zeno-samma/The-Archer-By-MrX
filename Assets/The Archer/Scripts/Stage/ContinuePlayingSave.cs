@@ -22,6 +22,19 @@ namespace MrX
         [SerializeField] private int lastEndlessWavePaid;
         [SerializeField] private int endlessWavesCleared;
         [SerializeField] private int nightmareKills;
+        [SerializeField] private bool developerStageTest;
+        internal bool IsDeveloperStageTest { get => developerStageTest; set => developerStageTest = value; }
+        [SerializeField] private bool hasNightmareRooms;
+        [SerializeField] private NightmareRoomPlan nightmareRooms;
+        internal NightmareRoomPlan NightmareRooms
+        {
+            get => hasNightmareRooms ? nightmareRooms : null;
+            set
+            {
+                nightmareRooms = value;
+                hasNightmareRooms = value != null;
+            }
+        }
         [SerializeField] private int runeGoldRemainder;
         [SerializeField] private WuxingRunState wuxing = new WuxingRunState();
         internal WuxingRunState Wuxing => wuxing ??= new WuxingRunState();
@@ -216,6 +229,8 @@ namespace MrX
             lastEndlessWavePaid = 0;
             endlessWavesCleared = 0;
             nightmareKills = 0;
+            developerStageTest = false;
+            NightmareRooms = null;
             runeGoldRemainder = 0;
             dailyAchievementTrial = false;
             wuxing = new WuxingRunState();
