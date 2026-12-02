@@ -28,7 +28,7 @@ namespace MrX.EditorTools
 
             art = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath);
             wheelFont = Resources.Load<TMP_FontAsset>("Menu Latin Font");
-            gem = Sprite("Generic/gem.png");
+            gem = LoadGemIcon();
             var table = AssetDatabase.LoadAssetAtPath<LuckyRewardTable>(DataFolder + "/Lucky Wheel.asset");
             if (!art || !wheelFont || !table)
                 throw new InvalidOperationException("The Roulette authoring assets or reward table are missing.");

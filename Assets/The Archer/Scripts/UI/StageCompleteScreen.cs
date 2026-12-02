@@ -3,6 +3,7 @@ using MrX.Easing;
 using MrX.Extensions;
 using MrX.Input;
 using MrX.Pool;
+using MrX.Rewards;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -28,6 +29,7 @@ namespace MrX.UI
         [SerializeField] private Button tryNightmareButton;
 
         [SerializeField] protected SmallRewardCard coinsRewardCard;
+        [SerializeField] private SmallRewardCard experienceRewardCard;
         [SerializeField] private TMPro.TMP_Text experienceAmount;
         [SerializeField] private TMPro.TMP_Text totalDamageAmount;
         [SerializeField] private TMPro.TMP_Text dpsAmount;
@@ -134,13 +136,13 @@ namespace MrX.UI
 
             foreach (var card in currencyRewardCards.Values)
             {
+                card.SetDoubled(false);
                 card.gameObject.SetActive(false);
             }
 
             var currencies = GameController.CurrenciesManager.GetAllCurrencies(true);
             int counter = 0;
-            if (experienceAmount != null)
-                experienceAmount.text = $"+{StageController.ResultProfileXp:N0}";
+            SetExperienceRewards(StageController.ResultProfileXp, 0);
             if (totalDamageAmount != null)
                 totalDamageAmount.text = StageController.ResultDamage.ToString("N0");
             if (dpsAmount != null)
@@ -167,6 +169,7 @@ namespace MrX.UI
 
                 var card = cardsPool.GetEntity();
                 card.SetReward(item);
+                card.SetDoubled(false);
                 displayedLootCards.Add(card);
 
 
@@ -185,7 +188,7 @@ namespace MrX.UI
                     rewardsScroll.verticalNormalizedPosition = 1f;
                     return;
                 }
-                // The grid owns the positions of Claim and x2 Gold.
+                // The grid owns the positions of Claim and the rewarded ad button.
                 var buttonGrid = continueButton.transform.parent.GetComponent<GridLayoutGroup>();
                 if (buttonGrid == null || !buttonGrid.isActiveAndEnabled)
                     buttonRect.SetAnchoredPositionY(gridRect.anchoredPosition.y - gridRect.sizeDelta.y - buttonPositionDifference);
@@ -206,25 +209,40 @@ namespace MrX.UI
             IsOpen = true;
         }
 
-        internal void ShowDoubledRewards(int awardedXp, Dictionary<Rewards.LuckyGrant, int> equipmentAwarded)
+        internal void ShowDoubledRewards(int awardedXp, IReadOnlyDictionary<string, int> currencyAwarded,
+            IReadOnlyDictionary<LuckyGrant, int> lootAwarded)
         {
-            if (experienceAmount != null)
-                experienceAmount.text = $"+{StageController.ResultProfileXp + awardedXp:N0}";
+            SetExperienceRewards(StageController.ResultProfileXp, awardedXp);
 
             foreach (var entry in currencyRewardCards)
-                if (StageController.DropManager.ResultCurrencies.TryGetValue(entry.Key.Data.ID, out int earned) && earned > 0)
-                    entry.Value.SetAmount((int)System.Math.Min(int.MaxValue, 2L * earned));
+            {
+                string id = entry.Key.Data.ID;
+                if (StageController.DropManager.ResultCurrencies.TryGetValue(id, out int earned) &&
+                    currencyAwarded.TryGetValue(id, out int bonus) && bonus > 0)
+                    SetRewardBonus(entry.Value, earned, bonus);
+            }
 
             var loot = StageController.DropManager.ResultItems;
             for (int i = 0; i < displayedLootCards.Count; i++)
             {
                 var reward = loot[i];
-                if (!StageGoldRewardAd.CanDoubleLoot(reward)) continue;
-                int bonus = reward.kind == Rewards.LuckyRewardKind.Equipment
-                    ? equipmentAwarded[reward] : reward.amount;
-                int total = (int)System.Math.Min(int.MaxValue, (long)reward.amount + bonus);
-                if (total > 1) displayedLootCards[i].SetAmount(total);
+                if (lootAwarded.TryGetValue(reward, out int bonus) && bonus > 0)
+                    SetRewardBonus(displayedLootCards[i], reward.amount, bonus);
             }
+        }
+
+        private void SetExperienceRewards(int earned, int bonus)
+        {
+            if (experienceAmount != null)
+                experienceAmount.text = $"+{(long)earned + bonus:N0}";
+            if (experienceRewardCard != null)
+                experienceRewardCard.SetDoubled(earned > 0 && bonus == earned);
+        }
+
+        private static void SetRewardBonus(SmallRewardCard card, int earned, int bonus)
+        {
+            card.SetAmount((int)System.Math.Min(int.MaxValue, (long)earned + bonus));
+            card.SetDoubled(earned > 0 && bonus == earned);
         }
 
         protected virtual void OnInputChanged(InputType prevInput, InputType newInput)

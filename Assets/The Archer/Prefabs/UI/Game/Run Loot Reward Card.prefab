@@ -35,6 +35,7 @@ RectTransform:
   - {fileID: 4137888318769268404}
   - {fileID: 4606990604985766040}
   - {fileID: 557583396707145918}
+  - {fileID: 8130000000000000102}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -94,6 +95,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   iconImage: {fileID: 2131639856763198509}
   amountText: {fileID: 751920690078397415}
+  doubledBadge: {fileID: 8130000000000000101}
   rewardName: {fileID: 1732714374841047644}
   rarityBackgroundImage: {fileID: 151604111278672935}
   itemTypeBackgroundImage: {fileID: 4435902807139779002}
@@ -598,3 +600,26 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1001 &8130000000000000100
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 3028477120140294471}
+    m_Modifications: []
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 89bf94fe900947aebbf22a48c7d2678f, type: 3}
+--- !u!1 &8130000000000000101 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8130000000000000001, guid: 89bf94fe900947aebbf22a48c7d2678f, type: 3}
+  m_PrefabInstance: {fileID: 8130000000000000100}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &8130000000000000102 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8130000000000000002, guid: 89bf94fe900947aebbf22a48c7d2678f, type: 3}
+  m_PrefabInstance: {fileID: 8130000000000000100}
+  m_PrefabAsset: {fileID: 0}

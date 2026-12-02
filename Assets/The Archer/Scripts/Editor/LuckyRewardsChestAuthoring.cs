@@ -178,7 +178,7 @@ namespace MrX.EditorTools
             Set(fields, "guaranteeProgress", fill);
 
             var wallet = ChestFrame(card, "Currency Wallet", Navy, .049f, .043f, .285f, .145f);
-            Set(fields, "walletCurrency", Icon(wallet, "Currency", Sprite("Generic/gem.png"), .05f, .17f, .24f, .83f));
+            Set(fields, "walletCurrency", Icon(wallet, "Currency", LoadGemIcon(), .05f, .17f, .24f, .83f));
             Set(fields, "walletAmount", ChestLabel(wallet, "Balance", "0", 40, .29f, .04f, .94f, .96f));
             BuildKeyWallet(card, fields, keyIcon);
 
@@ -191,7 +191,7 @@ namespace MrX.EditorTools
 
         private static Sprite KeyCurrencySprite(EquipmentChestData chest)
         {
-            var currencies = AssetDatabase.LoadAssetAtPath<CurrenciesDatabase>("Assets/The Archer/Scriptables/Currencies Database.asset");
+            var currencies = AssetDatabase.LoadAssetAtPath<CurrenciesDatabase>(CurrenciesPath);
             return currencies && !string.IsNullOrEmpty(chest.KeyCurrencyId) ? currencies.GetCurrency(chest.KeyCurrencyId)?.Icon : null;
         }
 
@@ -210,7 +210,7 @@ namespace MrX.EditorTools
             colors.disabledColor = new Color32(255, 116, 82, 255);
             button.colors = colors;
             Set(fields, field + "Label", ChestLabel(button.transform, "Label", label, 48, .035f, .43f, .965f, .967f, centered: true));
-            Set(fields, field + "Currency", Icon(button.transform, "Currency", Sprite("Generic/gem.png"), .285f, .08f, .445f, .424f));
+            Set(fields, field + "Currency", Icon(button.transform, "Currency", LoadGemIcon(), .285f, .08f, .445f, .424f));
             Set(fields, field + "Price", ChestLabel(button.transform, "Price", price.ToString("N0"), 37, .456f, .06f, .92f, .438f, Gold));
             BuildSplitPayment(button, fields.FindPropertyRelative(field + "Payment"), keyIcon);
         }
@@ -219,7 +219,7 @@ namespace MrX.EditorTools
         {
             var icon = (Image)fields.FindPropertyRelative(field + "Currency").objectReferenceValue;
             var price = (TMP_Text)fields.FindPropertyRelative(field + "Price").objectReferenceValue;
-            icon.sprite = Sprite("Generic/gem.png");
+            icon.sprite = LoadGemIcon();
             Place(icon.rectTransform, .285f, .08f, .445f, .424f);
             Place(price.rectTransform, .456f, .06f, .92f, .438f);
         }
@@ -231,7 +231,7 @@ namespace MrX.EditorTools
             Set(fields, "keyIcon", Icon(group, "Key", keyIcon, .055f, .105f, .205f, .908f));
             Set(fields, "keyAmount", ChestLabel(group, "Keys Required", "3", 34, .215f, .035f, .32f, .965f, White, true));
             ChestLabel(group, "Plus", "+", 32, .336f, .035f, .454f, .965f, Ice, true);
-            Set(fields, "currencyIcon", Icon(group, "Currency", Sprite("Generic/gem.png"), .478f, .105f, .622f, .908f));
+            Set(fields, "currencyIcon", Icon(group, "Currency", LoadGemIcon(), .478f, .105f, .622f, .908f));
             Set(fields, "currencyAmount", ChestLabel(group, "Currency Required", "350", 34, .631f, .035f, .975f, .965f, Gold));
             group.gameObject.SetActive(false);
         }

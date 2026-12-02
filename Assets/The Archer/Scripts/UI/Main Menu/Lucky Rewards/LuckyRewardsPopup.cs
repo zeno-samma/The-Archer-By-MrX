@@ -44,7 +44,7 @@ namespace MrX.UI
         private readonly Dictionary<int, float> winningAngles = new Dictionary<int, float>();
         private LuckyRewardsService service;
         private CurrencySave gems;
-        private LuckyWheelRewardedAd rewardedAd;
+        private RewardedAdSession rewardedAd;
         private InputAction cancelAction;
         private Coroutine animationRoutine;
         private bool wired, animating, ownsDock, adInProgress;
@@ -91,7 +91,7 @@ namespace MrX.UI
             MenuLanguage.Changed += OnLanguage;
             if (HasWheelEvent && rewardedAd == null)
             {
-                rewardedAd = new LuckyWheelRewardedAd(table.wheelEvent.androidRewardedAdUnitId);
+                rewardedAd = new RewardedAdSession(table.wheelEvent.androidRewardedAdUnitId);
                 rewardedAd.Changed += OnChanged;
                 rewardedAd.Prepare();
             }
@@ -330,7 +330,11 @@ namespace MrX.UI
             var rewardService = service;
             adInProgress = true;
             Refresh();
-            if (!rewardedAd.TryShow(() => Reveal(rewardService, true), FinishAd)) FinishAd();
+            if (!rewardedAd.TryShow(() =>
+            {
+                try { Reveal(rewardService, true); }
+                finally { GameController.AchievementsManager?.RecordDaily(Achievements.DailyAchievementType.RewardedAds); }
+            }, FinishAd)) FinishAd();
         }
 
         private void FinishAd()

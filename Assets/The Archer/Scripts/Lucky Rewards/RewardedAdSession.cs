@@ -6,7 +6,7 @@ using UnityEngine;
 
 namespace MrX.Rewards
 {
-    public sealed class LuckyWheelRewardedAd : IDisposable
+    public sealed class RewardedAdSession : IDisposable
     {
         private const string AndroidSampleUnit = "ca-app-pub-3940256099942544/5224354917";
         private const float InitialRetryDelay = 2f;
@@ -28,7 +28,7 @@ namespace MrX.Rewards
         public bool Ready => Supported && !Showing && readyAd != null && readyAd.CanShowAd();
         public bool Showing => showingAd != null;
 
-        public LuckyWheelRewardedAd(string androidUnitId)
+        public RewardedAdSession(string androidUnitId)
         {
             unitId = androidUnitId?.Trim();
             if (string.IsNullOrEmpty(unitId) && Debug.isDebugBuild)
@@ -69,7 +69,7 @@ namespace MrX.Rewards
             catch (Exception error)
             {
                 sdkInitializing = false;
-                Debug.LogWarning($"[ArcBorn] Could not initialize wheel ads: {error.Message}");
+                Debug.LogWarning($"[ArcBorn] Could not initialize rewarded ads: {error.Message}");
                 Retry();
             }
         }
@@ -103,7 +103,7 @@ namespace MrX.Rewards
             catch (Exception error)
             {
                 loading = false;
-                Debug.LogWarning($"[ArcBorn] Could not load a wheel ad: {error.Message}");
+                Debug.LogWarning($"[ArcBorn] Could not load a rewarded ad: {error.Message}");
                 Retry();
             }
         }
@@ -132,7 +132,7 @@ namespace MrX.Rewards
             async void WaitForRewardCallback()
             {
                 // Native close and reward notifications can be queued independently.
-                // Keep the spin locked briefly after close if its reward has not arrived.
+                // Keep the action locked briefly after close if its reward has not arrived.
                 await Task.Delay(RewardCallbackGraceMilliseconds).ConfigureAwait(false);
                 MobileAdsEventExecutor.ExecuteInUpdate(Finish);
             }
@@ -144,9 +144,11 @@ namespace MrX.Rewards
                 if (earned) Finish();
                 else WaitForRewardCallback();
             });
-            ad.OnAdFullScreenContentFailed += _ => MobileAdsEventExecutor.ExecuteInUpdate(() =>
+            ad.OnAdFullScreenContentFailed += error => MobileAdsEventExecutor.ExecuteInUpdate(() =>
             {
+                if (showingAd != ad) return;
                 failed = true;
+                Debug.LogWarning($"[ArcBorn] Could not show a rewarded ad: {error}");
                 Retry();
                 Finish();
             });
@@ -157,18 +159,14 @@ namespace MrX.Rewards
                 {
                     if (disposed || failed || earned || showingAd != ad) return;
                     earned = true;
-                    try
-                    {
-                        GameController.AchievementsManager?.RecordDaily(Achievements.DailyAchievementType.RewardedAds);
-                        rewarded();
-                    }
+                    try { rewarded(); }
                     finally { if (closed) Finish(); }
                 }));
             }
             catch (Exception error)
             {
                 failed = true;
-                Debug.LogWarning($"[ArcBorn] Could not show a wheel ad: {error.Message}");
+                Debug.LogWarning($"[ArcBorn] Could not show a rewarded ad: {error.Message}");
                 Retry();
                 Finish();
                 return false;

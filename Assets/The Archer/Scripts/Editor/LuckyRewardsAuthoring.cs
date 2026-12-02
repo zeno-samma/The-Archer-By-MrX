@@ -17,11 +17,21 @@ namespace MrX.EditorTools
     {
         public const string Folder = "Assets/The Archer/Prefabs/UI/Lucky Rewards";
         public const string DataFolder = "Assets/The Archer/Scriptables/Lucky Rewards";
+        private const string CurrenciesPath = "Assets/The Archer/Scriptables/Currencies Database.asset";
+        private const string GemIconPath = "Assets/The Archer/Layer Lab/GUI Pro-CasualGame/ResourcesData/Sprite/Components/UI_Etc/ResourceBar_Icon_Gem.png";
         private static ForgePageDatabase art;
         private static Sprite wheelArt, chestArt, gem;
         private static readonly Color Ink = new Color(.12f, .23f, .56f);
         private static void Field(Object target, string field, object value)
         { target.GetType().GetField(field, BindingFlags.Instance | BindingFlags.NonPublic).SetValue(target, value); EditorUtility.SetDirty(target); }
+
+        private static Sprite LoadGemIcon()
+        {
+            var currencies = AssetDatabase.LoadAssetAtPath<CurrenciesDatabase>(CurrenciesPath);
+            var icon = currencies != null ? currencies.GetCurrency("gem")?.Icon : null;
+            return icon != null ? icon : AssetDatabase.LoadAssetAtPath<Sprite>(GemIconPath);
+        }
+
         [MenuItem("Tools/MrX Studio/Lucky Rewards/Install Missing Assets and Stage Shortcuts")]
         public static void Install()
         {
@@ -30,8 +40,8 @@ namespace MrX.EditorTools
             System.IO.Directory.CreateDirectory(Folder); System.IO.Directory.CreateDirectory(DataFolder); AssetDatabase.Refresh();
             art = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath);
             wheelArt = Import("Assets/The Archer/Sprites/UI/Lucky Rewards/Lucky Wheel.png");
-            chestArt = Import("Assets/The Archer/Sprites/UI/Lucky Rewards/Gem Chest.png"); gem = Sprite("Generic/gem.png");
-            var currencies = AssetDatabase.LoadAssetAtPath<CurrenciesDatabase>("Assets/The Archer/Scriptables/Currencies Database.asset");
+            chestArt = Import("Assets/The Archer/Sprites/UI/Lucky Rewards/Gem Chest.png"); gem = LoadGemIcon();
+            var currencies = AssetDatabase.LoadAssetAtPath<CurrenciesDatabase>(CurrenciesPath);
             if (currencies.GetCurrency("gem") == null)
             {
                 var so = new SerializedObject(currencies); var list = so.FindProperty("currencies"); int i = list.arraySize; list.InsertArrayElementAtIndex(i);
