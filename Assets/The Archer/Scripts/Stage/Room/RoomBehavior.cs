@@ -14,6 +14,7 @@ namespace MrX
         protected List<RoomExitBehavior> exits = new List<RoomExitBehavior>();
         protected List<EnemyBehavior> aliveEnemies = new List<EnemyBehavior>();
         protected List<ChestBehavior> chests = new List<ChestBehavior>();
+        private int dailyEnemiesDefeatedThisLoad;
 
         public UnityAction onEnemyDefeated;
         public UnityAction onAllEnemiesDefeated;
@@ -171,6 +172,7 @@ namespace MrX
 
         private void SpawnWave(bool skipEnemies)
         {
+            dailyEnemiesDefeatedThisLoad = 0;
             var enemyCounts = new Dictionary<string, int>();
             var bossTypes = new List<string>();
 
@@ -544,6 +546,7 @@ namespace MrX
                 StageController.RegisterRageDefeat(enemy.Data != null && enemy.Data.IsBoss);
                 GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.DefeatEnemies);
                 GameController.AchievementsManager?.Record(Achievements.AchievementMetric.EnemiesDefeated);
+                RecordDailyEnemyDefeat(enemy);
                 if (enemy.Data != null && enemy.Data.IsBoss)
                     GameController.AchievementsManager?.Record(Achievements.AchievementMetric.BossesDefeated);
             }
@@ -551,6 +554,17 @@ namespace MrX
             var experiencePerWave = CurrentWave.WaveDropExperience;
             var experiencePerEnemy = experiencePerWave / CurrentWave.EnemySpawns.Count;
             enemy.Drop(experiencePerEnemy);
+        }
+
+        private void RecordDailyEnemyDefeat(EnemyBehavior enemy)
+        {
+            var achievements = GameController.AchievementsManager;
+            if (enemy.Data == null || achievements == null || !StageController.CanRecordDailyStageProgress ||
+                dailyEnemiesDefeatedThisLoad == int.MaxValue) return;
+
+            // An interrupted wave respawns. Keep its credited prefix with the resume checkpoint.
+            if (ContinuePlayingSave.TryAdvanceDailyEnemyDefeats(++dailyEnemiesDefeatedThisLoad))
+                achievements.RecordDaily(Achievements.DailyAchievementType.EnemiesKilled);
         }
 
         protected virtual void OnEnemyDefeated(IDefeatable defeatable)

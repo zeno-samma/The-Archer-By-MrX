@@ -78,7 +78,17 @@ namespace MrX.Armory
             }
             finally
             {
-                try { if (charged) saves.Save(false); }
+                try
+                {
+                    if (charged)
+                    {
+                        try
+                        {
+                            GameController.AchievementsManager?.RecordDaily(Achievements.DailyAchievementType.EquipmentUpgrades);
+                        }
+                        finally { saves.Save(false); }
+                    }
+                }
                 finally { upgrading = false; }
             }
         }

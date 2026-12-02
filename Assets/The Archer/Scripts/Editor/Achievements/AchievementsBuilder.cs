@@ -10,9 +10,10 @@ namespace MrX.EditorTools
 {
     public static class AchievementsBuilder
     {
-        private const string Folder = "Assets/The Archer/Resources";
+        private const string Folder = "Assets/The Archer/Scriptables/Resources";
         private const string Art = "Assets/The Archer/Sprites/UI/";
         public const string PrefabPath = MenuPrefabAuthoring.Folder + "/Achievements Page.prefab";
+        private const string DailyRowPath = MenuPrefabAuthoring.Folder + "/Daily Achievement Row.prefab";
 
         [MenuItem("Tools/MrX Studio/Achievements/Create Database If Missing")]
         public static void CreateDatabase()
@@ -49,13 +50,35 @@ namespace MrX.EditorTools
             var database = AssetDatabase.LoadAssetAtPath<AchievementsDatabase>(Folder + "/Achievements Database.asset");
             if (database == null || !database.IsValid(out _))
             { Debug.LogError("Achievements: configure a valid database before building the page."); return; }
+            var rowPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(DailyRowPath);
+            if (rowPrefab == null || rowPrefab.GetComponent<DailyAchievementRow>() == null)
+            { Debug.LogError("Achievements: missing daily achievement row at " + DailyRowPath); return; }
             var page = AchievementsPageBehavior.Create(null, database);
             try
             {
+                AddDailyRow(page, rowPrefab);
                 PrefabUtility.SaveAsPrefabAsset(page.gameObject, PrefabPath); AssetDatabase.SaveAssets();
                 Debug.Log("Achievements: editable prefab saved at " + PrefabPath);
             }
             finally { Object.DestroyImmediate(page.gameObject); }
+        }
+
+        private static void AddDailyRow(AchievementsPageBehavior page, GameObject rowPrefab)
+        {
+            var properties = new SerializedObject(page);
+            var viewport = (RectTransform)properties.FindProperty("viewport").objectReferenceValue;
+            var instance = (GameObject)PrefabUtility.InstantiatePrefab(rowPrefab, viewport.parent);
+            var row = (RectTransform)instance.transform;
+            float height = row.sizeDelta.y;
+            row.anchorMin = Vector2.up;
+            row.anchorMax = Vector2.one;
+            row.pivot = new Vector2(.5f, 1);
+            row.sizeDelta = new Vector2(-6, height);
+            row.anchoredPosition = new Vector2(0, -3);
+            PrefabUtility.RecordPrefabInstancePropertyModifications(row);
+            viewport.offsetMax = new Vector2(viewport.offsetMax.x, -height - 12);
+            properties.FindProperty("dailyRow").objectReferenceValue = instance.GetComponent<DailyAchievementRow>();
+            properties.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static Sprite Sprite(string path) => AssetDatabase.LoadAssetAtPath<Sprite>(Art + path);

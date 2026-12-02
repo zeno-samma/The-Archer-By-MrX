@@ -249,7 +249,7 @@ namespace MrX.UI.Armory
                 if (armoryPage == null || !EquipmentRuneSockets.IsValidSlot(slot.Position)) continue;
                 if (slot.RuneIndicators == null) slot.RuneIndicators = EquipmentRuneIndicators.CreateFor(cardsParent);
                 if (slot.RuneIndicators == null) continue;
-                slot.RuneIndicators.Bind(slot.Position, data == null, armoryPage.OpenEquipmentRuneSlot);
+                slot.RuneIndicators.Bind(slot.Position, data == null, armoryPage.OpenEquipmentSlot);
                 slot.RuneIndicators.transform.SetAsLastSibling();
                 slot.AlignRuneIndicators(cardsParent);
             }

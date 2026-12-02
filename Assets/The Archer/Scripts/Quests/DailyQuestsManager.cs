@@ -32,6 +32,7 @@ namespace MrX.Quests
             if (Save == null || Time.unscaledTime < nextCheck) return;
             nextCheck = Time.unscaledTime + 1;
             RefreshDay();
+            GameController.AchievementsManager?.RefreshDaily();
         }
 
         private void LateUpdate()

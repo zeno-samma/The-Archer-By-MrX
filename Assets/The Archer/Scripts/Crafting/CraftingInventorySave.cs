@@ -11,11 +11,16 @@ namespace MrX.Crafting
         [SerializeField] private List<CraftingStack> stacks = new List<CraftingStack>();
         [NonSerialized] private Dictionary<string, CraftingStack> lookup;
         public static string FragmentKey(string itemId) => "fragment:" + itemId;
-        public static string MaterialKey(CraftingMaterial material)
+        public static string MaterialKey(CraftingMaterial material) => material switch
         {
-            switch (material) { case CraftingMaterial.Iron: return "material:iron"; case CraftingMaterial.Crystal: return "material:crystal";
-                case CraftingMaterial.Scroll: return "material:scroll"; case CraftingMaterial.Leather: return "material:leather"; case CraftingMaterial.Wood: return "material:wood"; default: return null; }
-        }
+            CraftingMaterial.Iron => "material:iron",
+            CraftingMaterial.Crystal => "material:crystal",
+            CraftingMaterial.Scroll => "material:scroll",
+            CraftingMaterial.Leather => "material:leather",
+            CraftingMaterial.Wood => "material:wood",
+            CraftingMaterial.RefinementEssence => "material:refinement_essence",
+            _ => null
+        };
         private void Initialize()
         {
             if (lookup != null) return;

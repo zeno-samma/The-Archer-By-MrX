@@ -58,7 +58,7 @@ namespace MrX.UI
             cancelAction.performed += OnCancel;
 
             runeName.text = rune.Name;
-            targetName.text = $"For {slot}";
+            targetName.text = $"{rune.Quality.DisplayName()} · For {slot}";
             bonusDescription.text = rune.BonusDescription;
             runeIcon.sprite = rune.Icon;
             armory.OnItemEquipmentChanged += BindEquipment;

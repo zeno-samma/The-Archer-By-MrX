@@ -55,6 +55,7 @@ namespace MrX.Abilities
                     if (preset.EnabledInBuild)
 #endif
                     {
+                        if (preset.Abilities.Count > 0) StageController.MarkDailyAchievementTrial();
                         AddTestingPresetAbilities(preset);
                     }
                 }

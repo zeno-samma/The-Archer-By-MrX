@@ -35,6 +35,40 @@ namespace MrX.EditorTools
             Check(HasPaid(legacyPending, 4) && !HasPaid(legacyPending, 5),
                 "Nightmare uses its absolute wave payout watermark.");
 
+            Invoke(legacyPending, "MigrateEvilChestCheckpoint", true, 5);
+            Check(!legacyPending.KilledAllEnemies && !HasPaid(legacyPending, 5),
+                "An unpaid legacy Nightmare chest wave restarts as a fight.");
+
+            var paidNightmare = JsonUtility.FromJson<ContinuePlayingSave>(
+                "{\"hasUnfinishedStageData\":true,\"killedAllEnemies\":true,\"lastEndlessWavePaid\":4}");
+            Invoke(paidNightmare, "MigrateEvilChestCheckpoint", true, 4);
+            Check(paidNightmare.KilledAllEnemies && HasPaid(paidNightmare, 4),
+                "A paid Nightmare wave keeps the checkpoint at the end of the fight.");
+
+            Invoke(legacyPaid, "MigrateEvilChestCheckpoint", true, 0);
+            Check(legacyPaid.KilledAllEnemies && HasPaid(legacyPaid),
+                "A paid campaign wave keeps its progress after replacing its chest.");
+
+            var legacyOpened = JsonUtility.FromJson<ContinuePlayingSave>(
+                "{\"hasUnfinishedStageData\":true,\"killedAllEnemies\":true,\"resolvedChestIndices\":[0],\"hp\":37,\"xp\":10}");
+            Invoke(legacyOpened, "MigrateEvilChestCheckpoint", true, 0);
+            Check(!legacyOpened.KilledAllEnemies && legacyOpened.HP == 37f && legacyOpened.XP == 10f && IsResolved(legacyOpened, 0),
+                "A chest decision without a wave payout starts the fight and keeps the player's saved state.");
+            legacyOpened.KilledAllEnemies = true;
+            var migrated = Reload(legacyOpened);
+            Invoke(migrated, "MigrateEvilChestCheckpoint", true, 0);
+            Check(migrated.KilledAllEnemies, "Loading the migrated checkpoint does not re-arm a defeated fight.");
+
+            var regularCombat = JsonUtility.FromJson<ContinuePlayingSave>(
+                "{\"hasUnfinishedStageData\":true,\"killedAllEnemies\":true}");
+            Invoke(regularCombat, "MigrateEvilChestCheckpoint", false, 0);
+            Check(regularCombat.KilledAllEnemies, "Legacy combat waves keep their defeat state.");
+
+            var newCombat = new ContinuePlayingSave { KilledAllEnemies = true };
+            newCombat.Enable();
+            Invoke(newCombat, "MigrateEvilChestCheckpoint", true, 0);
+            Check(newCombat.KilledAllEnemies, "Fresh runs already use the replacement fight checkpoints.");
+
             var checkpoint = new ContinuePlayingSave { ActiveRoomId = 2, ActiveWaveId = 3, KilledAllEnemies = true };
             checkpoint.Enable();
             Invoke(checkpoint, "MarkChestResolved", 0);

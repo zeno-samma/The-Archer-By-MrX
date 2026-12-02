@@ -234,7 +234,7 @@ namespace MrX.Rewards
                 misses = (int)rarity >= (int)table.GuaranteeRarity ? 0 : misses + 1;
 
                 eligible.Clear();
-                foreach (var rune in RuneInventory.Available)
+                foreach (var rune in RuneInventory.RewardCandidates)
                 {
                     if (rune.Quality != quality) continue;
                     amounts.TryGetValue(rune, out int planned);

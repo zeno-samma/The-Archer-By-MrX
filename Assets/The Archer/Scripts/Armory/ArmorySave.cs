@@ -24,6 +24,7 @@ namespace MrX
         [SerializeField] private List<EquipmentSlotRunes> equipmentSlotRunes = new List<EquipmentSlotRunes>();
         [SerializeField] private bool migratedEquipmentSlotRunes;
         [SerializeField] private List<string> deletedStarterItems = new List<string>();
+        internal long RuneInventoryRevision { get; private set; }
         public int BagCapacity => System.Math.Max(DefaultBagCapacity, bagCapacity);
         public int UsedSlots
         {
@@ -75,8 +76,9 @@ namespace MrX
             pendingEquipment.RemoveAll(entry => entry == null || string.IsNullOrEmpty(entry.id) || entry.amount <= 0);
             MigrateStandardRuneOwnership();
             foreach (var rune in RuneInventory.Available)
-                if (rune.IsUnlockedByDefault && RuneAmount(rune.Id) == 0)
+                if (rune.IsUnlockedByDefault && FindRuneStack(rune.Id) == null)
                     TryReceiveRune(rune, 1);
+            RuneInventoryRevision++;
             // Keep all items in bags from old saves, even if their count exceeds 40.
             bagCapacity = System.Math.Max(BagCapacity, UsedSlots);
         }
@@ -139,8 +141,13 @@ namespace MrX
             state.openedSockets = Mathf.Min(state.OpenedCount + 1, EquipmentRuneSockets.MaxSockets);
         }
 
-        internal void SetSocketedRuneId(EquipmentSlot slot, int index, string runeId) =>
-            GetOrCreateEquipmentSlotRunes(slot).SetRuneId(index, runeId);
+        internal void SetSocketedRuneId(EquipmentSlot slot, int index, string runeId)
+        {
+            var state = GetOrCreateEquipmentSlotRunes(slot);
+            if (state.GetRuneId(index) == runeId) return;
+            state.SetRuneId(index, runeId);
+            RuneInventoryRevision++;
+        }
 
         internal bool WasStarterItemDeleted(string id) => deletedStarterItems?.Contains(id) == true;
 
@@ -157,10 +164,31 @@ namespace MrX
                 RuneInventory.Find(rune.Id) == rune && RuneAmount(rune.Id) <= int.MaxValue - amount;
         }
 
+        internal int RuneFusionCreditCapacity(RuneData rune, int consumed) => int.MaxValue - (RuneAmount(rune.Id) - consumed);
+
         public bool TryReceiveRune(RuneData rune, int amount)
         {
             if (!CanReceiveRune(rune, amount)) return false;
             CreditRune(rune.Id, amount);
+            RuneInventoryRevision++;
+            return true;
+        }
+
+        internal bool TryApplyRuneFusion(long expectedRevision, IReadOnlyDictionary<RuneData, int> consumed,
+            IReadOnlyDictionary<RuneData, int> rewards)
+        {
+            if (RuneInventoryRevision != expectedRevision) return false;
+            foreach (var entry in consumed)
+                if (entry.Value <= 0 || AvailableRuneAmount(entry.Key.Id) < entry.Value) return false;
+            foreach (var entry in rewards)
+            {
+                consumed.TryGetValue(entry.Key, out int outgoing);
+                if (entry.Value <= 0 || RuneAmount(entry.Key.Id) - outgoing > int.MaxValue - entry.Value) return false;
+            }
+
+            foreach (var entry in consumed) FindRuneStack(entry.Key.Id).amount -= entry.Value;
+            foreach (var entry in rewards) CreditRune(entry.Key.Id, entry.Value);
+            RuneInventoryRevision++;
             return true;
         }
 

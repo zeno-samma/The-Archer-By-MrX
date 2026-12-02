@@ -93,7 +93,20 @@ namespace MrX.UI.Armory
 
         protected override void OnButtonClicked()
         {
-            GameController.MainMenuScreenBehavior.ExpandedItemPopup.Show(ItemData, SaveData);
+            if (ItemData == null || SaveData == null) return;
+
+            var screen = GameController.MainMenuScreenBehavior;
+            if (screen == null) return;
+            if (screen.CurrentPage is MainMenuArmoryPageBehavior armoryPage)
+            {
+                if (SaveData.IsEquipped)
+                    armoryPage.OpenEquipmentSlot(ItemData.RuneTargetSlot, -1, button);
+                else
+                    armoryPage.OpenBagItem(ItemData, SaveData, button);
+                return;
+            }
+
+            screen.ExpandedItemPopup.Show(ItemData, SaveData);
         }
 
         [System.Serializable]

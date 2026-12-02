@@ -37,6 +37,11 @@ namespace MrX
         public static bool IsLoaded => instance != null;
         public static bool IsResultFinalized { get; private set; }
         private static bool settlingResult;
+        internal static bool CanRecordDailyStageProgress => instance != null && !IsResultFinalized && !settlingResult &&
+            ContinuePlayingSave?.HasUnfinishedStageData == true && !ContinuePlayingSave.IsDailyAchievementTrial;
+
+        internal static void MarkDailyAchievementTrial() => ContinuePlayingSave?.MarkDailyAchievementTrial();
+
         private bool roomTransitionPending;
         private static double damageDealt;
         private static double statisticsStartedAt;
@@ -86,7 +91,11 @@ namespace MrX
         public static int CurrentNightmareCycle => ContinuePlayingSave?.EndlessCycle ?? 0;
         public static int EndlessWaveOffset => ContinuePlayingSave?.EndlessWaveOffset ?? 0;
         public static int CurrentEndlessWave => IsEndlessRun && Room != null && Room.IsLoaded
-            ? EndlessWaveOffset + RoomsShuffler.GetShuffledWaveIndex(Room.CurrentWave) + 1 : 0;
+            ? GetEndlessWaveNumber(Room.CurrentWave) : 0;
+
+        private static int GetEndlessWaveNumber(WaveData wave) =>
+            EndlessWaveOffset + RoomsShuffler.GetShuffledWaveIndex(wave) + 1;
+
         public static IProjectilesManager ProjectilesManager { get; protected set; }
         public static PlayerBehavior Player { get; protected set; }
         public static EnemiesSpawner EnemiesSpawner { get; protected set; }
@@ -226,6 +235,7 @@ namespace MrX
                 ? ContinuePlayingSave.Difficulty
                 : StageDifficulty.Basic;
             ContinuePlayingSave.RememberRun(registeredStage, CurrentDifficulty, StageData.LayoutRevision);
+            if (TestingData != null || StageDifficultyTrial.IsActive) MarkDailyAchievementTrial();
             WuxingEncounter.BeginRun(ContinuePlayingSave);
             RunTelemetry.BeginBalanceRun(ContinuePlayingSave.RunToken, registeredStage, CurrentDifficulty,
                 ContinuePlayingSave.HasUnfinishedStageData, TestingData != null || StageDifficultyTrial.IsActive);
@@ -257,6 +267,9 @@ namespace MrX
 
             var roomData = RoomsShuffler.GetActiveRoomData();
             var waveIndex = ContinuePlayingSave.ActiveWaveId;
+            var wave = RoomsShuffler.GetActiveWaveData();
+            int endlessWave = IsEndlessRun ? GetEndlessWaveNumber(wave) : 0;
+            ContinuePlayingSave.MigrateEvilChestCheckpoint(wave.ReplacesEvilChestEncounter, endlessWave);
 
             Room.Init(roomData, waveIndex, false, true, ContinuePlayingSave.HasUnfinishedStageData && ContinuePlayingSave.KilledAllEnemies);
         }
@@ -467,7 +480,7 @@ namespace MrX
                 GameController.AchievementsManager?.RecordStageClear(registeredStage.StageId);
                 GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.ClearStages);
 
-                FinalizeRunRewards("Win");
+                FinalizeRunRewards("Win", completedNaturally: true);
                 GameScreen.StageCompleteScreen.Show();
                 // Debug.Log("Người chơi đã hoàn thành tất cả các phòng trong giai đoạn");
                 // 3. Hoặc đọc lại biến lưu trữ ở bất kỳ đâu/bất kỳ lúc nào về sau
@@ -550,7 +563,7 @@ namespace MrX
                 // Debug.Log("Người chơi đã chết");
                 // float recordedTime = ConsoleTimer.Instance.GetElapsedTime("Wave_1");
                 // Debug.Log("Thời gian hoàn thành Wave 1: " + recordedTime.ToString("F2") + "s");
-                FinalizeRunRewards("Loss");
+                FinalizeRunRewards("Loss", completedNaturally: true);
                 instance.gameScreen.StageFailedScreen.Show();
                 // ConsoleTimer.Instance.LogAllResults();==> Phát event chết và cho biết chết ở phòng nào
                 // ConsoleTimer.Instance.ReportSessionResult("Die");
@@ -568,9 +581,10 @@ namespace MrX
 
         public static void FinalizeRunRewards() => FinalizeRunRewards("Result");
 
-        private static void FinalizeRunRewards(string outcome)
+        private static void FinalizeRunRewards(string outcome, bool completedNaturally = false)
         {
             if (IsResultFinalized || settlingResult) return;
+            bool recordBasicRun = completedNaturally && CurrentDifficulty == StageDifficulty.Basic && CanRecordDailyStageProgress;
             settlingResult = true;
             double endTime = pausedAt < 0 ? Time.timeAsDouble : pausedAt;
             double elapsed = endTime - statisticsStartedAt - pausedDuration;
@@ -595,6 +609,8 @@ namespace MrX
                 if (outcome == "Win" && !ResultWasEndless && instance.TestingData == null && !StageDifficultyTrial.IsActive)
                     DropManager.GrantClearReward(instance.stageDatabase.GetClearReward(CurrentDifficulty));
                 ContinuePlayingSave.Disable();
+                if (recordBasicRun)
+                    GameController.AchievementsManager?.RecordDaily(Achievements.DailyAchievementType.BasicRunsPlayed);
                 WuxingEncounter.EndRun();
                 GameController.DailyQuestsManager?.FlushPending();
                 GameController.AchievementsManager?.FlushPending();

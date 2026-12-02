@@ -304,6 +304,8 @@ namespace MrX.UI
             watchAdButton.interactable = false;
 
             var adFinished = false;
+            var adFailed = false;
+            var adEarned = false;
 
             void FinishAd()
             {
@@ -321,6 +323,7 @@ namespace MrX.UI
             ad.OnAdFullScreenContentClosed += () => MobileAdsEventExecutor.ExecuteInUpdate(FinishAd);
             ad.OnAdFullScreenContentFailed += error => MobileAdsEventExecutor.ExecuteInUpdate(() =>
             {
+                adFailed = true;
                 if (this != null) RetryAd($"Could not show x2 Rewards test ad: {error}");
                 FinishAd();
             });
@@ -329,7 +332,10 @@ namespace MrX.UI
             {
                 ad.Show(_ => MobileAdsEventExecutor.ExecuteInUpdate(() =>
                 {
-                    if (this == null || rewardGranted || !resultScreen.IsOpen) return;
+                    if (this == null || adFailed || adEarned) return;
+                    adEarned = true;
+                    GameController.AchievementsManager?.RecordDaily(Achievements.DailyAchievementType.RewardedAds);
+                    if (rewardGranted || !resultScreen.IsOpen) return;
                     if (!CanGrantBonus())
                     {
                         Debug.LogWarning("[ArcBorn] Cannot credit the result bonus because a reward balance would overflow.");
@@ -347,6 +353,7 @@ namespace MrX.UI
             }
             catch (Exception error)
             {
+                adFailed = true;
                 RetryAd($"Could not show x2 Rewards test ad: {error.Message}");
                 FinishAd();
             }

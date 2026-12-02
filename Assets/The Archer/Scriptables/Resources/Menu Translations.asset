@@ -789,6 +789,31 @@ MonoBehaviour:
     spanish: RESULTADO DE FORJA
     portuguese: RESULTADO DA FORJA
     french: "R\xC9SULTAT DE FORGE"
+  - english: Compare equipment
+    vietnamese: "So sánh trang bị"
+    spanish: "Comparar equipo"
+    portuguese: "Comparar equipamento"
+    french: "Comparer l’équipement"
+  - english: Equipped equipment
+    vietnamese: "Đang mặc"
+    spanish: "Equipado"
+    portuguese: "Equipado"
+    french: "Équipé"
+  - english: Selected equipment
+    vietnamese: "Đang chọn"
+    spanish: "Seleccionado"
+    portuguese: "Selecionado"
+    french: "Sélectionné"
+  - english: Replace
+    vietnamese: "Thay thế"
+    spanish: "Reemplazar"
+    portuguese: "Substituir"
+    french: "Remplacer"
+  - english: Details
+    vietnamese: "Chi tiết"
+    spanish: "Detalles"
+    portuguese: "Detalhes"
+    french: "Détails"
   - english: Equipment
     vietnamese: "Trang b\u1ECB"
     spanish: Equipo
@@ -4097,3 +4122,273 @@ MonoBehaviour:
     spanish: 'Martillo de ranura'
     portuguese: 'Martelo de encaixe'
     french: 'Marteau de sertissage'
+  - english: 'Socket {0} · {1:loc}'
+    vietnamese: 'Lỗ {0} · {1:loc}'
+    spanish: 'Ranura {0} · {1:loc}'
+    portuguese: 'Encaixe {0} · {1:loc}'
+    french: 'Emplacement {0} · {1:loc}'
+  - english: 'Empty'
+    vietnamese: 'Trống'
+    spanish: 'Vacía'
+    portuguese: 'Vazio'
+    french: 'Vide'
+  - english: 'Inlay'
+    vietnamese: 'Khảm'
+    spanish: 'Insertar'
+    portuguese: 'Encaixar'
+    french: 'Sertir'
+  - english: 'Remove'
+    vietnamese: 'Tháo'
+    spanish: 'Retirar'
+    portuguese: 'Remover'
+    french: 'Retirer'
+  - english: 'Choose a compatible rune'
+    vietnamese: 'Chọn rune phù hợp'
+    spanish: 'Elige una runa compatible'
+    portuguese: 'Escolha uma runa compatível'
+    french: 'Choisissez une rune compatible'
+  - english: '{0}/{1} hammers'
+    vietnamese: '{0}/{1} búa đục lỗ'
+    spanish: '{0}/{1} martillos'
+    portuguese: '{0}/{1} martelos'
+    french: '{0}/{1} marteaux'
+  - english: 'Unlock the previous socket first'
+    vietnamese: 'Cần mở lỗ liền trước'
+    spanish: 'Desbloquea primero la ranura anterior'
+    portuguese: 'Desbloqueie o encaixe anterior primeiro'
+    french: 'Déverrouillez d’abord l’emplacement précédent'
+  - english: 'Rune bonuses activate when this slot has equipment.'
+    vietnamese: 'Hiệu ứng rune hoạt động khi ô này có trang bị.'
+    spanish: 'Las bonificaciones de runa se activan al equipar esta ranura.'
+    portuguese: 'Os bônus de runa são ativados ao equipar este encaixe.'
+    french: 'Les bonus de rune s’activent quand cet emplacement est équipé.'
+  - english: 'Not enough currency to upgrade.'
+    vietnamese: 'Thiếu tài nguyên nâng cấp.'
+    spanish: 'No tienes recursos suficientes para mejorar.'
+    portuguese: 'Recursos insuficientes para melhorar.'
+    french: 'Ressources insuffisantes pour améliorer.'
+  - english: 'Upgrade · {0} {1:loc}'
+    vietnamese: 'Nâng cấp · {0} {1:loc}'
+    spanish: 'Mejorar · {0} {1:loc}'
+    portuguese: 'Melhorar · {0} {1:loc}'
+    french: 'Améliorer · {0} {1:loc}'
+  - english: 'Lv. {0}/{1} · {2:loc}'
+    vietnamese: 'Cấp {0}/{1} · {2:loc}'
+    spanish: 'Niv. {0}/{1} · {2:loc}'
+    portuguese: 'Nv. {0}/{1} · {2:loc}'
+    french: 'Niv. {0}/{1} · {2:loc}'
+  - english: 'Level data unavailable'
+    vietnamese: 'Thiếu dữ liệu cấp độ'
+    spanish: 'Datos de nivel no disponibles'
+    portuguese: 'Dados de nível indisponíveis'
+    french: 'Données du niveau indisponibles'
+  - english: 'No listed stats'
+    vietnamese: 'Chưa có chỉ số hiển thị'
+    spanish: 'Sin atributos mostrados'
+    portuguese: 'Sem atributos exibidos'
+    french: 'Aucune statistique affichée'
+  - english: 'No ability at this level'
+    vietnamese: 'Cấp này chưa có kỹ năng'
+    spanish: 'Sin habilidad en este nivel'
+    portuguese: 'Sem habilidade neste nível'
+    french: 'Aucune compétence à ce niveau'
+  - english: 'Previous'
+    vietnamese: 'Cấp trước'
+    spanish: 'Anterior'
+    portuguese: 'Anterior'
+    french: 'Précédent'
+  - english: 'Upcoming'
+    vietnamese: 'Cấp sau'
+    spanish: 'Próximo'
+    portuguese: 'Próximo'
+    french: 'À venir'
+  - english: 'ATK {0}'
+    vietnamese: 'Công {0}'
+    spanish: 'ATQ {0}'
+    portuguese: 'ATQ {0}'
+    french: 'ATQ {0}'
+  - english: 'HP {0}'
+    vietnamese: 'Máu {0}'
+    spanish: 'PV {0}'
+    portuguese: 'PV {0}'
+    french: 'PV {0}'
+  - english: 'ATK Speed {0}x'
+    vietnamese: 'Tốc độ đánh ×{0}'
+    spanish: 'Velocidad de ataque ×{0}'
+    portuguese: 'Velocidade de ataque ×{0}'
+    french: 'Vitesse d’attaque ×{0}'
+  - english: 'Move Speed {0}x'
+    vietnamese: 'Tốc độ di chuyển ×{0}'
+    spanish: 'Velocidad de movimiento ×{0}'
+    portuguese: 'Velocidade de movimento ×{0}'
+    french: 'Vitesse de déplacement ×{0}'
+  - english: 'HP Recovery {0}'
+    vietnamese: 'Hồi máu {0}'
+    spanish: 'Recuperación de PV {0}'
+    portuguese: 'Recuperação de PV {0}'
+    french: 'Récupération de PV {0}'
+  - english: 'CRIT Rate {0}%'
+    vietnamese: 'Tỷ lệ chí mạng {0}%'
+    spanish: 'Prob. crítica {0}%'
+    portuguese: 'Chance crítica {0}%'
+    french: 'Chance critique {0}%'
+  - english: 'Damage Taken {0}x'
+    vietnamese: 'Sát thương nhận vào ×{0}'
+    spanish: 'Daño recibido ×{0}'
+    portuguese: 'Dano recebido ×{0}'
+    french: 'Dégâts subis ×{0}'
+  - english: "Fuse"
+    vietnamese: "Dung hợp"
+    spanish: "Fusionar"
+    portuguese: "Fundir"
+    french: "Fusionner"
+  - english: "Salvage"
+    vietnamese: "Phân rã"
+    spanish: "Desmontar"
+    portuguese: "Desmontar"
+    french: "Démanteler"
+  - english: "Quick Fusion"
+    vietnamese: "Dung hợp nhanh"
+    spanish: "Fusión rápida"
+    portuguese: "Fusão rápida"
+    french: "Fusion rapide"
+  - english: "Equipment Salvage"
+    vietnamese: "Phân rã trang bị"
+    spanish: "Desmontar equipo"
+    portuguese: "Desmontar equipamento"
+    french: "Démanteler l’équipement"
+  - english: "Quick select"
+    vietnamese: "Chọn nhanh"
+    spanish: "Selección rápida"
+    portuguese: "Seleção rápida"
+    french: "Sélection rapide"
+  - english: "Clear selection"
+    vietnamese: "Bỏ chọn tất cả"
+    spanish: "Limpiar selección"
+    portuguese: "Limpar seleção"
+    french: "Effacer la sélection"
+  - english: "Confirm fusion"
+    vietnamese: "Xác nhận dung hợp"
+    spanish: "Confirmar fusión"
+    portuguese: "Confirmar fusão"
+    french: "Confirmer la fusion"
+  - english: "Refinement Essence"
+    vietnamese: "Tinh chất tẩy luyện"
+    spanish: "Esencia de refinado"
+    portuguese: "Essência de refino"
+    french: "Essence de raffinage"
+  - english: "{0:loc} → {1:loc}"
+    vietnamese: "{0:loc} → {1:loc}"
+    spanish: "{0:loc} → {1:loc}"
+    portuguese: "{0:loc} → {1:loc}"
+    french: "{0:loc} → {1:loc}"
+  - english: "{0:loc} · For {1:loc}"
+    vietnamese: "{0:loc} · Dùng cho {1:loc}"
+    spanish: "{0:loc} · Para {1:loc}"
+    portuguese: "{0:loc} · Para {1:loc}"
+    french: "{0:loc} · Pour {1:loc}"
+  - english: "{0} runes from {1} groups"
+    vietnamese: "{0} rune mới từ {1} nhóm"
+    spanish: "{0} runas de {1} grupos"
+    portuguese: "{0} runas de {1} grupos"
+    french: "{0} runes de {1} groupes"
+  - english: "{0} selected · +{1} Refinement Essence"
+    vietnamese: "{0} món đã chọn · +{1} Tinh chất tẩy luyện"
+    spanish: "{0} elegidos · +{1} Esencia de refinado"
+    portuguese: "{0} selecionados · +{1} Essência de refino"
+    french: "{0} choisis · +{1} Essence de raffinage"
+  - english: "Fuse {0} identical runes into one higher-tier rune for the same slot."
+    vietnamese: "Ghép {0} rune giống nhau thành 1 rune cao hơn một bậc cho cùng ô trang bị."
+    spanish: "Fusiona {0} runas idénticas en una de mayor nivel para la misma ranura."
+    portuguese: "Junte {0} runas idênticas para obter uma de nível superior para o mesmo encaixe."
+    french: "Fusionnez {0} runes identiques en une rune supérieure pour le même emplacement."
+  - english: "No identical rune groups can be fused."
+    vietnamese: "Chưa có nhóm rune trùng đủ để dung hợp."
+    spanish: "No hay grupos de runas idénticas para fusionar."
+    portuguese: "Não há grupos de runas idênticas para fundir."
+    french: "Aucun groupe de runes identiques à fusionner."
+  - english: "Salvaged equipment is permanently consumed."
+    vietnamese: "Trang bị đã phân rã sẽ mất vĩnh viễn."
+    spanish: "El equipo desmontado se consume para siempre."
+    portuguese: "O equipamento desmontado é consumido permanentemente."
+    french: "L’équipement démantelé est consommé définitivement."
+  - english: "No equipment can be salvaged."
+    vietnamese: "Chưa có trang bị có thể phân rã."
+    spanish: "No hay equipo que se pueda desmontar."
+    portuguese: "Não há equipamento que possa ser desmontado."
+    french: "Aucun équipement ne peut être démantelé."
+  - english: "Fusion Rewards"
+    vietnamese: "Kết quả dung hợp"
+    spanish: "Recompensas de fusión"
+    portuguese: "Recompensas de fusão"
+    french: "Résultat de la fusion"
+  - english: "Salvage Rewards"
+    vietnamese: "Thu hoạch phân rã"
+    spanish: "Recompensas de desmontaje"
+    portuguese: "Recompensas de desmontagem"
+    french: "Résultat du démantèlement"
+  - english: "{0} new runes"
+    vietnamese: "{0} rune mới"
+    spanish: "{0} runas nuevas"
+    portuguese: "{0} runas novas"
+    french: "{0} nouvelles runes"
+  - english: "{0} items salvaged"
+    vietnamese: "Đã phân rã {0} món"
+    spanish: "{0} objetos desmontados"
+    portuguese: "{0} itens desmontados"
+    french: "{0} objets démantelés"
+  - english: "The bag changed. Check the selection and confirm again."
+    vietnamese: "Túi đã thay đổi. Kiểm tra lựa chọn rồi xác nhận lại."
+    spanish: "La bolsa ha cambiado. Revisa la selección y confirma de nuevo."
+    portuguese: "A bolsa mudou. Confira a seleção e confirme novamente."
+    french: "Le sac a changé. Vérifiez la sélection et confirmez à nouveau."
+  - english: "Salvage unavailable"
+    vietnamese: "Chưa thể phân rã"
+    spanish: "Desmontaje no disponible"
+    portuguese: "Desmontagem indisponível"
+    french: "Démantèlement indisponible"
+  - english: "Select equipment to salvage"
+    vietnamese: "Chọn trang bị để phân rã"
+    spanish: "Selecciona equipo para desmontar"
+    portuguese: "Selecione equipamentos para desmontar"
+    french: "Sélectionnez l’équipement à démanteler"
+  - english: "Invalid equipment selection"
+    vietnamese: "Lựa chọn trang bị không hợp lệ"
+    spanish: "Selección de equipo no válida"
+    portuguese: "Seleção de equipamento inválida"
+    french: "Sélection d’équipement invalide"
+  - english: "Last weapon protected"
+    vietnamese: "Cần giữ lại ít nhất một vũ khí"
+    spanish: "Debes conservar al menos un arma"
+    portuguese: "Mantenha pelo menos uma arma"
+    french: "Gardez au moins une arme"
+  - english: "Refinement Essence storage full"
+    vietnamese: "Kho Tinh chất tẩy luyện đã đầy"
+    spanish: "Almacén de Esencia de refinado lleno"
+    portuguese: "Depósito de Essência de refino cheio"
+    french: "Réserve d’essence de raffinage pleine"
+  - english: "Daily Challenge"
+    vietnamese: "Nhiệm vụ ngày"
+    spanish: "Desafío diario"
+    portuguese: "Desafio diário"
+    french: "Défi quotidien"
+  - english: "Play 1 Basic stage."
+    vietnamese: "Chơi trọn 1 ải Cơ bản."
+    spanish: "Juega 1 fase en Básico hasta el final."
+    portuguese: "Jogue 1 fase no Básico até o fim."
+    french: "Jouez 1 niveau en mode Basique jusqu’au bout."
+  - english: "Defeat 500 enemies."
+    vietnamese: "Tiêu diệt 500 quái."
+    spanish: "Derrota a 500 enemigos."
+    portuguese: "Derrote 500 inimigos."
+    french: "Éliminez 500 ennemis."
+  - english: "Watch 3 rewarded ads."
+    vietnamese: "Xem hết 3 quảng cáo thưởng."
+    spanish: "Mira 3 anuncios con recompensa."
+    portuguese: "Assista a 3 anúncios com recompensa."
+    french: "Regardez 3 publicités récompensées."
+  - english: "Upgrade equipment once."
+    vietnamese: "Nâng cấp trang bị 1 lần."
+    spanish: "Mejora un equipo 1 vez."
+    portuguese: "Melhore um equipamento 1 vez."
+    french: "Améliorez un équipement 1 fois."

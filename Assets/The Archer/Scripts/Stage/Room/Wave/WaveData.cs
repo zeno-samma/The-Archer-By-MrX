@@ -44,6 +44,9 @@ namespace MrX
         [SerializeField] private bool useWuxingBoss;
         public bool UseWuxingBoss => useWuxingBoss;
 
+        [SerializeField, HideInInspector] private bool replacesEvilChestEncounter;
+        internal bool ReplacesEvilChestEncounter => replacesEvilChestEncounter;
+
 #if UNITY_EDITOR
 
         public void SaveToSerializedProperty(SerializedProperty property)
@@ -87,6 +90,7 @@ namespace MrX
             var waveMusicProperty = property.FindPropertyRelative("waveMusic");
             waveMusicProperty.objectReferenceValue = waveMusic;
             property.FindPropertyRelative("useWuxingBoss").boolValue = useWuxingBoss;
+            property.FindPropertyRelative("replacesEvilChestEncounter").boolValue = replacesEvilChestEncounter;
         }
 #endif
     }

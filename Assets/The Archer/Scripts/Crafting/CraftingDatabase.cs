@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace MrX.Crafting
 {
-    public enum CraftingMaterial { Iron = 0, Crystal = 1, Scroll = 2, Leather = 3, Wood = 4 }
+    public enum CraftingMaterial { Iron = 0, Crystal = 1, Scroll = 2, Leather = 3, Wood = 4, RefinementEssence = 5 }
     public enum CraftingLootSource { Enemy = 0, Boss = 1, Chest = 2 }
     public enum CraftResult { Ready, Success, AlreadyOwned, MissingFragments, MissingMaterials, InvalidRecipe, Busy, InventoryFull }
     [Serializable] public class MaterialCost { public CraftingMaterial material; [Min(1)] public int amount = 1; }
@@ -59,8 +59,19 @@ namespace MrX.Crafting
             new CraftingMaterialData { material = CraftingMaterial.Wood, title = "Wood" },
             new CraftingMaterialData { material = CraftingMaterial.Leather, title = "Leather" }
         };
+        [SerializeField] private CraftingMaterialData refinementEssence = new CraftingMaterialData
+        {
+            material = CraftingMaterial.RefinementEssence,
+            title = "Refinement Essence"
+        };
+
         public CraftingLootSettings Settings(CraftingLootSource source) => source == CraftingLootSource.Boss ? boss : source == CraftingLootSource.Chest ? chest : enemy;
         public CraftingMaterialData Material(CraftingMaterial type)
-        { foreach (var data in materials) if (data != null && data.material == type) return data; return null; }
+        {
+            if (type == CraftingMaterial.RefinementEssence) return refinementEssence;
+            foreach (var data in materials)
+                if (data != null && data.material == type) return data;
+            return null;
+        }
     }
 }

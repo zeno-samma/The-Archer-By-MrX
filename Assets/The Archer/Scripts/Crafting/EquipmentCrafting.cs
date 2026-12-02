@@ -27,7 +27,7 @@ namespace MrX.Crafting
                 if (item != null && !string.IsNullOrEmpty(item.Id) && item.Crafting != null && item.Crafting.enabled && !byId.ContainsKey(item.Id))
                 {
                     byId.Add(item.Id, item); fragmentKeys.Add(item.Id, CraftingInventorySave.FragmentKey(item.Id)); recipes.Add(item);
-                    if (item.Crafting.requiredFragments > 0 && item.Crafting.IsValid() && item.ItemLevels != null && item.ItemLevels.Count > 0 && item.ItemLevels[0] != null && item.ItemLevels[0].Stats != null && armory.GetItem(item.Id) == null) fragmentTargets.Add(item);
+                    AddFragmentTarget(item);
                 }
         }
         public bool IsOwned(string id) => armory.GetItem(id) != null;
@@ -70,6 +70,20 @@ namespace MrX.Crafting
         {
             RemoveFragmentTarget(id);
             Changed?.Invoke(false);
+        }
+
+        internal void OnItemsSalvaged(IReadOnlyList<string> ids)
+        {
+            foreach (var id in ids)
+                if (byId.TryGetValue(id, out var item)) AddFragmentTarget(item);
+            Changed?.Invoke(true);
+        }
+
+        private void AddFragmentTarget(ItemData item)
+        {
+            if (item.Crafting.requiredFragments > 0 && item.Crafting.IsValid() &&
+                item.GetItemLevel(0)?.Stats != null && !IsOwned(item.Id) && !fragmentTargets.Contains(item))
+                fragmentTargets.Add(item);
         }
         private void RemoveFragmentTarget(string id)
         {

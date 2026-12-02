@@ -66,7 +66,7 @@ namespace MrX.Rewards
 
             var rarities = new HashSet<ItemRarityType>();
             var grades = new HashSet<RuneQuality>();
-            foreach (var rune in RuneInventory.Available) grades.Add(rune.Quality);
+            foreach (var rune in RuneInventory.RewardCandidates) grades.Add(rune.Quality);
             int total = 0;
             foreach (var pool in pools)
             {

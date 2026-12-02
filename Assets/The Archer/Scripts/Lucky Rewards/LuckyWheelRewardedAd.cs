@@ -157,7 +157,11 @@ namespace MrX.Rewards
                 {
                     if (disposed || failed || earned || showingAd != ad) return;
                     earned = true;
-                    try { rewarded(); }
+                    try
+                    {
+                        GameController.AchievementsManager?.RecordDaily(Achievements.DailyAchievementType.RewardedAds);
+                        rewarded();
+                    }
                     finally { if (closed) Finish(); }
                 }));
             }

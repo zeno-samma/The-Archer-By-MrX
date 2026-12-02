@@ -74,7 +74,7 @@ namespace MrX.Rewards
                         return ResolveRune(inventory, prize.rune, amount, out grant);
 
                     var runes = new List<LuckyGrant>();
-                    foreach (var rune in RuneInventory.Available)
+                    foreach (var rune in RuneInventory.RewardCandidates)
                         if (rune.Quality == RuneQuality.Good && ResolveRune(inventory, rune, amount, out var resolvedRune))
                             runes.Add(resolvedRune);
                     return Select(runes, choiceRoll, out grant);

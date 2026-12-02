@@ -42,8 +42,9 @@ namespace MrX.Quests
     public class DailyQuestsDatabase : ScriptableObject
     {
         public const string ResourcePath = "Daily Quests Database";
+        internal const int DefaultResetUtcOffsetHours = 7;
         [Tooltip("Fixed UTC offset for daily midnight reset. Default: Vietnam UTC+7.")]
-        [Range(-12, 14)] public int resetUtcOffsetHours = 7;
+        [Range(-12, 14)] public int resetUtcOffsetHours = DefaultResetUtcOffsetHours;
         [Header("Replace placeholder art here")]
         public Sprite slotSprite;
         public Sprite coinSprite;

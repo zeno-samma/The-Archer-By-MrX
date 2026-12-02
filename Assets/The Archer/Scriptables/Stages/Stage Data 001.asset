@@ -658,13 +658,90 @@ MonoBehaviour:
         rotation: {x: -0, y: -0, z: -0, w: 1}
         localScale: {x: 1, y: 1, z: 1}
     waves:
-    - enemySpawns: []
-      chestSpawns:
-      - chestType: 2
+    - enemySpawns:
+      - enemyType: 1
+        transformData:
+          position: {x: -2, y: 0, z: 5}
+          rotation: {x: 0, y: 1, z: 0, w: 0}
+          localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 03000000
+          overrideHP: 0
+          hp:
+            value: 100
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 0
+          damage:
+            value: 1
+            min: 0
+            max: 1
+            propertyType: 0
+      - enemyType: 10
         transformData:
           position: {x: 0, y: 0, z: 5}
-          rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+          rotation: {x: 0, y: 1, z: 0, w: 0}
           localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 03000000
+          overrideHP: 0
+          hp:
+            value: 100
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 0
+          damage:
+            value: 1
+            min: 0
+            max: 1
+            propertyType: 0
+      - enemyType: 1
+        transformData:
+          position: {x: 2, y: 0, z: 5}
+          rotation: {x: 0, y: 1, z: 0, w: 0}
+          localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 03000000
+          overrideHP: 0
+          hp:
+            value: 100
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 0
+          damage:
+            value: 1
+            min: 0
+            max: 1
+            propertyType: 0
+      chestSpawns: []
+      replacesEvilChestEncounter: 1
       groupId: 0
       waveDropExpericence: 0
       waveDropGold: 50
@@ -672,7 +749,7 @@ MonoBehaviour:
       - currencyId: gold
         amount: 50
       customWaveEndDelay: -1
-      icon: {fileID: 21300000, guid: b0210b46056e1c44ba640bcef14213c2, type: 3}
+      icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
     playerSpawnPoint: {x: 0.5095031, y: 0, z: -0.53531796}
     groupId: 0
@@ -3303,13 +3380,90 @@ MonoBehaviour:
         rotation: {x: -0, y: -0, z: -0, w: 1}
         localScale: {x: 1, y: 1, z: 1}
     waves:
-    - enemySpawns: []
-      chestSpawns:
-      - chestType: 2
+    - enemySpawns:
+      - enemyType: 1
+        transformData:
+          position: {x: -2, y: 0, z: 5}
+          rotation: {x: 0, y: 1, z: 0, w: 0}
+          localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 03000000
+          overrideHP: 0
+          hp:
+            value: 100
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 0
+          damage:
+            value: 1
+            min: 0
+            max: 1
+            propertyType: 0
+      - enemyType: 10
         transformData:
           position: {x: 0, y: 0, z: 5}
-          rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+          rotation: {x: 0, y: 1, z: 0, w: 0}
           localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 03000000
+          overrideHP: 0
+          hp:
+            value: 100
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 0
+          damage:
+            value: 1
+            min: 0
+            max: 1
+            propertyType: 0
+      - enemyType: 1
+        transformData:
+          position: {x: 2, y: 0, z: 5}
+          rotation: {x: 0, y: 1, z: 0, w: 0}
+          localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 03000000
+          overrideHP: 0
+          hp:
+            value: 100
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 0
+          damage:
+            value: 1
+            min: 0
+            max: 1
+            propertyType: 0
+      chestSpawns: []
+      replacesEvilChestEncounter: 1
       groupId: 0
       waveDropExpericence: 0
       waveDropGold: 0
@@ -3317,7 +3471,7 @@ MonoBehaviour:
       - currencyId: gold
         amount: 0
       customWaveEndDelay: -1
-      icon: {fileID: 21300000, guid: b0210b46056e1c44ba640bcef14213c2, type: 3}
+      icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
     playerSpawnPoint: {x: 0.53775126, y: 0, z: 0.46750164}
     groupId: 0
@@ -5730,13 +5884,90 @@ MonoBehaviour:
         rotation: {x: -0, y: -0, z: -0, w: 1}
         localScale: {x: 1, y: 1, z: 1}
     waves:
-    - enemySpawns: []
-      chestSpawns:
-      - chestType: 2
+    - enemySpawns:
+      - enemyType: 1
+        transformData:
+          position: {x: -2, y: 0, z: 5}
+          rotation: {x: 0, y: 1, z: 0, w: 0}
+          localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 03000000
+          overrideHP: 0
+          hp:
+            value: 100
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 0
+          damage:
+            value: 1
+            min: 0
+            max: 1
+            propertyType: 0
+      - enemyType: 10
         transformData:
           position: {x: 0, y: 0, z: 5}
-          rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+          rotation: {x: 0, y: 1, z: 0, w: 0}
           localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 03000000
+          overrideHP: 0
+          hp:
+            value: 100
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 0
+          damage:
+            value: 1
+            min: 0
+            max: 1
+            propertyType: 0
+      - enemyType: 1
+        transformData:
+          position: {x: 2, y: 0, z: 5}
+          rotation: {x: 0, y: 1, z: 0, w: 0}
+          localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 03000000
+          overrideHP: 0
+          hp:
+            value: 100
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 0
+          damage:
+            value: 1
+            min: 0
+            max: 1
+            propertyType: 0
+      chestSpawns: []
+      replacesEvilChestEncounter: 1
       groupId: 0
       waveDropExpericence: 0
       waveDropGold: 0
@@ -5744,7 +5975,7 @@ MonoBehaviour:
       - currencyId: gold
         amount: 0
       customWaveEndDelay: -1
-      icon: {fileID: 21300000, guid: b0210b46056e1c44ba640bcef14213c2, type: 3}
+      icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
       waveMusic: {fileID: 0}
     playerSpawnPoint: {x: 0.5254895, y: 0, z: -0.49908113}
     groupId: 0

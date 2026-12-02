@@ -1,5 +1,6 @@
 using MrX.Abilities;
 using MrX.Armory;
+using MrX.Crafting;
 using MrX.Player;
 using MrX.Progression;
 using MrX.Weapon;
@@ -13,6 +14,7 @@ namespace MrX
     {
         [SerializeField] protected ArmoryDatabase database;
         protected ArmorySave save;
+        private bool salvaging;
         internal ArmorySave EquipmentSlotsSave => save;
         public EquipmentForge Forge { get; private set; }
         public MrX.Crafting.CraftingManager Crafting { get; private set; }
@@ -425,29 +427,137 @@ namespace MrX
 
         public string GetItemDeletionBlockReason(string id)
         {
+            if (save?.IsInitialized != true || database == null || string.IsNullOrEmpty(id)) return "Item unavailable";
             var item = database.GetItem(id);
             var owned = save.GetItem(id);
-            if (item == null || owned == null) return "Item unavailable";
-            if (owned.IsEquipped || GetEquippedItemData(item.RuneTargetSlot) == item) return "Unequip first";
-            if (item.ItemType == ItemType.Weapon &&
-                !save.GetItems().Exists(other => other.Id != id && database.GetItem(other.Id)?.ItemType == ItemType.Weapon))
+            var reason = GetEquipmentRemovalBlockReason(item, owned);
+            if (reason != null) return reason;
+            if (item.ItemType == ItemType.Weapon && OwnedWeaponCount() <= 1)
                 return "Last weapon protected";
             return null;
         }
 
+        public int GetItemSalvageYield(string id) => GetItemDeletionBlockReason(id) == null
+            ? GetSalvageYield(database.GetItem(id), save.GetItem(id))
+            : 0;
+
+        public long GetSalvageMaterialAmount() => Crafting?.Service?.Inventory.Count(
+            CraftingInventorySave.MaterialKey(CraftingMaterial.RefinementEssence)) ?? 0;
+
+        public Sprite GetSalvageMaterialIcon() =>
+            Crafting?.Database?.Material(CraftingMaterial.RefinementEssence)?.icon;
+
+        public string GetSalvageBlockReason(IReadOnlyCollection<string> ids) =>
+            EvaluateSalvage(ids, null, out _);
+
+        public bool TrySalvageItems(IReadOnlyCollection<string> ids, out int materialAmount)
+        {
+            materialAmount = 0;
+            var selected = new List<(ItemData Item, ItemSaveData Owned)>();
+            if (EvaluateSalvage(ids, selected, out int total) != null) return false;
+
+            var crafting = Crafting.Service;
+            var persistence = GameController.SaveManager;
+            var key = CraftingInventorySave.MaterialKey(CraftingMaterial.RefinementEssence);
+            salvaging = true;
+            bool committed = false;
+            try
+            {
+                // No callbacks run until both the material and the whole selection are committed.
+                if (!crafting.Inventory.Add(key, total)) return false;
+                foreach (var entry in selected) RemoveEquipmentFromBag(entry.Item, entry.Owned);
+                materialAmount = total;
+                committed = true;
+                ClaimPendingEquipment();
+                return true;
+            }
+            finally
+            {
+                try
+                {
+                    if (committed)
+                    {
+                        try { persistence.Save(false); }
+                        finally { crafting.OnItemsSalvaged(selected.ConvertAll(entry => entry.Item.Id)); }
+                    }
+                }
+                finally { salvaging = false; }
+            }
+        }
+
+        private string EvaluateSalvage(IReadOnlyCollection<string> ids,
+            List<(ItemData Item, ItemSaveData Owned)> selected, out int materialAmount)
+        {
+            materialAmount = 0;
+            var persistence = GameController.SaveManager;
+            if (salvaging || save?.IsInitialized != true || database == null || Crafting?.Service?.Inventory == null ||
+                Crafting.Database?.Material(CraftingMaterial.RefinementEssence) == null ||
+                persistence == null || (persistence as Save.SaveManager)?.IsGameplayWriteDeferred == true)
+                return "Salvage unavailable";
+            if (ids == null || ids.Count == 0) return "Select equipment to salvage";
+
+            int selectedWeapons = 0;
+            var unique = new HashSet<string>(System.StringComparer.Ordinal);
+            foreach (var id in ids)
+            {
+                if (string.IsNullOrEmpty(id) || !unique.Add(id)) return "Invalid equipment selection";
+                var item = database.GetItem(id);
+                var owned = save.GetItem(id);
+                var reason = GetEquipmentRemovalBlockReason(item, owned);
+                if (reason != null) return reason;
+
+                int amount = GetSalvageYield(item, owned);
+                if (amount == 0) return "Item unavailable";
+                if (materialAmount > int.MaxValue - amount) return "Refinement Essence storage full";
+                materialAmount += amount;
+                if (item.ItemType == ItemType.Weapon) selectedWeapons++;
+                selected?.Add((item, owned));
+            }
+
+            if (selectedWeapons > 0 && selectedWeapons >= OwnedWeaponCount()) return "Last weapon protected";
+            return GetSalvageMaterialAmount() > long.MaxValue - materialAmount
+                ? "Refinement Essence storage full" : null;
+        }
+
+        private static int GetSalvageYield(ItemData item, ItemSaveData owned)
+        {
+            var level = item.GetItemLevel(owned.Level);
+            if (level == null) return 0;
+            int rarity = (int)level.ItemRarity;
+            return rarity >= (int)ItemRarityType.Common && rarity <= (int)ItemRarityType.Mythic ? 1 << rarity : 0;
+        }
+
+        private int OwnedWeaponCount()
+        {
+            int count = 0;
+            foreach (var owned in save.GetItems())
+                if (owned != null && database.GetItem(owned.Id)?.ItemType == ItemType.Weapon)
+                    count++;
+            return count;
+        }
+
+        private string GetEquipmentRemovalBlockReason(ItemData item, ItemSaveData owned)
+        {
+            if (item == null || owned == null) return "Item unavailable";
+            return owned.IsEquipped || GetEquippedItemData(item.RuneTargetSlot) == item ? "Unequip first" : null;
+        }
+
         public bool TryDeleteItem(string id)
         {
-            if (GetItemDeletionBlockReason(id) != null) return false;
+            if (salvaging || GetItemDeletionBlockReason(id) != null) return false;
 
-            var item = database.GetItem(id);
-            var owned = save.GetItem(id);
-            owned.CanChangeEquipment = null;
-            owned.OnItemEquipped -= OnItemEquippedEventFired;
-            if (item.IsDefaultItem || item.IsUnlockedByDefault) save.MarkStarterItemDeleted(id);
-            save.RemoveItem(id);
+            RemoveEquipmentFromBag(database.GetItem(id), save.GetItem(id));
             ClaimPendingEquipment();
             GameController.SaveManager.Save(false);
             return true;
+        }
+
+        private void RemoveEquipmentFromBag(ItemData item, ItemSaveData owned)
+        {
+            owned.CanChangeEquipment = null;
+            owned.OnItemEquipped -= OnItemEquippedEventFired;
+            if (item.IsDefaultItem || item.IsUnlockedByDefault) save.MarkStarterItemDeleted(item.Id);
+            save.RemoveItem(item.Id);
         }
 
         public void ClaimPendingEquipment()

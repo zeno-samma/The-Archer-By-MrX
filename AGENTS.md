@@ -136,6 +136,7 @@ Hệ số HP/damage enemy hiện tính riêng theo công thức: **hệ số g�
 - Không để wave chờ vô hạn vì enemy/chest đã biến mất nhưng chưa báo kết thúc vòng đời.
 - Khi summon enemy, dùng `Room.SpawnAdditionalEnemy` hoặc tích hợp tương đương để room theo dõi đúng số quái.
 - Khi đổi thứ tự hoặc số lượng room/wave, kiểm tra dữ liệu shuffle và chỉ số đã lưu trong run cũ.
+- Các bố cục ải dùng wave quái thường ở vị trí từng có Evil Chest. Wave đã có quái giữ đội hình và bỏ rương. Save cũ đang ở wave chỉ có rương sẽ chơi đợt quái thay thế nếu phần thưởng wave chưa được ghi nhận. Nhóm xáo trộn, chỉ số room/wave và mốc thưởng 50%/100% HP dùng như trước.
 
 ## 6. Player, chiến đấu và AI
 
@@ -221,6 +222,7 @@ XP đi qua `ExperienceManager`; khi đủ ngưỡng, UI chờ drop/thông báo c
 | `Upgrades Save` | Level nâng cấp lâu dài |
 | `Crafting Inventory` | Mảnh riêng theo ItemData ID và bốn nguyên liệu rèn lâu dài |
 | `Daily Quests` | Tiến độ nhiệm vụ, ngày reset và cờ nhận thưởng nhiệm vụ/mốc hằng ngày |
+| `Daily Achievements` | Tiến độ và cờ nhận ngọc của bốn nhiệm vụ ngày trên trang Thành tựu |
 | Currency ID, ví dụ `gold` | Ví lâu dài |
 | Currency ID + `:___GAMEPLAY___` | Ví tạm của lượt chơi |
 
@@ -353,6 +355,7 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 - Trang dùng pool bằng số hàng của nhóm lớn nhất (mặc định 12) thay vì tạo 48 hàng. Chỉ cập nhật nội dung khi dirty; không tạo lại UI khi đổi nhóm. Nhóm mới mở xếp thưởng nhận được trước, chưa đạt tiếp theo, đã nhận cuối cùng. Giữ nguyên vị trí hàng trong lúc nhận thưởng để nhấp đúp không vô tình nhận hàng khác. Bàn phím/gamepad có điều hướng rõ ràng, tự cuộn tới hàng nhận thưởng được chọn.
 - Sheet, hàng, ô nhóm và nền phụ dùng `ui_slot` Sliced với material dùng chung `Resources/Achievements Slot.mat` (shader UI/Default, bù sắc ấm của sprite gốc để đạt tông trắng/xanh). Hình minh họa/icon là tài nguyên sẵn có có thể thay trong database hoặc prefab. `Tools/MrX Studio/Achievements/Create Database If Missing` chỉ tạo khi chưa tồn tại. `Build Editable Page Prefab` thay hierarchy theo builder, vì vậy cần đưa chỉnh sửa tay quan trọng trở lại builder trước khi dựng lại. Thay số định nghĩa, category hoặc reference art cần dựng lại prefab tương ứng.
 - `Tools/MrX Studio/Achievements/Run Logic Checks` và `AchievementsVerification.VerifyLiveButtons()` dùng save/ví tạm; không xóa hoặc cấp vàng vào dữ liệu người chơi để kiểm thử. Xác minh runtime và build player là hai mức kiểm tra riêng.
+- Mỗi tab có một hàng `Daily Achievement Row.prefab` ở trên danh sách. Tiến độ và đồng hồ của `Daily Achievements` dùng mốc 00:00 UTC. Khi đọc save cũ theo UTC+7 vào khoảng 17:00–23:59 UTC, nếu ngày lưu đi trước ngày UTC một ngày thì quy về ngày UTC hiện tại và giữ tiến độ cùng cờ nhận đến mốc reset. Các điều kiện lần lượt là chơi đến màn kết quả của một ải Cơ bản (20 ngọc), hạ 500 quái (40 ngọc), xem đủ ba quảng cáo thưởng (150 ngọc) và nâng cấp trang bị một lần trong Forge (30 ngọc). Mỗi thưởng nhận một lần trong ngày. Khi tiếp tục wave, bộ đếm nhiệm vụ ngày bỏ qua số quái đã được tính trước đó trong wave.
 
 ## 16. Nâng level và ghép trang bị — cập nhật ngày 19/10/2026
 

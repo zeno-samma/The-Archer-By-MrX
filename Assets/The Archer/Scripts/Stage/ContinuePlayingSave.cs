@@ -78,9 +78,23 @@ namespace MrX
         [SerializeField] protected int activeWaveId;
         [SerializeField] private bool waveRewardsPaid;
         [SerializeField] private List<int> resolvedChestIndices;
+        [SerializeField] private bool evilChestCheckpointMigrated;
         [SerializeField] private float evilChestMaxHpLoss;
         [SerializeField] private int achievementRoomWatermark;
         public int AchievementRoomWatermark { get => achievementRoomWatermark; set => achievementRoomWatermark = value; }
+        [SerializeField] private int dailyEnemyDefeatWatermark;
+        [SerializeField] private bool dailyAchievementTrial;
+
+        internal bool IsDailyAchievementTrial => dailyAchievementTrial;
+
+        internal void MarkDailyAchievementTrial() => dailyAchievementTrial = true;
+
+        internal bool TryAdvanceDailyEnemyDefeats(int defeatedThisLoad)
+        {
+            if (defeatedThisLoad <= dailyEnemyDefeatWatermark) return false;
+            dailyEnemyDefeatWatermark = defeatedThisLoad;
+            return true;
+        }
 
         [SerializeField] protected int xpLevel;
         [SerializeField] protected float xp;
@@ -124,6 +138,16 @@ namespace MrX
             ? endlessWave <= lastEndlessWavePaid
             : WaveRewardsPaid;
 
+        internal void MigrateEvilChestCheckpoint(bool replacesEvilChestEncounter, int endlessWave)
+        {
+            if (evilChestCheckpointMigrated) return;
+
+            evilChestCheckpointMigrated = true;
+            // Chest-only waves marked enemies as defeated before the encounter could finish.
+            if (replacesEvilChestEncounter && !IsWaveRewardPaid(endlessWave))
+                killedAllEnemies = false;
+        }
+
         internal bool IsChestResolved(int chestIndex) => resolvedChestIndices?.Contains(chestIndex) == true;
 
         internal void MarkChestResolved(int chestIndex)
@@ -143,6 +167,7 @@ namespace MrX
         {
             killedAllEnemies = false;
             waveRewardsPaid = false;
+            dailyEnemyDefeatWatermark = 0;
             resolvedChestIndices?.Clear();
             wuxing?.ResetWave();
         }
@@ -165,6 +190,7 @@ namespace MrX
         public virtual void Enable()
         {
             HasUnfinishedStageData = true;
+            evilChestCheckpointMigrated = true;
         }
 
         public virtual void SaveShuffleData(int[] shuffledRoomIndices, ArrayWrapper[] shuffledWavesIndices)
@@ -191,6 +217,7 @@ namespace MrX
             endlessWavesCleared = 0;
             nightmareKills = 0;
             runeGoldRemainder = 0;
+            dailyAchievementTrial = false;
             wuxing = new WuxingRunState();
             HasUnfinishedStageData = false;
 
@@ -198,6 +225,7 @@ namespace MrX
             ActiveWaveId = 0;
             ResetWaveCheckpoint();
             achievementRoomWatermark = 0;
+            evilChestCheckpointMigrated = false;
             evilChestMaxHpLoss = 0f;
 
             XPLevel = 0;

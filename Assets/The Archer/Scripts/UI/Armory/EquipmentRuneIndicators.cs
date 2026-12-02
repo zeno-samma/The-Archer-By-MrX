@@ -53,12 +53,7 @@ namespace MrX.UI
             if (changed == equipmentSlot) Refresh();
         }
 
-        private void OpenEmptySlot()
-        {
-            int unlocked = EquipmentRuneSockets.GetUnlockedCount(equipmentSlot);
-            int index = unlocked < EquipmentRuneSockets.MaxSockets ? unlocked : 0;
-            onSocketClicked?.Invoke(equipmentSlot, index, emptySlotButton);
-        }
+        private void OpenEmptySlot() => onSocketClicked?.Invoke(equipmentSlot, -1, emptySlotButton);
 
         internal Button FirstButton => sockets.Length > 0 ? sockets[0].Button : null;
 
@@ -69,8 +64,7 @@ namespace MrX.UI
             {
                 bool open = index < unlocked;
                 var rune = open ? RuneInventory.Find(EquipmentRuneSockets.GetRuneId(equipmentSlot, index)) : null;
-                bool next = unlocked > 0 && index == unlocked;
-                sockets[index].Bind(open, open || next, rune != null ? rune.Icon : null,
+                sockets[index].Bind(open, rune != null ? rune.Icon : null,
                     !open ? lockedRim : rune != null ? filledRim : openRim);
             }
         }
@@ -85,9 +79,9 @@ namespace MrX.UI
 
             public Button Button => button;
 
-            public void Bind(bool open, bool available, Sprite rune, Color border)
+            public void Bind(bool open, Sprite rune, Color border)
             {
-                button.interactable = available;
+                button.interactable = true;
                 rim.color = border;
                 runeIcon.sprite = rune;
                 runeIcon.enabled = rune != null;

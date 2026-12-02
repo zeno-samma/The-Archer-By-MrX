@@ -23,7 +23,7 @@ namespace MrX.Quests
 
         public bool EnsureDay(DateTime utcNow, int utcOffsetHours)
         {
-            var day = (int)(utcNow.AddHours(utcOffsetHours).Date.Ticks / TimeSpan.TicksPerDay);
+            var day = DailyResetClock.GetDay(utcNow, utcOffsetHours);
             // A clock rollback must not reopen already claimed rewards.
             if (day <= activeDay) return false;
             activeDay = day;
@@ -31,12 +31,8 @@ namespace MrX.Quests
             return true;
         }
 
-        public TimeSpan TimeUntilReset(DateTime utcNow, int utcOffsetHours)
-        {
-            var nextDay = new DateTime(((long)activeDay + 1) * TimeSpan.TicksPerDay);
-            var remaining = nextDay - utcNow.AddHours(utcOffsetHours);
-            return remaining > TimeSpan.Zero ? remaining : TimeSpan.Zero;
-        }
+        public TimeSpan TimeUntilReset(DateTime utcNow, int utcOffsetHours) =>
+            DailyResetClock.TimeUntilReset(activeDay, utcNow, utcOffsetHours);
 
         private List<DailyQuestProgress> Entries => entries ?? (entries = new List<DailyQuestProgress>());
         private List<string> Milestones => claimedMilestones ?? (claimedMilestones = new List<string>());

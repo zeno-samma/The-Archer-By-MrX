@@ -8,7 +8,24 @@ namespace MrX.Armory
     public enum RuneQuality
     {
         Standard = 0,
-        Good = 1
+        Good = 1,
+        Rare = 2,
+        Mystic = 3,
+        Legendary = 4,
+        Mythic = 5
+    }
+
+    public static class RuneQualityExtensions
+    {
+        public static string DisplayName(this RuneQuality quality) => quality switch
+        {
+            RuneQuality.Good => "Good Rune",
+            RuneQuality.Rare => "Rare Rune",
+            RuneQuality.Mystic => "Mystic Rune",
+            RuneQuality.Legendary => "Legendary Rune",
+            RuneQuality.Mythic => "Mythic Rune",
+            _ => "Standard Rune"
+        };
     }
 
     public enum RuneBonusType
@@ -51,6 +68,17 @@ namespace MrX.Armory
         public EquipmentSlot TargetSlot => targetSlot;
         public RuneBonusType BonusType => bonusType;
         public float BonusAmount => bonusAmount;
+
+        internal RuneData CreateFusionVariant(string variantId, RuneQuality tier, float amount)
+        {
+            var variant = Instantiate(this);
+            variant.name = $"{name} ({tier})";
+            variant.id = variantId;
+            variant.quality = tier;
+            variant.bonusAmount = amount;
+            variant.isUnlockedByDefault = false;
+            return variant;
+        }
 
         public string BonusDescription
         {

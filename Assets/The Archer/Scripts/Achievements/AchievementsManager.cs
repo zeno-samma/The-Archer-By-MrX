@@ -21,9 +21,11 @@ namespace MrX.Achievements
         public int CompletedCount { get; private set; }
         public int ClaimableCount { get; private set; }
         public event Action Changed;
+        public event Action DailyChanged;
         public static event Action FeatureUnlocksChanged;
         private ISaveManager saveManager;
         private ICurrenciesManager currencies;
+        private DailyAchievementsSave daily;
         private readonly Dictionary<string, AchievementDefinition> byId = new Dictionary<string, AchievementDefinition>(StringComparer.Ordinal);
         private readonly Dictionary<string, AchievementDefinition> featureRequirements = new Dictionary<string, AchievementDefinition>(StringComparer.Ordinal);
         private readonly Dictionary<AchievementMetric, List<AchievementDefinition>> byMetric = new Dictionary<AchievementMetric, List<AchievementDefinition>>();
@@ -39,6 +41,9 @@ namespace MrX.Achievements
             if (database == null || !database.IsValid(out _)) { Debug.LogError("Achievements: invalid database."); return; }
             Database = database; saveManager = saves ?? GameController.SaveManager; currencies = wallets ?? GameController.CurrenciesManager;
             Save = saveManager.GetSave<AchievementsSave>("Achievements");
+            daily = saveManager.GetSave<DailyAchievementsSave>("Daily Achievements");
+            bool existingDailySave = daily.ActiveDay >= 0;
+            if (daily.EnsureDay(DateTime.UtcNow) && existingDailySave) ScheduleSave();
             byId.Clear(); byMetric.Clear(); byCategory.Clear(); summaries.Clear();
             foreach (var category in database.categories) byCategory.Add(category.category, new List<AchievementDefinition>());
             int availableStages = database.CountAvailableStages();
@@ -108,6 +113,68 @@ namespace MrX.Achievements
 
         public void RecordStageClear(string stageId)
         { Record(AchievementMetric.StagesCleared); RecordUnique(AchievementMetric.UniqueStages, stageId); }
+
+        public DailyAchievementStatus GetDailyAchievement(DailyAchievementType type) =>
+            daily?.GetStatus(type) ?? default;
+
+        public TimeSpan TimeUntilDailyReset => daily?.TimeUntilReset(DateTime.UtcNow) ?? TimeSpan.Zero;
+
+        public void RefreshDaily()
+        {
+            if (daily?.EnsureDay(DateTime.UtcNow) == true)
+                PublishDailyChange();
+        }
+
+        public void RecordDaily(DailyAchievementType type, int amount = 1)
+        {
+            if (daily == null || amount <= 0 || daily.GetStatus(type).Target == 0) return;
+
+            bool changed = daily.EnsureDay(DateTime.UtcNow);
+            changed |= daily.AddProgress(type, amount);
+            if (changed) PublishDailyChange();
+        }
+
+        public bool TryClaimDaily(DailyAchievementType type, int expectedDay)
+        {
+            if (daily == null || claiming || (saveManager as SaveManager)?.IsGameplayWriteDeferred == true)
+                return false;
+
+            claiming = true;
+            bool granted = false;
+            try
+            {
+                RefreshDaily();
+                var status = daily.GetStatus(type);
+                if (status.Day != expectedDay || !status.CanClaim) return false;
+
+                var gems = currencies?.GetCurrency("gem", false);
+                if (gems == null) return false;
+
+                granted = CurrencySave.TryDepositRewards(
+                    new Dictionary<CurrencySave, int> { { gems, status.GemReward } },
+                    () => daily.TryMarkClaimed(type, expectedDay));
+                return granted;
+            }
+            finally
+            {
+                try
+                {
+                    if (granted)
+                    {
+                        ScheduleSave();
+                        FlushPending();
+                        DailyChanged?.Invoke();
+                    }
+                }
+                finally { claiming = false; }
+            }
+        }
+
+        private void PublishDailyChange()
+        {
+            ScheduleSave();
+            DailyChanged?.Invoke();
+        }
 
         public void RecordItemOwned(string itemId) => RecordUnique(AchievementMetric.UniqueItems, itemId);
 

@@ -73,7 +73,7 @@ namespace MrX.UI
 
         protected virtual void OnShouldersPerformed(UnityEngine.InputSystem.InputAction.CallbackContext ctx)
         {
-            if (GameController.MainMenuScreenBehavior.ExpandedHeroPopup.IsShown || GameController.MainMenuScreenBehavior.ExpandedItemPopup.IsShown)
+            if (!GameController.MainMenuScreenBehavior.IsDockEnabled)
             {
                 return;
             }

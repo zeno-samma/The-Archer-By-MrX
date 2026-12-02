@@ -1,4 +1,5 @@
 using System;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,8 +9,11 @@ namespace MrX.UI
     {
         [SerializeField] private Button equipmentTab, runeTab;
         [SerializeField] private GameObject equipmentSelected, runeSelected;
+        [SerializeField] private Button workshopButton;
+        [SerializeField] private TMP_Text workshopLabel;
 
         public event Action<bool> SelectionChanged;
+        public event Action<bool, Button> WorkshopRequested;
         public Button SelectedButton => showRunes ? runeTab : equipmentTab;
 
         private bool showRunes;
@@ -18,12 +22,14 @@ namespace MrX.UI
         {
             equipmentTab.onClick.AddListener(SelectEquipment);
             runeTab.onClick.AddListener(SelectRunes);
+            if (workshopButton != null) workshopButton.onClick.AddListener(OpenWorkshop);
         }
 
         private void OnDestroy()
         {
             equipmentTab.onClick.RemoveListener(SelectEquipment);
             runeTab.onClick.RemoveListener(SelectRunes);
+            if (workshopButton != null) workshopButton.onClick.RemoveListener(OpenWorkshop);
         }
 
         public void Render(bool runes, Selectable firstCell)
@@ -31,21 +37,24 @@ namespace MrX.UI
             showRunes = runes;
             equipmentSelected.SetActive(!runes);
             runeSelected.SetActive(runes);
-            SetNavigation(equipmentTab, runeTab, firstCell);
-            SetNavigation(runeTab, equipmentTab, firstCell);
+            if (workshopLabel != null) workshopLabel.text = runes ? "Fuse" : "Salvage";
+            SetNavigation(equipmentTab, workshopButton ?? runeTab, runeTab, firstCell);
+            SetNavigation(runeTab, equipmentTab, workshopButton ?? equipmentTab, firstCell);
+            if (workshopButton != null) SetNavigation(workshopButton, runeTab, equipmentTab, firstCell);
         }
 
         private void SelectEquipment() => SelectionChanged?.Invoke(false);
         private void SelectRunes() => SelectionChanged?.Invoke(true);
+        private void OpenWorkshop() => WorkshopRequested?.Invoke(showRunes, workshopButton);
 
-        private static void SetNavigation(Button tab, Button sibling, Selectable firstCell)
+        private static void SetNavigation(Button tab, Button left, Button right, Selectable firstCell)
         {
             tab.navigation = new Navigation
             {
                 mode = Navigation.Mode.Explicit,
                 selectOnUp = tab.FindSelectable(Vector3.up),
-                selectOnLeft = sibling,
-                selectOnRight = sibling,
+                selectOnLeft = left,
+                selectOnRight = right,
                 selectOnDown = firstCell != null ? firstCell : tab.FindSelectable(Vector3.down)
             };
         }

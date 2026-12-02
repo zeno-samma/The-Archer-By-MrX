@@ -1,0 +1,59 @@
+using System;
+using MrX.Achievements;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace MrX.UI
+{
+    public sealed class DailyAchievementRow : MonoBehaviour
+    {
+        [SerializeField] private TMP_Text descriptionText, countdownText, progressText, rewardText, claimText;
+        [SerializeField] private Image progressBar, rewardIcon;
+        [SerializeField] private Button claimButton;
+
+        internal Button ClaimButton => claimButton;
+        internal DailyAchievementType Type { get; private set; }
+        internal int Day { get; private set; }
+        private bool hasBound;
+        private bool shownClaimed;
+        private long shownSeconds = -1;
+
+        internal void Bind(DailyAchievementType type, DailyAchievementStatus status, Sprite gem)
+        {
+            if (!hasBound || Type != type)
+            {
+                descriptionText.text = type switch
+                {
+                    DailyAchievementType.BasicRunsPlayed => "Play 1 Basic stage.",
+                    DailyAchievementType.EnemiesKilled => "Defeat 500 enemies.",
+                    DailyAchievementType.RewardedAds => "Watch 3 rewarded ads.",
+                    DailyAchievementType.EquipmentUpgrades => "Upgrade equipment once.",
+                    _ => string.Empty
+                };
+            }
+            if (!hasBound || shownClaimed != status.IsClaimed)
+            {
+                shownClaimed = status.IsClaimed;
+                claimText.text = shownClaimed ? "CLAIMED" : "CLAIM";
+            }
+
+            hasBound = true;
+            Type = type;
+            Day = status.Day;
+            progressText.text = $"{status.Progress:N0} / {status.Target:N0}";
+            progressBar.fillAmount = status.Target > 0 ? status.Progress / (float)status.Target : 0;
+            rewardText.text = status.GemReward.ToString("N0");
+            if (gem != null) rewardIcon.sprite = gem;
+            claimButton.interactable = status.CanClaim;
+        }
+
+        internal void SetTimeUntilReset(TimeSpan remaining)
+        {
+            long seconds = Math.Max(0L, (long)Math.Ceiling(remaining.TotalSeconds));
+            if (seconds == shownSeconds) return;
+            shownSeconds = seconds;
+            countdownText.text = $"{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}";
+        }
+    }
+}

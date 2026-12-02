@@ -4,7 +4,6 @@ using MrX.Input;
 using MrX.UI.Armory;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace MrX.UI
@@ -23,37 +22,36 @@ namespace MrX.UI
         [SerializeField] protected ArmoryTabBehavior heroesTab;
         [SerializeField] private ArmoryDashboard dashboard;
         private WuxingGearControl wuxingGear;
-        private RuneSocketPicker slotPicker;
-        private InputAction slotPickerCancel;
+        private EquippedItemDetailsPopup equippedDetails;
+        private EquipmentComparisonPopup equipmentComparison;
 
-        internal void OpenEquipmentRuneSlot(EquipmentSlot slot, int index, Button source)
+        internal void OpenEquipmentSlot(EquipmentSlot slot, int socketIndex, Button source)
         {
             var screen = GameController.MainMenuScreenBehavior;
             if (screen == null || screen.CurrentPage != this || !screen.IsDockEnabled) return;
-            if (slotPicker == null)
+            if (equippedDetails == null)
             {
-                var prefab = Resources.Load<GameObject>("Rune Socket Picker");
-                if (prefab == null || !prefab.TryGetComponent(out RuneSocketPicker view)) return;
-                slotPicker = Instantiate(view, transform, false);
-                slotPicker.Closed += OnSlotPickerClosed;
+                var prefab = Resources.Load<GameObject>(EquippedItemDetailsPopup.ResourcePath);
+                if (prefab == null || !prefab.TryGetComponent(out EquippedItemDetailsPopup view)) return;
+                equippedDetails = Instantiate(view, transform, false);
             }
 
-            slotPicker.OpenSlot(slot, index, source);
-            if (!slotPicker.gameObject.activeSelf) return;
-            screen.DisableDock();
-            slotPickerCancel = GameController.InputManager.InputAsset.UI.Cancel;
-            slotPickerCancel.performed += CancelSlotPicker;
+            equippedDetails.Open(slot, source, socketIndex);
         }
 
-        private void CancelSlotPicker(InputAction.CallbackContext _) => slotPicker.Close();
-
-        private void OnSlotPickerClosed()
+        internal void OpenBagItem(ItemData item, ItemSaveData saved, Button source)
         {
-            if (slotPickerCancel == null) return;
-            slotPickerCancel.performed -= CancelSlotPicker;
-            slotPickerCancel = null;
             var screen = GameController.MainMenuScreenBehavior;
-            if (screen != null) screen.EnableDock();
+            if (screen == null || screen.CurrentPage != this || !screen.IsDockEnabled ||
+                item == null || saved == null || saved.IsEquipped) return;
+            if (equipmentComparison == null)
+            {
+                var prefab = Resources.Load<GameObject>(EquipmentComparisonPopup.ResourcePath);
+                if (prefab == null || !prefab.TryGetComponent(out EquipmentComparisonPopup view)) return;
+                equipmentComparison = Instantiate(view, transform, false);
+            }
+
+            equipmentComparison.Open(item, saved, source);
         }
 
         protected override void Start()
@@ -173,7 +171,7 @@ namespace MrX.UI
 
         protected virtual void ResetSelection()
         {
-            if (slotPickerCancel != null) return;
+            if (GameController.MainMenuScreenBehavior?.IsDockEnabled != true) return;
             if (dashboard != null) { dashboard.MarkDirty(); dashboard.Focus(); return; }
             var firstSelectable = itemsTab.IsSelected ? itemsGrid.GetFirstItemSelectable() : heroesGrid.GetFirstItemSelectable();
 
@@ -211,7 +209,7 @@ namespace MrX.UI
 
         public override void MoveLeft()
         {
-            if (slotPickerCancel != null) slotPicker.Close();
+            CloseEquipmentPopups();
             if (wuxingGear != null) wuxingGear.Close();
             if (dashboard != null) dashboard.Hide();
             base.MoveLeft();
@@ -221,7 +219,7 @@ namespace MrX.UI
 
         public override void MoveRight()
         {
-            if (slotPickerCancel != null) slotPicker.Close();
+            CloseEquipmentPopups();
             if (wuxingGear != null) wuxingGear.Close();
             if (dashboard != null) dashboard.Hide();
             base.MoveRight();
@@ -231,8 +229,6 @@ namespace MrX.UI
 
         protected virtual void OnDestroy()
         {
-            if (slotPicker != null) slotPicker.Closed -= OnSlotPickerClosed;
-            OnSlotPickerClosed();
             tabsPanel.onHeroesTabSelected -= OnHeroesTabSelected;
             tabsPanel.onItemsTabSelected -= OnItemsTabSelected;
             if (GameController.MainMenuScreenBehavior != null)
@@ -242,6 +238,12 @@ namespace MrX.UI
             }
             if (GameController.ArmoryManager != null) GameController.ArmoryManager.OnItemEquipmentChanged -= RecalculateSelection;
             if (GameController.InputManager != null) GameController.InputManager.onInputChanged -= OnInputChanged;
+        }
+
+        private void CloseEquipmentPopups()
+        {
+            if (equippedDetails != null) equippedDetails.Close();
+            if (equipmentComparison != null) equipmentComparison.Close();
         }
     }
 }

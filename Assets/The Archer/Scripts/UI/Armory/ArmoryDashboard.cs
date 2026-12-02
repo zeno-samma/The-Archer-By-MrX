@@ -34,6 +34,7 @@ namespace MrX.UI
         private ArmoryInventoryTabs inventoryTabs;
         private bool showingRunes;
         private RuneArmoryPopup runePopup;
+        private InventoryWorkshopPopup workshopPopup;
         private bool showCapacity, showExpand, showFilter;
         private IReadOnlyList<RuneData> visibleRunes = Array.Empty<RuneData>();
         [SerializeField, Range(1, 5)] private int columns = 5;
@@ -129,7 +130,11 @@ namespace MrX.UI
             filterButton.onClick.AddListener(CycleEquipmentFilter);
             scroll.onValueChanged.AddListener(OnScroll);
             inventoryTabs = inventory.GetComponentInChildren<ArmoryInventoryTabs>(true);
-            if (inventoryTabs != null) inventoryTabs.SelectionChanged += SelectInventoryTab;
+            if (inventoryTabs != null)
+            {
+                inventoryTabs.SelectionChanged += SelectInventoryTab;
+                inventoryTabs.WorkshopRequested += OpenWorkshop;
+            }
             showCapacity = capacity.gameObject.activeSelf;
             showExpand = expand.gameObject.activeSelf;
             showFilter = filterButton.gameObject.activeSelf;
@@ -157,6 +162,7 @@ namespace MrX.UI
         public void Hide()
         {
             if (runePopup != null) runePopup.Close();
+            if (workshopPopup != null) workshopPopup.Close();
             CloseModal();
             if (listening)
             {
@@ -206,6 +212,19 @@ namespace MrX.UI
             RefreshInventory();
         }
 
+        private void OpenWorkshop(bool runes, Button source)
+        {
+            var screen = GameController.MainMenuScreenBehavior;
+            if (!listening || screen == null || !screen.IsDockEnabled || screen.CurrentPage?.transform != page) return;
+            if (workshopPopup == null)
+            {
+                var prefab = Resources.Load<GameObject>(InventoryWorkshopPopup.ResourcePath);
+                if (prefab == null || !prefab.TryGetComponent(out InventoryWorkshopPopup view)) return;
+                workshopPopup = Instantiate(view, page, false);
+            }
+            workshopPopup.Open(runes, source);
+        }
+
         private void CycleEquipmentFilter()
         {
             var types = (ItemType[])Enum.GetValues(typeof(ItemType));
@@ -227,8 +246,9 @@ namespace MrX.UI
                 }
                 runePopup.Open(cell.rune, cell.button);
             }
-            else if (cell.item != null && !cell.item.IsEquipped)
-                GameController.MainMenuScreenBehavior.ExpandedItemPopup.Show(Armory.GetItemData(cell.item.Id), cell.item);
+            else if (cell.item != null && !cell.item.IsEquipped &&
+                     GameController.MainMenuScreenBehavior?.CurrentPage is MainMenuArmoryPageBehavior armoryPage)
+                armoryPage.OpenBagItem(Armory.GetItemData(cell.item.Id), cell.item, cell.button);
             else if (cell.stack != null)
                 ShowStack(cell.stack);
         }
@@ -306,6 +326,15 @@ namespace MrX.UI
                     var key = Crafting.CraftingInventorySave.MaterialKey(material.material); long amount = warehouse.Count(key);
                     if (amount > 0) visibleStacks.Add(new InventoryStack { key = key, title = material.title, icon = material.icon, amount = amount });
                 }
+                long essence = Armory.GetSalvageMaterialAmount();
+                if (essence > 0)
+                    visibleStacks.Add(new InventoryStack
+                    {
+                        key = Crafting.CraftingInventorySave.MaterialKey(Crafting.CraftingMaterial.RefinementEssence),
+                        title = "Refinement Essence",
+                        icon = Armory.GetSalvageMaterialIcon(),
+                        amount = essence
+                    });
             }
             return visibleItems.Count + visibleStacks.Count + bag.Save.BagCapacity - bag.Save.UsedSlots;
         }
@@ -349,7 +378,7 @@ namespace MrX.UI
                 cell.icon.color = Color.white;
                 cell.icon.enabled = cell.icon.sprite != null;
                 if (cell.rune != null)
-                    Place(cell.icon.rectTransform, .23f, .20f, .93f, .88f);
+                    Place(cell.icon.rectTransform, .23f, .30f, .93f, .92f);
                 else
                     Place(cell.icon.rectTransform, empty ? 0 : .1f, empty ? 0 : .18f,
                         empty ? 1 : .9f, empty ? 1 : .92f);
@@ -357,8 +386,8 @@ namespace MrX.UI
                 cell.label.text = cell.rune?.ShortName ?? (cell.item != null
                     ? "Lv." + (cell.item.Level + 1) : cell.stack != null ? "× " + cell.stack.amount.ToString("N0") : "");
                 if (cell.rune != null)
-                    cell.label.text += " ×" + Armory.Bag.Save.AvailableRuneAmount(cell.rune.Id).ToString("N0");
-                Place(cell.label.rectTransform, .05f, .02f, .95f, .25f);
+                    cell.label.text += $"\nT{(int)cell.rune.Quality + 1} · ×{Armory.Bag.Save.AvailableRuneAmount(cell.rune.Id):N0}";
+                Place(cell.label.rectTransform, .05f, .02f, .95f, cell.rune != null ? .32f : .25f);
             }
             if (inventoryTabs != null) inventoryTabs.Render(showingRunes, FirstCell());
         }
@@ -429,7 +458,11 @@ namespace MrX.UI
         private void OnCancel(UnityEngine.InputSystem.InputAction.CallbackContext context) => CloseModal();
         private void OnDestroy()
         {
-            if (inventoryTabs != null) inventoryTabs.SelectionChanged -= SelectInventoryTab;
+            if (inventoryTabs != null)
+            {
+                inventoryTabs.SelectionChanged -= SelectInventoryTab;
+                inventoryTabs.WorkshopRequested -= OpenWorkshop;
+            }
             if (listening) Hide();
         }
         [Serializable]
