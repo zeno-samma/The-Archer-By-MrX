@@ -60,15 +60,36 @@ namespace MrX.Player
 
         protected float movementBlend;
         private PlayerBehavior boundPlayer;
+        private bool hasRunningDust;
 
         protected virtual void Awake()
         {
+            hasRunningDust = runParticle != null && runParticle.gameObject.activeSelf;
             if (animator != null)
             {
                 overrideController = new AnimatorOverrideController(animator.runtimeAnimatorController);
 
                 overrideController.GetOverrides(animationOverrides);
             }
+        }
+
+        protected virtual void OnEnable()
+        {
+            if (!hasRunningDust) return;
+            GraphicsEffectsSettings.Changed += ApplyRunningDustSetting;
+            ApplyRunningDustSetting();
+        }
+
+        protected virtual void OnDisable()
+        {
+            GraphicsEffectsSettings.Changed -= ApplyRunningDustSetting;
+        }
+
+        private void ApplyRunningDustSetting()
+        {
+            bool showDust = GraphicsEffectsSettings.IsHigh;
+            if (!showDust) runParticle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            runParticle.gameObject.SetActive(showDust);
         }
 
         public virtual void Init(HeroData hero)

@@ -10,6 +10,7 @@ namespace MrX.Abilities
         [Header("Trails")]
         [SerializeField] GameObject defaultTrail;
         [SerializeField] GameObject critTrail;
+        [SerializeField] private bool hasSeparateProjectileModel;
 
         [Space]
         [SerializeField] GameObject burningTrail;
@@ -18,6 +19,10 @@ namespace MrX.Abilities
         [SerializeField] GameObject shockTrail;
 
         protected Dictionary<StatusEffectType, GameObject> effectTrails = new Dictionary<StatusEffectType, GameObject>();
+        protected override bool ShowExtraProjectileEffects => GraphicsEffectsSettings.IsHigh;
+
+        // The wand uses these objects to show the projectile body as well as its trail.
+        private bool ShowDefaultAndCriticalTrails => GraphicsEffectsSettings.IsHigh || !hasSeparateProjectileModel;
 
         protected override void Awake()
         {
@@ -49,7 +54,8 @@ namespace MrX.Abilities
         {
             base.Launch(damage);
 
-            if (IsCriticalHit)
+            bool hasStatusTrail = appliedStatusEffects != null && appliedStatusEffects.Count > 0;
+            if (IsCriticalHit && (ShowDefaultAndCriticalTrails || !hasStatusTrail))
             {
                 foreach (var effectType in effectTrails.Keys)
                 {
@@ -57,11 +63,11 @@ namespace MrX.Abilities
                 }
 
                 defaultTrail.SetActive(false);
-                critTrail.SetActive(true);
+                critTrail.SetActive(ShowDefaultAndCriticalTrails);
             }
-            else if (appliedStatusEffects == null || appliedStatusEffects.Count == 0)
+            else if (!hasStatusTrail)
             {
-                defaultTrail.SetActive(true);
+                defaultTrail.SetActive(ShowDefaultAndCriticalTrails);
                 critTrail.SetActive(false);
             }
         }
@@ -97,7 +103,7 @@ namespace MrX.Abilities
         {
             base.Hide();
 
-            defaultTrail.SetActive(true);
+            defaultTrail.SetActive(ShowDefaultAndCriticalTrails);
             critTrail.SetActive(false);
 
             foreach (var effectType in effectTrails.Keys)

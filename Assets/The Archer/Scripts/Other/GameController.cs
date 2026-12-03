@@ -145,6 +145,7 @@ namespace MrX
 
         private void Start()
         {
+            GraphicsEffectsSettings.Initialize(SaveManager);
             SaveManager.GetSave<StageSave>("Stage").Init();
 
             var dailyQuestsDatabase = Resources.Load<Quests.DailyQuestsDatabase>(Quests.DailyQuestsDatabase.ResourcePath);

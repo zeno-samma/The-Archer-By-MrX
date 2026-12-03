@@ -65,6 +65,7 @@ namespace MrX.Enemy
         [SerializeField] protected AudioData deathSound;
 
         public EnemyData Data { get; protected set; }
+        private bool ShowDetailedHitEffects => GraphicsEffectsSettings.IsHigh || Data?.IsBoss == true;
 
         public virtual Transform Transform => transform;
         public virtual Vector3 Position => transform.position;
@@ -294,7 +295,7 @@ namespace MrX.Enemy
             if (healthbar.HP <= 0) return;
             if (!gameObject.activeSelf) return;
 
-            if (useHitRimEffect)
+            if (useHitRimEffect && ShowDetailedHitEffects)
             {
                 renderersHandler.PlayHitEffect();
 
@@ -470,7 +471,7 @@ namespace MrX.Enemy
 
         public virtual void OnDefeatEndedEventFired()
         {
-            if (deathParticlesPrefab != null)
+            if (deathParticlesPrefab != null && ShowDetailedHitEffects)
             {
                 var particle = StageController.ParticlesManager.GetParticle(deathParticlesPrefab);
 

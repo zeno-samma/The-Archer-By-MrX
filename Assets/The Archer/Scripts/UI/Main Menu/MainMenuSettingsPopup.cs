@@ -21,6 +21,7 @@ namespace MrX.UI
         [SerializeField] protected ToggleBehavior soundToggle;
         [SerializeField] protected ToggleBehavior musicToggle;
         [SerializeField] protected ToggleBehavior vibrationToggle;
+        [SerializeField] private ToggleBehavior graphicsToggle;
 
         [Space]
         [SerializeField] protected Button closeButton;
@@ -30,9 +31,9 @@ namespace MrX.UI
 
         protected virtual void Start()
         {
-            soundToggle.SetToggle(GameController.AudioManager.SoundVolume > 0.1f);
-            musicToggle.SetToggle(GameController.AudioManager.MusicVolume > 0.1f);
-            vibrationToggle.SetToggle(GameController.VibrationManager.IsVibrationEnabled);
+            soundToggle.SetToggleWithoutNotify(GameController.AudioManager.SoundVolume > 0.1f);
+            musicToggle.SetToggleWithoutNotify(GameController.AudioManager.MusicVolume > 0.1f);
+            vibrationToggle.SetToggleWithoutNotify(GameController.VibrationManager.IsVibrationEnabled);
         }
 
         public virtual void Show()
@@ -82,6 +83,11 @@ namespace MrX.UI
 
             closeButton.onClick.AddListener(OnCloseButtonClicked);
             quitButton.onClick.AddListener(OnQuitButtonClicked);
+            if (graphicsToggle != null)
+            {
+                graphicsToggle.SetToggleWithoutNotify(GraphicsEffectsSettings.IsHigh);
+                graphicsToggle.onChanged += GraphicsEffectsSettings.SetHigh;
+            }
 
             GameController.InputManager.onInputChanged += OnInputChanged;
             GameController.InputManager.InputAsset.UI.Cancel.performed += OnCancelButtonPressed;
@@ -108,6 +114,8 @@ namespace MrX.UI
 
             closeButton.onClick.RemoveListener(OnCloseButtonClicked);
             quitButton.onClick.RemoveListener(OnQuitButtonClicked);
+            if (graphicsToggle != null)
+                graphicsToggle.onChanged -= GraphicsEffectsSettings.SetHigh;
 
             GameController.InputManager.onInputChanged -= OnInputChanged;
             GameController.InputManager.InputAsset.UI.Cancel.performed -= OnCancelButtonPressed;

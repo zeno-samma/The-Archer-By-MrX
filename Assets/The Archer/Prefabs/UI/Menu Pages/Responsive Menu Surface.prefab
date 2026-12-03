@@ -7767,11 +7767,11 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
+    m_SelectOnUp: {fileID: 7019583405421676422}
     m_SelectOnDown: {fileID: 0}
-    m_SelectOnLeft: {fileID: 0}
+    m_SelectOnLeft: {fileID: 7019583405421676422}
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
@@ -17384,7 +17384,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8555007138932261727, guid: cd8db5f9e064e4668acdf9aee5f73757, type: 3}
       propertyPath: m_SizeDelta.y
-      value: 1000
+      value: 1270
       objectReference: {fileID: 0}
     - target: {fileID: 8555007138932261727, guid: cd8db5f9e064e4668acdf9aee5f73757, type: 3}
       propertyPath: m_AnchoredPosition.y
@@ -17926,6 +17926,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8555007139231260143, guid: cd8db5f9e064e4668acdf9aee5f73757, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7229083849190333042}
+    - targetCorrespondingSourceObject: {fileID: 8555007140175631492, guid: cd8db5f9e064e4668acdf9aee5f73757, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7019583405421676421}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8555007138413353702, guid: cd8db5f9e064e4668acdf9aee5f73757, type: 3}
       insertIndex: -1
@@ -18012,10 +18015,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 4
     m_WrapAround: 0
-    m_SelectOnUp: {fileID: 0}
-    m_SelectOnDown: {fileID: 0}
+    m_SelectOnUp: {fileID: 7437802016878286535}
+    m_SelectOnDown: {fileID: 7019583405421676422}
     m_SelectOnLeft: {fileID: 0}
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
@@ -18137,6 +18140,7 @@ MonoBehaviour:
   vibrationToggle: {fileID: 5864277809356519747}
   closeButton: {fileID: 1725753431156897785}
   quitButton: {fileID: 1553994168835414953}
+  graphicsToggle: {fileID: 7019583405421676423}
 --- !u!114 &2908888606984748782
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -27073,3 +27077,56 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6056356001856617380, guid: 6c145345c142934448996cd865377c5d, type: 3}
   m_PrefabInstance: {fileID: 8882801523834462658}
   m_PrefabAsset: {fileID: 0}
+--- !u!224 &9150027920251821573 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8555007140175631492, guid: cd8db5f9e064e4668acdf9aee5f73757, type: 3}
+  m_PrefabInstance: {fileID: 595055971967781505}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &7019583405421676420
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 9150027920251821573}
+    m_Modifications:
+    - target: {fileID: 8219464100829073424, guid: 47fb6208c8264f00bb5f7617071a8e9a, type: 3}
+      propertyPath: m_Navigation.m_SelectOnUp
+      value:
+      objectReference: {fileID: 5563824650311995282}
+    - target: {fileID: 8219464100829073424, guid: 47fb6208c8264f00bb5f7617071a8e9a, type: 3}
+      propertyPath: m_Navigation.m_SelectOnDown
+      value:
+      objectReference: {fileID: 1553994168835414953}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 47fb6208c8264f00bb5f7617071a8e9a, type: 3}
+--- !u!224 &7019583405421676421 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 8219464100829073401, guid: 47fb6208c8264f00bb5f7617071a8e9a, type: 3}
+  m_PrefabInstance: {fileID: 7019583405421676420}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &7019583405421676422 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8219464100829073424, guid: 47fb6208c8264f00bb5f7617071a8e9a, type: 3}
+  m_PrefabInstance: {fileID: 7019583405421676420}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
+--- !u!114 &7019583405421676423 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 8219464100829073425, guid: 47fb6208c8264f00bb5f7617071a8e9a, type: 3}
+  m_PrefabInstance: {fileID: 7019583405421676420}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ccf94c062f8579246bc604e15852e2ca, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:

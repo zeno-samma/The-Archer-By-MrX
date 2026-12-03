@@ -25,10 +25,14 @@ namespace MrX.UI
 
         public virtual void SetToggle(bool value)
         {
+            SetToggleWithoutNotify(value);
+            onChanged?.Invoke(value);
+        }
+
+        public void SetToggleWithoutNotify(bool value)
+        {
             IsOn = value;
             toggleImage.sprite = IsOn ? onSprite : offSprite;
-
-            onChanged?.Invoke(value);
         }
 
         protected virtual void OnToggleClicked()

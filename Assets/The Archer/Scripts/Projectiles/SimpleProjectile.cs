@@ -57,6 +57,7 @@ namespace MrX.Projectile
         public bool IsCriticalHit { get; set; }
 
         public bool IsLaunched { get; protected set; }
+        protected virtual bool ShowExtraProjectileEffects => true;
 
         protected virtual void Awake()
         {
@@ -84,11 +85,12 @@ namespace MrX.Projectile
             RicochetCount = 0;
 
             IsLaunched = true;
+            bool showTrails = ShowExtraProjectileEffects;
 
             for (int i = 0; i < trailsToDisableOnHit.Count; i++)
             {
                 trailsToDisableOnHit[i].Clear();
-                trailsToDisableOnHit[i].enabled = true;
+                trailsToDisableOnHit[i].enabled = showTrails;
             }
         }
 
@@ -96,7 +98,7 @@ namespace MrX.Projectile
         {
             base.Hide();
 
-            if (onDeathParticlePrefab != null)
+            if (ShowExtraProjectileEffects && onDeathParticlePrefab != null)
             {
                 var deathParticle = StageController.ParticlesManager.GetParticle(onDeathParticlePrefab);
                 deathParticle.transform.position = transform.position;
@@ -205,7 +207,7 @@ namespace MrX.Projectile
                     BouncesCount++;
                     Damage *= BounceDamageMultiplier;
 
-                    if (onDeathParticlePrefab != null)
+                    if (ShowExtraProjectileEffects && onDeathParticlePrefab != null)
                     {
                         var deathParticle = StageController.ParticlesManager.GetParticle(onDeathParticlePrefab);
                         deathParticle.transform.position = transform.position;
