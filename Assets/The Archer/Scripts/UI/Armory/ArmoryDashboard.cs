@@ -140,6 +140,7 @@ namespace MrX.UI
             showFilter = filterButton.gameObject.activeSelf;
             foreach (var cell in cells)
             {
+                cell.CaptureDefaultFrame();
                 if (cell.lockIcon != null) cell.lockIcon.gameObject.SetActive(false);
                 cell.button.onClick.AddListener(() => OpenCell(cell));
             }
@@ -369,8 +370,12 @@ namespace MrX.UI
                 cell.stack = stackIndex >= 0 && stackIndex < visibleStacks.Count ? visibleStacks[stackIndex] : null;
                 cell.rune = index < visibleRunes.Count ? visibleRunes[index] : null;
                 bool empty = cell.item == null && cell.stack == null && cell.rune == null;
-                cell.button.interactable = !empty; cell.button.image.enabled = !empty;
                 var itemData = cell.item != null ? Armory.GetItemData(cell.item.Id) : null;
+                cell.button.interactable = !empty;
+                var rarity = cell.rune != null ? GetRuneFrameRarity(cell.rune.Quality)
+                    : itemData?.GetItemLevel(cell.item.Level)?.ItemRarity;
+                Sprite frame = rarity.HasValue ? Armory.GetItemRarityData(rarity.Value)?.NarrowBorderBackground : null;
+                cell.SetFrame(frame, !empty);
                 if (cell.rune != null && cell.runeBadge == null)
                     cell.runeBadge = RuneEquipmentBadge.CreateFor(rect);
                 if (cell.runeBadge != null) cell.runeBadge.Bind(cell.rune);
@@ -391,6 +396,18 @@ namespace MrX.UI
             }
             if (inventoryTabs != null) inventoryTabs.Render(showingRunes, FirstCell());
         }
+
+        private static ItemRarityType? GetRuneFrameRarity(RuneQuality quality) => quality switch
+        {
+            RuneQuality.Standard => ItemRarityType.Common,
+            RuneQuality.Good => ItemRarityType.Uncommon,
+            RuneQuality.Rare => ItemRarityType.Rare,
+            RuneQuality.Mystic => ItemRarityType.Mystic,
+            RuneQuality.Legendary => ItemRarityType.Legendary,
+            RuneQuality.Mythic => ItemRarityType.Mythic,
+            _ => null
+        };
+
         private void ShowStack(InventoryStack stack)
         {
             CreateModal(stack.title); expansionModal = false;
@@ -475,6 +492,28 @@ namespace MrX.UI
             [NonSerialized] public InventoryStack stack;
             [NonSerialized] public RuneData rune;
             [NonSerialized] public RuneEquipmentBadge runeBadge;
+
+            private Sprite defaultFrame;
+            private Material defaultMaterial;
+            private Image.Type defaultFrameType;
+
+            public void CaptureDefaultFrame()
+            {
+                var frame = button.image;
+                defaultFrame = frame.sprite;
+                defaultMaterial = frame.material;
+                defaultFrameType = frame.type;
+            }
+
+            public void SetFrame(Sprite rarityFrame, bool occupied)
+            {
+                var frame = button.image;
+                bool hasRarity = rarityFrame != null;
+                frame.sprite = hasRarity ? rarityFrame : defaultFrame;
+                frame.material = hasRarity ? null : defaultMaterial;
+                frame.type = hasRarity ? Image.Type.Simple : defaultFrameType;
+                frame.enabled = occupied;
+            }
         }
 #if UNITY_EDITOR
         private void Skin(Image image, Color? tint = null)
