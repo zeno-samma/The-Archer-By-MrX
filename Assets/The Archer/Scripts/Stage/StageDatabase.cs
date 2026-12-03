@@ -8,7 +8,9 @@ namespace MrX
     {
         [SerializeField] protected StageData[] stages;
         [SerializeField] private bool mixNightmareRooms;
+        [SerializeField] private bool nightmareAssault;
         internal bool MixNightmareRooms => mixNightmareRooms;
+        internal bool NightmareAssault => nightmareAssault;
         public int StagesAmount => Stages.Length;
         public StageData[] Stages
         {

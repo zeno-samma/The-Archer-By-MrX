@@ -131,6 +131,9 @@ namespace MrX
             CurrentRoomIndex >= 0 && CurrentRoomIndex < instance.nightmareEncounters.Length;
         internal static int? NightmareRoomCompletion => HasMixedNightmareRoom
             ? EndlessWaveOffset + CurrentRoomIndex + 1 : null;
+        internal static bool IsNightmareAssault => CurrentDifficulty == StageDifficulty.Nightmare &&
+            HasMixedNightmareRoom && ContinuePlayingSave.IsNightmareAssault;
+        internal static int NightmareFormationSeed => ContinuePlayingSave.NightmareRooms.Seed;
         internal static StageData CurrentRoomStage => HasMixedNightmareRoom
             ? instance.nightmareEncounters[CurrentRoomIndex].SourceStage : StageData;
         internal static EnemyType? NightmareSecondaryBoss => HasMixedNightmareRoom
@@ -296,7 +299,9 @@ namespace MrX
             }
 
             var plan = NightmareRoomPlanner.Create(stageDatabase, StageSave, enemies, Random.Range(1, int.MaxValue));
-            if (!TryInstallNightmareRooms(plan))
+            if (TryInstallNightmareRooms(plan))
+                ContinuePlayingSave.IsNightmareAssault = stageDatabase.NightmareAssault;
+            else
                 RoomsShuffler = new RoomsShuffler(StageData);
         }
 
@@ -715,6 +720,12 @@ namespace MrX
                     waveIndex = Mathf.RoundToInt(progress * (StageData.GetRoom(0).Waves.Length - 1));
             }
             var multipliers = StageData.GetEnemyMultipliers(CurrentDifficulty, roomIndex, waveIndex, CurrentNightmareCycle);
+            if (IsNightmareAssault)
+            {
+                int roomsCleared = NightmareRoomCompletion.Value - 1;
+                multipliers.x *= Mathf.Min(1.50f, 1.25f + roomsCleared * 0.009f);
+                multipliers.y *= Mathf.Min(1.65f, 1.30f + roomsCleared * 0.012f);
+            }
             EnemyDamageMultiplier = multipliers.x;
             EnemyHPMultiplier = multipliers.y;
         }

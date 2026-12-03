@@ -27,11 +27,21 @@ namespace MrX.Enemy
 
         internal void InitNightmarePartner(EnemyType enemyType, Vector3 position, Quaternion rotation)
         {
+            InitNightmareSpawn(enemyType, position, rotation, (float)spawnDelay + NightmarePartnerSpawnDelay, true);
+        }
+
+        internal void InitNightmareReinforcement(EnemyType enemyType, Vector3 position, Quaternion rotation, float warningDuration)
+        {
+            InitNightmareSpawn(enemyType, position, rotation, warningDuration, false);
+        }
+
+        private void InitNightmareSpawn(EnemyType enemyType, Vector3 position, Quaternion rotation, float delay, bool bossPartner)
+        {
             Data = null;
             transform.SetPositionAndRotation(position, rotation);
             transform.localScale = Vector3.one;
             ShowSpawnMarker();
-            EasingManager.DoAfter((float)spawnDelay + NightmarePartnerSpawnDelay, () =>
+            EasingManager.DoAfter(delay, () =>
             {
                 if (this == null || !isActiveAndEnabled) return;
                 if (StageController.IsResultFinalized)
@@ -42,7 +52,8 @@ namespace MrX.Enemy
                 }
 
                 var enemy = StageController.EnemiesSpawner.GetEnemy(enemyType);
-                enemy.SpawnNightmarePartner(position, rotation);
+                if (bossPartner) enemy.SpawnNightmarePartner(position, rotation);
+                else enemy.Spawn(position, rotation, false);
                 onEnemySpawned?.Invoke(this, enemy);
             });
         }

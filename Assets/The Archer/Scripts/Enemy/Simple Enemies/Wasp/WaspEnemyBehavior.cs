@@ -43,6 +43,8 @@ namespace MrX.Enemy
         protected Vector3 cacheChargeLineLocalPosition;
         protected bool knockBackCache;
 
+        private bool nightmareChargeActive;
+
         protected override void Awake()
         {
             base.Awake();
@@ -127,6 +129,12 @@ namespace MrX.Enemy
 
         protected virtual IEnumerator AttackCoroutine()
         {
+            if (StageController.IsNightmareAssault)
+            {
+                yield return NightmareChargeSequence();
+                yield break;
+            }
+
             chargeLine.transform.SetParent(null);
             chargeLine.transform.forward = chargeLine.transform.DirectionToXZ(Target.Position);
 
@@ -162,9 +170,118 @@ namespace MrX.Enemy
             animator.SetTrigger(ATTACK_ENDED_TRIGGER);
         }
 
+        private IEnumerator NightmareChargeSequence()
+        {
+            nightmareChargeActive = true;
+            LookAtPlayer = false;
+            useKnockback = false;
+            navigationHandler.Stop();
+
+            for (int charge = 0; charge < 2 && CanNightmareCharge(); charge++)
+            {
+                Vector3 offset = (Target.Position - transform.position).SetY(0);
+                float targetDistance = offset.magnitude;
+                if (targetDistance < 0.25f) break;
+
+                Vector3 direction = offset / targetDistance;
+                float speed = attackSpeed;
+                float duration = attackDuration;
+                float distance = Mathf.Min(speed * duration, targetDistance + 1f);
+                Vector3 endpoint = transform.position + direction * distance;
+                if (!StageController.NavigationManager.IsStraightPathAvailable(transform.position, endpoint, out var edge, out _))
+                {
+                    distance = Mathf.Max(0f, Vector3.Dot(edge - transform.position, direction) - 0.35f);
+                }
+                if (distance < 0.8f) break;
+
+                transform.forward = direction;
+                chargeLine.transform.SetParent(null);
+                chargeLine.transform.forward = direction;
+                chargeLine.Show(distance, 0.2f);
+                if (chargeIndicatorParticle != null) chargeIndicatorParticle.Play();
+                GameController.AudioManager.PlayAudio(warningSound);
+
+                waitForChargeToEnd.Reset();
+                animator.SetTrigger(ATTACK_TRIGGER);
+                float warningTime = 0.65f;
+                while (CanNightmareCharge() && (waitForChargeToEnd.IsActive || warningTime > 0f))
+                {
+                    warningTime -= Time.deltaTime;
+                    yield return null;
+                }
+
+                HideChargeLine();
+                if (CanNightmareCharge())
+                {
+                    if (chargeParticle != null) chargeParticle.Play();
+                    GameController.AudioManager.PlayAudio(chargingSound);
+                    yield return MoveNightmareCharge(direction, distance, speed);
+                    if (chargeParticle != null) chargeParticle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                }
+
+                animator.SetTrigger(ATTACK_ENDED_TRIGGER);
+                if (charge == 0 && CanNightmareCharge())
+                {
+                    // Let the first lunge finish and retarget before drawing the second path.
+                    yield return new WaitForSeconds(0.6f);
+                }
+            }
+
+            FinishNightmareCharge();
+        }
+
+        private IEnumerator MoveNightmareCharge(Vector3 direction, float distance, float speed)
+        {
+            Vector3 start = transform.position;
+            float travelled = 0f;
+            while (CanNightmareCharge() && travelled < distance)
+            {
+                yield return null;
+                if (!CanNightmareCharge()) yield break;
+
+                travelled = Mathf.Min(distance, travelled + speed * Time.deltaTime);
+                Vector3 next = start + direction * travelled;
+                if (!StageController.NavigationManager.IsStraightPathAvailable(transform.position, next, out _, out _)) yield break;
+                transform.position = next;
+            }
+        }
+
+        private bool CanNightmareCharge() =>
+            IsAlive && Target != null && Target.IsAlive && !StageController.IsResultFinalized;
+
+        private void HideChargeLine()
+        {
+            chargeLine.Hide();
+            chargeLine.transform.SetParent(chacheChargeLineParent);
+            chargeLine.transform.localPosition = cacheChargeLineLocalPosition;
+        }
+
+        private void FinishNightmareCharge()
+        {
+            if (!nightmareChargeActive) return;
+
+            nightmareChargeActive = false;
+            useKnockback = knockBackCache;
+            HideChargeLine();
+            if (chargeParticle != null) chargeParticle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            if (chargeIndicatorParticle != null) chargeIndicatorParticle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        }
+
+        protected override void OnDisable()
+        {
+            FinishNightmareCharge();
+            base.OnDisable();
+        }
+
         public override void OnAttackEventFired()
         {
             base.OnAttackEventFired();
+
+            if (StageController.IsNightmareAssault)
+            {
+                waitForChargeToEnd.Complete();
+                return;
+            }
 
             if (isAttacking || !IsAlive) return;
 
@@ -198,6 +315,7 @@ namespace MrX.Enemy
         protected override void Defeat()
         {
             base.Defeat();
+            FinishNightmareCharge();
 
             StopAllCoroutines();
 

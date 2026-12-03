@@ -12,6 +12,16 @@ namespace MrX
         protected float totalSizes = 0;
 
         [SerializeField] protected List<NavMeshSurface> navMeshSurfaces;
+        private readonly List<AsyncOperation> pendingUpdates = new List<AsyncOperation>();
+
+        internal override bool IsRecalculating
+        {
+            get
+            {
+                pendingUpdates.RemoveAll(update => update.isDone);
+                return pendingUpdates.Count > 0;
+            }
+        }
 
         protected override void Awake()
         {
@@ -48,11 +58,13 @@ namespace MrX
 
         public override void Recalculate()
         {
+            pendingUpdates.RemoveAll(update => update.isDone);
             for (int i = 0; i < navMeshSurfaces.Count; i++)
             {
                 var navMeshSurface = navMeshSurfaces[i];
                 if (navMeshSurface == null) continue;
-                navMeshSurface.UpdateNavMesh(navMeshSurface.navMeshData);
+                var update = navMeshSurface.UpdateNavMesh(navMeshSurface.navMeshData);
+                if (update != null) pendingUpdates.Add(update);
             }
         }
 

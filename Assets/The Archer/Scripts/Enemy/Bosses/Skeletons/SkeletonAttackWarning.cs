@@ -12,13 +12,13 @@ namespace MrX.Enemy
 
         private int visibleCount;
 
-        public void ShowCircle(Vector3 center, float radius)
+        public void ShowCircle(Vector3 center, float radius, float floorHeight = 0f)
         {
             var line = AddOutline(ArcSegments);
             for (int i = 0; i < ArcSegments; i++)
             {
                 float angle = i * 360f / ArcSegments;
-                line.SetPosition(i, OnFloor(center + Quaternion.Euler(0, angle, 0) * Vector3.forward * radius));
+                line.SetPosition(i, OnFloor(center + Quaternion.Euler(0, angle, 0) * Vector3.forward * radius, floorHeight));
             }
         }
 
@@ -33,14 +33,24 @@ namespace MrX.Enemy
             }
         }
 
-        public void ShowLane(Vector3 origin, Vector3 end, float halfWidth)
+        public void ShowLane(Vector3 origin, Vector3 end, float halfWidth, float floorHeight = 0f)
         {
             var side = Vector3.Cross(Vector3.up, (end - origin).normalized) * halfWidth;
             var line = AddOutline(4);
-            line.SetPosition(0, OnFloor(origin - side));
-            line.SetPosition(1, OnFloor(origin + side));
-            line.SetPosition(2, OnFloor(end + side));
-            line.SetPosition(3, OnFloor(end - side));
+            line.SetPosition(0, OnFloor(origin - side, floorHeight));
+            line.SetPosition(1, OnFloor(origin + side, floorHeight));
+            line.SetPosition(2, OnFloor(end + side, floorHeight));
+            line.SetPosition(3, OnFloor(end - side, floorHeight));
+        }
+
+        public void SetIntensity(float intensity)
+        {
+            Color tint = Color.Lerp(color, Color.white, intensity);
+            for (int i = 0; i < visibleCount; i++)
+            {
+                outlines[i].startColor = tint;
+                outlines[i].endColor = tint;
+            }
         }
 
         public void Hide()
@@ -59,9 +69,9 @@ namespace MrX.Enemy
             return line;
         }
 
-        private static Vector3 OnFloor(Vector3 point)
+        private static Vector3 OnFloor(Vector3 point, float floorHeight = 0f)
         {
-            point.y = FloorOffset;
+            point.y = floorHeight + FloorOffset;
             return point;
         }
     }

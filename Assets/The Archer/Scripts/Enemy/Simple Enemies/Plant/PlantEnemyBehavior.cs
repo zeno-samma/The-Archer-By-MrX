@@ -33,6 +33,12 @@ namespace MrX.Enemy
 
         protected WaitUntilTrue waitForHidingToStop = new WaitUntilTrue();
 
+        private const float NightmarePlantSpread = 24f;
+        private const float NightmarePlantSpreadMinDistance = 2.75f;
+
+        private Vector3 nightmareShotDirection;
+        private bool nightmareShotLocked;
+
         protected override void Start()
         {
             base.Start();
@@ -127,30 +133,71 @@ namespace MrX.Enemy
 
         protected virtual IEnumerator AttackCoroutine()
         {
+            if (StageController.IsNightmareAssault)
+            {
+                if (!IsAlive || Target == null || !Target.IsAlive || StageController.IsResultFinalized) yield break;
+
+                Vector3 direction = (Target.Position - projectileSpawnPosition.position).SetY(0);
+                nightmareShotDirection = direction.sqrMagnitude > 0.001f ? direction.normalized : transform.forward;
+                LookAtPlayer = false;
+                transform.forward = nightmareShotDirection;
+                yield return new WaitForSeconds(0.28f);
+                if (!IsAlive || Target == null || !Target.IsAlive || StageController.IsResultFinalized) yield break;
+                nightmareShotLocked = true;
+            }
+
             animator.SetTrigger(ATTACK_TRIGGER);
             waitForAttackToEnd.Reset();
 
             yield return waitForAttackToEnd;
+            nightmareShotLocked = false;
         }
 
         public override void OnAttackEventFired()
         {
-            var projectile = StageController.ProjectilesManager.GetProjectile(projectilePrefab);
+            if (!IsAlive || Target == null || !Target.IsAlive || StageController.IsResultFinalized) return;
 
-            projectile.transform.position = projectileSpawnPosition.position;
-            projectile.transform.localScale = Vector3.zero;
-            projectile.transform.DoLocalScale(Vector3.one, 0.05f);
-            projectile.Target = Target.transform;
-            projectile.transform.rotation = Quaternion.LookRotation((Target.transform.position - projectileSpawnPosition.position).SetY(0).normalized);
+            Vector3 offset = (Target.transform.position - projectileSpawnPosition.position).SetY(0);
+            Vector3 direction = offset.sqrMagnitude > 0.001f ? offset.normalized : transform.forward;
+            float damage = ProjectileDamage;
+            if (nightmareShotLocked)
+            {
+                LaunchProjectile(nightmareShotDirection, damage, null);
+                // The two outer seeds punish early dodges. At close range they would overlap the center hit.
+                if (offset.sqrMagnitude >= NightmarePlantSpreadMinDistance * NightmarePlantSpreadMinDistance)
+                {
+                    LaunchProjectile(Quaternion.AngleAxis(-NightmarePlantSpread, Vector3.up) * nightmareShotDirection, damage * 0.65f, null);
+                    LaunchProjectile(Quaternion.AngleAxis(NightmarePlantSpread, Vector3.up) * nightmareShotDirection, damage * 0.65f, null);
+                }
+            }
+            else
+            {
+                LaunchProjectile(direction, damage, Target.transform);
+            }
 
-            projectile.Launch(ProjectileDamage);
-
-            if(fireParticle != null)
+            if (fireParticle != null)
             {
                 fireParticle.Play();
             }
 
             GameController.AudioManager.PlayAudio(shootingSound);
+        }
+
+        private void LaunchProjectile(Vector3 direction, float damage, Transform target)
+        {
+            var projectile = StageController.ProjectilesManager.GetProjectile(projectilePrefab);
+            projectile.transform.position = projectileSpawnPosition.position;
+            projectile.transform.localScale = Vector3.zero;
+            projectile.transform.DoLocalScale(Vector3.one, 0.05f);
+            projectile.Target = target;
+            projectile.transform.rotation = Quaternion.LookRotation(direction);
+            projectile.Launch(damage);
+        }
+
+        protected override void OnDisable()
+        {
+            nightmareShotLocked = false;
+            base.OnDisable();
         }
 
         public override void OnAttackEndedEventFired()

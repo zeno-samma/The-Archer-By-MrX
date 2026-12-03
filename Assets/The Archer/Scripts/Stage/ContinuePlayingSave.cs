@@ -25,6 +25,8 @@ namespace MrX
         [SerializeField] private bool developerStageTest;
         internal bool IsDeveloperStageTest { get => developerStageTest; set => developerStageTest = value; }
         [SerializeField] private bool hasNightmareRooms;
+        [SerializeField] private bool nightmareAssault;
+        internal bool IsNightmareAssault { get => nightmareAssault; set => nightmareAssault = value; }
         [SerializeField] private NightmareRoomPlan nightmareRooms;
         internal NightmareRoomPlan NightmareRooms
         {
@@ -231,6 +233,7 @@ namespace MrX
             nightmareKills = 0;
             developerStageTest = false;
             NightmareRooms = null;
+            nightmareAssault = false;
             runeGoldRemainder = 0;
             dailyAchievementTrial = false;
             wuxing = new WuxingRunState();

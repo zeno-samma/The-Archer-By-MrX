@@ -43,6 +43,8 @@ namespace MrX
         private Vector3 nightmarePartnerPosition;
         private Quaternion nightmarePartnerRotation;
         private EnemyBehavior deferredBossDrop;
+        private NightmarePressure nightmarePressure;
+        private const float ReinforcementWarningDuration = 1.25f;
         public bool IsLoaded { get; protected set; } = false;
         public bool WaitForLevelUpToEnd { get; protected set; } = false;
 
@@ -59,6 +61,8 @@ namespace MrX
 
             ContinuePlayingSave = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
         }
+
+        private void OnDisable() => nightmarePressure?.Stop();
 
         #region Init
 
@@ -120,6 +124,14 @@ namespace MrX
 
             yield return new WaitForSeconds(RoomData.FirstWaveStartDelay);
 
+            // Mixed rooms can change the walkable geometry at every transition.
+            if (StageController.IsNightmareAssault && !skipEnemies)
+            {
+                while (StageController.NavigationManager.IsRecalculating && !StageController.IsResultFinalized)
+                    yield return null;
+                if (StageController.IsResultFinalized) yield break;
+            }
+
             LoadWave(skipEnemies);
         }
 
@@ -151,6 +163,7 @@ namespace MrX
 
         public void LoadWave(bool skipEnemies = false)
         {
+            nightmarePressure?.Stop();
             NightmarePartner = null;
             deferredBossDrop = null;
             WuxingEncounter.EndEncounter();
@@ -218,6 +231,7 @@ namespace MrX
             dailyEnemiesDefeatedThisLoad = 0;
             var enemyCounts = new Dictionary<string, int>();
             var bossTypes = new List<string>();
+            var enemiesDatabase = StageController.EnemiesSpawner.EnemiesDatabase;
 
             foreach (var spawn in CurrentWave.EnemySpawns)
             {
@@ -226,7 +240,7 @@ namespace MrX
                 enemyCounts[type] = enemyCounts.TryGetValue(type, out int count)
                     ? count + 1
                     : 1;
-                if (!skipEnemies && StageController.EnemiesSpawner.EnemiesDatabase.GetEnemy(spawn.EnemyType)?.IsBoss == true)
+                if (!skipEnemies && enemiesDatabase.GetEnemy(spawn.EnemyType)?.IsBoss == true)
                     bossTypes.Add(type);
             }
 
@@ -236,6 +250,22 @@ namespace MrX
                 enemyCounts.Add(type, 1);
                 bossTypes.Add(type);
             }
+
+            List<NightmareReinforcement> reinforcements = null;
+            int absoluteWave = StageController.NightmareRoomCompletion.GetValueOrDefault();
+            string waveType = CurrentWave.Icon != null ? CurrentWave.Icon.name : "Unknown";
+            if (StageController.IsNightmareAssault && !skipEnemies && CurrentWave.EnemySpawns.Count > 0)
+            {
+                reinforcements = NightmareFormation.Build(RoomData, CurrentWave, enemiesDatabase,
+                    StageController.NightmareFormationSeed, absoluteWave, out var pattern,
+                    NightmarePartner != null ? nightmarePartnerPosition : (Vector3?)null);
+                waveType += $"|NightmareAssault:{pattern}";
+                foreach (var reinforcement in reinforcements)
+                {
+                    string type = reinforcement.Type.ToString();
+                    enemyCounts[type] = enemyCounts.TryGetValue(type, out int count) ? count + 1 : 1;
+                }
+            }
             var composition = new List<string>();
 
             foreach (var enemy in enemyCounts)
@@ -243,10 +273,10 @@ namespace MrX
                 composition.Add($"{enemy.Key}:{enemy.Value}");
             }
             StageController.RecalculateEnemyMultipliers();
-            int enemyCount = CurrentWave.EnemySpawns.Count + (NightmarePartner != null ? 1 : 0);
+            int enemyCount = CurrentWave.EnemySpawns.Count + (NightmarePartner != null ? 1 : 0) + (reinforcements?.Count ?? 0);
             RunTelemetry.BeginWave(
                 CurrentWaveIndex + 1,
-                CurrentWave.Icon != null ? CurrentWave.Icon.name : "Unknown",
+                waveType,
                 string.Join("|", composition),
                 enemyCount,
                 string.Join("|", bossTypes));
@@ -267,7 +297,7 @@ namespace MrX
                 {
                     var spawnData = CurrentWave.EnemySpawns[i];
                     var enemyType = spawnData.EnemyType;
-                    var enemyData = StageController.EnemiesSpawner.EnemiesDatabase.GetEnemy(enemyType);
+                    var enemyData = enemiesDatabase.GetEnemy(enemyType);
 
                     EnemySpawnPointBehavior spawn;
                     if (enemyData.IsBoss)
@@ -295,6 +325,15 @@ namespace MrX
                 if (bossData != null)
                 {
                     onBossfightStarted?.Invoke(bossData);
+                }
+
+                if (reinforcements != null)
+                {
+                    foreach (var reinforcement in reinforcements)
+                        StartCoroutine(SpawnNightmareReinforcement(reinforcement));
+
+                    nightmarePressure ??= new NightmarePressure(this);
+                    nightmarePressure.StartWave(absoluteWave, bossData != null);
                 }
             }
 
@@ -336,8 +375,20 @@ namespace MrX
             }
         }
 
+        private IEnumerator SpawnNightmareReinforcement(NightmareReinforcement reinforcement)
+        {
+            yield return new WaitForSeconds(Mathf.Max(0f, reinforcement.Delay - ReinforcementWarningDuration));
+            if (StageController.IsResultFinalized) yield break;
+
+            var spawn = StageController.EnemiesSpawner.GetSpawn();
+            spawn.onEnemySpawned += OnEnemySpawned;
+            spawn.InitNightmareReinforcement(reinforcement.Type, reinforcement.Position, reinforcement.Rotation,
+                ReinforcementWarningDuration);
+        }
+
         protected virtual IEnumerator EndWave()
         {
+            nightmarePressure?.Stop();
             WuxingEncounter.EndEncounter();
             int endlessWave = StageController.CurrentEndlessWave;
             bool applyWaveRewards = !ContinuePlayingSave.IsWaveRewardPaid(endlessWave);
@@ -608,8 +659,9 @@ namespace MrX
                     GameController.AchievementsManager?.Record(Achievements.AchievementMetric.BossesDefeated);
             }
 
-            // A room restored before the partner dies must not pay the primary boss again.
-            if (NightmarePartner != null && enemy.Data != null && enemy.Data.IsBoss && enemy.UseDrop)
+            // Pay the primary boss only after its partner and reinforcements are defeated.
+            if ((NightmarePartner != null || StageController.IsNightmareAssault) &&
+                enemy.Data != null && enemy.Data.IsBoss && enemy.UseDrop)
             {
                 deferredBossDrop = enemy;
                 return;
@@ -642,6 +694,7 @@ namespace MrX
 
             if (aliveEnemies.Count == 0 && pendingEnemySpawns == 0)
             {
+                nightmarePressure?.Stop();
                 if (deferredBossDrop != null)
                 {
                     deferredBossDrop.Drop(CurrentWave.WaveDropExperience / CurrentWave.EnemySpawns.Count);
