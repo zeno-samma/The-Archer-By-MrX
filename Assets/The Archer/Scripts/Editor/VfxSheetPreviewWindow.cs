@@ -16,6 +16,7 @@ namespace MrX.EditorTools
         private static readonly string DefaultSheet = RootFolder + "/FX_Hit_BingCi.png";
         private static readonly string[] BackgroundNames = { "Bàn cờ", "Tối", "Sáng" };
         private static readonly Color SelectionColor = new Color(.23f, .52f, .76f, .58f);
+        private static readonly GUIContent TrashLabel = new GUIContent("Xóa ảnh", "Chuyển ảnh đang chọn trong Sprites VFX vào Thùng rác.");
 
         [Serializable]
         private sealed class SheetSettings
@@ -59,6 +60,7 @@ namespace MrX.EditorTools
         private int Last => settings.last == 0 ? frameRects.Length : settings.last;
         private int FrameCount => frameRects.Length == 0 ? 0 : Last - settings.first + 1;
         private int CurrentIndex => (settings.reverse ? Last - playhead : settings.first + playhead) - 1;
+        private bool CanTrashSheet => sheet && sheetPath.StartsWith(RootFolder + "/", StringComparison.OrdinalIgnoreCase);
 
         [MenuItem(MenuPath)]
         private static void Open() => GetWindow<VfxSheetPreviewWindow>("Xem thử VFX");
@@ -120,7 +122,6 @@ namespace MrX.EditorTools
         {
             string query = filter.Trim();
             matches = catalog.Where(path => Path.GetFileNameWithoutExtension(path).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0).ToArray();
-            listScroll = Vector2.zero;
         }
 
         private void SelectSheet(Texture2D value, bool autoPlay = true)
@@ -234,6 +235,29 @@ namespace MrX.EditorTools
             if (showInScene) SceneView.RepaintAll();
         }
 
+        private void ConfirmTrashSheet()
+        {
+            if (!CanTrashSheet) return;
+            string path = sheetPath;
+            string relativePath = path.Substring(RootFolder.Length + 1);
+            if (!EditorUtility.DisplayDialog("Xóa ảnh VFX", $"Chuyển {relativePath} vào Thùng rác?", "Chuyển vào Thùng rác", "Hủy")) return;
+            if (!TrashSheet(path))
+                EditorUtility.DisplayDialog("Không xóa được ảnh", $"Unity không thể chuyển {relativePath} vào Thùng rác.", "Đóng");
+        }
+
+        private bool TrashSheet(string path)
+        {
+            if (!CanTrashSheet || path != AssetDatabase.GetAssetPath(sheet)) return false;
+            int index = Array.IndexOf(matches, path);
+            if (!AssetDatabase.MoveAssetToTrash(path)) return false;
+
+            RefreshCatalog();
+            var next = matches.Length == 0 ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(
+                matches[Mathf.Clamp(index, 0, matches.Length - 1)]);
+            SelectSheet(next);
+            return true;
+        }
+
         private void OnGUI()
         {
             using (new EditorGUILayout.HorizontalScope(EditorStyles.toolbar))
@@ -247,6 +271,8 @@ namespace MrX.EditorTools
                     AssetDatabase.Refresh();
                     RefreshCatalog();
                 }
+                using (new EditorGUI.DisabledScope(!CanTrashSheet))
+                    if (GUILayout.Button(TrashLabel, EditorStyles.toolbarButton, GUILayout.Width(60f))) ConfirmTrashSheet();
             }
 
             using (new EditorGUILayout.HorizontalScope())
@@ -268,7 +294,12 @@ namespace MrX.EditorTools
             using (new EditorGUILayout.VerticalScope(GUILayout.Width(205f)))
             {
                 string query = EditorGUILayout.TextField(filter, EditorStyles.toolbarSearchField);
-                if (query != filter) { filter = query; ApplyFilter(); }
+                if (query != filter)
+                {
+                    filter = query;
+                    listScroll = Vector2.zero;
+                    ApplyFilter();
+                }
                 EditorGUILayout.LabelField($"{matches.Length}/{catalog.Length} ảnh trong Sprites VFX", EditorStyles.miniLabel);
                 if (matches.Length == 0) return;
                 var area = GUILayoutUtility.GetRect(205f, 200f, GUILayout.ExpandHeight(true));

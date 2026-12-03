@@ -29,7 +29,8 @@ Mở **Tools → MrX Studio → VFX Sheet Preview**. Tìm ảnh trong `Sprites/S
 
 - Sheet có lưới dựng sẵn sẽ phát ngay khi chọn. Ví dụ `FX_Hit_BingCi` dùng 4 cột × 4 hàng, `FX_Hit_ChuanShuoYouXia` dùng 3 × 3 và `FX_Hit_GeBuLin` dùng 3 × 2. Với sheet khác, nhập số cột và hàng ở dòng **Lưới**. Nếu ảnh đã được cắt trong Sprite Editor, dùng **Dùng sprite đã cắt** để phát theo các vùng đã có.
 - Chỉnh **FPS**, bật **Lặp**, kéo thanh **Khung phát** hoặc nhấp một ô trên ảnh bên phải. Mở **Khoảng khung và mép ô** khi cần bỏ khung trống ở đầu hoặc cuối, đảo thứ tự phát hoặc căn mép giữa các ô. Các thiết lập được nhớ riêng cho từng ảnh trong Unity Editor.
-- Đổi nền **Bàn cờ**, **Tối** hay **Sáng** để thấy viền và vùng mờ. Bấm **Xem ở Scene** để xem animation có nền môi trường đang mở. Có thể đặt tại vật thể đang chọn và chỉnh **Cỡ**. Hình xem trong Scene hướng theo góc camera để so kích thước và màu với môi trường. Công cụ hoạt động ngay trong Edit Mode và không sửa ảnh nguồn, prefab, scene hay dữ liệu chơi.
+- Đổi nền **Bàn cờ**, **Tối** hay **Sáng** để thấy viền và vùng mờ. Bấm **Xem ở Scene** để xem animation có nền môi trường đang mở. Có thể đặt tại vật thể đang chọn và chỉnh **Cỡ**. Hình xem trong Scene hướng theo góc camera để so kích thước và màu với môi trường. Xem thử hoạt động ngay trong Edit Mode mà không sửa ảnh nguồn, prefab, scene hay dữ liệu chơi.
+- Bấm **Xóa ảnh** trên thanh trên cùng để chuyển ảnh đang chọn trong `Sprites VFX` vào Thùng rác sau khi xác nhận. Danh sách cập nhật và tự chuyển sang ảnh kế bên trong kết quả đang lọc.
 
 ### Progression Balance
 
