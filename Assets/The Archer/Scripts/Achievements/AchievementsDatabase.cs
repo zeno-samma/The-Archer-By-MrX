@@ -104,7 +104,7 @@ namespace MrX.Achievements
             AddTiers(list, AchievementCategory.Battle, AchievementMetric.EnemiesDefeated, "enemies", "First Victory", "Monster Hunter", "Defeat {0} monsters.", new[] { 10, 50, 100, 250, 500, 1000 });
             AddTiers(list, AchievementCategory.Battle, AchievementMetric.BossesDefeated, "bosses", "Boss Challenger", "Boss Slayer", "Defeat {0} bosses.", new[] { 1, 5, 10, 25, 50, 100 });
             AddTiers(list, AchievementCategory.Collection, AchievementMetric.ItemsCollected, "item_drops", "Finder's Fortune", "Loot Collector", "Pick up {0} equipment drops.", new[] { 3, 10, 25, 50 });
-            AddTiers(list, AchievementCategory.Collection, AchievementMetric.UniqueItems, "unique_items", "First Collection", "Armory Collector", "Own {0} different equipment items.", new[] { 1, 5, 10, 14 });
+            AddTiers(list, AchievementCategory.Collection, AchievementMetric.UniqueItems, "unique_items", "First Collection", "Armory Collector", "Collect {0} different types of equipment.", new[] { 1, 5, 10, 14 });
             AddTiers(list, AchievementCategory.Collection, AchievementMetric.ChestsOpened, "chests", "Treasure Hunter", "Treasure Seeker", "Open {0} stage treasure chests.", new[] { 1, 5, 10, 20 });
             AddTiers(list, AchievementCategory.Upgrade, AchievementMetric.HeroUpgrades, "hero_levels", "Growing Stronger", "Hero Training", "Gain {0} hero levels through upgrades.", new[] { 1, 3, 5, 8 });
             // Keep the claim ID already written to player saves for this tier.

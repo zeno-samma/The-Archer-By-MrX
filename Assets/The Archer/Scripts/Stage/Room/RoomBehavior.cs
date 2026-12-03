@@ -23,6 +23,7 @@ namespace MrX
         protected List<EnemyBehavior> aliveEnemies = new List<EnemyBehavior>();
         protected List<ChestBehavior> chests = new List<ChestBehavior>();
         private int dailyEnemiesDefeatedThisLoad;
+        private int dailyBossesDefeatedThisLoad;
 
         public UnityAction onEnemyDefeated;
         public UnityAction onAllEnemiesDefeated;
@@ -229,6 +230,7 @@ namespace MrX
         private void SpawnWave(bool skipEnemies)
         {
             dailyEnemiesDefeatedThisLoad = 0;
+            dailyBossesDefeatedThisLoad = 0;
             var enemyCounts = new Dictionary<string, int>();
             var bossTypes = new List<string>();
             var enemiesDatabase = StageController.EnemiesSpawner.EnemiesDatabase;
@@ -562,7 +564,8 @@ namespace MrX
             if (ContinuePlayingSave.AchievementRoomWatermark < completion)
             {
                 ContinuePlayingSave.AchievementRoomWatermark = completion;
-                GameController.AchievementsManager?.Record(Achievements.AchievementMetric.RoomsCompleted);
+                GameController.AchievementsManager?.Record(Achievements.AchievementMetric.RoomsCompleted,
+                    countForDay: StageController.CanRecordDailyStageProgress);
             }
             Debug.Log("[DEBUG] 1 - Before onRoomEnded");
             onRoomEnded?.Invoke();
@@ -653,10 +656,10 @@ namespace MrX
                 ContinuePlayingSave.RecordNightmareEnemyDefeat();
                 StageController.RegisterRageDefeat(enemy.Data != null && enemy.Data.IsBoss);
                 GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.DefeatEnemies);
-                GameController.AchievementsManager?.Record(Achievements.AchievementMetric.EnemiesDefeated);
+                GameController.AchievementsManager?.Record(Achievements.AchievementMetric.EnemiesDefeated, countForDay: false);
                 RecordDailyEnemyDefeat(enemy);
                 if (enemy.Data != null && enemy.Data.IsBoss)
-                    GameController.AchievementsManager?.Record(Achievements.AchievementMetric.BossesDefeated);
+                    GameController.AchievementsManager?.Record(Achievements.AchievementMetric.BossesDefeated, countForDay: false);
             }
 
             // Pay the primary boss only after its partner and reinforcements are defeated.
@@ -680,7 +683,12 @@ namespace MrX
 
             // An interrupted wave respawns. Keep its credited prefix with the resume checkpoint.
             if (ContinuePlayingSave.TryAdvanceDailyEnemyDefeats(++dailyEnemiesDefeatedThisLoad))
+            {
                 achievements.RecordDaily(Achievements.DailyAchievementType.EnemiesKilled);
+                achievements.RecordTierProgress(Achievements.AchievementMetric.EnemiesDefeated);
+            }
+            if (enemy.Data.IsBoss && ContinuePlayingSave.TryAdvanceDailyBossDefeats(++dailyBossesDefeatedThisLoad))
+                achievements.RecordTierProgress(Achievements.AchievementMetric.BossesDefeated);
         }
 
         protected virtual void OnEnemyDefeated(IDefeatable defeatable)

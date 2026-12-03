@@ -98,6 +98,7 @@ namespace MrX
         [SerializeField] private int achievementRoomWatermark;
         public int AchievementRoomWatermark { get => achievementRoomWatermark; set => achievementRoomWatermark = value; }
         [SerializeField] private int dailyEnemyDefeatWatermark;
+        [SerializeField] private int dailyBossDefeatWatermark;
         [SerializeField] private bool dailyAchievementTrial;
 
         internal bool IsDailyAchievementTrial => dailyAchievementTrial;
@@ -108,6 +109,13 @@ namespace MrX
         {
             if (defeatedThisLoad <= dailyEnemyDefeatWatermark) return false;
             dailyEnemyDefeatWatermark = defeatedThisLoad;
+            return true;
+        }
+
+        internal bool TryAdvanceDailyBossDefeats(int defeatedThisLoad)
+        {
+            if (defeatedThisLoad <= dailyBossDefeatWatermark) return false;
+            dailyBossDefeatWatermark = defeatedThisLoad;
             return true;
         }
 
@@ -183,6 +191,7 @@ namespace MrX
             killedAllEnemies = false;
             waveRewardsPaid = false;
             dailyEnemyDefeatWatermark = 0;
+            dailyBossDefeatWatermark = 0;
             resolvedChestIndices?.Clear();
             wuxing?.ResetWave();
         }

@@ -122,7 +122,8 @@ namespace MrX
             if (resolved) return;
             resolved = true;
             OnResolved?.Invoke(this);
-            GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ChestsOpened);
+            GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ChestsOpened,
+                countForDay: StageController.CanRecordDailyStageProgress);
         }
 
         protected virtual void OnTriggerEnter(Collider other)

@@ -1,3 +1,4 @@
+using MrX.Achievements;
 using MrX.Rewards;
 using UnityEngine;
 
@@ -19,7 +20,17 @@ namespace MrX.Drop
         {
             if (picked || service == null || receipt == null) return;
             if (receipt.claimed || receipt.collected || !service.Claim(receipt)) return;
-            picked = true; base.OnPickedUp(); gameObject.SetActive(false);
+
+            picked = true;
+            // The claimed receipt is checkpointed with the achievement. Only randomized boss chests count.
+            if (StageController.CanRecordDailyStageProgress &&
+                receipt.grant.kind is LuckyRewardKind.Equipment or LuckyRewardKind.Fragments)
+            {
+                GameController.AchievementsManager?.Record(AchievementMetric.ChestsOpened);
+            }
+
+            base.OnPickedUp();
+            gameObject.SetActive(false);
         }
         protected override void OnDisable()
         { base.OnDisable(); service = null; receipt = null; picked = false; }

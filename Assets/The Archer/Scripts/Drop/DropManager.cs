@@ -218,11 +218,14 @@ namespace MrX.Drop
                 PickedUpItems.Add(itemDropSave);
             }
 
-            if (drop is ItemDropBehavior)
+            if (drop is ItemDropBehavior pickedUpItem)
             {
                 ContinuePlayingSave.SavePickedUpItems(PickedUpItems.ToArray());
                 GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.CollectItems);
-                GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ItemsCollected);
+                GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ItemsCollected,
+                    countForDay: StageController.CanRecordDailyStageProgress);
+                if (StageController.CanRecordDailyStageProgress)
+                    GameController.AchievementsManager?.RecordEquipmentCollected(pickedUpItem.ItemData.Id);
             }
             if (drop is BossChestDropBehavior chest && chest.Reward != null)
             {
@@ -230,7 +233,10 @@ namespace MrX.Drop
                 if (chest.Reward.kind != LuckyRewardKind.HeroShard)
                 {
                     GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.CollectItems);
-                    GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ItemsCollected);
+                    GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ItemsCollected,
+                        countForDay: StageController.CanRecordDailyStageProgress);
+                    if (StageController.CanRecordDailyStageProgress && chest.Reward.kind == LuckyRewardKind.Equipment)
+                        GameController.AchievementsManager?.RecordEquipmentCollected(chest.Reward.itemId);
                 }
             }
         }

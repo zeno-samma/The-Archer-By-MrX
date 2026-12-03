@@ -36,6 +36,7 @@ namespace MrX.UI
         private float nextDailyRefresh;
         private int lastCompleted = -1;
         private int lastTotal = -1;
+        private int lastRewardDay = -1;
         private int lastGold = -1;
         private float lastTextScale = -1;
         private static readonly Color Ink = new Color32(38, 62, 140, 255);
@@ -87,6 +88,7 @@ namespace MrX.UI
             public TMP_Text buttonLabel;
             public GameObject badge;
             [NonSerialized] public AchievementDefinition definition;
+            [NonSerialized] public int rewardDay;
             [NonSerialized] public long lastProgress = -1;
             [NonSerialized] public int lastState = -1;
         }
@@ -97,9 +99,9 @@ namespace MrX.UI
             manager = GameController.AchievementsManager;
             if (manager == null || manager.Save == null) { enabled = false; return; }
             manager.Changed += OnChanged;
+            manager.DailyChanged += OnChanged;
             if (dailyRow != null)
             {
-                manager.DailyChanged += OnChanged;
                 dailyRow.ClaimButton.onClick.AddListener(ClaimDaily);
             }
             wallet = GameController.CurrenciesManager.GetCurrency("gold", false);
@@ -126,11 +128,11 @@ namespace MrX.UI
         private void LateUpdate()
         {
             if (manager == null || !canvas.enabled || !canvasGroup.blocksRaycasts) return;
-            if (dailyRow != null && Time.unscaledTime >= nextDailyRefresh)
+            if (Time.unscaledTime >= nextDailyRefresh)
             {
                 nextDailyRefresh = Time.unscaledTime + .25f;
                 manager.RefreshDaily();
-                dailyRow.SetTimeUntilReset(manager.TimeUntilDailyReset);
+                if (dailyRow != null) dailyRow.SetTimeUntilReset(manager.TimeUntilDailyReset);
             }
             if (layoutDirty) { /* Layout is authored in the prefab. */ layoutDirty = false; }
             if (!dirty) return;
@@ -160,7 +162,6 @@ namespace MrX.UI
         {
             if (manager == null || !GameController.MainMenuScreenBehavior.IsDockEnabled) return;
             selectedCategory = category; rebind = dirty = true;
-            if (dailyRow != null) manager.RefreshDaily();
             GameController.AudioManager.PlayButtonClick();
             RefreshVisible(); dirty = false;
         }
@@ -170,8 +171,15 @@ namespace MrX.UI
 
         private void RefreshVisible()
         {
+            manager.RefreshDaily();
+            var rewardDay = manager.CurrentDay;
+            if (lastRewardDay != rewardDay)
+            {
+                lastRewardDay = rewardDay;
+                rebind = true;
+            }
             var completed = manager.CompletedCount;
-            var total = database.achievements.Count;
+            var total = manager.ActiveAchievementCount;
             if (lastCompleted != completed || lastTotal != total)
             {
                 lastCompleted = completed; lastTotal = total;
@@ -231,9 +239,10 @@ namespace MrX.UI
                 for (var i = 0; i < definitions.Count; i++)
                 {
                     var definition = definitions[i];
-                    var state = manager.Save.IsClaimed(definition.id) ? 2 : manager.Save.IsComplete(definition) ? 0 : 1;
+                    var state = manager.IsClaimed(definition.id) ? 2 : manager.IsComplete(definition) ? 0 : 1;
                     if (state != rank) continue;
                     var row = rowPool[index++]; row.definition = definition;
+                    row.rewardDay = lastRewardDay;
                     row.lastProgress = -1; row.lastState = -1; row.rect.gameObject.SetActive(true);
                     row.title.text = definition.title; row.description.text = definition.description;
                     row.reward.text = definition.reward.Amount.ToString("N0");
@@ -253,13 +262,13 @@ namespace MrX.UI
         private void RefreshRow(RowView row)
         {
             var definition = row.definition;
-            var progress = Math.Min((long)definition.target, manager.Save.Get(definition.metric));
+            var progress = Math.Min((long)definition.target, manager.GetProgress(definition.metric));
             if (row.lastProgress != progress)
             {
                 row.lastProgress = progress; row.progress.text = progress + " / " + definition.target;
                 Fill(row.fill, progress / (float)definition.target);
             }
-            var state = manager.Save.IsClaimed(definition.id) ? 2 : manager.Save.IsComplete(definition) ? 1 : 0;
+            var state = manager.IsClaimed(definition.id) ? 2 : manager.IsComplete(definition) ? 1 : 0;
             if (row.lastState == state) return;
             row.lastState = state;
             row.button.interactable = state == 1;
@@ -290,13 +299,16 @@ namespace MrX.UI
         {
             if (row.definition == null || !GameController.MainMenuScreenBehavior.IsDockEnabled) return;
             var definition = row.definition;
-            var granted = manager.TryClaim(definition.id);
+            var granted = manager.TryClaim(definition.id, row.rewardDay);
             if (granted)
             {
                 GameController.AudioManager.PlayButtonClick();
                 if (feedback != null) feedback.text = "Reward received: +" + definition.reward.Amount + " " + definition.reward.CurrencyId.ToUpperInvariant();
             }
-            else if (feedback != null) feedback.text = manager.Save.IsClaimed(definition.id) ? "This reward has already been claimed." : "Reward unavailable. Complete the challenge and check the reward currency.";
+            else if (feedback != null)
+                feedback.text = row.rewardDay != manager.CurrentDay ? "Complete challenges and claim your rewards." :
+                    manager.IsClaimed(definition.id) ? "This reward has already been claimed." :
+                    "Reward unavailable. Complete the challenge and check the reward currency.";
             dirty = true; RefreshVisible(); dirty = false;
         }
 
@@ -380,12 +392,12 @@ namespace MrX.UI
         { var screen = GameController.MainMenuScreenBehavior; screen.SettingsPopup.onPopupClosed -= OnSettingsClosed; screen.EnableDock(); OnMoveCenterFinished(); }
         private void OnDestroy()
         {
-            if (manager != null) manager.Changed -= OnChanged;
-            if (dailyRow != null)
+            if (manager != null)
             {
-                if (manager != null) manager.DailyChanged -= OnChanged;
-                dailyRow.ClaimButton.onClick.RemoveListener(ClaimDaily);
+                manager.Changed -= OnChanged;
+                manager.DailyChanged -= OnChanged;
             }
+            if (dailyRow != null) dailyRow.ClaimButton.onClick.RemoveListener(ClaimDaily);
             if (wallet != null) wallet.OnAmountChanged -= OnWalletChanged;
             moveEasingCoroutine?.Stop(); alphaEasingCoroutine?.Stop();
             var screen = GameController.MainMenuScreenBehavior;

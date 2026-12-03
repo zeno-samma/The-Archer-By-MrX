@@ -20,6 +20,8 @@ namespace MrX.Achievements
         public AchievementsSave Save { get; private set; }
         public int CompletedCount { get; private set; }
         public int ClaimableCount { get; private set; }
+        public int ActiveAchievementCount { get; private set; }
+        public int CurrentDay => daily?.ActiveDay ?? -1;
         public event Action Changed;
         public event Action DailyChanged;
         public static event Action FeatureUnlocksChanged;
@@ -34,30 +36,34 @@ namespace MrX.Achievements
         private bool dirty;
         private bool claiming;
         private float nextSave;
+        private float nextDayCheck;
+        private Func<DateTime> utcNow;
 
-        public void Initialize(AchievementsDatabase database, ISaveManager saves = null, ICurrenciesManager wallets = null)
+        public void Initialize(AchievementsDatabase database, ISaveManager saves = null, ICurrenciesManager wallets = null,
+            Func<DateTime> clock = null)
         {
             enabled = false;
             if (database == null || !database.IsValid(out _)) { Debug.LogError("Achievements: invalid database."); return; }
             Database = database; saveManager = saves ?? GameController.SaveManager; currencies = wallets ?? GameController.CurrenciesManager;
+            utcNow = clock ?? (() => DateTime.UtcNow);
             Save = saveManager.GetSave<AchievementsSave>("Achievements");
             daily = saveManager.GetSave<DailyAchievementsSave>("Daily Achievements");
             bool existingDailySave = daily.ActiveDay >= 0;
-            if (daily.EnsureDay(DateTime.UtcNow) && existingDailySave) ScheduleSave();
+            if (daily.EnsureDay(utcNow()) && existingDailySave) ScheduleSave();
             byId.Clear(); byMetric.Clear(); byCategory.Clear(); summaries.Clear();
             foreach (var category in database.categories) byCategory.Add(category.category, new List<AchievementDefinition>());
             int availableStages = database.CountAvailableStages();
             foreach (var definition in database.achievements)
             {
                 byId.Add(definition.id, definition);
-                if (definition.metric == AchievementMetric.UniqueStages && definition.target > availableStages &&
-                    !Save.IsComplete(definition)) continue;
+                if (definition.metric == AchievementMetric.UniqueStages && definition.target > availableStages) continue;
                 byCategory[definition.category].Add(definition);
                 if (!byMetric.TryGetValue(definition.metric, out var definitions)) byMetric.Add(definition.metric, definitions = new List<AchievementDefinition>());
                 definitions.Add(definition);
             }
             BuildFeatureRequirements();
             RebuildSummaries();
+            enabled = true;
             FeatureUnlocksChanged?.Invoke();
         }
 
@@ -101,37 +107,59 @@ namespace MrX.Achievements
 
         public IReadOnlyList<AchievementDefinition> GetCategory(AchievementCategory category) => byCategory[category];
         public AchievementCategoryProgress GetSummary(AchievementCategory category) => summaries[category];
-        public bool CanClaim(AchievementDefinition definition) => Save.IsComplete(definition) && !Save.IsClaimed(definition.id);
+        public long GetProgress(AchievementMetric metric) => daily?.TierProgress.Get(metric) ?? 0;
+        public bool IsComplete(AchievementDefinition definition) => definition != null && GetProgress(definition.metric) >= definition.target;
+        public bool IsClaimed(string id) => daily?.TierProgress.IsClaimed(id) == true;
+        public bool CanClaim(AchievementDefinition definition) => IsComplete(definition) && !IsClaimed(definition.id);
 
-        public void Record(AchievementMetric metric, long amount = 1)
+        public void Record(AchievementMetric metric, long amount = 1, bool countForDay = true)
         {
             if (Save == null || amount <= 0 || metric == AchievementMetric.UniqueItems || metric == AchievementMetric.UniqueStages) return;
             var before = Save.Get(metric);
-            if (!Save.Add(metric, amount)) return;
-            UpdateMetric(metric, before); ScheduleSave();
+            if (Save.Add(metric, amount))
+            {
+                ScheduleSave();
+                CheckFeatureUnlocks(metric, before);
+            }
+            if (countForDay) RecordTierProgress(metric, amount);
         }
 
-        public void RecordStageClear(string stageId)
-        { Record(AchievementMetric.StagesCleared); RecordUnique(AchievementMetric.UniqueStages, stageId); }
+        public void RecordStageClear(string stageId, bool countForDay = true)
+        {
+            Record(AchievementMetric.StagesCleared, countForDay: countForDay);
+            RecordUnique(AchievementMetric.UniqueStages, stageId);
+            if (countForDay) RecordTierUnique(AchievementMetric.UniqueStages, stageId);
+        }
+
+        internal void RecordTierProgress(AchievementMetric metric, long amount = 1)
+        {
+            if (daily == null || amount <= 0 || metric == AchievementMetric.UniqueItems || metric == AchievementMetric.UniqueStages) return;
+            RefreshDaily();
+            var before = GetProgress(metric);
+            if (!daily.TierProgress.Add(metric, amount)) return;
+            ScheduleSave();
+            UpdateMetric(metric, before);
+        }
 
         public DailyAchievementStatus GetDailyAchievement(DailyAchievementType type) =>
             daily?.GetStatus(type) ?? default;
 
-        public TimeSpan TimeUntilDailyReset => daily?.TimeUntilReset(DateTime.UtcNow) ?? TimeSpan.Zero;
+        public TimeSpan TimeUntilDailyReset => daily?.TimeUntilReset(utcNow()) ?? TimeSpan.Zero;
 
         public void RefreshDaily()
         {
-            if (daily?.EnsureDay(DateTime.UtcNow) == true)
-                PublishDailyChange();
+            if (daily?.EnsureDay(utcNow()) != true) return;
+            RebuildSummaries();
+            PublishDailyChange();
+            Changed?.Invoke();
         }
 
         public void RecordDaily(DailyAchievementType type, int amount = 1)
         {
             if (daily == null || amount <= 0 || daily.GetStatus(type).Target == 0) return;
 
-            bool changed = daily.EnsureDay(DateTime.UtcNow);
-            changed |= daily.AddProgress(type, amount);
-            if (changed) PublishDailyChange();
+            RefreshDaily();
+            if (daily.AddProgress(type, amount)) PublishDailyChange();
         }
 
         public bool TryClaimDaily(DailyAchievementType type, int expectedDay)
@@ -177,58 +205,91 @@ namespace MrX.Achievements
         }
 
         public void RecordItemOwned(string itemId) => RecordUnique(AchievementMetric.UniqueItems, itemId);
+        internal void RecordEquipmentCollected(string itemId) => RecordTierUnique(AchievementMetric.UniqueItems, itemId);
 
         private void RecordUnique(AchievementMetric metric, string id)
         {
             if (Save == null) return;
             var before = Save.Get(metric);
             if (!Save.RecordUnique(metric, id)) return;
-            UpdateMetric(metric, before); ScheduleSave();
+            ScheduleSave();
+            CheckFeatureUnlocks(metric, before);
+        }
+
+        private void RecordTierUnique(AchievementMetric metric, string id)
+        {
+            if (daily == null) return;
+            RefreshDaily();
+            var before = GetProgress(metric);
+            if (!daily.TierProgress.RecordUnique(metric, id)) return;
+            ScheduleSave();
+            UpdateMetric(metric, before);
+        }
+
+        private void CheckFeatureUnlocks(AchievementMetric metric, long before)
+        {
+            foreach (var requirement in featureRequirements.Values)
+            {
+                if (requirement.metric != metric || before >= requirement.target || !Save.IsComplete(requirement)) continue;
+                FeatureUnlocksChanged?.Invoke();
+                return;
+            }
         }
 
         private void UpdateMetric(AchievementMetric metric, long before)
         {
             if (!byMetric.TryGetValue(metric, out var definitions)) return;
-            var after = Save.Get(metric); bool visibleProgressChanged = false;
-            bool completedAchievement = false;
+            var after = GetProgress(metric); bool visibleProgressChanged = false;
             foreach (var definition in definitions)
             {
                 if (before < definition.target) visibleProgressChanged = true;
                 if (before >= definition.target || after < definition.target) continue;
-                completedAchievement = true;
                 var summary = summaries[definition.category]; summary.completed++; CompletedCount++;
-                if (!Save.IsClaimed(definition.id)) { summary.claimable++; ClaimableCount++; }
+                if (!IsClaimed(definition.id)) { summary.claimable++; ClaimableCount++; }
                 summaries[definition.category] = summary;
             }
             if (visibleProgressChanged) Changed?.Invoke();
-            if (completedAchievement) FeatureUnlocksChanged?.Invoke();
         }
 
         private void RebuildSummaries()
         {
-            CompletedCount = 0; ClaimableCount = 0;
+            CompletedCount = 0; ClaimableCount = 0; ActiveAchievementCount = 0;
             foreach (var pair in byCategory)
             {
                 var summary = new AchievementCategoryProgress { total = pair.Value.Count };
                 foreach (var definition in pair.Value)
-                    if (Save.IsComplete(definition)) { summary.completed++; if (!Save.IsClaimed(definition.id)) summary.claimable++; }
+                    if (IsComplete(definition)) { summary.completed++; if (!IsClaimed(definition.id)) summary.claimable++; }
                 summaries[pair.Key] = summary; CompletedCount += summary.completed; ClaimableCount += summary.claimable;
+                ActiveAchievementCount += summary.total;
             }
         }
 
-        public bool TryClaim(string id)
+        public bool TryClaim(string id) => TryClaim(id, CurrentDay);
+
+        public bool TryClaim(string id, int expectedDay)
         {
-            if (Save == null || claiming || string.IsNullOrWhiteSpace(id) || !byId.TryGetValue(id, out var definition) || !CanClaim(definition)) return false;
-            var wallet = currencies?.GetCurrency(definition.reward.CurrencyId, false);
-            if (wallet == null || wallet.Amount > int.MaxValue - definition.reward.Amount) return false;
-            claiming = true; bool marked = false;
+            if (daily == null || claiming || string.IsNullOrWhiteSpace(id) ||
+                (saveManager as SaveManager)?.IsGameplayWriteDeferred == true || !byId.TryGetValue(id, out var definition) ||
+                !byCategory[definition.category].Contains(definition)) return false;
+            claiming = true;
+            bool marked = false;
             try
             {
-                if (!Save.TryClaim(definition)) return false;
-                marked = true; dirty = true;
-                var summary = summaries[definition.category]; summary.claimable--; summaries[definition.category] = summary; ClaimableCount--;
-                wallet.Deposit(definition.reward.Amount);
-                return true;
+                RefreshDaily();
+                if (expectedDay != CurrentDay || !CanClaim(definition)) return false;
+                var wallet = currencies?.GetCurrency(definition.reward.CurrencyId, false);
+                if (wallet == null) return false;
+                return CurrencySave.TryDepositRewards(new Dictionary<CurrencySave, int> { { wallet, definition.reward.Amount } }, () =>
+                {
+                    if (!daily.TierProgress.TryClaim(definition)) return false;
+                    marked = true;
+                    ScheduleSave();
+                    var summary = summaries[definition.category];
+                    summary.claimable--;
+                    summaries[definition.category] = summary;
+                    ClaimableCount--;
+                    return true;
+                });
             }
             finally
             {
@@ -237,12 +298,21 @@ namespace MrX.Achievements
             }
         }
 
-        private void ScheduleSave() { dirty = true; enabled = true; }
-        private void LateUpdate() { if (dirty && Time.unscaledTime >= nextSave) FlushPending(); }
+        private void ScheduleSave() { dirty = true; }
+        private void LateUpdate()
+        {
+            float now = Time.unscaledTime;
+            if (now >= nextDayCheck)
+            {
+                nextDayCheck = now + 1f;
+                RefreshDaily();
+            }
+            if (dirty && now >= nextSave) FlushPending();
+        }
         public void FlushPending()
         {
             if (!dirty) return;
-            dirty = false; enabled = false; nextSave = Time.unscaledTime + 2;
+            dirty = false; nextSave = Time.unscaledTime + 2;
             saveManager.Save(false);
         }
 
@@ -273,9 +343,7 @@ namespace MrX.Achievements
             }
             if (changed)
             {
-                RebuildSummaries();
                 ScheduleSave();
-                Changed?.Invoke();
                 FeatureUnlocksChanged?.Invoke();
             }
         }

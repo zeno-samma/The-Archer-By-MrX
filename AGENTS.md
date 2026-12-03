@@ -225,7 +225,7 @@ XP đi qua `ExperienceManager`; khi đủ ngưỡng, UI chờ drop/thông báo c
 | `Upgrades Save` | Level nâng cấp lâu dài |
 | `Crafting Inventory` | Mảnh riêng theo ItemData ID và bốn nguyên liệu rèn lâu dài |
 | `Daily Quests` | Tiến độ nhiệm vụ, ngày reset và cờ nhận thưởng nhiệm vụ/mốc hằng ngày |
-| `Daily Achievements` | Tiến độ và cờ nhận ngọc của bốn nhiệm vụ ngày trên trang Thành tựu |
+| `Daily Achievements` | Tiến độ và cờ nhận thưởng của toàn bộ trang Thành tựu theo ngày UTC |
 | Currency ID, ví dụ `gold` | Ví lâu dài |
 | Currency ID + `:___GAMEPLAY___` | Ví tạm của lượt chơi |
 
@@ -350,7 +350,7 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 - `Scripts/Achievements` chứa database, save và manager. Trang nằm trong `Scripts/UI/Main Menu/Achievements`; dữ liệu và prefab chỉnh được tại `Resources/Achievements Database.asset` và `Prefabs/UI/Menu Pages/Achievements Page.prefab`. Giữ tên/đường dẫn Resources nếu chưa sửa nơi tải.
 - `GameController` tạo manager xuyên scene; đối chiếu tiến trình cũ sau khi các manager hoàn tất Start. Trang và tab được đặt trực tiếp bằng prefab trong Main Menu scene; enum `MainMenuPageType.Achievements = 4`. Không còn tự cài trang/tab bằng code runtime.
 - Có 48 định nghĩa mặc định chia đều Adventure, Battle, Collection, Upgrade. Tiến trình gồm tổng/loại stage hoàn thành, phòng hoàn thành, quái/boss hạ, item nhặt/loại sở hữu, rương mở, level hero/item và permanent upgrade. Nội dung dùng cơ chế có thật trong source; phần thưởng hiện là gold lâu dài.
-- Save riêng khóa `Achievements`, bộ đếm `long` tăng đến giới hạn an toàn, ID chuỗi ổn định cho định nghĩa/stage/item, cờ nhận thưởng lâu dài. Không reset theo ngày. Không đổi ID để đổi tên hiển thị; không đổi giá trị số enum đã lưu. Điều chỉnh mục tiêu/reward phải cân nhắc các cờ thưởng đã nhận từ cấu hình cũ.
+- `Achievements` giữ lịch sử để duy trì mở khóa dài hạn như Pets. `Daily Achievements` lưu tiến độ mới và cờ nhận của từng mốc, reset lúc 00:00 UTC. Tiến độ lịch sử không cấp lại thưởng. ID định nghĩa và giá trị enum vẫn ổn định.
 - Chỉ nhận thưởng khi đủ mục tiêu, ID tồn tại, ví hợp lệ và số dư không tràn. Đánh dấu trước callback ví, chặn lời gọi lồng nhau và lưu sau khi cộng vàng. Nhận lại không cấp thêm thưởng; mức hoàn thành đếm mục tiêu đạt được, không phụ thuộc đã nhận thưởng hay chưa.
 - Hook đặt ở hoàn thành stage, callback defeat được room theo dõi, nhặt item, mở khóa item, setter level hero/item, mua permanent upgrade và animation mở rương. Rương reset cờ chống lặp mỗi Spawn. `ContinuePlayingSave.achievementRoomWatermark` tránh cộng phòng lần nữa khi resume tại phòng đã hoàn thành; reset khi Disable run. Các lần hạ quái/mở rương thực tế trong phần wave phải chơi lại được tính là hành động mới.
 - Save cũ chỉ được bổ sung mức tối thiểu từ stage đã hoàn thành, item sở hữu và level nâng cấp còn trong save. Đối chiếu nhiều lần không cộng thêm, không giảm tổng đã ghi. Không suy đoán số quái, phòng, rương hay item drop trong lịch sử chưa được lưu.

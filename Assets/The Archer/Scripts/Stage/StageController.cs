@@ -536,7 +536,7 @@ namespace MrX
                     if (instance.TestingData == null && !StageDifficultyTrial.IsActive)
                         StageSave.RecordStarClear(registeredStage, CurrentDifficulty, Player.HP, Player.MaxHP);
 
-                    GameController.AchievementsManager?.RecordStageClear(registeredStage.StageId);
+                    GameController.AchievementsManager?.RecordStageClear(registeredStage.StageId, CanRecordDailyStageProgress);
                     GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.ClearStages);
                 }
 

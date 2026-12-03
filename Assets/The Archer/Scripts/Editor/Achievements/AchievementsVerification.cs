@@ -15,6 +15,8 @@ namespace MrX.EditorTools
     // Disposable saves/wallets only. The player's actual save is never reset.
     public static class AchievementsVerification
     {
+        private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
+
         [MenuItem("Tools/MrX Studio/Achievements/Run Logic Checks")]
         public static void Run() { Debug.Log(Verify()); }
 
@@ -32,11 +34,16 @@ namespace MrX.EditorTools
                 foreach (var category in database.categories) check(manager.GetCategory(category.category).Count == 12, "12 definitions per category");
                 check(manager.CompletedCount == 0 && !manager.TryClaim("stage_clears_1") && !manager.TryClaim("missing") && !manager.TryClaim(null), "incomplete/unknown/null claims rejected");
                 manager.RecordStageClear("stage-a"); manager.RecordStageClear("stage-a");
-                check(manager.Save.Get(AchievementMetric.StagesCleared) == 2 && manager.Save.Get(AchievementMetric.UniqueStages) == 1, "repeat stage increments total but not unique count");
+                check(manager.GetProgress(AchievementMetric.StagesCleared) == 2 && manager.GetProgress(AchievementMetric.UniqueStages) == 1, "repeat stage increments daily total but not unique count");
                 manager.RecordItemOwned("item-a"); manager.RecordItemOwned("item-a");
-                check(manager.Save.Get(AchievementMetric.UniqueItems) == 1, "unique equipment deduplicated");
+                check(manager.GetProgress(AchievementMetric.UniqueItems) == 0 && manager.Save.Get(AchievementMetric.UniqueItems) == 1,
+                    "existing ownership is lifetime-only");
+                var collectEquipment = typeof(AchievementsManager).GetMethod("RecordEquipmentCollected", PrivateInstance);
+                collectEquipment.Invoke(manager, new object[] { "item-a" });
+                collectEquipment.Invoke(manager, new object[] { "item-a" });
+                check(manager.GetProgress(AchievementMetric.UniqueItems) == 1, "daily gear pickups deduplicate already owned equipment");
                 check(saves.SaveCalls == 0, "events batch persistence until flush");
-                manager.FlushPending(); check(saves.SaveCalls == 1 && !manager.enabled, "one flush then idle manager disabled");
+                manager.FlushPending(); check(saves.SaveCalls == 1 && manager.enabled, "one flush and rollover remains active off-page");
                 var claimable = manager.ClaimableCount;
                 var firstReward = database.achievements[0].reward.Amount;
                 bool reentered = true;
@@ -45,18 +52,22 @@ namespace MrX.EditorTools
                 check(manager.ClaimableCount == claimable - 1 && manager.CompletedCount == 3, "claim preserves completion and decrements notification count");
                 check(!manager.TryClaim("stage_clears_1") && wallets.Meta.Amount == firstReward && saves.SaveCalls == 2, "claim once and persist immediately");
                 wallets.HasCurrency = false;
-                check(!manager.TryClaim("unique_stages_1") && !manager.Save.IsClaimed("unique_stages_1"), "missing currency does not consume reward");
+                check(!manager.TryClaim("unique_stages_1") && !manager.IsClaimed("unique_stages_1"), "missing currency does not consume reward");
                 wallets.HasCurrency = true; wallets.Meta.Deposit(int.MaxValue - wallets.Meta.Amount);
-                check(!manager.TryClaim("unique_stages_1") && !manager.Save.IsClaimed("unique_stages_1"), "wallet overflow does not consume reward");
+                check(!manager.TryClaim("unique_stages_1") && !manager.IsClaimed("unique_stages_1"), "wallet overflow does not consume reward");
                 manager.Record(AchievementMetric.EnemiesDefeated, long.MaxValue); manager.Record(AchievementMetric.EnemiesDefeated, 1);
-                check(manager.Save.Get(AchievementMetric.EnemiesDefeated) == long.MaxValue, "counter saturates safely");
+                check(manager.GetProgress(AchievementMetric.EnemiesDefeated) == long.MaxValue, "daily counter saturates safely");
                 manager.Record(AchievementMetric.BossesDefeated, -1);
-                check(manager.Save.Get(AchievementMetric.BossesDefeated) == 0, "negative progress rejected");
+                check(manager.GetProgress(AchievementMetric.BossesDefeated) == 0, "negative progress rejected");
                 manager.Record(AchievementMetric.UniqueItems, 999);
-                check(manager.Save.Get(AchievementMetric.UniqueItems) == 1, "unique counters require stable identities");
-                var restored = JsonUtility.FromJson<AchievementsSave>(JsonUtility.ToJson(manager.Save));
-                check(restored.IsClaimed("stage_clears_1") && !restored.TryClaim(database.achievements[0]) && restored.Get(AchievementMetric.EnemiesDefeated) == long.MaxValue, "JSON preserves long counters and permanent claim flags");
-                check(!restored.RecordUnique(AchievementMetric.UniqueItems, "item-a") && restored.RecordUnique(AchievementMetric.UniqueItems, "item-b"), "unique IDs survive reload");
+                check(manager.GetProgress(AchievementMetric.UniqueItems) == 1, "unique counters require stable identities");
+                var restored = JsonUtility.FromJson<DailyAchievementsSave>(JsonUtility.ToJson(saves.GetSave<DailyAchievementsSave>("Daily Achievements")));
+                var restoredTiers = (AchievementsSave)typeof(DailyAchievementsSave).GetProperty("TierProgress", PrivateInstance).GetValue(restored);
+                check(restoredTiers.IsClaimed("stage_clears_1") && !restoredTiers.TryClaim(database.achievements[0]) &&
+                    restoredTiers.Get(AchievementMetric.EnemiesDefeated) == long.MaxValue && !manager.Save.IsClaimed("stage_clears_1"),
+                    "JSON preserves long counters and daily claim flags independently from lifetime records");
+                check(!restoredTiers.RecordUnique(AchievementMetric.UniqueItems, "item-a") &&
+                    restoredTiers.RecordUnique(AchievementMetric.UniqueItems, "item-b"), "daily unique IDs survive reload");
                 foreach (AchievementMetric metric in Enum.GetValues(typeof(AchievementMetric)))
                     if (metric != AchievementMetric.UniqueItems && metric != AchievementMetric.UniqueStages) manager.Record(metric, 10000);
                 int expectedCompleted = 0, expectedClaimable = 0;
@@ -64,7 +75,7 @@ namespace MrX.EditorTools
                 {
                     int completed = 0, available = 0;
                     foreach (var definition in manager.GetCategory(category.category))
-                        if (manager.Save.IsComplete(definition)) { completed++; if (!manager.Save.IsClaimed(definition.id)) available++; }
+                        if (manager.IsComplete(definition)) { completed++; if (!manager.IsClaimed(definition.id)) available++; }
                     var summary = manager.GetSummary(category.category);
                     check(summary.completed == completed && summary.claimable == available, "cached category summary matches source data");
                     expectedCompleted += completed; expectedClaimable += available;
@@ -89,23 +100,117 @@ namespace MrX.EditorTools
                 for (int i = 0; i < 4; i++) oldExplorer.RecordUnique(AchievementMetric.UniqueStages, "older-stage-" + i);
                 var oldExplorerManager = root.AddComponent<AchievementsManager>();
                 oldExplorerManager.Initialize(asset, oldExplorerSaves, new MemoryCurrencies());
-                check(oldExplorerManager.GetCategory(AchievementCategory.Adventure).Any(definition => definition.id == "unique_stages_4") &&
-                    oldExplorerManager.TryClaim("unique_stages_4"), "completed explorer ranks from prior catalogs remain claimable");
+                check(oldExplorerManager.GetCategory(AchievementCategory.Adventure).All(definition => definition.id != "unique_stages_4") &&
+                    !oldExplorerManager.TryClaim("unique_stages_4") && oldExplorerManager.Save.Get(AchievementMetric.UniqueStages) == 4,
+                    "unsupported explorer ranks retain history without creating a daily reward");
                 legacyManager.RestoreKnownProgress(legacyStages, legacyArmory, legacyUpgrades);
                 check(legacyManager.Save.Get(AchievementMetric.UniqueStages) == 1 && legacyManager.Save.Get(AchievementMetric.StagesCleared) == 1, "legacy stage facts restored as lower bounds");
                 check(legacyManager.Save.Get(AchievementMetric.UniqueItems) == 1 && legacyManager.Save.Get(AchievementMetric.ItemUpgrades) == 3 && legacyManager.Save.Get(AchievementMetric.HeroUpgrades) == 2 && legacyManager.Save.Get(AchievementMetric.PermanentUpgrades) == 3, "legacy ownership and upgrade facts restored");
                 check(legacyManager.Save.Get(AchievementMetric.EnemiesDefeated) == 0 && legacyManager.Save.Get(AchievementMetric.ChestsOpened) == 0 && legacyManager.Save.Get(AchievementMetric.RoomsCompleted) == 0, "unknown history is never invented");
+                check(legacyManager.GetProgress(AchievementMetric.StagesCleared) == 0 && legacyManager.GetProgress(AchievementMetric.HeroUpgrades) == 0 &&
+                    !legacyManager.TryClaim("stage_clears_1"), "campaign history is not credited again as daily activity");
                 var legacyCompleted = legacyManager.CompletedCount;
                 legacyManager.RestoreKnownProgress(legacyStages, legacyArmory, legacyUpgrades);
                 check(legacyManager.CompletedCount == legacyCompleted && legacyManager.Save.Get(AchievementMetric.HeroUpgrades) == 2, "legacy reconciliation idempotent");
                 legacyManager.Record(AchievementMetric.HeroUpgrades, 5);
                 legacyManager.RestoreKnownProgress(legacyStages, legacyArmory, legacyUpgrades);
                 check(legacyManager.Save.Get(AchievementMetric.HeroUpgrades) == 7, "reconciliation never reduces accumulated progress");
+                VerifyDailyRollover(root, database, check);
+                VerifyActiveRewardTotals(root, asset, check);
                 database.achievements[1].id = database.achievements[0].id;
                 check(!database.IsValid(out _), "duplicate IDs rejected");
                 return "Achievements: " + checks + " isolated logic checks passed. Player save/wallet untouched.";
             }
             finally { UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(database); }
+        }
+
+        private static void VerifyDailyRollover(GameObject root, AchievementsDatabase database, Action<bool, string> check)
+        {
+            var now = new DateTime(2026, 10, 20, 23, 59, 59, DateTimeKind.Utc);
+            var saves = new MemorySaves();
+            var wallets = new MemoryCurrencies();
+            var manager = root.AddComponent<AchievementsManager>();
+            manager.Initialize(database, saves, wallets, () => now);
+            int firstDay = manager.CurrentDay;
+            check(!manager.IsFeatureUnlocked("Pets"), "Pets requires its permanent achievement milestone");
+            manager.RecordStageClear("stage-a");
+            manager.RecordDaily(DailyAchievementType.BasicRunsPlayed);
+            check(manager.IsFeatureUnlocked("Pets") && manager.TryClaim("stage_clears_1", firstDay) &&
+                manager.TryClaimDaily(DailyAchievementType.BasicRunsPlayed, firstDay), "first day unlocks Pets and pays each reward kind once");
+
+            var reloadedSaves = new MemorySaves();
+            reloadedSaves.Store("Achievements", JsonUtility.FromJson<AchievementsSave>(JsonUtility.ToJson(manager.Save)));
+            reloadedSaves.Store("Daily Achievements", JsonUtility.FromJson<DailyAchievementsSave>(
+                JsonUtility.ToJson(saves.GetSave<DailyAchievementsSave>("Daily Achievements"))));
+            var reloaded = root.AddComponent<AchievementsManager>();
+            reloaded.Initialize(database, reloadedSaves, wallets, () => now);
+            check(reloaded.IsClaimed("stage_clears_1") && reloaded.GetDailyAchievement(DailyAchievementType.BasicRunsPlayed).IsClaimed &&
+                !reloaded.TryClaim("stage_clears_1", firstDay), "reload preserves the current day and both claim flags");
+
+            now = now.AddSeconds(1);
+            reloaded.RefreshDaily();
+            check(reloaded.CurrentDay == firstDay + 1 && reloaded.CompletedCount == 0 && reloaded.ClaimableCount == 0 &&
+                reloaded.GetProgress(AchievementMetric.StagesCleared) == 0 && !reloaded.IsClaimed("stage_clears_1") &&
+                reloaded.GetDailyAchievement(DailyAchievementType.BasicRunsPlayed).Progress == 0 &&
+                !reloaded.GetDailyAchievement(DailyAchievementType.BasicRunsPlayed).IsClaimed,
+                "00:00 UTC clears all daily counters and claims together");
+            check(reloaded.IsFeatureUnlocked("Pets"), "permanent Pets access survives daily reset and save reload");
+
+            reloaded.RecordStageClear("stage-a");
+            reloaded.RecordDaily(DailyAchievementType.BasicRunsPlayed);
+            check(reloaded.GetProgress(AchievementMetric.UniqueStages) == 1 &&
+                !reloaded.TryClaim("stage_clears_1", firstDay) && !reloaded.TryClaimDaily(DailyAchievementType.BasicRunsPlayed, firstDay),
+                "same stage can count after midnight and stale buttons cannot claim the new rewards");
+            check(reloaded.TryClaim("stage_clears_1", firstDay + 1) &&
+                reloaded.TryClaimDaily(DailyAchievementType.BasicRunsPlayed, firstDay + 1) && wallets.Meta.Amount == 60 && wallets.Gems.Amount == 40,
+                "new day pays both rewards again after new activity");
+
+            now = now.AddSeconds(-1);
+            reloaded.RefreshDaily();
+            check(reloaded.CurrentDay == firstDay + 1 && reloaded.IsClaimed("stage_clears_1"),
+                "an earlier clock reading does not reopen previously paid rewards");
+
+            now = new DateTime(2026, 10, 20, 18, 0, 0, DateTimeKind.Utc);
+            int legacyDay = (int)(now.AddHours(7).Date.Ticks / TimeSpan.TicksPerDay);
+            var legacyDaily = JsonUtility.FromJson<DailyAchievementsSave>(
+                $"{{\"activeDay\":{legacyDay},\"progress\":[1,2,0,0],\"claimed\":1}}");
+            var legacySaves = new MemorySaves();
+            legacySaves.Store("Daily Achievements", legacyDaily);
+            var legacy = root.AddComponent<AchievementsManager>();
+            legacy.Initialize(database, legacySaves, wallets, () => now);
+            check(legacy.CurrentDay == legacyDay - 1 &&
+                legacy.GetDailyAchievement(DailyAchievementType.BasicRunsPlayed).IsClaimed &&
+                legacy.GetDailyAchievement(DailyAchievementType.EnemiesKilled).Progress == 2 &&
+                legacy.GetProgress(AchievementMetric.StagesCleared) == 0,
+                "legacy UTC+7 save keeps gem progress and begins with empty tier progress");
+        }
+
+        private static void VerifyActiveRewardTotals(GameObject root, AchievementsDatabase database, Action<bool, string> check)
+        {
+            var manager = root.AddComponent<AchievementsManager>();
+            var wallets = new MemoryCurrencies();
+            manager.Initialize(database, new MemorySaves(), wallets);
+            var definitions = database.categories.SelectMany(category => manager.GetCategory(category.category)).ToArray();
+            var dailyTypes = (DailyAchievementType[])Enum.GetValues(typeof(DailyAchievementType));
+            var gold = definitions.Where(definition => definition.reward.CurrencyId == "gold").Sum(definition => definition.reward.Amount);
+            var gems = dailyTypes.Sum(type => manager.GetDailyAchievement(type).GemReward);
+            check(manager.ActiveAchievementCount == 47 && gold == 3435 && gems == 240,
+                "registered catalog totals 47 active gold tiers worth 3,435 gold and four gem goals worth 240 gems");
+
+            foreach (var group in definitions.GroupBy(definition => definition.metric))
+            {
+                if (group.Key != AchievementMetric.UniqueStages && group.Key != AchievementMetric.UniqueItems)
+                    manager.Record(group.Key, group.Max(definition => definition.target));
+            }
+            foreach (var stage in database.stages.Stages) manager.RecordStageClear(stage.StageId);
+            var collectEquipment = typeof(AchievementsManager).GetMethod("RecordEquipmentCollected", PrivateInstance);
+            foreach (var item in database.armory.Items) collectEquipment.Invoke(manager, new object[] { item.Id });
+            foreach (var type in dailyTypes) manager.RecordDaily(type, manager.GetDailyAchievement(type).Target);
+
+            check(definitions.All(definition => manager.TryClaim(definition.id, manager.CurrentDay)) &&
+                dailyTypes.All(type => manager.TryClaimDaily(type, manager.CurrentDay)), "all active tiers and gem goals pay from one day");
+            check(wallets.Meta.Amount == gold && wallets.Gems.Amount == gems && manager.ClaimableCount == 0,
+                "the two wallets receive exactly the listed totals after all daily claims");
         }
 
         public static string VerifyLiveButtons()
@@ -132,7 +237,7 @@ namespace MrX.EditorTools
                 var first = page.transform.Find("Achievements Sheet - ui_slot sliced/Body/Achievement List/Viewport/Content/Achievement Row 0/Claim").GetComponent<Button>();
                 if (!first.interactable) throw new Exception("Ready reward button disabled.");
                 first.onClick.Invoke(); first.onClick.Invoke();
-                if (wallets.Meta.Amount != firstReward || first.interactable || !manager.Save.IsClaimed("stage_clears_1")) throw new Exception("Repeated click duplicated reward or rebound the row.");
+                if (wallets.Meta.Amount != firstReward || first.interactable || !manager.IsClaimed("stage_clears_1")) throw new Exception("Repeated click duplicated reward or rebound the row.");
                 int before = page.GetComponentsInChildren<Button>(true).Length;
                 foreach (AchievementCategory category in Enum.GetValues(typeof(AchievementCategory)))
                 {
@@ -175,18 +280,26 @@ namespace MrX.EditorTools
             public int SaveCalls;
             public T GetSave<T>(int id) where T : ISave, new() { if (!entries.ContainsKey(id)) entries[id] = new T(); return (T)entries[id]; }
             public T GetSave<T>(string id) where T : ISave, new() => GetSave<T>(id.GetHashCode());
+            public void Store(string id, ISave value) => entries[id.GetHashCode()] = value;
             public void Save(bool multithreading = false) { SaveCalls++; }
         }
         private class MemoryCurrencies : ICurrenciesManager
         {
             public readonly CurrencySave Meta = new CurrencySave();
+            public readonly CurrencySave Gems = new CurrencySave();
             public readonly CurrencySave Gameplay = new CurrencySave();
             public bool HasCurrency = true;
-            public CurrencySave GetCurrency(string id, bool gameplay) => HasCurrency && id == "gold" ? (gameplay ? Gameplay : Meta) : null;
+            public CurrencySave GetCurrency(string id, bool gameplay) => HasCurrency ? id switch
+            {
+                "gold" => gameplay ? Gameplay : Meta,
+                "gem" when !gameplay => Gems,
+                _ => null,
+            } : null;
             public CurrencySave GetDefaultCurrency(bool gameplay) => GetCurrency("gold", gameplay);
             public void ApplyGameplayAmounts() { Meta.Deposit(Gameplay.Amount); Gameplay.Clear(); }
             public void EraseGameplayAmounts() { Gameplay.Clear(); }
-            public List<CurrencySave> GetAllCurrencies(bool gameplay) => new List<CurrencySave> { gameplay ? Gameplay : Meta };
+            public List<CurrencySave> GetAllCurrencies(bool gameplay) => gameplay
+                ? new List<CurrencySave> { Gameplay } : new List<CurrencySave> { Meta, Gems };
         }
     }
 }

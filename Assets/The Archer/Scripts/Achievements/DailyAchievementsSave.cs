@@ -42,8 +42,10 @@ namespace MrX.Achievements
         [SerializeField] private int[] progress = new int[GoalCount];
         [SerializeField] private int claimed;
         [SerializeField] private bool usesUtcReset;
+        [SerializeField] private AchievementsSave tierProgress;
 
         public int ActiveDay => activeDay;
+        internal AchievementsSave TierProgress => tierProgress ??= new AchievementsSave();
 
         internal TimeSpan TimeUntilReset(DateTime utcNow) => DailyResetClock.TimeUntilReset(activeDay, utcNow, 0);
 
@@ -59,11 +61,17 @@ namespace MrX.Achievements
                 usesUtcReset = true;
             }
 
-            if (day <= activeDay) return migrated;
+            if (day <= activeDay)
+            {
+                if (tierProgress != null) return migrated;
+                tierProgress = new AchievementsSave();
+                return true;
+            }
 
             activeDay = day;
             progress = new int[GoalCount];
             claimed = 0;
+            tierProgress = new AchievementsSave();
             return true;
         }
 
@@ -104,6 +112,6 @@ namespace MrX.Achievements
             return true;
         }
 
-        public void Flush() { }
+        public void Flush() => tierProgress?.Flush();
     }
 }
