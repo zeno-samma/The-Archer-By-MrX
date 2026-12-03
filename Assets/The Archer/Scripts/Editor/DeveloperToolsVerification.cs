@@ -5,9 +5,11 @@ using System.Reflection;
 using MrX.Armory;
 using MrX.Currency;
 using MrX.Development;
+using MrX.Localization;
 using MrX.Rewards;
 using MrX.Save;
 using MrX.UI;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
@@ -23,6 +25,7 @@ namespace MrX.EditorTools
             var config = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<DeveloperToolsSettings>(StagePresentationAuthoring.SettingsPath));
             try
             {
+                config.alphaTest = false;
                 config.toolsEnabled = true; config.allowInDevelopmentBuilds = true; config.allowInReleaseBuilds = false;
                 check(config.Allows(true, false) && config.Allows(false, true) && !config.Allows(false, false), "Editor/dev allowed; release hidden");
                 var wallets = new Wallets(); var saves = new Saves(); var delivery = new LuckyRewardDelivery(null, wallets);
@@ -40,11 +43,122 @@ namespace MrX.EditorTools
                 var fake = new Delivery(); var items = new DeveloperGrantService(config, fake, saves, true, false);
                 check(!items.GrantItem(null, out _) && fake.Grants == 0, "Missing item rejected");
                 check(items.GrantItem(config.armory.Items[0], out _) && fake.Grants == 1 && fake.Last.kind == LuckyRewardKind.Equipment && fake.Last.amount == 1 && saves.Calls == 3, "Registered item uses shared delivery and saves once");
+                VerifyAlphaTestPolicy(config, check);
+                VerifyStageUnlocks(config, check);
                 VerifyHammersAndRunes(config, check);
-                return "Developer tools: " + checks + " policy, wallet, overflow, equipment and rune checks passed; real player save untouched.";
+                return "Developer tools: " + checks + " policy, wallet, overflow, equipment, rune and stage checks passed; real player save untouched.";
             }
             finally { UnityEngine.Object.DestroyImmediate(config); }
         }
+
+        private static void VerifyAlphaTestPolicy(DeveloperToolsSettings config, Action<bool, string> check)
+        {
+            var wallets = new Wallets();
+            var saves = new Saves();
+            var delivery = new LuckyRewardDelivery(null, wallets);
+            var development = new DeveloperGrantService(config, delivery, saves, false, true);
+            var standard = new DeveloperGrantService(config, delivery, saves, false, false);
+
+            config.allowInDevelopmentBuilds = false;
+            config.allowInReleaseBuilds = false;
+            check(config.Allows(true, false) && !config.Allows(false, true) && !config.Allows(false, false),
+                "With both build switches off, tools are available in Editor only");
+
+            config.alphaTest = true;
+            check(config.Allows(false, true) && config.Allows(false, false),
+                "Alpha Test shows tools in Development and standard builds with both build switches off");
+            check(development.GrantCurrency("gold", 100, out _) && standard.GrantCurrency("gem", 10, out _) &&
+                wallets.Gold.Amount == 100 && wallets.Gems.Amount == 10 && saves.Calls == 2,
+                "Both Alpha Test builds can grant and save currency");
+
+            config.toolsEnabled = false;
+            check(!config.Allows(true, false) && !config.Allows(false, true) && !config.Allows(false, false) &&
+                !development.GrantCurrency("gold", 1, out _) && !standard.GrantCurrency("gold", 1, out _) && saves.Calls == 2,
+                "The master switch hides Alpha Test tools and blocks grants");
+
+            config.toolsEnabled = true;
+            config.alphaTest = false;
+            check(!config.Allows(false, true) && !config.Allows(false, false) &&
+                !development.GrantCurrency("gold", 1, out _) && !standard.GrantCurrency("gold", 1, out _) &&
+                wallets.Gold.Amount == 100 && wallets.Gems.Amount == 10 && saves.Calls == 2,
+                "Turning off Alpha Test restores visibility and grant restrictions for the existing services");
+
+            config.allowInReleaseBuilds = true;
+            check(config.Allows(false, false) && !config.Allows(false, true),
+                "Release builds can still be enabled with their own switch");
+            config.allowInReleaseBuilds = false;
+        }
+
+        private static void VerifyStageUnlocks(DeveloperToolsSettings config, Action<bool, string> check)
+        {
+            var database = ScriptableObject.CreateInstance<StageDatabase>();
+            var campaignStage = ScriptableObject.CreateInstance<StageData>();
+            var nightmareStage = ScriptableObject.CreateInstance<StageData>();
+            var omittedStage = ScriptableObject.CreateInstance<StageData>();
+            try
+            {
+                var idField = typeof(StageData).GetField("stageId", Flags);
+                idField.SetValue(campaignStage, "dev-test-campaign");
+                idField.SetValue(nightmareStage, "dev-test-nightmare");
+                idField.SetValue(omittedStage, "dev-test-omitted");
+                typeof(StageData).GetField("enableDifficulties", Flags).SetValue(nightmareStage, true);
+                typeof(StageDatabase).GetField("stages", Flags).SetValue(database,
+                    new[] { campaignStage, nightmareStage, null, campaignStage });
+                var saves = new Saves();
+                saves.Progress.Init();
+                typeof(StageSave).GetMethod("SetDeveloperToolsSettings", Flags).Invoke(saves.Progress, new object[] { config });
+                saves.Progress.UnlockStage(campaignStage);
+                saves.Progress.CompleteDifficulty(campaignStage, StageDifficulty.Basic);
+                typeof(StageSave).GetMethod("SetDeveloperStageUnlocked", Flags).Invoke(saves.Progress, new object[] { omittedStage, true });
+                var editor = new DeveloperGrantService(config, null, saves, true, false);
+                var standard = new DeveloperGrantService(config, null, saves, false, false);
+
+                check(!ChangeAllStageUnlocks(standard, database, true) && saves.Calls == 0,
+                    "Bulk stage access follows the Alpha Test policy");
+                saves.Run.Enable();
+                check(!ChangeAllStageUnlocks(editor, database, true) && !ChangeAllStageUnlocks(editor, database, false) && saves.Calls == 0,
+                    "An unfinished run blocks both bulk stage actions");
+                saves.Run.Disable();
+                bool observedWholeBatch = false;
+                bool reentered = false;
+                saves.OnSave = () =>
+                {
+                    observedWholeBatch = HasStageOverride(saves.Progress, campaignStage) && HasStageOverride(saves.Progress, nightmareStage);
+                    reentered = ChangeAllStageUnlocks(standard, database, false);
+                };
+                config.alphaTest = true;
+                check(ChangeAllStageUnlocks(standard, database, true) && saves.Calls == 1 && observedWholeBatch && !reentered &&
+                    saves.Progress.CanPlayDifficulty(nightmareStage, StageDifficulty.Nightmare),
+                    "Bulk unlock saves the complete group once and blocks reentry");
+                saves.OnSave = null;
+                check(!ChangeAllStageUnlocks(standard, database, true) && saves.Calls == 1,
+                    "Repeating a bulk unlock is a no-op");
+                check(ChangeAllStageUnlocks(standard, database, false) && saves.Calls == 2 &&
+                    !HasStageOverride(saves.Progress, campaignStage) && !HasStageOverride(saves.Progress, nightmareStage) &&
+                    HasStageOverride(saves.Progress, omittedStage) &&
+                    saves.Progress.IsDifficultyCompleted(campaignStage, StageDifficulty.Basic) &&
+                    !saves.Progress.CanPlayDifficulty(nightmareStage, StageDifficulty.Nightmare),
+                    "Bulk clearing affects registered test overrides only and keeps campaign completion");
+                check(!ChangeAllStageUnlocks(standard, database, false) && saves.Calls == 2,
+                    "Repeating a bulk clear is a no-op");
+            }
+            finally
+            {
+                config.alphaTest = false;
+                UnityEngine.Object.DestroyImmediate(database);
+                UnityEngine.Object.DestroyImmediate(campaignStage);
+                UnityEngine.Object.DestroyImmediate(nightmareStage);
+                UnityEngine.Object.DestroyImmediate(omittedStage);
+            }
+        }
+
+        private static bool ChangeAllStageUnlocks(DeveloperGrantService service, StageDatabase database, bool enabled) =>
+            (bool)typeof(DeveloperGrantService).GetMethod("SetAllStagesUnlockedForTesting", Flags)
+                .Invoke(service, new object[] { database, enabled, null });
+
+        private static bool HasStageOverride(StageSave progress, StageData stage) =>
+            (bool)typeof(StageSave).GetMethod("IsDeveloperStageUnlocked", Flags).Invoke(progress, new object[] { stage });
+
         private static void VerifyHammersAndRunes(DeveloperToolsSettings config, Action<bool, string> check)
         {
             config.allowInDevelopmentBuilds = true;
@@ -141,62 +255,180 @@ namespace MrX.EditorTools
         public static string VerifyLiveButtons()
         {
             var panel = UnityEngine.Object.FindAnyObjectByType<DeveloperToolsPanel>();
-            var serviceField = typeof(DeveloperToolsPanel).GetField("service", Flags); var original = serviceField.GetValue(panel);
-            var settingsField = typeof(DeveloperToolsPanel).GetField("settings", Flags); var originalSettings = (DeveloperToolsSettings)settingsField.GetValue(panel);
-            var config = UnityEngine.Object.Instantiate(originalSettings); config.toolsEnabled = true;
-            var saves = new Saves(); var delivery = new Delivery(); var service = new DeveloperGrantService(config, delivery, saves, true, false);
-            var mode = typeof(DeveloperToolsPanel).GetField("category", Flags);
-            var entry = typeof(DeveloperToolsPanel).GetField("itemIndex", Flags);
-            var amount = typeof(DeveloperToolsPanel).GetField("amountIndex", Flags);
-            var originalMode = mode.GetValue(panel);
-            var originalEntry = entry.GetValue(panel);
-            var originalAmount = amount.GetValue(panel);
+            if (!Application.isPlaying || !panel ||
+                GameController.MainMenuScreenBehavior?.CurrentPage is not MainMenuStagesPageBehavior stagePage)
+                throw new Exception("Open Journey in Play Mode before verifying Developer Tools.");
+
+            var state = new[] { "service", "settings", "stageProgress", "currentRun", "category", "itemIndex", "amountIndex", "currentTab" }
+                .Select(name => typeof(DeveloperToolsPanel).GetField(name, Flags))
+                .Where(field => field != null).ToDictionary(field => field.Name, field => field.GetValue(panel));
+            var config = UnityEngine.Object.Instantiate((DeveloperToolsSettings)state["settings"]);
+            config.toolsEnabled = true;
+            var saves = new Saves();
+            saves.Progress.Init();
+            typeof(StageSave).GetMethod("SetDeveloperToolsSettings", Flags).Invoke(saves.Progress, new object[] { config });
+            var delivery = new Delivery();
+            var service = new DeveloperGrantService(config, delivery, saves, true, false);
+            var search = PanelField<TMP_InputField>(panel, "itemSearch");
+            string originalSearch = search ? search.text : null;
             try
             {
-                settingsField.SetValue(panel, config); serviceField.SetValue(panel, service);
-                mode.SetValue(panel, Enum.ToObject(mode.FieldType, 0));
-                entry.SetValue(panel, 0);
-                amount.SetValue(panel, 1);
-                Click(panel, "openButton"); var body = (GameObject)typeof(DeveloperToolsPanel).GetField("panel", Flags).GetValue(panel);
-                if (!body.activeSelf || GameController.MainMenuScreenBehavior.IsDockEnabled) throw new Exception("DEV modal/focus lock failed");
-                Click(panel, "amountButton"); Click(panel, "goldButton");
-                int selectedAmount = config.currencyAmounts[2];
-                if (delivery.Last.currencyId != "gold" || delivery.Last.amount != selectedAmount) throw new Exception("Amount selection/gold button failed");
-                Click(panel, "gemButton"); if (delivery.Last.currencyId != "gem") throw new Exception("Gem button failed");
+                SetPanelField(panel, "settings", config);
+                SetPanelField(panel, "service", service);
+                SetPanelField(panel, "stageProgress", saves.Progress);
+                SetPanelField(panel, "currentRun", saves.Run);
+                SetPanelField(panel, "category", Enum.ToObject(state["category"].GetType(), 0));
+                SetPanelField(panel, "itemIndex", 0);
+                SetPanelField(panel, "amountIndex", 0);
+                if (search) search.text = "";
+
+                Click(panel, "openButton");
+                var body = PanelField<GameObject>(panel, "panel");
+                if (!body.activeSelf || GameController.MainMenuScreenBehavior.IsDockEnabled)
+                    throw new Exception("DEV modal/focus lock failed");
+                if (PanelField<Button>(panel, "grantsTabButton")) Click(panel, "grantsTabButton");
+
+                var quickAmounts = PanelField<Button[]>(panel, "quickAmountButtons");
+                int selectedAmount = VerifyLiveAmounts(panel, config, delivery, saves, quickAmounts);
+                Click(panel, "gemButton");
+                if (delivery.Last.currencyId != "gem" || delivery.Last.amount != selectedAmount)
+                    throw new Exception("Gem button failed");
                 Click(panel, "hammerButton");
                 if (delivery.Last.currencyId != EquipmentRuneSockets.HammerCurrencyId || delivery.Last.amount != selectedAmount)
                     throw new Exception("Hammer button did not use the selected amount");
+
+                if (PanelField<Button>(panel, "itemsTabButton"))
+                {
+                    Click(panel, "itemsTabButton");
+                    if (!PanelField<GameObject>(panel, "itemsView").activeInHierarchy ||
+                        !PanelField<GameObject>(panel, "amountView").activeInHierarchy)
+                        throw new Exception("Items tab must show the browser and its shared quantity controls");
+                }
+                var categories = PanelField<Button[]>(panel, "categoryButtons");
+                SelectCategory(panel, categories, 0);
+                int calls = saves.Calls;
                 Click(panel, "nextItem"); Click(panel, "grantItem");
                 if (delivery.Last.kind != LuckyRewardKind.Equipment || delivery.Last.itemId != config.armory.Items[1].Id ||
-                    delivery.Last.amount != 1 || saves.Calls != 4) throw new Exception("Item selector/grant button failed");
-                Click(panel, "categoryButton"); Click(panel, "grantItem");
+                    delivery.Last.amount != 1 || saves.Calls != calls + 1) throw new Exception("Item selector/grant button failed");
+                SelectCategory(panel, categories, 1);
+                Click(panel, "grantItem");
                 if (delivery.Last.kind != LuckyRewardKind.HeroShard || string.IsNullOrEmpty(delivery.Last.heroId) ||
-                    delivery.Last.amount != selectedAmount || saves.Calls != 5) throw new Exception("Hero card category/grant button failed");
-                Click(panel, "categoryButton"); Click(panel, "grantItem");
+                    delivery.Last.amount != selectedAmount || saves.Calls != calls + 2) throw new Exception("Hero card category/grant button failed");
+                SelectCategory(panel, categories, 2);
+                Click(panel, "grantItem");
                 if (delivery.Last.kind != LuckyRewardKind.Rune || RuneInventory.Find(delivery.Last.runeId) == null ||
-                    delivery.Last.amount != selectedAmount || saves.Calls != 6) throw new Exception("Rune category/grant button failed");
+                    delivery.Last.amount != selectedAmount || saves.Calls != calls + 3) throw new Exception("Rune category/grant button failed");
                 string previousRune = delivery.Last.runeId;
                 Click(panel, "nextItem"); Click(panel, "grantItem");
                 if (delivery.Last.kind != LuckyRewardKind.Rune || delivery.Last.runeId == previousRune ||
-                    RuneInventory.Find(delivery.Last.runeId) == null || delivery.Last.amount != selectedAmount || saves.Calls != 7)
+                    RuneInventory.Find(delivery.Last.runeId) == null || delivery.Last.amount != selectedAmount || saves.Calls != calls + 4)
                     throw new Exception("Rune selector did not grant the newly selected rune and amount");
+                if (search) VerifyLiveSearch(panel, search, previousRune, selectedAmount, delivery, saves);
+                if (PanelField<Button>(panel, "unlockAllStagesButton")) VerifyLiveStageButtons(panel, stagePage.StageDatabase, saves);
+
                 config.toolsEnabled = false; typeof(DeveloperToolsPanel).GetMethod("Availability", Flags).Invoke(panel, null);
-                var shortcut = (GameObject)typeof(DeveloperToolsPanel).GetField("shortcut", Flags).GetValue(panel);
-                if (body.activeSelf || shortcut.activeSelf || !GameController.MainMenuScreenBehavior.IsDockEnabled || service.GrantCurrency("gold", 1, out _)) throw new Exception("Disable must hide tools, close modal and prevent grant");
-                return "DEV live prefab: amount, equipment, hero cards, hammers, rune selection, dock lock and disable passed with isolated delivery.";
+                if (body.activeSelf || PanelField<GameObject>(panel, "shortcut").activeSelf ||
+                    !GameController.MainMenuScreenBehavior.IsDockEnabled || service.GrantCurrency("gold", 1, out _))
+                    throw new Exception("Disable must hide tools, close modal and prevent grant");
+                return "DEV live prefab: amounts, resource grants, item search, bulk stage actions, dock lock and disable passed with isolated delivery.";
             }
             finally
             {
-                panel.Close(); settingsField.SetValue(panel, originalSettings); serviceField.SetValue(panel, original);
-                mode.SetValue(panel, originalMode);
-                entry.SetValue(panel, originalEntry);
-                amount.SetValue(panel, originalAmount);
+                panel.Close();
+                if (search) search.SetTextWithoutNotify(originalSearch);
+                foreach (var field in state) SetPanelField(panel, field.Key, field.Value);
+                if (search)
+                {
+                    typeof(DeveloperToolsPanel).GetMethod("RebuildItemMatches", Flags)?.Invoke(panel, null);
+                    SetPanelField(panel, "itemIndex", state["itemIndex"]);
+                }
                 typeof(DeveloperToolsPanel).GetMethod("Availability", Flags).Invoke(panel, null);
                 typeof(DeveloperToolsPanel).GetMethod("Refresh", Flags).Invoke(panel, null);
                 UnityEngine.Object.DestroyImmediate(config);
             }
         }
-        private static void Click(DeveloperToolsPanel panel, string name) => ((Button)typeof(DeveloperToolsPanel).GetField(name, Flags).GetValue(panel)).onClick.Invoke();
+
+        private static int VerifyLiveAmounts(DeveloperToolsPanel panel, DeveloperToolsSettings config,
+            Delivery delivery, Saves saves, Button[] quickAmounts)
+        {
+            int selectedAmount = 0;
+            int[] presets = { 100, 1_000, 10_000 };
+            for (int i = 0; quickAmounts != null && i < quickAmounts.Length && i < presets.Length; i++)
+            {
+                if (!quickAmounts[i] || Array.IndexOf(config.currencyAmounts, presets[i]) < 0) continue;
+                int calls = saves.Calls;
+                quickAmounts[i].onClick.Invoke();
+                Click(panel, "goldButton");
+                if (delivery.Last.currencyId != "gold" || delivery.Last.amount != presets[i] || saves.Calls != calls + 1)
+                    throw new Exception("Quick amount button did not select " + presets[i]);
+                selectedAmount = presets[i];
+            }
+
+            if (selectedAmount > 0) return selectedAmount;
+            Click(panel, "amountButton");
+            Click(panel, "goldButton");
+            var expected = config.currencyAmounts[1 % config.currencyAmounts.Length];
+            if (delivery.Last.currencyId != "gold" || delivery.Last.amount != expected)
+                throw new Exception("Amount selection/gold button failed");
+            return expected;
+        }
+
+        private static void VerifyLiveSearch(DeveloperToolsPanel panel, TMP_InputField search, string knownRuneId,
+            int selectedAmount, Delivery delivery, Saves saves)
+        {
+            int calls = saves.Calls;
+            search.text = "dev-verification-unmatched-item-7319";
+            var selection = typeof(DeveloperToolsPanel).GetProperty("SelectedEntry", Flags);
+            if (PanelField<Button>(panel, "grantItem").interactable || (selection != null && (int)selection.GetValue(panel) >= 0))
+                throw new Exception("Search without results must clear the selected item and disable granting");
+            Click(panel, "grantItem");
+            if (saves.Calls != calls) throw new Exception("Search without results granted an item");
+
+            search.text = MenuLanguage.Text(RuneInventory.Find(knownRuneId).Name);
+            if (!PanelField<Button>(panel, "grantItem").interactable)
+                throw new Exception("A known rune name must be searchable");
+            Click(panel, "grantItem");
+            if (delivery.Last.runeId != knownRuneId || delivery.Last.amount != selectedAmount || saves.Calls != calls + 1)
+                throw new Exception("Granting from search did not use the matching rune and shared amount");
+        }
+
+        private static void VerifyLiveStageButtons(DeveloperToolsPanel panel, StageDatabase database, Saves saves)
+        {
+            Click(panel, "stagesTabButton");
+            if (!PanelField<GameObject>(panel, "stagesView").activeInHierarchy ||
+                PanelField<GameObject>(panel, "itemsView").activeInHierarchy ||
+                PanelField<GameObject>(panel, "amountView").activeInHierarchy)
+                throw new Exception("Stages tab must show its list without the grant controls");
+            var stages = database.Stages.Where(stage => stage && !string.IsNullOrEmpty(stage.StageId)).ToArray();
+            int calls = saves.Calls;
+            Click(panel, "unlockAllStagesButton");
+            if (stages.Length == 0 || stages.Any(stage => !HasStageOverride(saves.Progress, stage)) || saves.Calls != calls + 1)
+                throw new Exception("Unlock all stages button failed");
+            Click(panel, "clearStageOverridesButton");
+            if (stages.Any(stage => HasStageOverride(saves.Progress, stage)) || saves.Calls != calls + 2)
+                throw new Exception("Clear stage overrides button failed");
+
+            saves.Run.Enable();
+            Click(panel, "stagesTabButton");
+            if (PanelField<Button>(panel, "unlockAllStagesButton").interactable ||
+                PanelField<Button>(panel, "clearStageOverridesButton").interactable)
+                throw new Exception("An unfinished run must disable both bulk actions");
+            saves.Run.Disable();
+        }
+
+        private static void SelectCategory(DeveloperToolsPanel panel, Button[] categories, int index)
+        {
+            if (categories != null && index < categories.Length && categories[index]) categories[index].onClick.Invoke();
+            else if (index > 0) Click(panel, "categoryButton");
+        }
+
+        private static T PanelField<T>(DeveloperToolsPanel panel, string name) where T : class =>
+            typeof(DeveloperToolsPanel).GetField(name, Flags)?.GetValue(panel) as T;
+
+        private static void SetPanelField(DeveloperToolsPanel panel, string name, object value) =>
+            typeof(DeveloperToolsPanel).GetField(name, Flags).SetValue(panel, value);
+
+        private static void Click(DeveloperToolsPanel panel, string name) => PanelField<Button>(panel, name).onClick.Invoke();
         private sealed class Delivery : ILuckyRewardDelivery
         {
             public int Grants; public LuckyGrant Last;
@@ -220,9 +452,17 @@ namespace MrX.EditorTools
         private sealed class Saves : ISaveManager
         {
             public int Calls;
-            public T GetSave<T>(string key) where T : ISave, new() => new T();
+            public Action OnSave;
+            public readonly StageSave Progress = new StageSave();
+            public readonly ContinuePlayingSave Run = new ContinuePlayingSave();
+            public T GetSave<T>(string key) where T : ISave, new() => key switch
+            {
+                "Stage" when Progress is T progress => progress,
+                "Continue Playing" when Run is T run => run,
+                _ => new T()
+            };
             public T GetSave<T>(int key) where T : ISave, new() => new T();
-            public void Save(bool multithreading = false) { Calls++; }
+            public void Save(bool multithreading = false) { Calls++; OnSave?.Invoke(); }
         }
         private sealed class Wallets : ICurrenciesManager
         {

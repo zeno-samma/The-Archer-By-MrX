@@ -2,6 +2,7 @@ using MrX.Armory;
 using MrX.Rewards;
 using MrX.Save;
 using System;
+using System.Collections.Generic;
 
 namespace MrX.Development
 {
@@ -77,6 +78,70 @@ namespace MrX.Development
                 return true;
             }
             finally { busy = false; }
+        }
+
+        internal bool SetAllStagesUnlockedForTesting(StageDatabase database, bool unlocked, out string message)
+        {
+            message = "Developer tools disabled.";
+            if (!settings || !settings.Allows(editor, developmentBuild) || saves == null || busy) return false;
+            var stages = database?.Stages;
+            if (stages == null || stages.Length == 0)
+            {
+                message = "No stages are registered for testing.";
+                return false;
+            }
+
+            if (saves.GetSave<ContinuePlayingSave>("Continue Playing").HasUnfinishedStageData)
+            {
+                message = "Finish the current run before changing stage unlocks.";
+                return false;
+            }
+
+            var progress = saves.GetSave<StageSave>("Stage");
+            var changed = new List<StageData>();
+            bool hasRegisteredStage = false;
+            bool saved = false;
+            busy = true;
+            message = "Could not change stage test unlocks.";
+            try
+            {
+                foreach (var stage in stages)
+                {
+                    if (!stage || string.IsNullOrEmpty(stage.StageId)) continue;
+                    hasRegisteredStage = true;
+                    if (progress.IsDeveloperStageUnlocked(stage) == unlocked) continue;
+                    if (!progress.SetDeveloperStageUnlocked(stage, unlocked)) return false;
+                    changed.Add(stage);
+                }
+
+                if (!hasRegisteredStage)
+                {
+                    message = "No stages are registered for testing.";
+                    return false;
+                }
+                if (changed.Count == 0)
+                {
+                    message = unlocked ? "All stages are already unlocked for testing." : "No stage test unlocks to remove.";
+                    return false;
+                }
+
+                saves.Save();
+                saved = true;
+                message = unlocked ? "All stages unlocked for testing." : "All stage test unlocks removed.";
+                return true;
+            }
+            catch (Exception error)
+            {
+                UnityEngine.Debug.LogException(error);
+                return false;
+            }
+            finally
+            {
+                if (!saved)
+                    foreach (var stage in changed)
+                        progress.SetDeveloperStageUnlocked(stage, !unlocked);
+                busy = false;
+            }
         }
 
         private bool Grant(LuckyPrize prize, int amount, out string message)

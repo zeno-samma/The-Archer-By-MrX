@@ -103,33 +103,48 @@ namespace MrX.Enemy
 
         protected virtual IEnumerator AttackCoroutine()
         {
-            bool nightmare = StageController.IsNightmareAssault;
-            int shots = nightmare ? 2 : 1;
+            if (StageController.IsNightmareAssault)
+            {
+                yield return NightmareAttackCoroutine();
+                yield break;
+            }
 
+            bool knockbackCache = useKnockback;
+            useKnockback = false;
+            laserWarning.gameObject.SetActive(true);
+            laserWarning.Show(lasetOrigin.position, transform.rotation * Vector3.forward, maxLaserWarningDistance);
+
+            yield return new WaitForSeconds(warningDuration);
+
+            animator.SetTrigger(ATTACK_TRIGGER);
+            if (chargeParticle != null) chargeParticle.Play();
+
+            waitForAttackToEnd.Reset();
+            yield return waitForAttackToEnd;
+
+            useKnockback = knockbackCache;
+        }
+
+        private IEnumerator NightmareAttackCoroutine()
+        {
+            const int shots = 2;
             previousKnockback = useKnockback;
             attackKnockbackSuppressed = true;
             useKnockback = false;
             for (int i = 0; i < shots; i++)
             {
-                if (!IsAlive || StageController.IsResultFinalized) break;
+                if (!IsAlive || StageController.IsResultFinalized || Target == null || !Target.IsAlive) break;
 
                 float warningTime = warningDuration;
-                if (nightmare)
-                {
-                    if (Target == null || !Target.IsAlive) break;
-
-                    Vector3 direction = Vector3.ProjectOnPlane(Target.Position - lasetOrigin.position, Vector3.up);
-                    nightmareLaserDirection = direction.sqrMagnitude > 0.001f ? direction.normalized : transform.forward;
-                    nightmareLaserLocked = true;
-                    LookAtPlayer = false;
-                    transform.forward = nightmareLaserDirection;
-                    warningTime = Mathf.Max(warningTime, 0.55f);
-                }
+                Vector3 direction = Vector3.ProjectOnPlane(Target.Position - lasetOrigin.position, Vector3.up);
+                nightmareLaserDirection = direction.sqrMagnitude > 0.001f ? direction.normalized : transform.forward;
+                nightmareLaserLocked = true;
+                LookAtPlayer = false;
+                transform.forward = nightmareLaserDirection;
 
                 laserWarning.gameObject.SetActive(true);
-                Vector3 laserDirection = nightmareLaserLocked ? nightmareLaserDirection : transform.forward;
-                laserWarning.Show(lasetOrigin.position, laserDirection, maxLaserWarningDistance);
-                yield return new WaitForSeconds(warningTime);
+                laserWarning.Show(lasetOrigin.position, nightmareLaserDirection, maxLaserWarningDistance);
+                yield return new WaitForSeconds(Mathf.Max(warningTime, 0.55f));
 
                 if (!IsAlive || StageController.IsResultFinalized) break;
 
@@ -165,12 +180,13 @@ namespace MrX.Enemy
         public override void OnAttackEventFired()
         {
             laserWarning.gameObject.SetActive(false);
-            if (!IsAlive || StageController.IsResultFinalized) return;
+            bool nightmare = StageController.IsNightmareAssault;
+            if (nightmare && (!IsAlive || StageController.IsResultFinalized)) return;
 
             var projectile = StageController.ProjectilesManager.GetProjectile(projectilePrefab);
 
             projectile.transform.position = lasetOrigin.position;
-            projectile.transform.forward = nightmareLaserLocked ? nightmareLaserDirection : transform.forward;
+            projectile.transform.forward = nightmare && nightmareLaserLocked ? nightmareLaserDirection : transform.forward;
 
             projectile.Launch(ProjectileDamage);
             projectile.transform.localScale = Vector3.zero;
@@ -187,12 +203,13 @@ namespace MrX.Enemy
         protected override void Defeat()
         {
             base.Defeat();
-            FinishLaserAttack();
+            if (attackKnockbackSuppressed) FinishLaserAttack();
+            else if (laserWarning.gameObject.activeSelf) laserWarning.gameObject.SetActive(false);
         }
 
         protected override void OnDisable()
         {
-            FinishLaserAttack();
+            if (attackKnockbackSuppressed) FinishLaserAttack();
             base.OnDisable();
         }
     }

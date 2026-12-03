@@ -136,7 +136,7 @@ namespace MrX
         internal static int NightmareFormationSeed => ContinuePlayingSave.NightmareRooms.Seed;
         internal static StageData CurrentRoomStage => HasMixedNightmareRoom
             ? instance.nightmareEncounters[CurrentRoomIndex].SourceStage : StageData;
-        internal static EnemyType? NightmareSecondaryBoss => HasMixedNightmareRoom
+        internal static EnemyType? NightmareSecondaryBoss => CurrentDifficulty == StageDifficulty.Nightmare && HasMixedNightmareRoom
             ? instance.nightmareEncounters[CurrentRoomIndex].SecondaryBoss : null;
 
         internal static bool TryGetNightmareRoomOrigin(out int stageIndex, out int roomIndex, out int waveIndex)

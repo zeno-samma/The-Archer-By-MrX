@@ -23,7 +23,7 @@ namespace MrX
         public void StartWave(int absoluteWave, bool bossRoom)
         {
             Stop();
-            if (StageController.CurrentDifficulty != StageDifficulty.Nightmare) return;
+            if (!StageController.IsNightmareAssault) return;
 
             if (warning == null)
             {

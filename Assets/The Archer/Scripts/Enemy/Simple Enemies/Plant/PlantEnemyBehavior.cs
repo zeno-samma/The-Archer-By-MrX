@@ -155,6 +155,19 @@ namespace MrX.Enemy
 
         public override void OnAttackEventFired()
         {
+            if (!StageController.IsNightmareAssault)
+            {
+                var projectile = StageController.ProjectilesManager.GetProjectile(projectilePrefab);
+                projectile.transform.position = projectileSpawnPosition.position;
+                projectile.transform.localScale = Vector3.zero;
+                projectile.transform.DoLocalScale(Vector3.one, 0.05f);
+                projectile.Target = Target.transform;
+                projectile.transform.rotation = Quaternion.LookRotation((Target.transform.position - projectileSpawnPosition.position).SetY(0).normalized);
+                projectile.Launch(ProjectileDamage);
+                PlayShootingEffects();
+                return;
+            }
+
             if (!IsAlive || Target == null || !Target.IsAlive || StageController.IsResultFinalized) return;
 
             Vector3 offset = (Target.transform.position - projectileSpawnPosition.position).SetY(0);
@@ -175,6 +188,11 @@ namespace MrX.Enemy
                 LaunchProjectile(direction, damage, Target.transform);
             }
 
+            PlayShootingEffects();
+        }
+
+        private void PlayShootingEffects()
+        {
             if (fireParticle != null)
             {
                 fireParticle.Play();
