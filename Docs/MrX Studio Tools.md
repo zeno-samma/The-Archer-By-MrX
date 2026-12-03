@@ -171,7 +171,7 @@ Khi cửa sổ yêu cầu Default Scene Loader, kiểm tra công tắc ở mục
 
 Trong **Edit Mode**, chọn stage ở danh sách và cuộn đến mục **Nightmare**. Bật **Endless** để lặp bố cục stage sau phòng cuối hoặc tắt để kết thúc ở phòng cuối. **Enemy HP Step** và **Enemy Damage Step** cộng thêm theo tỷ lệ chỉ số Hard khi vào Nightmare và sau mỗi vòng, đến giới hạn hiển thị trong tooltip.
 
-Để chơi thử, giữ **Main Menu** và **Game** cùng mở, chọn **Start at Difficulty → Nightmare** rồi bấm **Play Difficulty Trial**. Bản thử dùng hồ sơ riêng và mở sẵn điều kiện của độ khó. Trong **Play Mode**, Stage Creator hiển thị cấu hình ở chế độ chỉ đọc. Khi đang chơi Endless, cửa sổ hiển thị vòng, phòng và số wave tính từ đầu lượt.
+Để chơi thử, giữ **Main Menu** và **Game** cùng mở, chọn **Start at Difficulty → Nightmare** rồi bấm **Play Difficulty Trial**. Bản thử dùng hồ sơ riêng, mở sẵn điều kiện của độ khó và sử dụng kho phòng trộn. Khi chỉ định một wave Ngũ hành cụ thể, bản thử chạy đúng phòng và wave đã chọn. Trong **Play Mode**, Stage Creator hiển thị cấu hình ở chế độ chỉ đọc. Khi đang chơi Endless, cửa sổ hiển thị vòng, phòng và số wave tính từ đầu lượt.
 
 Trong **Wave Settings**, bật **Ngũ Hành** để boss của wave nhận một hệ ngẫu nhiên ở mọi độ khó. Hệ hiện cạnh tên boss trên thanh máu. Độ khó Hard có bảng xem hệ trước khi vào trận. Để thử Skeleton Warrior, mở **Main Menu** trong Edit Mode, chọn **Tools → MrX Studio → Play Ngũ Hành Trial**. Chọn một Ấn dưới chân hero trong **Armory**, sau đó bấm **Start** tại **Haunted House · Hard** để vào thẳng wave boss. Ấn có hiệu lực suốt lượt chơi. Kỹ năng cùng hệ dùng hiệu ứng theo cấp của kỹ năng, còn các kỹ năng khác hệ có thể hoạt động song song. Bản thử dùng hồ sơ riêng.
 

@@ -7,7 +7,7 @@ namespace MrX.Development
     public sealed class DeveloperToolsSettings : ScriptableObject
     {
         public bool toolsEnabled = true;
-        [Tooltip("Enable Developer Tools in alpha builds even when the Development and Release options are off.")]
+        [Tooltip("Enable Developer Tools in alpha builds and save play as official progression, including stages opened by DEV.")]
         public bool alphaTest;
         public bool allowInDevelopmentBuilds = true;
         public bool allowInReleaseBuilds;

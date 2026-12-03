@@ -45,6 +45,8 @@ namespace MrX.EditorTools
                 check(items.GrantItem(config.armory.Items[0], out _) && fake.Grants == 1 && fake.Last.kind == LuckyRewardKind.Equipment && fake.Last.amount == 1 && saves.Calls == 3, "Registered item uses shared delivery and saves once");
                 VerifyAlphaTestPolicy(config, check);
                 VerifyStageUnlocks(config, check);
+                VerifyNightmareRecords(config, check);
+                VerifyAlphaStageProgress(config, check);
                 VerifyHammersAndRunes(config, check);
                 return "Developer tools: " + checks + " policy, wallet, overflow, equipment, rune and stage checks passed; real player save untouched.";
             }
@@ -158,6 +160,106 @@ namespace MrX.EditorTools
 
         private static bool HasStageOverride(StageSave progress, StageData stage) =>
             (bool)typeof(StageSave).GetMethod("IsDeveloperStageUnlocked", Flags).Invoke(progress, new object[] { stage });
+
+        private static void VerifyNightmareRecords(DeveloperToolsSettings config, Action<bool, string> check)
+        {
+            var database = AssetDatabase.LoadAssetAtPath<StageDatabase>(StageDifficultyTrial.SourceDatabasePath);
+            var stages = database.Stages.Take(3).ToArray();
+            var progress = JsonUtility.FromJson<StageSave>(
+                $"{{\"stages\":[{{\"stageId\":\"{stages[0].StageId}\",\"nightmareBestWave\":6," +
+                "\"nightmareRecordKills\":100,\"hasNightmareRecordKills\":true}]}");
+            progress.Init();
+            typeof(StageSave).GetMethod("SetDeveloperToolsSettings", Flags).Invoke(progress, new object[] { config });
+            var stageOverride = typeof(StageSave).GetMethod("SetDeveloperStageUnlocked", Flags);
+            var isDeveloperRun = typeof(StageSave).GetMethod("IsDeveloperStageRun", Flags);
+
+            check(progress.GetNightmareBestWave(stages[0]) == 6 && progress.GetNightmareRecordKills(stages[0]) == 100 &&
+                progress.GetNightmareBestWave(stages[0], true) == 0 && progress.GetNightmareRecordKills(stages[0], true) == null,
+                "Old campaign records persist with an empty DEV record");
+
+            progress.UnlockStage(stages[0]);
+            progress.CompleteDifficulty(stages[0], StageDifficulty.Basic);
+            stageOverride.Invoke(progress, new object[] { stages[1], true });
+            check((bool)isDeveloperRun.Invoke(progress, new object[] { stages[0], StageDifficulty.Nightmare, database }) &&
+                !(bool)isDeveloperRun.Invoke(progress, new object[] { stages[0], StageDifficulty.Basic, database }) &&
+                progress.IsDifficultyCompleted(stages[0], StageDifficulty.Basic) && progress.GetStageAttempts(stages[0]) == 0,
+                "A DEV-only source affects mixed Nightmare classification without changing ordinary campaign progress");
+            progress.UnlockStage(stages[1]);
+            check(!(bool)isDeveloperRun.Invoke(progress, new object[] { stages[0], StageDifficulty.Nightmare, database }) &&
+                (bool)isDeveloperRun.Invoke(progress, new object[] { stages[1], StageDifficulty.Nightmare, database }),
+                "A redundant override on another stage keeps the official record; direct DEV selections stay in DEV");
+
+            progress.RecordNightmareResult(stages[0], 7, 110);
+            progress.RecordNightmareResult(stages[1], 9, 180, true);
+            progress.RecordNightmareResult(stages[1], 8, 240, true);
+            progress.RecordNightmareResult(stages[1], 9, 175, true);
+            check(progress.GetNightmareBestWave(stages[1], true) == 9 && progress.GetNightmareRecordKills(stages[1], true) == 180,
+                "DEV record prioritizes higher waves, then higher kills");
+            progress.RecordNightmareResult(stages[1], 9, 190, true);
+            progress.RecordNightmareResult(stages[2], 5, 120, true);
+            progress.RecordNightmareResult(stages[2], 1, 20);
+            progress.Flush();
+
+            var restored = JsonUtility.FromJson<StageSave>(JsonUtility.ToJson(progress));
+            restored.Init();
+            check(restored.GetNightmareBestWave(stages[0]) == 7 && restored.GetNightmareRecordKills(stages[0]) == 110 &&
+                restored.GetNightmareBestWave(stages[1]) == 0 && restored.GetNightmareRecordKills(stages[1]) == null &&
+                restored.GetNightmareBestWave(stages[2]) == 1 && restored.GetNightmareRecordKills(stages[2]) == 20,
+                "Each campaign record round-trips without incorporating DEV results");
+            check(restored.GetNightmareBestWave(stages[0], true) == 0 &&
+                restored.GetNightmareBestWave(stages[1], true) == 9 && restored.GetNightmareRecordKills(stages[1], true) == 190 &&
+                restored.GetNightmareBestWave(stages[2], true) == 5 && restored.GetNightmareRecordKills(stages[2], true) == 120,
+                "Each stage keeps its own DEV record after saving and loading");
+        }
+
+        private static void VerifyAlphaStageProgress(DeveloperToolsSettings config, Action<bool, string> check)
+        {
+            var database = AssetDatabase.LoadAssetAtPath<StageDatabase>(StageDifficultyTrial.SourceDatabasePath);
+            var campaignStage = database.Stages[0];
+            var skippedStage = database.Stages[2];
+            var progress = new StageSave();
+            progress.Init();
+            typeof(StageSave).GetMethod("SetDeveloperToolsSettings", Flags).Invoke(progress, new object[] { config });
+            typeof(StageSave).GetMethod("SetDeveloperStageUnlocked", Flags).Invoke(progress, new object[] { skippedStage, true });
+
+            var isDeveloperRun = typeof(StageSave).GetMethod("IsDeveloperStageRun", Flags);
+            var alphaRun = typeof(ContinuePlayingSave).GetProperty("IsAlphaProgressRun", Flags);
+            var alphaProgress = typeof(StageSave).GetProperty("RecordsAlphaProgress", Flags);
+            var complete = typeof(StageSave).GetMethod("CompleteRunDifficulty", Flags);
+            config.alphaTest = true;
+            try
+            {
+                check((bool)alphaProgress.GetValue(progress) && progress.CanPlayDifficulty(skippedStage, StageDifficulty.Hard) &&
+                    !(bool)isDeveloperRun.Invoke(progress, new object[] { skippedStage, StageDifficulty.Hard, database }) &&
+                    !(bool)isDeveloperRun.Invoke(progress, new object[] { campaignStage, StageDifficulty.Nightmare, database }),
+                    "Alpha records official progress for directly opened stages and mixed Nightmare sources");
+
+                var run = new ContinuePlayingSave();
+                run.RememberRun(skippedStage, StageDifficulty.Hard);
+                alphaRun.SetValue(run, true);
+                var checkpoint = JsonUtility.FromJson<ContinuePlayingSave>(JsonUtility.ToJson(run));
+                check((bool)alphaRun.GetValue(checkpoint) && checkpoint.Difficulty == StageDifficulty.Hard &&
+                    checkpoint.StageContentId == skippedStage.StageId, "Alpha progress provenance survives a run checkpoint");
+
+                config.alphaTest = false;
+                complete.Invoke(progress, new object[] { skippedStage, StageDifficulty.Hard, checkpoint });
+                typeof(StageSave).GetMethod("RecordStarClear", Flags).Invoke(progress, new object[] { skippedStage, StageDifficulty.Hard, 100f, 100f });
+                progress.Flush();
+                var restored = JsonUtility.FromJson<StageSave>(JsonUtility.ToJson(progress));
+                restored.Init();
+                check(restored.IsStageUnlocked(skippedStage) && restored.IsDifficultyCompleted(skippedStage, StageDifficulty.Hard) &&
+                    restored.GetBestStars(skippedStage, StageDifficulty.Hard) == 3 &&
+                    !restored.IsDifficultyCompleted(skippedStage, StageDifficulty.Basic) &&
+                    !restored.IsDifficultyCompleted(skippedStage, StageDifficulty.Intermediate),
+                    "An Alpha win persists its actual difficulty and stars without crediting unplayed difficulties");
+
+                checkpoint.Disable();
+                check(!(bool)alphaRun.GetValue(checkpoint) &&
+                    (bool)isDeveloperRun.Invoke(progress, new object[] { skippedStage, StageDifficulty.Hard, database }),
+                    "Starting over clears Alpha provenance and ordinary DEV remains isolated when Alpha is disabled");
+            }
+            finally { config.alphaTest = false; }
+        }
 
         private static void VerifyHammersAndRunes(DeveloperToolsSettings config, Action<bool, string> check)
         {

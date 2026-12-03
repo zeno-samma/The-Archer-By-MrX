@@ -51,11 +51,27 @@ namespace MrX
 
         internal void SetDeveloperToolsSettings(DeveloperToolsSettings settings) => developerTools = settings;
 
+        internal bool RecordsAlphaProgress => developerTools != null && developerTools.alphaTest && developerTools.IsAvailable;
+
         internal bool HasDeveloperStageUnlocks =>
             developerTools != null && developerTools.IsAvailable && developerStageIds?.Count > 0;
 
         internal bool IsDeveloperStageUnlocked(StageData stage) =>
             stage != null && HasDeveloperStageUnlocks && developerStageIds.Contains(stage.StageId);
+
+        internal bool IsDeveloperStageRun(StageData stage, StageDifficulty difficulty, StageDatabase database)
+        {
+            if (RecordsAlphaProgress) return false;
+            if (IsDeveloperStageUnlocked(stage)) return true;
+            if (difficulty != StageDifficulty.Nightmare || !HasDeveloperStageUnlocks) return false;
+            if (database == null) return true;
+            if (!database.MixNightmareRooms || stage?.IsEndless(difficulty) != true) return false;
+
+            foreach (var source in database.Stages)
+                if (source != null && source.UsesDifficulties && IsDeveloperStageUnlocked(source) &&
+                    !IsCampaignStageUnlocked(source)) return true;
+            return false;
+        }
 
         internal bool SetDeveloperStageUnlocked(StageData stage, bool enabled)
         {
@@ -103,14 +119,31 @@ namespace MrX
             (CanPlayCampaignDifficulty(stage, difficulty) ||
                 (IsDeveloperStageUnlocked(stage) && (difficulty == StageDifficulty.Basic || stage.UsesDifficulties)));
 
-        private bool CanPlayCampaignDifficulty(StageData stage, StageDifficulty difficulty) =>
-            IsCampaignStageUnlocked(stage) && (difficulty == StageDifficulty.Basic ||
+        internal bool CanPlayCampaignDifficulty(StageData stage, StageDifficulty difficulty) =>
+            stage != null && StageDifficultyTrial.IsValid(difficulty) && IsCampaignStageUnlocked(stage) &&
+            (difficulty == StageDifficulty.Basic ||
                 (stage.UsesDifficulties && HasClearedThrough(stage, (StageDifficulty)((int)difficulty - 1))));
 
         public void CompleteDifficulty(StageData stage, StageDifficulty difficulty)
         {
-            if (stage != null && StageDifficultyTrial.IsValid(difficulty) && CanPlayCampaignDifficulty(stage, difficulty))
+            if (CanPlayCampaignDifficulty(stage, difficulty))
                 GetStageSave(stage).CompleteDifficulty(difficulty);
+        }
+
+        internal void CompleteRunDifficulty(StageData stage, StageDifficulty difficulty, ContinuePlayingSave run)
+        {
+            // Alpha tools can open a difficulty directly. Count that win without adding earlier clears.
+            if (run.IsAlphaProgressRun && stage != null && run.StageContentId == stage.StageId &&
+                run.Difficulty == difficulty && StageDifficultyTrial.IsValid(difficulty) &&
+                (difficulty == StageDifficulty.Basic || stage.UsesDifficulties))
+            {
+                var save = GetStageSave(stage);
+                save.Unlock();
+                save.CompleteDifficulty(difficulty);
+                return;
+            }
+
+            CompleteDifficulty(stage, difficulty);
         }
 
         public int GetBestStars(StageData stage, StageDifficulty difficulty) =>
@@ -134,10 +167,13 @@ namespace MrX
 
         private static bool IsStarTier(int star) => star >= 1 && star <= 3;
 
-        public int GetNightmareBestWave(StageData stage) => GetStageSave(stage).NightmareBestWave;
-        public int? GetNightmareRecordKills(StageData stage) => GetStageSave(stage).NightmareRecordKills;
+        public int GetNightmareBestWave(StageData stage, bool developerStageTest = false) =>
+            GetStageSave(stage).GetNightmareBestWave(developerStageTest);
+        public int? GetNightmareRecordKills(StageData stage, bool developerStageTest = false) =>
+            GetStageSave(stage).GetNightmareRecordKills(developerStageTest);
 
-        public void RecordNightmareResult(StageData stage, int wave, int kills) => GetStageSave(stage).RecordNightmareResult(wave, kills);
+        public void RecordNightmareResult(StageData stage, int wave, int kills, bool developerStageTest = false) =>
+            GetStageSave(stage).RecordNightmareResult(wave, kills, developerStageTest);
 
         public virtual void IncrementStageAttempts(StageData stageData)
         {
@@ -312,22 +348,36 @@ namespace MrX
             [SerializeField] private int nightmareBestWave;
             [SerializeField] private int nightmareRecordKills;
             [SerializeField] private bool hasNightmareRecordKills;
+            [SerializeField] private int developerNightmareBestWave;
+            [SerializeField] private int developerNightmareRecordKills;
+            [SerializeField] private bool hasDeveloperNightmareRecordKills;
 
             public string StageId => stageId;
             public bool IsUnlocked => isUnlocked;
             public bool IsCompleted => isCompleted;
             public int AttemptsCount => attemptsCount;
-            public int NightmareBestWave => nightmareBestWave;
-            public int? NightmareRecordKills => hasNightmareRecordKills ? nightmareRecordKills : (int?)null;
+            internal int GetNightmareBestWave(bool developerStageTest) => developerStageTest ? developerNightmareBestWave : nightmareBestWave;
+            internal int? GetNightmareRecordKills(bool developerStageTest) => developerStageTest
+                ? hasDeveloperNightmareRecordKills ? developerNightmareRecordKills : (int?)null
+                : hasNightmareRecordKills ? nightmareRecordKills : (int?)null;
 
-            public void RecordNightmareResult(int wave, int kills)
+            internal void RecordNightmareResult(int wave, int kills, bool developerStageTest)
             {
-                if (wave < nightmareBestWave) return;
-                if (wave == nightmareBestWave && hasNightmareRecordKills && kills <= nightmareRecordKills) return;
+                if (developerStageTest)
+                    RecordNightmareResult(wave, kills, ref developerNightmareBestWave, ref developerNightmareRecordKills,
+                        ref hasDeveloperNightmareRecordKills);
+                else
+                    RecordNightmareResult(wave, kills, ref nightmareBestWave, ref nightmareRecordKills, ref hasNightmareRecordKills);
+            }
 
-                nightmareBestWave = wave;
-                nightmareRecordKills = Mathf.Max(0, kills);
-                hasNightmareRecordKills = true;
+            private static void RecordNightmareResult(int wave, int kills, ref int bestWave, ref int recordKills, ref bool hasRecordKills)
+            {
+                if (wave < bestWave) return;
+                if (wave == bestWave && hasRecordKills && kills <= recordKills) return;
+
+                bestWave = wave;
+                recordKills = Mathf.Max(0, kills);
+                hasRecordKills = true;
             }
 
             public StageSaveData(string stageId)

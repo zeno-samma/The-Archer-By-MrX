@@ -268,6 +268,8 @@ namespace MrX
                     enemyCounts[type] = enemyCounts.TryGetValue(type, out int count) ? count + 1 : 1;
                 }
             }
+            if (StageController.TryGetNightmareRoomOrigin(out _, out int sourceRoom, out int sourceWave))
+                waveType += $"|Source:{StageController.CurrentRoomStage.StageName}/{sourceRoom + 1}/{sourceWave + 1}";
             var composition = new List<string>();
 
             foreach (var enemy in enemyCounts)

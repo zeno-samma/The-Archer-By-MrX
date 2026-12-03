@@ -221,8 +221,9 @@ namespace MrX
                 CurrenciesManager.ApplyGameplayAmounts();
             }
             run.RememberRun(stage, difficulty);
-            run.IsDeveloperStageTest = stages.IsDeveloperStageUnlocked(stage) ||
-                (difficulty == StageDifficulty.Nightmare && stages.HasDeveloperStageUnlocks);
+            var stageDatabase = (MainMenuScreenBehavior?.CurrentPage as MainMenuStagesPageBehavior)?.StageDatabase;
+            run.IsAlphaProgressRun = stages.RecordsAlphaProgress && !StageDifficultyTrial.IsActive;
+            run.IsDeveloperStageTest = stages.IsDeveloperStageRun(stage, difficulty, stageDatabase);
             if (!run.IsDeveloperStageTest) stages.IncrementStageAttempts(stage);
             instance.StartCoroutine(ChangeScene(SceneSettings.MainMenuScene.SceneName, SceneSettings.GameScene.SceneName));
             SaveManager.Save(false);

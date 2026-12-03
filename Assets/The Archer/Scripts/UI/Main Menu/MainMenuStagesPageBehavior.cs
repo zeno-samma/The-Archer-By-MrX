@@ -378,9 +378,11 @@ namespace MrX.UI
                 difficultyLabels[i].text = label;
                 if (isNightmare && nightmareRecordLabel != null)
                 {
-                    int bestWave = StageSave.GetNightmareBestWave(stage);
-                    int? recordKills = StageSave.GetNightmareRecordKills(stage);
+                    bool developerStageTest = StageSave.IsDeveloperStageRun(stage, difficulty, stageDatabase);
+                    int bestWave = StageSave.GetNightmareBestWave(stage, developerStageTest);
+                    int? recordKills = StageSave.GetNightmareRecordKills(stage, developerStageTest);
                     string waveText = bestWave > 0 || recordKills.HasValue ? bestWave.ToString("N0") : "—";
+                    if (developerStageTest) waveText += " · DEV";
                     nightmareRecordLabel.text = $"Best wave: {waveText}";
                     if (nightmareRecordKillsLabel != null)
                         nightmareRecordKillsLabel.text = recordKills?.ToString("N0") ?? "—";

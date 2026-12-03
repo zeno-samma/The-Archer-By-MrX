@@ -23,7 +23,7 @@ namespace MrX
             var eligible = new List<StageData>();
             foreach (var stage in stages.Stages)
                 if (stage != null && stage.UsesDifficulties && !string.IsNullOrEmpty(stage.StageId) &&
-                    (progress.IsDifficultyCompleted(stage, StageDifficulty.Hard) || progress.IsDeveloperStageUnlocked(stage)))
+                    progress.IsStageUnlocked(stage))
                     eligible.Add(stage);
 
             eligible.Sort((first, second) => string.CompareOrdinal(first.StageId, second.StageId));
@@ -82,6 +82,7 @@ namespace MrX
             var normalDeck = new List<int>(normalRemaining);
             var bossDeck = new List<int>(bossRemaining);
             var entries = new List<NightmareRoomEntry>(BossRoomsPerCycle * MaxRoomsBetweenBosses);
+            var seenStages = new HashSet<string>(StringComparer.Ordinal);
             int duoArenaIndex = Array.Exists(bossPool, room => room.PrimaryBoss == DuoSecondary)
                 ? Array.FindIndex(bossPool, room => room.PrimaryBoss == DuoPrimary) : -1;
 
@@ -89,12 +90,17 @@ namespace MrX
             {
                 int roomsUntilBoss = random.Next(MinRoomsBetweenBosses, MaxRoomsBetweenBosses + 1);
                 int previousNormal = -1;
+                seenStages.Clear();
                 for (int room = 1; room < roomsUntilBoss; room++)
                 {
                     RefillDeck(normalDeck, normalPool.Length, random);
-                    int position = normalDeck[^1] == previousNormal
-                        ? normalDeck.FindLastIndex(index => index != previousNormal) : -1;
+                    int position = normalDeck.FindLastIndex(index => !seenStages.Contains(normalPool[index].StageId));
+                    if (position < 0 && previousNormal >= 0)
+                        position = normalDeck.FindLastIndex(index => normalPool[index].StageId != normalPool[previousNormal].StageId);
+                    if (position < 0 && normalDeck[^1] == previousNormal)
+                        position = normalDeck.FindLastIndex(index => index != previousNormal);
                     previousNormal = Draw(normalDeck, position);
+                    seenStages.Add(normalPool[previousNormal].StageId);
                     entries.Add(new NightmareRoomEntry(previousNormal, false));
                 }
 
@@ -281,6 +287,7 @@ namespace MrX
         [SerializeField] private bool hasBoss;
         [SerializeField] private EnemyType primaryBoss;
 
+        internal string StageId => stageId;
         internal int RoomIndex => roomIndex;
         internal int WaveIndex => waveIndex;
         internal EnemyType? PrimaryBoss => hasBoss ? primaryBoss : (EnemyType?)null;

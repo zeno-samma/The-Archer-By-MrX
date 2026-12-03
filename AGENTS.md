@@ -134,7 +134,7 @@ Hệ số HP/damage enemy hiện tính riêng theo công thức: **hệ số g�
 
 - Giữ cấu trúc spawn, reward, transform, camera confinement và group khi chỉnh stage data.
 - Không để wave chờ vô hạn vì enemy/chest đã biến mất nhưng chưa báo kết thúc vòng đời.
-- Bản thử Ác Mộng dùng `Mix Nightmare Rooms` trên Stage Database. Run mới rút phòng chiến đấu từ các stage đã vượt Khó, mỗi bố cục đi cùng đội hình và vị trí spawn đã author. Mỗi vòng có ba phòng boss, cách nhau 7–9 lượt chạm trán. Một wave chiến đấu trong room nhiều wave được dùng như một phòng riêng trong run trộn.
+- Ác Mộng dùng `Mix Nightmare Rooms` trên Stage Database. Run mới rút phòng chiến đấu từ các stage đã mở, kể cả các stage mở thử bằng DEV. Điều kiện vào Ác Mộng của stage đang chọn vẫn xét riêng. Các phòng đầu ưu tiên mỗi stage nguồn một lần. Mỗi vòng có ba phòng boss, cách nhau 7–9 lượt chạm trán. Một wave chiến đấu trong room nhiều wave được dùng như một phòng riêng trong run trộn.
 - `NightmareRoomPlan` lưu nguồn stage, phiên bản bố cục, thứ tự phòng và các mục còn lại trong kho rút. Khi tiếp tục run, khôi phục kế hoạch đã lưu và xác minh bố cục trước khi vào Game. Checkpoint Ác Mộng tạo trước bản thử dùng dữ liệu xáo trộn cũ.
 - Cặp boss thử nghiệm là Cactus và Skeleton Warrior. Cả hai dùng chung hệ Ngũ hành của lượt chạm trán. Phòng chờ đủ hai boss và quái phụ. Rương boss chính chỉ cấp khi hoàn tất lượt chạm trán.
 - Khi summon enemy, dùng `Room.SpawnAdditionalEnemy` hoặc tích hợp tương đương để room theo dõi đúng số quái.

@@ -99,7 +99,11 @@ namespace MrX.UI
                 if (resultTitle != null)
                     resultTitle.text = "Nightmare";
                 if (resultDescription != null)
-                    resultDescription.text = $"Waves cleared: {StageController.ResultEndlessWaves:N0} • Best wave: {StageController.ResultNightmareBestWave:N0}";
+                {
+                    string bestWave = StageController.ResultNightmareBestWave.ToString("N0");
+                    if (StageController.ResultWasDeveloperStageTest) bestWave += " · DEV";
+                    resultDescription.text = $"Waves cleared: {StageController.ResultEndlessWaves:N0} • Best wave: {bestWave}";
+                }
             }
 
             if (nightmareKillsLabel != null && StageController.CurrentDifficulty == StageDifficulty.Nightmare)

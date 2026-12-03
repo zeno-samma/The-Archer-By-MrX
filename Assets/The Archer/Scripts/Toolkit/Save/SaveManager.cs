@@ -38,6 +38,7 @@ namespace MrX.Save
 
         private bool savePending;
         private bool fileWritesBlocked;
+        private bool resettingLocalProfile;
         public bool IsGameplayWriteDeferred { get; private set; }
         public void BeginGameplayBatch() { IsGameplayWriteDeferred = true; }
         public void CommitGameplayBatch() { IsGameplayWriteDeferred = false; Save(false); }
@@ -287,7 +288,7 @@ namespace MrX.Save
 
         private void ForceSave()
         {
-            if (SaveDatabase == null || fileWritesBlocked) return;
+            if (SaveDatabase == null || fileWritesBlocked || resettingLocalProfile) return;
             // A previous worker must finish before the final snapshot, otherwise
             // its older data could overwrite the last synchronous save on exit.
             if (activeSaveThread != null && activeSaveThread.IsAlive) activeSaveThread.Join();
@@ -318,7 +319,7 @@ namespace MrX.Save
         /// <param name="multithreading"> if true, saves the file in another thread. Do not use multitherading in OnDestroy</param>
         public void Save(bool multithreading = false)
         {
-            if (SaveDatabase == null || fileWritesBlocked) return;
+            if (SaveDatabase == null || fileWritesBlocked || resettingLocalProfile) return;
             if (IsGameplayWriteDeferred) return;
             SaveDatabase.Flush();
 
@@ -374,6 +375,32 @@ namespace MrX.Save
             PlayerPrefs.DeleteAll();
 
             Debug.Log("Save file is deleted!");
+        }
+
+        internal bool CanResetLocalProfile => IsSaveLoaded && !resettingLocalProfile && !IsGameplayWriteDeferred &&
+            Application.platform != RuntimePlatform.WebGLPlayer;
+
+        internal bool TryResetLocalProfile()
+        {
+            if (!CanResetLocalProfile) return false;
+            resettingLocalProfile = true;
+            try
+            {
+                // A worker with an earlier snapshot must finish before clearing its destination.
+                if (activeSaveThread != null && activeSaveThread.IsAlive) activeSaveThread.Join();
+                activeSaveThread = null;
+                SerializationHelper.ResetPersistentSave(Application.isEditor ? SAVE_FILE_NAME_EDITOR : SAVE_FILE_NAME);
+                PlayerPrefs.DeleteAll();
+                PlayerPrefs.Save();
+                savePending = false;
+                return true;
+            }
+            catch (Exception error)
+            {
+                resettingLocalProfile = false;
+                Debug.LogException(error);
+                return false;
+            }
         }
 
         private void OnDestroy()

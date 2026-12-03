@@ -6,16 +6,18 @@ Trong Play Mode, mở trang **Hành trình** rồi bấm **DEV**. Tab **Tài ngu
 
 Trong tab **Vật phẩm**, chọn trực tiếp **Trang bị**, **Thẻ hero** hoặc **Rune**. Gõ một phần tên để lọc, dùng hai mũi tên để chuyển giữa kết quả rồi bấm **Cấp**. Trang bị cấp từng món. Nút X hoặc Cancel đóng bảng.
 
-Thao tác trên bảng thật lưu vào hồ sơ người chơi ngay. Vàng, ngọc và búa vào ví lâu dài, còn rune xuất hiện trong túi Armory. Danh sách rune lấy từ Rune Inventory và cho chọn đúng loại cần thử. Trang bị đi qua đường cấp thưởng đang có: mở khóa Lv.1, không tự equip; đồ trùng tăng level; đồ MAX bù 100 gold theo mặc định delivery; đầy túi lưu vào hàng chờ để nhận khi có chỗ. Không có chức năng xóa/reset save.
+Thao tác trên bảng thật lưu vào hồ sơ người chơi ngay. Vàng, ngọc và búa vào ví lâu dài, còn rune xuất hiện trong túi Armory. Danh sách rune lấy từ Rune Inventory và cho chọn đúng loại cần thử. Trang bị đi qua đường cấp thưởng đang có: mở khóa Lv.1, không tự equip; đồ trùng tăng level; đồ MAX bù 100 gold theo mặc định delivery; đầy túi lưu vào hàng chờ để nhận khi có chỗ.
+
+**Tài nguyên → Đặt lại hồ sơ** có bước xác nhận. Khi xác nhận, game đặt lại tiến trình, lượt đang dở, kỷ lục, các mở khóa DEV và PlayerPrefs của hồ sơ cục bộ. Game đóng để phiên hiện tại không ghi lại dữ liệu cũ. Khi mở lại, hồ sơ dùng dữ liệu khởi đầu của dự án. Trong Unity Editor, nút này kết thúc Play Mode.
 
 ## Bật/tắt và build
 
-Trong tab **Màn chơi**, tích từng stage hoặc bấm **Mở tất cả** để mở mọi độ khó mà các stage đã đăng ký hỗ trợ. **Bỏ chọn tất cả** gỡ toàn bộ quyền mở từ DEV. Tiến trình chiến dịch vẫn quyết định các độ khó đã mở của hồ sơ. Các stage mở thử cũng tham gia kho phòng Ác Mộng khi bắt đầu lượt mới. Lượt thử được đánh dấu trong telemetry và không cộng hoàn thành chiến dịch, sao, quà hoàn thành hay kỷ lục Ác Mộng.
+Trong tab **Màn chơi**, tích từng stage hoặc bấm **Mở tất cả** để mở mọi độ khó mà các stage đã đăng ký hỗ trợ. **Bỏ chọn tất cả** gỡ quyền mở từ DEV. Các stage đã mở tham gia kho phòng Ác Mộng khi bắt đầu lượt mới, kể cả stage mở thử. Khi tắt Alpha Test, lượt mở bằng DEV lưu kỷ lục thử riêng theo stage bắt đầu và hiện nhãn **DEV**.
 
 Chọn `Assets/The Archer/Scriptables/Developer Tools Settings.asset` trong Inspector:
 
 - **Tools Enabled**: công tắc chung. Tắt thì ẩn nút DEV, đóng bảng đang mở và từ chối cấp tiếp.
-- **Alpha Test** bật nút **DEV** và cho phép dùng công cụ trong bản build gửi tester, kể cả khi build không đánh dấu **Development Build**. Mặc định tắt. Bật ô này trước khi xuất bản alpha và bỏ chọn trước khi xuất bản công khai.
+- **Alpha Test** bật nút **DEV** và dùng hồ sơ, phần thưởng, sao, thành tựu và kỷ lục chính thức như bản phát hành, kể cả khi dùng DEV để vào một độ khó. Chỉ độ khó đã thực sự vượt được đánh dấu hoàn thành. Mặc định tắt. Bật ô này trước khi xuất bản alpha và bỏ chọn trước khi xuất bản công khai.
 - **Allow In Development Builds**: cho phép khi build có đánh dấu Development Build. Asset của dự án đang tắt tùy chọn này.
 - **Allow In Release Builds**: cho phép trong build phát hành, mặc định **tắt**.
 - **Currency Amounts**: các mức số lượng để bấm luân phiên, dùng chung cho vàng, ngọc, búa, thẻ tướng và rune.

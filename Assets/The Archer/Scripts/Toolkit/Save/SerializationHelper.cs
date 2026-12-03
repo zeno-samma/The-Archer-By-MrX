@@ -245,6 +245,46 @@ namespace MrX.Save
             else File.Move(temporary, destination);
         }
 
+        internal static void ResetPersistentSave(string fileName)
+        {
+            var blank = new SaveDatabase();
+            blank.Init();
+            string snapshot = JsonUtility.ToJson(blank);
+            if (!TryParseSnapshot<SaveDatabase>(snapshot, string.Empty, out _))
+                throw new InvalidDataException("Refusing to reset with an invalid empty save.");
+
+            string path = GetPersistentFilePath(fileName);
+            string backup = path + BackupSuffix;
+            string temporary = path + TemporarySuffix;
+            string temporaryBackup = backup + TemporarySuffix;
+            lock (fileLock)
+            {
+                var previousBackup = ReadSnapshot<SaveDatabase>(backup, string.Empty, out string previousSnapshot, out _);
+                if (previousBackup == SnapshotState.Unavailable)
+                    throw new IOException("The save backup could not be accessed before resetting it.");
+
+                WriteTemporary(temporary, snapshot);
+                WriteTemporary(temporaryBackup, snapshot);
+                // Replace the recovery copy first so a successful reset cannot reload old progress.
+                Publish(temporaryBackup, backup);
+                try
+                {
+                    Publish(temporary, path);
+                }
+                catch
+                {
+                    if (previousBackup == SnapshotState.Valid)
+                    {
+                        WriteTemporary(temporaryBackup, previousSnapshot);
+                        Publish(temporaryBackup, backup);
+                    }
+                    else if (previousBackup == SnapshotState.Missing)
+                        File.Delete(backup);
+                    throw;
+                }
+            }
+        }
+
         public static void DeletePersistent(string fileName)
         {
             var path = GetPersistentFilePath(fileName);

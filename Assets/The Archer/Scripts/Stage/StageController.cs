@@ -55,6 +55,7 @@ namespace MrX
         public static int ResultEndlessWaves { get; private set; }
         public static int ResultNightmareBestWave { get; private set; }
         public static int ResultNightmareKills { get; private set; }
+        public static bool ResultWasDeveloperStageTest { get; private set; }
         public static bool ResultWasEndless { get; private set; }
         public static bool ResultUnlockedNightmare { get; private set; }
 
@@ -65,6 +66,7 @@ namespace MrX
             pausedDuration = damageDealt = ResultDamage = ResultDps = 0;
             ResultProfileXp = 0;
             ResultEndlessWaves = ResultNightmareBestWave = ResultNightmareKills = 0;
+            ResultWasDeveloperStageTest = false;
             ResultWasEndless = ResultUnlockedNightmare = false;
         }
 
@@ -277,7 +279,16 @@ namespace MrX
         }
 
         private bool CanStartMixedNightmare => stageDatabase.MixNightmareRooms && IsEndlessRun &&
-            !ContinuePlayingSave.HasUnfinishedStageData && TestingData == null && !StageDifficultyTrial.IsActive;
+            !ContinuePlayingSave.HasUnfinishedStageData && TestingData == null && !HasPinnedTrialWave();
+
+        private bool HasPinnedTrialWave()
+        {
+#if UNITY_EDITOR
+            return StageDifficultyTrial.TryGetStartingWave(StageData, CurrentDifficulty, out _, out _);
+#else
+            return false;
+#endif
+        }
 
         private bool TryInstallNightmareRooms(NightmareRoomPlan plan)
         {
@@ -302,7 +313,10 @@ namespace MrX
             if (TryInstallNightmareRooms(plan))
                 ContinuePlayingSave.IsNightmareAssault = stageDatabase.NightmareAssault;
             else
+            {
+                Debug.LogWarning($"Nightmare mix unavailable for {StageData.StageName}: no valid mixed room plan. Using the stage layout.");
                 RoomsShuffler = new RoomsShuffler(StageData);
+            }
         }
 
         protected virtual void InitStageFromTestingData()
@@ -525,13 +539,16 @@ namespace MrX
                 if (!ContinuePlayingSave.IsDeveloperStageTest)
                 {
                     if (!registeredStage.UsesDifficulties)
+                    {
+                        if (ContinuePlayingSave.IsAlphaProgressRun) StageSave.UnlockStage(registeredStage);
                         StageSave.CompleteStage(registeredStage);
+                    }
                     else if (instance.TestingData == null)
                     {
-                        bool firstHardClear = CurrentDifficulty == StageDifficulty.Hard &&
-                            !StageSave.IsDifficultyCompleted(registeredStage, StageDifficulty.Hard);
-                        StageSave.CompleteDifficulty(registeredStage, CurrentDifficulty);
-                        ResultUnlockedNightmare = firstHardClear && StageSave.CanPlayDifficulty(registeredStage, StageDifficulty.Nightmare);
+                        bool nightmareWasUnlocked = StageSave.CanPlayCampaignDifficulty(registeredStage, StageDifficulty.Nightmare);
+                        StageSave.CompleteRunDifficulty(registeredStage, CurrentDifficulty, ContinuePlayingSave);
+                        ResultUnlockedNightmare = !nightmareWasUnlocked &&
+                            StageSave.CanPlayCampaignDifficulty(registeredStage, StageDifficulty.Nightmare);
                     }
                     if (instance.TestingData == null && !StageDifficultyTrial.IsActive)
                         StageSave.RecordStarClear(registeredStage, CurrentDifficulty, Player.HP, Player.MaxHP);
@@ -673,9 +690,12 @@ namespace MrX
                 {
                     var registeredStage = instance.stageDatabase.GetStageData(StageIndex);
                     ResultEndlessWaves = ContinuePlayingSave.EndlessWavesCleared;
-                    if (!ContinuePlayingSave.IsDeveloperStageTest)
-                        StageSave.RecordNightmareResult(registeredStage, ResultEndlessWaves, ResultNightmareKills);
-                    ResultNightmareBestWave = StageSave.GetNightmareBestWave(registeredStage);
+                    ResultWasDeveloperStageTest = ContinuePlayingSave.IsDeveloperStageTest;
+                    bool isolatedTrial = instance.TestingData != null || StageDifficultyTrial.IsActive ||
+                        (!ResultWasDeveloperStageTest && ContinuePlayingSave.IsDailyAchievementTrial);
+                    if (!isolatedTrial)
+                        StageSave.RecordNightmareResult(registeredStage, ResultEndlessWaves, ResultNightmareKills, ResultWasDeveloperStageTest);
+                    ResultNightmareBestWave = StageSave.GetNightmareBestWave(registeredStage, ResultWasDeveloperStageTest);
                 }
                 DropManager.GrantPickedUpItems();
                 GameController.CurrenciesManager.ApplyGameplayAmounts();
@@ -734,6 +754,8 @@ namespace MrX
         {
             // Debug.Log("[RETURN] 1 - START");
 
+            if (IsResultFinalized && ResultWasEndless && instance != null)
+                GameController.NightmareStageToSelect = instance.stageDatabase.GetStageData(StageIndex).StageId;
             if (instance != null) instance.runRage?.End();
             GameController.UpgradesManager.OnStageUnloaded();
             // Debug.Log("[RETURN] 2 - Unloaded DONE");    

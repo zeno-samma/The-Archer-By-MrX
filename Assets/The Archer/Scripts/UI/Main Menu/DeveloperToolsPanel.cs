@@ -6,6 +6,7 @@ using MrX.Armory;
 using MrX.Rewards;
 using MrX.Progression;
 using MrX.Localization;
+using MrX.Save;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -35,6 +36,9 @@ namespace MrX.UI
         [SerializeField] private Button[] quickAmountButtons, categoryButtons;
         [SerializeField] private TMP_InputField itemSearch;
         [SerializeField] private TMP_Text stageCountLabel, accountXpLabel;
+        [SerializeField] private Button resetProfileButton, cancelResetButton, confirmResetButton;
+        [SerializeField] private GameObject resetConfirmation;
+        [SerializeField] private CanvasGroup resetModalBackground;
 
         private enum GrantCategory { Equipment, HeroCards, Runes }
         private enum ToolsTab { Resources, Items, Stages }
@@ -52,6 +56,7 @@ namespace MrX.UI
         private int amountIndex = 1, itemIndex;
         private bool ownsDock;
         private GameObject previousSelection;
+        private Selectable selectionBeforeReset;
         private void Start()
         {
             if (!openButton || !closeButton || !panel || !shortcut) return;
@@ -95,6 +100,13 @@ namespace MrX.UI
             if (stagesTabButton) stagesTabButton.onClick.AddListener(() => ShowTab(ToolsTab.Stages));
             if (unlockAllStagesButton) unlockAllStagesButton.onClick.AddListener(() => ChangeAllStageUnlocks(true));
             if (clearStageOverridesButton) clearStageOverridesButton.onClick.AddListener(() => ChangeAllStageUnlocks(false));
+            if (resetProfileButton && resetConfirmation && resetModalBackground && cancelResetButton && confirmResetButton)
+            {
+                resetProfileButton.gameObject.SetActive(Application.platform != RuntimePlatform.WebGLPlayer);
+                resetProfileButton.onClick.AddListener(OpenResetConfirmation);
+                cancelResetButton.onClick.AddListener(CancelResetConfirmation);
+                confirmResetButton.onClick.AddListener(ConfirmProfileReset);
+            }
             if (settings) settings.Changed += Availability;
             MenuLanguage.Changed += RefreshSearchLanguage;
             Availability();
@@ -385,13 +397,58 @@ namespace MrX.UI
             status.text = message;
             Refresh();
         }
+
+        private void OpenResetConfirmation()
+        {
+            if (!ownsDock || currentTab != ToolsTab.Resources || !settings || !settings.IsAvailable ||
+                !(GameController.SaveManager is SaveManager saves) || !saves.CanResetLocalProfile) return;
+
+            selectionBeforeReset = EventSystem.current?.currentSelectedGameObject?.GetComponent<Selectable>();
+            resetModalBackground.interactable = resetModalBackground.blocksRaycasts = false;
+            resetConfirmation.SetActive(true);
+            resetConfirmation.transform.SetAsLastSibling();
+            EventSystem.current?.SetSelectedGameObject(cancelResetButton.gameObject);
+        }
+
+        private void CancelResetConfirmation()
+        {
+            HideResetConfirmation();
+            var focus = selectionBeforeReset != null && selectionBeforeReset.isActiveAndEnabled && selectionBeforeReset.IsInteractable()
+                ? selectionBeforeReset : resetProfileButton;
+            EventSystem.current?.SetSelectedGameObject(focus.gameObject);
+        }
+
+        private void HideResetConfirmation()
+        {
+            if (resetConfirmation) resetConfirmation.SetActive(false);
+            if (resetModalBackground) resetModalBackground.interactable = resetModalBackground.blocksRaycasts = true;
+        }
+
+        private void ConfirmProfileReset()
+        {
+            if (!ownsDock || !resetConfirmation.activeInHierarchy || !settings || !settings.IsAvailable) return;
+            if (!(GameController.SaveManager is SaveManager saves) || !saves.TryResetLocalProfile())
+            {
+                CancelResetConfirmation();
+                status.text = "Could not reset the local profile.";
+                return;
+            }
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
         private void Cancel(UnityEngine.InputSystem.InputAction.CallbackContext context)
         {
-            if (itemSearch && itemSearch.isFocused) itemSearch.DeactivateInputField();
+            if (resetConfirmation && resetConfirmation.activeInHierarchy) CancelResetConfirmation();
+            else if (itemSearch && itemSearch.isFocused) itemSearch.DeactivateInputField();
             else Close();
         }
         public void Close()
         {
+            HideResetConfirmation();
             panel.SetActive(false);
             if (!ownsDock) return;
             ownsDock = false;
