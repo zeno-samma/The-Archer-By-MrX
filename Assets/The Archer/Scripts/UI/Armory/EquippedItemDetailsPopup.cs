@@ -19,11 +19,10 @@ namespace MrX.UI
         [SerializeField] private GameObject runePanel, equipmentPanel, runeTabSelected, equipmentTabSelected;
         [SerializeField] private RectTransform equipmentRowsParent;
         [SerializeField] private EquippedItemRuneRow[] runeRows;
-        [SerializeField] private EquippedItemLevelRow levelRowPrefab;
+        [SerializeField] private EquippedItemLevelRow currentLevelRow, nextLevelRow;
         [SerializeField] private ScrollRect equipmentScroll;
         [SerializeField] private AbilitiesDatabase abilitiesDatabase;
 
-        private readonly List<EquippedItemLevelRow> levelRows = new List<EquippedItemLevelRow>();
         private readonly List<Selectable> navigation = new List<Selectable>();
         private ArmoryManager armory;
         private MainMenuScreenBehavior menu;
@@ -131,7 +130,9 @@ namespace MrX.UI
 
         private void SelectTab(bool runes)
         {
+            bool wasShowingRunes = showingRunes;
             showingRunes = runes || itemSave == null;
+            if (wasShowingRunes && !showingRunes) lastLevelItem = null;
             Refresh();
             Focus(showingRunes ? runeTabButton : equipmentTabButton);
         }
@@ -142,10 +143,11 @@ namespace MrX.UI
             itemSave = armory.GetEquippedItemSave(slot);
             int level = itemSave?.Level ?? -1;
             bool hasEquipment = item != null && itemSave != null;
+            var quote = hasEquipment ? armory.Forge.GetQuote(item.Id) : default;
             if (!hasEquipment) showingRunes = true;
 
             titleText.text = hasEquipment ? item.ItemName : slot.ToString();
-            var current = item?.GetItemLevel(level);
+            var current = quote.current;
             levelText.text = current != null ? $"Lv. {level + 1}/{item.ItemLevelCount} · {current.ItemRarity}" :
                 hasEquipment ? "Level data unavailable" : "Empty equipment slot";
             itemIcon.sprite = hasEquipment ? item.Icon : armory.GetItemTypeData(slot.ToItemType())?.ItemTypeIcon;
@@ -157,8 +159,8 @@ namespace MrX.UI
             equipmentTabSelected.SetActive(!showingRunes);
 
             BindRunes();
-            if (!showingRunes) BindEquipment(level);
-            BindActions();
+            if (!showingRunes) BindEquipment(level, quote);
+            BindActions(quote);
             UpdateNavigation();
         }
 
@@ -181,29 +183,26 @@ namespace MrX.UI
             }
         }
 
-        private void BindEquipment(int level)
+        private void BindEquipment(int level, ForgeQuote quote)
         {
             if (lastLevelItem == item && lastLevel == level) return;
             lastLevelItem = item;
             lastLevel = level;
-            for (int i = 0; i < item.ItemLevelCount; i++)
-            {
-                if (i == levelRows.Count)
-                    levelRows.Add(Instantiate(levelRowPrefab, equipmentRowsParent, false));
-                var row = levelRows[i];
-                row.gameObject.SetActive(true);
-                row.Bind(i, level, item.GetItemLevel(i), abilitiesDatabase, RevealLevel);
-            }
-            for (int i = item.ItemLevelCount; i < levelRows.Count; i++) levelRows[i].gameObject.SetActive(false);
 
+            currentLevelRow.Bind(level, level, quote.current, null, abilitiesDatabase, RevealLevel);
+            if (quote.result == ForgeResult.MaxLevel)
+                nextLevelRow.BindMaxLevel(RevealLevel);
+            else
+                nextLevelRow.Bind(level + 1, level, quote.next, quote.current, abilitiesDatabase, RevealLevel);
+            ResetEquipmentScroll();
+        }
+
+        private void ResetEquipmentScroll()
+        {
             if (equipmentScroll == null) return;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(equipmentRowsParent);
             equipmentScroll.StopMovement();
-            equipmentScroll.verticalNormalizedPosition = 1;
-            if (level >= 0 && level < item.ItemLevelCount)
-            {
-                LayoutRebuilder.ForceRebuildLayoutImmediate(equipmentRowsParent);
-                RevealLevel((RectTransform)levelRows[level].transform);
-            }
+            equipmentScroll.verticalNormalizedPosition = 1f;
         }
 
         private void RevealLevel(RectTransform row)
@@ -219,9 +218,8 @@ namespace MrX.UI
             equipmentRowsParent.anchoredPosition += Vector2.up * adjustment;
         }
 
-        private void BindActions()
+        private void BindActions(ForgeQuote quote)
         {
-            var quote = itemSave == null ? default : armory.Forge.GetQuote(item.Id);
             WatchUpgradeWallet(quote.wallet);
             upgradeButton.interactable = itemSave != null && quote.result == ForgeResult.Ready;
             string price = quote.price == null ? "Upgrade" :
@@ -274,7 +272,10 @@ namespace MrX.UI
             if (showingRunes)
                 foreach (var row in runeRows) AddNavigation(row.ActionButton);
             else
-                foreach (var row in levelRows) AddNavigation(row.FocusTarget);
+            {
+                AddNavigation(currentLevelRow.FocusTarget);
+                AddNavigation(nextLevelRow.FocusTarget);
+            }
             AddNavigation(upgradeButton);
             AddNavigation(unequipButton);
 

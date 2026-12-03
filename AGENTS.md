@@ -250,6 +250,8 @@ Quy tắc kinh tế:
 
 - **Quy tắc UI từ 19/10/2026:** mọi giao diện mới phải được vẽ/lưu bằng uGUI/TMP trong scene hoặc prefab có thể sửa trực tiếp trong Editor. Không dựng GameObject, thêm component UI hay tạo cây giao diện bằng code runtime. Danh sách động chỉ tái sử dụng view đã vẽ hoặc instance từ prefab. Bố cục/font/sprite trong prefab là nguồn chỉnh sửa chính; script chỉ binding dữ liệu, tương tác và tiến độ.
 
+- Khi yêu cầu ghi **popup mặc định**, dùng **Language Modal** trong [Popup_Container.prefab](Assets/The%20Archer/Prefabs/UI/Menu%20Pages/Popup_Container.prefab) làm mẫu cho khung, lớp nền, thanh tiêu đề và nút đóng. Bố trí nội dung và gắn xử lý tương tác phù hợp với từng popup.
+
 - Theo convention C# hiện có: namespace `MrX` phù hợp hệ thống, PascalCase cho type/member công khai, field serialized theo mẫu file lân cận. Giữ API `virtual`/kế thừa khi nó là điểm mở rộng đang dùng.
 - Ưu tiên subclass, prefab variant hoặc asset cấu hình mới khi phù hợp. Không tạo lại một hệ thống đã có để xử lý cùng trách nhiệm.
 - Đổi tên field serialized phải giữ khả năng đọc dữ liệu cũ, ví dụ dùng `FormerlySerializedAs` khi phù hợp. Không xóa reference Inspector mà không kiểm tra scene/prefab liên quan.

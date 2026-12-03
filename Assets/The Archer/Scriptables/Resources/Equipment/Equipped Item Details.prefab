@@ -164,7 +164,8 @@ MonoBehaviour:
   - {fileID: 742731001012000179}
   - {fileID: 742731001012000213}
   - {fileID: 742731001012000247}
-  levelRowPrefab: {fileID: 742731001011000024, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+  currentLevelRow: {fileID: 742731001012000283}
+  nextLevelRow: {fileID: 742731001012000286}
 --- !u!1 &742731001012000007
 GameObject:
   m_ObjectHideFlags: 0
@@ -5426,7 +5427,9 @@ RectTransform:
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
-  m_Children: []
+  m_Children:
+  - {fileID: 742731001012000282}
+  - {fileID: 742731001012000285}
   m_Father: {fileID: 742731001012000249}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
@@ -5447,12 +5450,12 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.VerticalLayoutGroup
   m_Padding:
-    m_Left: 6
-    m_Right: 6
-    m_Top: 6
-    m_Bottom: 6
+    m_Left: 8
+    m_Right: 8
+    m_Top: 8
+    m_Bottom: 8
   m_ChildAlignment: 0
-  m_Spacing: 10
+  m_Spacing: 14
   m_ChildForceExpandWidth: 1
   m_ChildForceExpandHeight: 0
   m_ChildControlWidth: 1
@@ -5474,6 +5477,112 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.ContentSizeFitter
   m_HorizontalFit: 0
   m_VerticalFit: 2
+--- !u!1001 &742731001012000281
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 742731001012000252}
+    m_Modifications:
+    - target: {fileID: 742731001011000001, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+      propertyPath: m_Name
+      value: Current Level
+      objectReference: {fileID: 0}
+    - target: {fileID: 742731001011000019, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+--- !u!224 &742731001012000282 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 742731001011000002, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+  m_PrefabInstance: {fileID: 742731001012000281}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &742731001012000283 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 742731001011000024, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+  m_PrefabInstance: {fileID: 742731001012000281}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 948f5c51cc574a5db4cc915b6c34fb15, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.UI.EquippedItemLevelRow
+--- !u!1001 &742731001012000284
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 742731001012000252}
+    m_Modifications:
+    - target: {fileID: 742731001011000001, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+      propertyPath: m_Name
+      value: Next Level
+      objectReference: {fileID: 0}
+    - target: {fileID: 742731001011000004, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+      propertyPath: m_Color.r
+      value: 0.59
+      objectReference: {fileID: 0}
+    - target: {fileID: 742731001011000004, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+      propertyPath: m_Color.b
+      value: 0.83
+      objectReference: {fileID: 0}
+    - target: {fileID: 742731001011000010, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+      propertyPath: m_text
+      value: Next level
+      objectReference: {fileID: 0}
+    - target: {fileID: 742731001011000010, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+      propertyPath: m_fontColor.r
+      value: 0.49
+      objectReference: {fileID: 0}
+    - target: {fileID: 742731001011000010, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+      propertyPath: m_fontColor.g
+      value: 0.97
+      objectReference: {fileID: 0}
+    - target: {fileID: 742731001011000014, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+      propertyPath: m_text
+      value: ATK 14 (+4)
+      objectReference: {fileID: 0}
+    - target: {fileID: 742731001011000028, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+      propertyPath: m_Color.r
+      value: 0.34
+      objectReference: {fileID: 0}
+    - target: {fileID: 742731001011000028, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+      propertyPath: m_Color.g
+      value: 0.94
+      objectReference: {fileID: 0}
+    - target: {fileID: 742731001011000028, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+      propertyPath: m_Color.a
+      value: 0.55
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+--- !u!224 &742731001012000285 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 742731001011000002, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+  m_PrefabInstance: {fileID: 742731001012000284}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &742731001012000286 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 742731001011000024, guid: fbf4ff16ac6e45dfb742585b2ca33270, type: 3}
+  m_PrefabInstance: {fileID: 742731001012000284}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 948f5c51cc574a5db4cc915b6c34fb15, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.UI.EquippedItemLevelRow
 --- !u!1 &742731001012000256
 GameObject:
   m_ObjectHideFlags: 0

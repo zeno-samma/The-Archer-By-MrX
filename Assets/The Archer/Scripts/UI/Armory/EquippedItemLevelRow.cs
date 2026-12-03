@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using MrX.Abilities;
 using MrX.Armory;
 using TMPro;
@@ -11,6 +12,8 @@ namespace MrX.UI
 {
     public sealed class EquippedItemLevelRow : MonoBehaviour, ISelectHandler
     {
+        private static readonly StatType[] StatTypes = (StatType[])Enum.GetValues(typeof(StatType));
+
         [SerializeField] private TMP_Text levelText, statsText, abilitiesText;
         [SerializeField] private GameObject currentIndicator;
         [SerializeField] private Selectable focusTarget;
@@ -18,48 +21,121 @@ namespace MrX.UI
         private Action<RectTransform> reveal;
         internal Selectable FocusTarget => focusTarget;
 
-        internal void Bind(int index, int current, ItemLevel data, AbilitiesDatabase abilities, Action<RectTransform> onSelect)
+        internal void Bind(int index, int current, ItemLevel data, ItemLevel previous,
+            AbilitiesDatabase abilities, Action<RectTransform> onSelect)
         {
             reveal = onSelect;
-            string state = index == current ? "Current" : index > current ? "Upcoming" : "Previous";
+            bool isCurrent = index == current;
+            string state = isCurrent ? "Current" : "Next level";
             levelText.text = $"Lv. {index + 1} · {state}";
-            if (currentIndicator != null) currentIndicator.SetActive(index == current);
-            if (data == null)
+            if (currentIndicator != null) currentIndicator.SetActive(isCurrent);
+            bool hasData = data?.Stats != null;
+            abilitiesText.gameObject.SetActive(hasData);
+            if (!hasData)
             {
                 statsText.text = "Level data unavailable";
                 abilitiesText.text = string.Empty;
                 return;
             }
 
-            var stats = new List<string>();
-            if (data.Stats != null)
-                foreach (var stat in data.Stats)
-                    if (stat != null && stat.IsVisibleOnUI) stats.Add(FormatStat(stat));
-            statsText.text = stats.Count == 0 ? "No listed stats" : string.Join("\n", stats);
+            statsText.text = DescribeStats(data, previous);
+            abilitiesText.text = isCurrent ? DescribeCurrentAbilities(data, abilities) :
+                DescribeNextAbilities(data, previous, abilities);
+        }
 
-            var skills = new List<string>();
-            if (data.AttachedAbilities != null)
-                foreach (var type in data.AttachedAbilities)
-                {
-                    var ability = abilities?.GetAbility(type);
-                    string title = string.IsNullOrWhiteSpace(ability?.Title) ? type.ToString() : ability.Title;
-                    skills.Add(string.IsNullOrWhiteSpace(ability?.Description) ? title : $"{title}\n{ability.Description}");
-                }
-            abilitiesText.text = skills.Count == 0 ? "No ability at this level" : string.Join("\n", skills);
+        internal void BindMaxLevel(Action<RectTransform> onSelect)
+        {
+            reveal = onSelect;
+            if (currentIndicator != null) currentIndicator.SetActive(false);
+            levelText.text = "Next level";
+            statsText.text = "This item is already at max level.";
+            abilitiesText.text = string.Empty;
+            abilitiesText.gameObject.SetActive(false);
         }
 
         public void OnSelect(BaseEventData eventData) => reveal?.Invoke((RectTransform)transform);
 
-        internal static string FormatStat(StatData stat) => stat.StatType switch
+        private static string DescribeStats(ItemLevel data, ItemLevel previous)
         {
-            StatType.Damage => $"ATK {stat.Value:0.##}",
-            StatType.HP => $"HP {stat.Value:0.##}",
-            StatType.AttackSpeed => $"ATK Speed {stat.Value:0.##}x",
-            StatType.MovementSpeed => $"Move Speed {stat.Value:0.##}x",
-            StatType.HPRecovery => $"HP Recovery {stat.Value:0.##}",
-            StatType.CriticalChance => $"CRIT Rate {stat.Value:0.##}%",
-            StatType.DamageReduction => $"Damage Taken {stat.Value:0.##}x",
-            _ => $"{stat.StatType} {stat.Value:0.##}"
-        };
+            var lines = new List<string>(StatTypes.Length);
+            foreach (var type in StatTypes)
+            {
+                if (!HasVisibleStat(data, type) && !HasVisibleStat(previous, type)) continue;
+                float amount = data.GetStatValue(type);
+                float? delta = previous == null ? null : amount - previous.GetStatValue(type);
+                lines.Add(FormatStat(type, amount, delta));
+            }
+            return lines.Count == 0 ? "No listed stats" : string.Join("\n", lines);
+        }
+
+        private static bool HasVisibleStat(ItemLevel level, StatType type) =>
+            level?.Stats?.Exists(stat => stat != null && stat.StatType == type && stat.IsVisibleOnUI) == true;
+
+        private static string FormatStat(StatType type, float amount, float? delta)
+        {
+            var (label, suffix) = type switch
+            {
+                StatType.Damage => ("ATK", ""),
+                StatType.HP => ("HP", ""),
+                StatType.AttackSpeed => ("ATK Speed", "x"),
+                StatType.MovementSpeed => ("Move Speed", "x"),
+                StatType.HPRecovery => ("HP Recovery", ""),
+                StatType.CriticalChance => ("CRIT Rate", "%"),
+                StatType.DamageReduction => ("Damage Taken", "x"),
+                _ => (type.ToString(), "")
+            };
+
+            string total = $"{label} {amount:0.##}{suffix}";
+            return delta.HasValue && Mathf.Abs(delta.Value) >= .005f
+                ? $"{total} ({delta.Value:+0.##;-0.##}{suffix})"
+                : total;
+        }
+
+        private static string DescribeCurrentAbilities(ItemLevel level, AbilitiesDatabase abilities)
+        {
+            var skills = GetAbilities(level);
+            if (skills.Length == 0) return "No ability at this level";
+            var lines = new List<string> { "Active abilities" };
+            AppendAbilities(lines, skills, abilities, true);
+            return string.Join("\n", lines);
+        }
+
+        private static string DescribeNextAbilities(ItemLevel next, ItemLevel previous, AbilitiesDatabase abilities)
+        {
+            var currentSkills = GetAbilities(previous);
+            var nextSkills = GetAbilities(next);
+            var unlocked = nextSkills.Except(currentSkills).ToArray();
+            var retained = nextSkills.Intersect(currentSkills).ToArray();
+            var removed = currentSkills.Except(nextSkills).ToArray();
+
+            var lines = new List<string>();
+            lines.Add(unlocked.Length == 0 ? "No new ability at the next level" : "Unlocked at next level");
+            AppendAbilities(lines, unlocked, abilities, true);
+            if (retained.Length > 0)
+            {
+                lines.Add("Retained at next level");
+                AppendAbilities(lines, retained, abilities, true);
+            }
+            if (removed.Length > 0)
+            {
+                lines.Add("Lost on upgrade");
+                AppendAbilities(lines, removed, abilities, false);
+            }
+            return string.Join("\n", lines);
+        }
+
+        private static AbilityType[] GetAbilities(ItemLevel level) =>
+            level?.AttachedAbilities?.Distinct().ToArray() ?? Array.Empty<AbilityType>();
+
+        private static void AppendAbilities(List<string> lines, AbilityType[] types,
+            AbilitiesDatabase abilities, bool includeDescription)
+        {
+            foreach (var type in types)
+            {
+                var ability = abilities?.GetAbility(type);
+                lines.Add(string.IsNullOrWhiteSpace(ability?.Title) ? type.ToString() : ability.Title);
+                if (includeDescription && !string.IsNullOrWhiteSpace(ability?.Description)) lines.Add(ability.Description);
+            }
+        }
     }
 }

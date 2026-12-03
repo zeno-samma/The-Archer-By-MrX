@@ -16,7 +16,7 @@ namespace MrX.UI
 
         [SerializeField] private AbilitiesDatabase abilities;
         [SerializeField] private ItemView equippedItem, selectedItem;
-        [SerializeField] private StatRow[] stats;
+        [SerializeField] private StatRow[] equippedStats, selectedStats;
         [SerializeField] private Button closeButton, detailsButton, equipButton;
         [SerializeField] private TMP_Text equipmentType, equipLabel;
 
@@ -154,10 +154,15 @@ namespace MrX.UI
                     type == StatType.DamageReduction ? 1f : 0f;
                 float currentValue = before?.GetStatValue(type) ?? basic;
                 float candidateValue = after?.GetStatValue(type) ?? basic;
-                stats[rowIndex++].Bind(label, unit, currentValue, candidateValue, before != null,
-                    type == StatType.DamageReduction);
+                equippedStats[rowIndex].Bind(label, unit, before != null ? currentValue : null);
+                selectedStats[rowIndex].Bind(label, unit, candidateValue, currentValue, type == StatType.DamageReduction);
+                rowIndex++;
             }
-            for (int i = rowIndex; i < stats.Length; i++) stats[i].Root.SetActive(false);
+            for (int i = rowIndex; i < equippedStats.Length; i++)
+            {
+                equippedStats[i].Hide();
+                selectedStats[i].Hide();
+            }
         }
 
         private static bool IsVisible(ItemLevel level, StatType type) =>
@@ -166,8 +171,9 @@ namespace MrX.UI
         [Serializable]
         private sealed class ItemView
         {
-            [SerializeField] private Image icon, rarityStripe;
+            [SerializeField] private Image icon, iconFrame, rarityStripe;
             [SerializeField] private TMP_Text itemName, rarity, levelLabel, bonuses;
+            [SerializeField] private GameObject bonusSection;
 
             public void Bind(ItemData item, ItemSaveData save, ItemLevel level, ArmoryManager armory,
                 AbilitiesDatabase abilityData)
@@ -178,9 +184,17 @@ namespace MrX.UI
                 icon.enabled = icon.sprite != null;
                 rarity.text = available ? level.ItemRarity.ToString() : string.Empty;
                 var rarityData = available ? armory.GetItemRarityData(level.ItemRarity) : null;
+                if (iconFrame != null)
+                {
+                    iconFrame.sprite = rarityData?.NarrowBorderBackground;
+                    iconFrame.color = Color.white;
+                    iconFrame.enabled = iconFrame.sprite != null;
+                }
                 rarityStripe.color = rarityData?.MainColor ?? new Color(.25f, .36f, .52f);
                 levelLabel.text = available ? $"Level {save.Level + 1}" : string.Empty;
-                bonuses.text = available ? DescribeAbilities(level, abilityData) : string.Empty;
+                string skills = available ? DescribeAbilities(level, abilityData) : string.Empty;
+                bonuses.text = skills;
+                if (bonusSection != null) bonusSection.SetActive(skills.Length > 0);
             }
 
             private static string DescribeAbilities(ItemLevel level, AbilitiesDatabase abilityData)
@@ -204,20 +218,20 @@ namespace MrX.UI
         private sealed class StatRow
         {
             [SerializeField] private GameObject root;
-            [SerializeField] private TMP_Text label, before, after, change;
+            [SerializeField] private TMP_Text label, value, change;
 
-            public GameObject Root => root;
+            public void Hide() => root.SetActive(false);
 
-            public void Bind(string label, string unit, float before, float after, bool occupied, bool lowerIsBetter)
+            public void Bind(string label, string unit, float? amount, float? comparison = null, bool lowerIsBetter = false)
             {
                 root.SetActive(true);
                 this.label.text = label;
-                this.before.text = occupied ? before.ToString("0.###") + unit : "—";
-                this.after.text = after.ToString("0.###") + unit;
+                value.text = amount.HasValue ? amount.Value.ToString("0.###") + unit : "—";
+                if (change == null) return;
 
-                float delta = after - before;
-                bool hasChange = Mathf.Abs(delta) >= .0005f;
-                change.text = hasChange ? delta.ToString("+0.###;-0.###") + unit : "";
+                float delta = amount.GetValueOrDefault() - comparison.GetValueOrDefault();
+                bool hasChange = amount.HasValue && comparison.HasValue && Mathf.Abs(delta) >= .0005f;
+                change.text = hasChange ? delta.ToString("+0.###;-0.###") + unit : string.Empty;
                 bool improves = lowerIsBetter ? delta < 0 : delta > 0;
                 change.color = improves ? new Color(.49f, .98f, .67f) : new Color(1f, .57f, .54f);
             }
