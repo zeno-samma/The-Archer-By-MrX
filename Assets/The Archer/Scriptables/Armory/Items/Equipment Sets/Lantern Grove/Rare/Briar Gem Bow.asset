@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
+  m_Name: "Briar Gem Bow"
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: c9d55ad49d405a919addd3b3f2f0f474
+  itemType: 0
+  itemName: "Briar Gem Bow"
+  icon: {fileID: 21300000, guid: ed328ccb3f725b958b2f5860b2c919d3, type: 3}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 0
+      value: 14
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.008
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 265
+    price:
+      currencyId: gold
+      amount: 265
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 0
+      value: 19
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.016
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 510
+    price:
+      currencyId: gold
+      amount: 510
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 0
+      value: 24
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.024
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 865
+    price:
+      currencyId: gold
+      amount: 865
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 0
+      value: 29
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.032
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1440
+    price:
+      currencyId: gold
+      amount: 1440
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 0
+      value: 33
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.04
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 16
+    - material: 0
+      amount: 6
+    - material: 3
+      amount: 2
+  weaponPrefab: {fileID: 1044178681556612849, guid: 63845f9746a5f2f4ea82f15f5cc8ebc7, type: 3}
+  isRightHandWeapon: 0

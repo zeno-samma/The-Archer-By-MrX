@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Rose Reef Pendant"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: 75b4e4c669cb598289b519a51d619e14
+  itemType: 4
+  itemName: "Rose Reef Pendant"
+  icon: {fileID: 21300000, guid: d0f2c65d051354d8a3d33f328cf38ceb, type: 3}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 11
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 1.5
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 630
+    price:
+      currencyId: gold
+      amount: 630
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 14
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 1.75
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1050
+    price:
+      currencyId: gold
+      amount: 1050
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 17
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 2
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1540
+    price:
+      currencyId: gold
+      amount: 1540
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 20
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 2.25
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 2310
+    price:
+      currencyId: gold
+      amount: 2310
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 23
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 2.5
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 36
+    - material: 4
+      amount: 12
+    - material: 3
+      amount: 3

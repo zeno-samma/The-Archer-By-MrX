@@ -1,0 +1,119 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
+  m_Name: "Shorewood Staff"
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: e4e6d73b0bb5528dab09e8b75cd0c49b
+  itemType: 0
+  itemName: "Shorewood Staff"
+  icon: {fileID: 21300000, guid: 848b2f2da5c35192a3a3c4982bf3452d, type: 3}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 11
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.96
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 1.5
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 220
+    price:
+      currencyId: gold
+      amount: 220
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 16
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.972
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 2
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 425
+    price:
+      currencyId: gold
+      amount: 425
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 20
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.984
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 2.5
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 720
+    price:
+      currencyId: gold
+      amount: 720
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 25
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.996
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 3
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1200
+    price:
+      currencyId: gold
+      amount: 1200
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 30
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.008
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 3.5
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 6
+    - material: 0
+      amount: 3
+    - material: 3
+      amount: 1
+  weaponPrefab: {fileID: 6829402786852500883, guid: 57db77e427b72cd4fae33cfa70360a0c, type: 3}
+  isRightHandWeapon: 1

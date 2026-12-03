@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Violet Pumpkin Cap"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: 2360e9407b8a5985a6ece01d544a3792
+  itemType: 2
+  itemName: "Violet Pumpkin Cap"
+  icon: {fileID: 21300000, guid: 959d3e50655552f9a015f52859739f42, type: 3}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 1
+      value: 8
+      isVisibleOnUI: 1
+    - statType: 6
+      value: 0.987
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 230
+    price:
+      currencyId: gold
+      amount: 230
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 1
+      value: 11
+      isVisibleOnUI: 1
+    - statType: 6
+      value: 0.981
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 420
+    price:
+      currencyId: gold
+      amount: 420
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 1
+      value: 14
+      isVisibleOnUI: 1
+    - statType: 6
+      value: 0.975
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 685
+    price:
+      currencyId: gold
+      amount: 685
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 1
+      value: 17
+      isVisibleOnUI: 1
+    - statType: 6
+      value: 0.969
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1080
+    price:
+      currencyId: gold
+      amount: 1080
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 1
+      value: 20
+      isVisibleOnUI: 1
+    - statType: 6
+      value: 0.963
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 16
+    - material: 4
+      amount: 6
+    - material: 3
+      amount: 2

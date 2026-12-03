@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Sunstone Greaves"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: fcf1b81f50e152b0853b03366649f2e0
+  itemType: 5
+  itemName: "Sunstone Greaves"
+  icon: {fileID: 21300000, guid: cc4617e504f65e028d2bbf6e19d56e43, type: 3}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 3
+      value: 1.018
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 540
+    price:
+      currencyId: gold
+      amount: 540
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 3
+      value: 1.023
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 900
+    price:
+      currencyId: gold
+      amount: 900
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 3
+      value: 1.028
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1320
+    price:
+      currencyId: gold
+      amount: 1320
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 3
+      value: 1.033
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1980
+    price:
+      currencyId: gold
+      amount: 1980
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 3
+      value: 1.038
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 16
+    - material: 0
+      amount: 6
+    - material: 3
+      amount: 2

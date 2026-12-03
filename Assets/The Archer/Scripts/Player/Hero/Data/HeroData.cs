@@ -1,6 +1,7 @@
 using MrX.Abilities;
 using MrX.Currency;
 using MrX.Development;
+using MrX.UI;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -25,6 +26,10 @@ namespace MrX.Armory
         [SerializeField] protected Sprite icon;
         [SerializeField] protected HeroShardDefinition shard;
         [SerializeField] protected GameObject prefab;
+        [Tooltip("Ordered animation clips and timings for the Journey and Armory previews.")]
+        [SerializeField] private MenuHeroAnimationSequence menuAnimationSequence;
+        [Tooltip("Optional fallback controller if the menu animation sequence has no playable clips.")]
+        [SerializeField] private RuntimeAnimatorController menuAnimatorController;
 
         [Space]
         [SerializeField] protected bool isDefaultHero;
@@ -40,6 +45,8 @@ namespace MrX.Armory
         public HeroShardDefinition Shard => shard;
         public string Name => heroName;
         public GameObject Prefab => prefab;
+        public MenuHeroAnimationSequence MenuAnimationSequence => menuAnimationSequence;
+        public RuntimeAnimatorController MenuAnimatorController => menuAnimatorController;
 
         public bool IsDefaultHero => isDefaultHero;
         public bool IsUnlockedByDefault => isUnlockedByDefault;

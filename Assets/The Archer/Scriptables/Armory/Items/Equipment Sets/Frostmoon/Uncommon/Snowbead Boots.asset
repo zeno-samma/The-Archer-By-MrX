@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Snowbead Boots"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: 955e25bce61852488511bd4a1f43147b
+  itemType: 5
+  itemName: "Snowbead Boots"
+  icon: {fileID: 21300000, guid: 615cf176ea9f5dbf9005f2d3db731698, type: 3}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats:
+    - statType: 3
+      value: 1.014
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 495
+    price:
+      currencyId: gold
+      amount: 495
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats:
+    - statType: 3
+      value: 1.019
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 825
+    price:
+      currencyId: gold
+      amount: 825
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats:
+    - statType: 3
+      value: 1.024
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1210
+    price:
+      currencyId: gold
+      amount: 1210
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats:
+    - statType: 3
+      value: 1.029
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1815
+    price:
+      currencyId: gold
+      amount: 1815
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats:
+    - statType: 3
+      value: 1.034
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 10
+    - material: 0
+      amount: 4
+    - material: 3
+      amount: 1

@@ -1,3 +1,4 @@
+using MrX.Armory;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -27,7 +28,7 @@ namespace MrX.UI
         private Camera previewCamera;
         private GameObject rig;
         private GameObject hero;
-        private GameObject heroPrefab;
+        private HeroData displayedHero;
         private GameObject boss;
         private GameObject displayedBossPrefab;
         private RenderTexture texture;
@@ -72,11 +73,15 @@ namespace MrX.UI
             }
 
             var selectedHero = GameController.ArmoryManager.EquippedHero;
-            if (selectedHero != null && heroPrefab != selectedHero.Prefab)
+            if (selectedHero != null && displayedHero != selectedHero)
             {
-                if (hero != null) Destroy(hero);
-                heroPrefab = selectedHero.Prefab;
-                hero = CreateVisual(heroPrefab, heroPosition, Quaternion.identity, heroScale);
+                if (hero)
+                {
+                    hero.SetActive(false);
+                    Destroy(hero);
+                }
+                displayedHero = selectedHero;
+                hero = CreateVisual(selectedHero.Prefab, heroPosition, Quaternion.identity, heroScale, selectedHero);
             }
         }
 
@@ -134,7 +139,7 @@ namespace MrX.UI
             keyLight.intensity = .76f;
         }
 
-        private GameObject CreateVisual(GameObject prefab, Vector3 position, Quaternion rotation, float scale)
+        private GameObject CreateVisual(GameObject prefab, Vector3 position, Quaternion rotation, float scale, HeroData previewHero = null)
         {
             var holder = new GameObject(prefab.name + " Preview");
             holder.SetActive(false);
@@ -146,14 +151,16 @@ namespace MrX.UI
             foreach (var collider in model.GetComponentsInChildren<Collider>(true)) Destroy(collider);
             foreach (var animator in model.GetComponentsInChildren<Animator>(true)) animator.fireEvents = false;
             foreach (var part in model.GetComponentsInChildren<Transform>(true)) part.gameObject.layer = FighterPreviewLayer;
-            StartCoroutine(ActivateVisual(holder));
+            StartCoroutine(ActivateVisual(holder, previewHero));
             return holder;
         }
 
-        private static System.Collections.IEnumerator ActivateVisual(GameObject holder)
+        private static System.Collections.IEnumerator ActivateVisual(GameObject holder, HeroData previewHero)
         {
             yield return null;
-            if (holder) holder.SetActive(true);
+            if (!holder) yield break;
+            holder.SetActive(true);
+            if (previewHero != null) HeroPreviewBehavior.PlayMenuAnimation(holder, previewHero);
         }
 
         private void OnDestroy()

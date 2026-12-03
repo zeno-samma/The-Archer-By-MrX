@@ -2,7 +2,6 @@ using MrX.Armory;
 using MrX.Easing;
 using MrX.Extensions;
 using MrX.Pool;
-using MrX.Weapon;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -226,7 +225,6 @@ namespace MrX.UI.Armory
                 var slot = slots[i];
                 if (slot?.SlotRect == null) continue;
                 var data = GameController.ArmoryManager.GetEquippedItemData(slot.Position);
-                if (slot.Position == EquipmentSlot.Weapon) heroPreviewBehavior.SetWeaponData(data as WeaponData);
                 if (data != null)
                 {
                     var card = cardsPool.GetEntity();

@@ -1,6 +1,4 @@
 using MrX.Armory;
-using MrX.Player;
-using MrX.Weapon;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -8,6 +6,9 @@ namespace MrX.UI
 {
     public class HeroPreviewBehavior : MonoBehaviour
     {
+        private static readonly int UnarmedMovement = Animator.StringToHash("Base Layer. Movement Without Weapon");
+        private static readonly int WeaponAttached = Animator.StringToHash("Weapon Attached");
+
         [SerializeField] protected RawImage rawImage;
         [SerializeField] private AspectRatioFitter previewAspect;
         [SerializeField] private int renderSize = 1024;
@@ -20,11 +21,6 @@ namespace MrX.UI
         protected RenderTexture renderTexture;
 
         protected GameObject hero;
-        protected GameObject weapon;
-
-        protected HeroData heroData;
-        protected WeaponData weaponData;
-
         protected virtual void Awake()
         {
             heroPreview = Instantiate(heroPreviewPrefab);
@@ -49,62 +45,42 @@ namespace MrX.UI
 
         public virtual void Show()
         {
-            heroData = GameController.ArmoryManager.EquippedHero;
-
-            hero = Instantiate(heroData.Prefab, heroPreview.transform);
-
             heroPreview.gameObject.SetActive(true);
-
+            OnHeroChanged();
             GameController.ArmoryManager.OnSelectedHeroChanged += OnHeroChanged;
         }
 
-        public virtual void SetWeaponData(WeaponData weaponData)
+        internal static void PlayMenuAnimation(GameObject previewHero, HeroData heroData)
         {
-            if (this.weaponData == weaponData) return;
+            var animator = previewHero.GetComponentInChildren<Animator>();
+            if (animator == null) return;
 
-            this.weaponData = weaponData;
+            animator.fireEvents = false;
+            if (MenuHeroAnimationPlayer.TryPlay(animator, heroData.MenuAnimationSequence)) return;
 
-            if (weapon != null)
+            if (heroData.MenuAnimatorController != null)
             {
-                Destroy(weapon);
-                weapon = null;
+                animator.applyRootMotion = false;
+                animator.runtimeAnimatorController = heroData.MenuAnimatorController;
             }
-
-            if (weaponData == null)
+            else if (animator.HasState(0, UnarmedMovement))
             {
-                if (hero != null) OnHeroChanged();
-                return;
+                animator.SetBool(WeaponAttached, false);
+                animator.Play(UnarmedMovement, 0, 0f);
             }
-
-            weapon = Instantiate(weaponData.WeaponPrefab);
-            var weaponBehavior = weapon.GetComponent<AbstractWeaponBehavior>();
-            weaponBehavior.Init(weaponData);
-
-            var animationsSet = GameController.ArmoryManager.GetWeaponAnimationsSet(heroData.Id, weaponData.Id);
-            hero.GetComponent<IHeroBehavior>().PlaceWeapon(weaponBehavior, animationsSet);
         }
 
         protected virtual void OnHeroChanged()
         {
             if (hero != null)
             {
-                if (weapon != null)
-                {
-                    weapon.transform.SetParent(null);
-                }
-
+                hero.SetActive(false);
                 Destroy(hero);
             }
 
-            heroData = GameController.ArmoryManager.EquippedHero;
-
+            HeroData heroData = GameController.ArmoryManager.EquippedHero;
             hero = Instantiate(heroData.Prefab, heroPreview.transform);
-
-            if (weapon != null)
-            {
-                var animationsSet = GameController.ArmoryManager.GetWeaponAnimationsSet(heroData.Id, weaponData.Id);
-                hero.GetComponent<IHeroBehavior>().PlaceWeapon(weapon.GetComponent<AbstractWeaponBehavior>(), animationsSet);
-            }
+            PlayMenuAnimation(hero, heroData);
         }
 
         public virtual void Clear()
@@ -112,9 +88,6 @@ namespace MrX.UI
             var armory = GameController.ArmoryManager;
             if (armory != null) armory.OnSelectedHeroChanged -= OnHeroChanged;
 
-            weaponData = null;
-            if (weapon != null) Destroy(weapon);
-            weapon = null;
             if (hero != null) Destroy(hero);
             hero = null;
 
