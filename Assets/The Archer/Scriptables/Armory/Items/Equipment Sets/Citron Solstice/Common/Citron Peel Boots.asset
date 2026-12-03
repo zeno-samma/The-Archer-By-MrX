@@ -1,0 +1,87 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Citron Peel Boots"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: e00bd5d6f3b350b1beaca4437e877351
+  itemType: 5
+  itemName: "Citron Peel Boots"
+  icon: {fileID: 21300000, guid: 95767b5903365058aead9172636401d7, type: 3}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 3
+      value: 1.01
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 450
+    price:
+      currencyId: gold
+      amount: 450
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 3
+      value: 1.015
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 750
+    price:
+      currencyId: gold
+      amount: 750
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 3
+      value: 1.02
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1100
+    price:
+      currencyId: gold
+      amount: 1100
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 3
+      value: 1.025
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1650
+    price:
+      currencyId: gold
+      amount: 1650
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 3
+      value: 1.03
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 6
+    - material: 0
+      amount: 3
+    - material: 3
+      amount: 1

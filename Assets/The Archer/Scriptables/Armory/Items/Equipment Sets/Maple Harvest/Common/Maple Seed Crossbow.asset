@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
+  m_Name: "Maple Seed Crossbow"
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: b312775124e65807847d040c485f9258
+  itemType: 0
+  itemName: "Maple Seed Crossbow"
+  icon: {fileID: 21300000, guid: 46e41355e61859a8a6fb472647a68bf3, type: 3}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 15
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.86
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 220
+    price:
+      currencyId: gold
+      amount: 220
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 20
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.869
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 425
+    price:
+      currencyId: gold
+      amount: 425
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 25
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.878
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 720
+    price:
+      currencyId: gold
+      amount: 720
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 30
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.887
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1200
+    price:
+      currencyId: gold
+      amount: 1200
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 35
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.896
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 6
+    - material: 0
+      amount: 3
+    - material: 3
+      amount: 1
+  weaponPrefab: {fileID: 1044178681556612849, guid: 2cb810c42ae4c1d408185bc610e7d926, type: 3}
+  isRightHandWeapon: 1

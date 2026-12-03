@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
+  m_Name: "Ghost Midnight Revel Crossbow"
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: 831a792a76aa51ff8675d6e75f17ccad
+  itemType: 0
+  itemName: "Ghost Midnight Revel Crossbow"
+  icon: {fileID: 21300000, guid: 6659ab88ecbb5e719ada3fa200b43d8b, type: 3}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 24
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.876
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 310
+    price:
+      currencyId: gold
+      amount: 310
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 29
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.885
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 595
+    price:
+      currencyId: gold
+      amount: 595
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 34
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.894
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1010
+    price:
+      currencyId: gold
+      amount: 1010
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 39
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.903
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1680
+    price:
+      currencyId: gold
+      amount: 1680
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 44
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 0.912
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 36
+    - material: 0
+      amount: 12
+    - material: 3
+      amount: 3
+  weaponPrefab: {fileID: 1044178681556612849, guid: 2cb810c42ae4c1d408185bc610e7d926, type: 3}
+  isRightHandWeapon: 1

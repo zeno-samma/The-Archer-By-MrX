@@ -11,10 +11,13 @@ namespace MrX.UI
         [SerializeField] private TMP_Text descriptionText, countdownText, progressText, rewardText, claimText;
         [SerializeField] private Image progressBar, rewardIcon;
         [SerializeField] private Button claimButton;
+        [SerializeField] private Image objectiveIcon;
+        [SerializeField] private Sprite basicRunIcon, enemyKillsIcon, rewardedAdsIcon, equipmentUpgradesIcon;
 
         internal Button ClaimButton => claimButton;
         internal DailyAchievementType Type { get; private set; }
         internal int Day { get; private set; }
+        private Sprite defaultObjectiveIcon;
         private bool hasBound;
         private bool shownClaimed;
         private long shownSeconds = -1;
@@ -31,6 +34,19 @@ namespace MrX.UI
                     DailyAchievementType.EquipmentUpgrades => "Upgrade equipment once.",
                     _ => string.Empty
                 };
+                if (objectiveIcon != null)
+                {
+                    if (!hasBound) defaultObjectiveIcon = objectiveIcon.sprite;
+                    var icon = type switch
+                    {
+                        DailyAchievementType.BasicRunsPlayed => basicRunIcon,
+                        DailyAchievementType.EnemiesKilled => enemyKillsIcon,
+                        DailyAchievementType.RewardedAds => rewardedAdsIcon,
+                        DailyAchievementType.EquipmentUpgrades => equipmentUpgradesIcon,
+                        _ => null
+                    };
+                    objectiveIcon.sprite = icon != null ? icon : defaultObjectiveIcon;
+                }
             }
             if (!hasBound || shownClaimed != status.IsClaimed)
             {

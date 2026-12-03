@@ -64,6 +64,11 @@ MonoBehaviour:
   rewardText: {fileID: 746389120090000058}
   progressBar: {fileID: 746389120090000038}
   rewardIcon: {fileID: 746389120090000054}
+  objectiveIcon: {fileID: 746389120090000010}
+  basicRunIcon: {fileID: 21300000, guid: 54818ea644ce5320b0601713cb6a009c, type: 3}
+  enemyKillsIcon: {fileID: 21300000, guid: 4091d52890d15539869ee4ec8ad3c010, type: 3}
+  rewardedAdsIcon: {fileID: 21300000, guid: e6e95f56aee558ca96eeb76a8eb26b54, type: 3}
+  equipmentUpgradesIcon: {fileID: 21300000, guid: 912578a0104e538dbf69b32cdbbec987, type: 3}
   claimButton: {fileID: 746389120090000063}
   claimText: {fileID: 746389120090000067}
 --- !u!222 &746389120090000004
@@ -191,7 +196,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 9eda7fdd65e344e1e95eac4d16ccf7da, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 54818ea644ce5320b0601713cb6a009c, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1

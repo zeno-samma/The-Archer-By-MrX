@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Rain Puddle Step Rain Hat"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: a4c0bde195a259a1a11a19522d18efe1
+  itemType: 2
+  itemName: "Rain Puddle Step Rain Hat"
+  icon: {fileID: 21300000, guid: 4dc094963e905b82aaf0c11b75ff7cb4, type: 3}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats:
+    - statType: 1
+      value: 6
+      isVisibleOnUI: 1
+    - statType: 6
+      value: 0.991
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 210
+    price:
+      currencyId: gold
+      amount: 210
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats:
+    - statType: 1
+      value: 9
+      isVisibleOnUI: 1
+    - statType: 6
+      value: 0.985
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 385
+    price:
+      currencyId: gold
+      amount: 385
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats:
+    - statType: 1
+      value: 12
+      isVisibleOnUI: 1
+    - statType: 6
+      value: 0.979
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 625
+    price:
+      currencyId: gold
+      amount: 625
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats:
+    - statType: 1
+      value: 15
+      isVisibleOnUI: 1
+    - statType: 6
+      value: 0.973
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 990
+    price:
+      currencyId: gold
+      amount: 990
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats:
+    - statType: 1
+      value: 18
+      isVisibleOnUI: 1
+    - statType: 6
+      value: 0.967
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 10
+    - material: 4
+      amount: 4
+    - material: 3
+      amount: 1

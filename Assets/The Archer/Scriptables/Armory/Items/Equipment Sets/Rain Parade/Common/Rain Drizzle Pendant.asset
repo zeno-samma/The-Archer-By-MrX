@@ -1,0 +1,102 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Rain Drizzle Pendant"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: 15cdf93d50e257c6a8691ffbd1e805c5
+  itemType: 4
+  itemName: "Rain Drizzle Pendant"
+  icon: {fileID: 21300000, guid: 72d70e1fb68059a4b20baf1be99f1481, type: 3}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 1
+      value: 5
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 0.5
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 450
+    price:
+      currencyId: gold
+      amount: 450
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 1
+      value: 8
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 0.75
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 750
+    price:
+      currencyId: gold
+      amount: 750
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 1
+      value: 11
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 1
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1100
+    price:
+      currencyId: gold
+      amount: 1100
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 1
+      value: 14
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 1.25
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1650
+    price:
+      currencyId: gold
+      amount: 1650
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 1
+      value: 17
+      isVisibleOnUI: 1
+    - statType: 5
+      value: 1.5
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 6
+    - material: 4
+      amount: 3
+    - material: 3
+      amount: 1

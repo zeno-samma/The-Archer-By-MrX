@@ -98,6 +98,9 @@ namespace MrX.EditorTools
 
         public static Sprite DefaultIcon(AchievementMetric metric)
         {
+            var objectiveIcon = Sprite($"Achievements/{metric}.png");
+            if (objectiveIcon != null) return objectiveIcon;
+
             switch (metric)
             {
                 case AchievementMetric.StagesCleared: return Sprite("Main Menu/ui_5.png");

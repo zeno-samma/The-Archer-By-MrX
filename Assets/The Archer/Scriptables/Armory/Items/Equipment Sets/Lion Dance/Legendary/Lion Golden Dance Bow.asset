@@ -1,0 +1,104 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
+  m_Name: "Lion Golden Dance Bow"
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: c2aa82b2c3345b2da7d2bcd40420359b
+  itemType: 0
+  itemName: "Lion Golden Dance Bow"
+  icon: {fileID: 21300000, guid: ab3bf5320b7a57e8b6ecc16ef98047df, type: 3}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 19
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.016
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 310
+    price:
+      currencyId: gold
+      amount: 310
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 24
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.024
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 595
+    price:
+      currencyId: gold
+      amount: 595
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 28
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.032
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1010
+    price:
+      currencyId: gold
+      amount: 1010
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 33
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.04
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  - cost: 1680
+    price:
+      currencyId: gold
+      amount: 1680
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 38
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.048
+      isVisibleOnUI: 1
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 36
+    - material: 0
+      amount: 12
+    - material: 3
+      amount: 3
+  weaponPrefab: {fileID: 1044178681556612849, guid: 63845f9746a5f2f4ea82f15f5cc8ebc7, type: 3}
+  isRightHandWeapon: 0

@@ -13,6 +13,7 @@ namespace MrX.UI.Armory
 
         [Space]
         [SerializeField] protected List<ItemTypeData> itemTypeDataList;
+        [SerializeField] private bool useCompactLevelLabel;
 
         public ItemSaveData SaveData { get; protected set; }
         public ItemData ItemData { get; protected set; }
@@ -46,7 +47,7 @@ namespace MrX.UI.Armory
 
             ItemLevel = data.GetItemLevel(saveData.Level);
 
-            levelText.text = (saveData.Level + 1).ToString();
+            BindLevel(saveData.Level);
 
             InitRarityVisuals(ItemLevel.ItemRarity);
 
@@ -58,8 +59,14 @@ namespace MrX.UI.Armory
         protected virtual void OnItemLevelChanged(ItemSaveData saveData, int level)
         {
             ItemLevel = ItemData.GetItemLevel(level);
-            levelText.text = (level + 1).ToString();
+            BindLevel(level);
             InitRarityVisuals(ItemLevel.ItemRarity);
+        }
+
+        private void BindLevel(int level)
+        {
+            int displayLevel = level + 1;
+            levelText.text = useCompactLevelLabel ? $"Lv.{displayLevel}" : displayLevel.ToString();
         }
 
         protected override void InitRarityVisuals(ItemRarityType rarityType)
