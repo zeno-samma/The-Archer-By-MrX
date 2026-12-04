@@ -22,14 +22,17 @@ namespace MrX.Enemy
             }
         }
 
-        public void ShowSector(Vector3 origin, Vector3 direction, float radius, float halfAngle)
+        public void ShowSector(Vector3 origin, Vector3 direction, float radius, float halfAngle) =>
+            ShowSector(origin, direction, radius, halfAngle, 0f);
+
+        public void ShowSector(Vector3 origin, Vector3 direction, float radius, float halfAngle, float floorHeight)
         {
             var line = AddOutline(ArcSegments + 2);
-            line.SetPosition(0, OnFloor(origin));
+            line.SetPosition(0, OnFloor(origin, floorHeight));
             for (int i = 0; i <= ArcSegments; i++)
             {
                 float angle = Mathf.Lerp(-halfAngle, halfAngle, i / (float)ArcSegments);
-                line.SetPosition(i + 1, OnFloor(origin + Quaternion.Euler(0, angle, 0) * direction * radius));
+                line.SetPosition(i + 1, OnFloor(origin + Quaternion.Euler(0, angle, 0) * direction * radius, floorHeight));
             }
         }
 

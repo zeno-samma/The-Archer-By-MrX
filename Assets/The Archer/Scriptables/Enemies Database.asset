@@ -499,3 +499,20 @@ MonoBehaviour:
           propertyType: 1
         chance: 100
       selectedZoneId: 0
+  - name: Sprite Duelist (2.5D)
+    prefab: {fileID: 2146839665220332594, guid: 7359c6cf09f7605489bf966aff63af44, type: 3}
+    enemyType: 17
+    isBoss: 0
+    bossChestRewards: {fileID: 0}
+    drops:
+    - dropType: 3
+      itemData: {fileID: 0}
+      hpZones:
+      - hp: 1
+        dropAmount:
+          value: 2
+          min: 3
+          max: 4
+          propertyType: 0
+        chance: 100
+      selectedZoneId: 0

@@ -100,6 +100,7 @@ namespace MrX.Enemy
         protected IEasingCoroutine scaleEasingCoroutine;
 
         protected event UnityAction<IDefeatable> onDefeated;
+        protected virtual bool NotifyDefeatAfterAnimation => false;
 
         protected abstract IEnumerator BehaviorCoroutine();
 
@@ -112,10 +113,13 @@ namespace MrX.Enemy
         protected virtual void Awake()
         {
             animatorParameters = new HashSet<int>();
-            for (int i = 0; i < animator.parameterCount; i++)
+            if (animator != null)
             {
-                var parameter = animator.GetParameter(i);
-                animatorParameters.Add(parameter.nameHash);
+                for (int i = 0; i < animator.parameterCount; i++)
+                {
+                    var parameter = animator.GetParameter(i);
+                    animatorParameters.Add(parameter.nameHash);
+                }
             }
 
             cacheScale = graphicsObject.transform.localScale;
@@ -349,7 +353,7 @@ namespace MrX.Enemy
         {
             StopCoroutine(behaviorCoroutine);
 
-            animator.SetTrigger(DEFEAT_TRIGGER);
+            if (animatorParameters.Contains(DEFEAT_TRIGGER)) animator.SetTrigger(DEFEAT_TRIGGER);
 
             enemyCollider.enabled = false;
 
@@ -360,6 +364,11 @@ namespace MrX.Enemy
 
             GameController.AudioManager.PlayAudio(deathSound);
 
+            if (!NotifyDefeatAfterAnimation) NotifyDefeated();
+        }
+
+        protected void NotifyDefeated()
+        {
             onDefeated?.Invoke(this);
 
             ClearOnDefeatCallbacks();
@@ -402,7 +411,7 @@ namespace MrX.Enemy
 
             if (applied && type == StatusEffectType.Freeze)
             {
-                animator.speed = multiplier;
+                if (animator != null) animator.speed = multiplier;
                 navigationHandler.SetMovementSpeedMultiplier(multiplier);
                 LookAtPlayerMultiplier = multiplier;
             }

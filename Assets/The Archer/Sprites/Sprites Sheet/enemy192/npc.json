@@ -1,0 +1,128 @@
+{
+  "name": "enemy192",
+  "writtenFrames": 736,
+  "skippedFrames": 0,
+  "exportedMotions": 7,
+  "missingMotions": 0,
+  "motions": [
+    {
+      "id": "a51d600f",
+      "resource": "image/feature/npc/enemy/enemy192/enemy192_st01.spr",
+      "actions": [
+        "FightStand"
+      ],
+      "folder": "Idle_Combat",
+      "source": "a51d600f.spr",
+      "frameDurationMs": 90,
+      "framesPerSecond": 11.11111111111111,
+      "directionCount": 8,
+      "animation": "Idle_Combat/animation.json",
+      "writtenFrames": 96,
+      "skippedFrames": 0,
+      "status": "exported"
+    },
+    {
+      "id": "a11aa7e0",
+      "resource": "image/feature/npc/enemy/enemy192/enemy192_st02.spr",
+      "actions": [
+        "NormalStand1",
+        "NormalStand2",
+        "SitDown"
+      ],
+      "folder": "Idle",
+      "source": "a11aa7e0.spr",
+      "frameDurationMs": 90,
+      "framesPerSecond": 11.11111111111111,
+      "directionCount": 8,
+      "animation": "Idle/animation.json",
+      "writtenFrames": 96,
+      "skippedFrames": 0,
+      "status": "exported"
+    },
+    {
+      "id": "039c38a0",
+      "resource": "image/feature/npc/enemy/enemy192/enemy192_wlk.spr",
+      "actions": [
+        "FightWalk",
+        "NormalWalk",
+        "FightRun",
+        "NormalRun",
+        "JunpFly"
+      ],
+      "folder": "Walk",
+      "source": "039c38a0.spr",
+      "frameDurationMs": 60,
+      "framesPerSecond": 16.666666666666668,
+      "directionCount": 8,
+      "animation": "Walk/animation.json",
+      "writtenFrames": 128,
+      "skippedFrames": 0,
+      "status": "exported"
+    },
+    {
+      "id": "7f88715f",
+      "resource": "image/feature/npc/enemy/enemy192/enemy192_bat.spr",
+      "actions": [
+        "Wound"
+      ],
+      "folder": "Hurt",
+      "source": "7f88715f.spr",
+      "frameDurationMs": 60,
+      "framesPerSecond": 16.666666666666668,
+      "directionCount": 8,
+      "animation": "Hurt/animation.json",
+      "writtenFrames": 48,
+      "skippedFrames": 0,
+      "status": "exported"
+    },
+    {
+      "id": "57f4a171",
+      "resource": "image/feature/npc/enemy/enemy192/enemy192_die.spr",
+      "actions": [
+        "Die"
+      ],
+      "folder": "Death",
+      "source": "57f4a171.spr",
+      "frameDurationMs": 80,
+      "framesPerSecond": 12.5,
+      "directionCount": 8,
+      "animation": "Death/animation.json",
+      "writtenFrames": 128,
+      "skippedFrames": 0,
+      "status": "exported"
+    },
+    {
+      "id": "cd58ac8c",
+      "resource": "image/feature/npc/enemy/enemy192/enemy192_at01.spr",
+      "actions": [
+        "Attack1"
+      ],
+      "folder": "Attack_01",
+      "source": "cd58ac8c.spr",
+      "frameDurationMs": 70,
+      "framesPerSecond": 14.285714285714286,
+      "directionCount": 8,
+      "animation": "Attack_01/animation.json",
+      "writtenFrames": 120,
+      "skippedFrames": 0,
+      "status": "exported"
+    },
+    {
+      "id": "c946e06d",
+      "resource": "image/feature/npc/enemy/enemy192/enemy192_at02.spr",
+      "actions": [
+        "Attack2",
+        "Magic"
+      ],
+      "folder": "Attack_02",
+      "source": "c946e06d.spr",
+      "frameDurationMs": 70,
+      "framesPerSecond": 14.285714285714286,
+      "directionCount": 8,
+      "animation": "Attack_02/animation.json",
+      "writtenFrames": 120,
+      "skippedFrames": 0,
+      "status": "exported"
+    }
+  ]
+}
