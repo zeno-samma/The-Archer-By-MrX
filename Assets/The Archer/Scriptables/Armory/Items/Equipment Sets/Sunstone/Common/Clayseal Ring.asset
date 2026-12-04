@@ -17,8 +17,24 @@ MonoBehaviour:
   itemType: 3
   itemName: "Clayseal Ring"
   icon: {fileID: 21300000, guid: 0519324f77b85b0ba1aa76dd8690f287, type: 3}
+  playerLevelThreshold: 45
+  equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
   isDefaultItem: 0
   isUnlockedByDefault: 0
+  useInitialEquipmentStats: 1
+  initialEquipmentStats:
+  - statType: 5
+    value: 2
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 1.8
+    maxValue: 2.2
+  - statType: 2
+    value: 1
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 1
+    maxValue: 1
   itemLevels:
   - cost: 0
     price:
@@ -26,13 +42,7 @@ MonoBehaviour:
       amount: 0
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 5
-      value: 2
-      isVisibleOnUI: 1
-    - statType: 2
-      value: 1
-      isVisibleOnUI: 1
+    stats: []
     attachedAbilities: []
   - cost: 450
     price:
@@ -42,11 +52,17 @@ MonoBehaviour:
     itemRarity: 0
     stats:
     - statType: 5
-      value: 3.1
+      value: 1.1
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.99
+      maxValue: 1.21
     - statType: 2
-      value: 1.004
+      value: 0.004
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.0036
+      maxValue: 0.0044
     attachedAbilities: []
   - cost: 750
     price:
@@ -56,11 +72,17 @@ MonoBehaviour:
     itemRarity: 0
     stats:
     - statType: 5
-      value: 4.2
+      value: 2.2
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.98
+      maxValue: 2.42
     - statType: 2
-      value: 1.008
+      value: 0.008
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.0072
+      maxValue: 0.0088
     attachedAbilities: []
   - cost: 1100
     price:
@@ -70,11 +92,17 @@ MonoBehaviour:
     itemRarity: 0
     stats:
     - statType: 5
-      value: 5.3
+      value: 3.3
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 2.97
+      maxValue: 3.63
     - statType: 2
-      value: 1.012
+      value: 0.012
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.0108
+      maxValue: 0.0132
     attachedAbilities: []
   - cost: 1650
     price:
@@ -84,11 +112,97 @@ MonoBehaviour:
     itemRarity: 0
     stats:
     - statType: 5
-      value: 6.4
+      value: 4.4
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 3.96
+      maxValue: 4.84
     - statType: 2
-      value: 1.016
+      value: 0.016
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.0144
+      maxValue: 0.0176
+    attachedAbilities: []
+  - cost: 2250
+    price:
+      currencyId: gold
+      amount: 2250
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 5
+      value: 5.5
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 4.95
+      maxValue: 6.05
+    - statType: 2
+      value: 0.02
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.018
+      maxValue: 0.022
+    attachedAbilities: []
+  - cost: 2975
+    price:
+      currencyId: gold
+      amount: 2975
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 5
+      value: 6.6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.94
+      maxValue: 7.26
+    - statType: 2
+      value: 0.024
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.0216
+      maxValue: 0.0264
+    attachedAbilities: []
+  - cost: 3825
+    price:
+      currencyId: gold
+      amount: 3825
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 5
+      value: 7.7
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 6.93
+      maxValue: 8.47
+    - statType: 2
+      value: 0.028
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.0252
+      maxValue: 0.0308
+    attachedAbilities: []
+  - cost: 4800
+    price:
+      currencyId: gold
+      amount: 4800
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 5
+      value: 8.8
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 7.92
+      maxValue: 9.68
+    - statType: 2
+      value: 0.032
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.0288
+      maxValue: 0.0352
     attachedAbilities: []
   crafting:
     enabled: 1

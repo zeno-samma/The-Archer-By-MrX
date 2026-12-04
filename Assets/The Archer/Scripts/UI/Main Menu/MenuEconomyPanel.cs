@@ -13,11 +13,30 @@ namespace MrX.UI
         [SerializeField] private Button energyPlus, goldPlus, buyButton, closeButton;
         [SerializeField] private GameObject modal;
         [SerializeField] private TMP_Text purchaseLimit;
+        [SerializeField] private RectTransform sharedCurrencyRows;
+        [Tooltip("Offset from the authored Journey position when another menu page is selected.")]
+        [SerializeField] private Vector2 otherPageCurrencyOffset;
+        private Vector2 journeyCurrencyPosition;
+        private bool currencyPositionCaptured;
         private MenuEconomyService service;
         private bool ownsDock;
         private GameObject previousSelection;
         private string offeredCurrency;
         private float nextTick;
+
+        internal void SetJourneyCurrencyLayout(bool onJourney)
+        {
+            if (sharedCurrencyRows == null) return;
+            if (!currencyPositionCaptured)
+            {
+                journeyCurrencyPosition = sharedCurrencyRows.anchoredPosition;
+                currencyPositionCaptured = true;
+            }
+
+            sharedCurrencyRows.anchoredPosition = onJourney
+                ? journeyCurrencyPosition
+                : journeyCurrencyPosition + otherPageCurrencyOffset;
+        }
 
         private void Start()
         {

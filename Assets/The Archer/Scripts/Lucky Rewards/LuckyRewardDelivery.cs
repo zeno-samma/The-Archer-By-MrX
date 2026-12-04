@@ -131,7 +131,9 @@ namespace MrX.Rewards
             {
                 case LuckyRewardKind.Currency: wallets.GetCurrency(grant.currencyId, false).Deposit(grant.amount); break;
                 case LuckyRewardKind.Equipment:
-                    if (armory.IsItemUnlocked(grant.itemId)) armory.IncreaseItemLevel(grant.itemId); else armory.UnlockItem(grant.itemId); break;
+                    if (armory.IsItemUnlocked(grant.itemId)) armory.IncreaseItemLevel(grant.itemId);
+                    else armory.UnlockItem(grant.itemId, grant.equipmentRollSeed);
+                    break;
                 case LuckyRewardKind.Fragments: armory.Crafting.Service.AddLoot(new CraftingLoot { isFragment = true, itemId = grant.itemId, amount = grant.amount }); break;
                 case LuckyRewardKind.Material: armory.Crafting.Service.AddLoot(new CraftingLoot { material = grant.material, amount = grant.amount }); break;
                 case LuckyRewardKind.HeroShard:

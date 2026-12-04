@@ -56,6 +56,11 @@ namespace MrX.EditorTools
                 service.AddLoot(Material(CraftingMaterial.Leather, a.Crafting.Cost(CraftingMaterial.Leather)));
                 check(service.GetQuote(a.Id).result == CraftResult.Ready && service.GetQuote(a.Id).output == a.ItemLevels[0], "output is existing ItemData level zero");
                 check(service.TryCraft(a.Id) == CraftResult.Success && coherent && reentrant == CraftResult.Busy && unlocks == 1, "atomic unlock and callback reentrancy guard");
+                var firstStat = a.GetItemLevel(0).Stats[0];
+                var craftedLevel = service.GetQuote(a.Id).output;
+                var craftedValue = craftedLevel.GetStatValue(firstStat.StatType);
+                check(!ReferenceEquals(craftedLevel, a.GetItemLevel(0)) && craftedValue >= firstStat.MinValue &&
+                    craftedValue <= firstStat.MaxValue, "Crafting creates an owned roll within the recipe range");
                 check(armory.GetItem(a.Id).Level == 0 && !armory.GetItem(a.Id).IsEquipped && legacy.Level == 2 && legacy.IsEquipped && saves.SaveCalls == 1, "new level-one item does not replace loadout or old upgrade data");
                 check(inventory.Count(CraftingInventorySave.FragmentKey(a.Id)) == 0 && inventory.Count(CraftingInventorySave.FragmentKey(b.Id)) == 30, "only selected equipment fragments consumed");
                 foreach (CraftingMaterial material in Enum.GetValues(typeof(CraftingMaterial))) check(inventory.Count(CraftingInventorySave.MaterialKey(material)) == 0, "each material charged exactly once");
@@ -66,6 +71,8 @@ namespace MrX.EditorTools
                 var restoredInventory = JsonUtility.FromJson<CraftingInventorySave>(JsonUtility.ToJson(inventory));
                 var restored = new EquipmentCrafting(database, restoredArmory, restoredInventory, new MemorySaves());
                 check(restored.GetQuote(a.Id).result == CraftResult.AlreadyOwned && restoredInventory.Count(CraftingInventorySave.FragmentKey(b.Id)) == 30, "ownership and resource save roundtrip");
+                check(restored.GetQuote(a.Id).output.GetStatValue(firstStat.StatType) == craftedValue,
+                    "Crafted stats persist after reloading the inventory");
                 var settings = new CraftingLootSettings { chance = 100, fragmentProbability = 1, minimumAmount = 2, maximumAmount = 4 };
                 check(restored.TryRoll(settings, 100, 0, 0, 999, out var loot) && loot.isFragment && loot.itemId == b.Id && loot.amount == 4, "100 percent boundary, quantity clamp and owned targets excluded");
                 settings.chance = 0; check(!restored.TryRoll(settings, 0, 0, 0, 1, out _), "disabled loot profile produces no drops");
@@ -98,7 +105,7 @@ namespace MrX.EditorTools
         public static string VerifyLiveButtons()
         {
             var page = GameController.MainMenuScreenBehavior.CurrentPage as ForgePageBehavior;
-            if (!Application.isPlaying || page == null || !GameController.MainMenuScreenBehavior.IsDockEnabled) throw new Exception("Open Forge first.");
+            if (!Application.isPlaying || page == null || !page.isActiveAndEnabled) throw new Exception("Open Forge first.");
             var data = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath);
             var type = typeof(ForgePageBehavior); var serviceField = type.GetField("service", Fields);
             var originalService = serviceField.GetValue(page); var originalId = type.GetField("selectedId", Fields).GetValue(page);
@@ -114,7 +121,7 @@ namespace MrX.EditorTools
                 Fill(service, item); pool.Clear(); pool.Add(item); serviceField.SetValue(page, service);
                 type.GetField("selectedIndex", Fields).SetValue(page, 0); type.GetField("nextForgeTime", Fields).SetValue(page, 0f);
                 type.GetMethod("BindSelected", Fields).Invoke(page, null); type.GetMethod("Refresh", Fields).Invoke(page, null);
-                var button = page.transform.Find("Upgrade Details - ui_slot sliced/Forge").GetComponent<Button>();
+                var button = (Button)type.GetField("forgeButton", Fields).GetValue(page);
                 if (!button.interactable) throw new Exception("Ready recipe button disabled.");
                 button.onClick.Invoke(); button.onClick.Invoke(); type.GetMethod("Refresh", Fields).Invoke(page, null);
                 var label = button.GetComponentInChildren<TMPro.TMP_Text>();

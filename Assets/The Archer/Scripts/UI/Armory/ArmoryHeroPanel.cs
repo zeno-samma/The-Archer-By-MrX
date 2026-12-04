@@ -208,6 +208,12 @@ namespace MrX.UI.Armory
                 hp += itemLevel.GetStatValue(StatType.HP);
             }
 
+            foreach (var bonus in GameController.ArmoryManager.GetActiveEquipmentBonuses())
+            {
+                if (bonus.StatType == StatType.Damage) damage += bonus.Amount;
+                if (bonus.StatType == StatType.HP) hp += bonus.Amount;
+            }
+
             damageLabel.SetAmount((int)damage);
             hpLabel.SetAmount((int)hp);
 

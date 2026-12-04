@@ -51,13 +51,18 @@ namespace MrX
 
         internal void SetDeveloperToolsSettings(DeveloperToolsSettings settings) => developerTools = settings;
 
-        internal bool RecordsAlphaProgress => developerTools != null && developerTools.alphaTest && developerTools.IsAvailable;
+        internal bool RecordsAlphaProgress => developerTools != null && developerTools.alphaTest;
+
+        internal bool HasConfiguredAlphaStageAccess => RecordsAlphaProgress && developerTools.alphaUnlockAllStages;
 
         internal bool HasDeveloperStageUnlocks =>
-            developerTools != null && developerTools.IsAvailable && developerStageIds?.Count > 0;
+            HasConfiguredAlphaStageAccess ||
+            (developerTools != null && developerTools.IsAvailable && developerStageIds?.Count > 0);
 
         internal bool IsDeveloperStageUnlocked(StageData stage) =>
-            stage != null && HasDeveloperStageUnlocks && developerStageIds.Contains(stage.StageId);
+            stage != null && !string.IsNullOrEmpty(stage.StageId) &&
+            (HasConfiguredAlphaStageAccess ||
+                (developerTools != null && developerTools.IsAvailable && developerStageIds?.Contains(stage.StageId) == true));
 
         internal bool IsDeveloperStageRun(StageData stage, StageDifficulty difficulty, StageDatabase database)
         {
@@ -76,7 +81,7 @@ namespace MrX
         internal bool SetDeveloperStageUnlocked(StageData stage, bool enabled)
         {
             if (stage == null || string.IsNullOrEmpty(stage.StageId) ||
-                developerTools == null || !developerTools.IsAvailable) return false;
+                developerTools == null || !developerTools.IsAvailable || HasConfiguredAlphaStageAccess) return false;
             if (!enabled) return developerStageIds?.Remove(stage.StageId) == true;
             developerStageIds ??= new List<string>();
             if (developerStageIds.Contains(stage.StageId)) return false;
@@ -302,15 +307,18 @@ namespace MrX
             [SerializeField] protected int roomId;
             [SerializeField] protected int waveId;
             [SerializeField] protected string itemId;
+            [SerializeField] private int equipmentRollSeed;
 
             public string ItemId => itemId;
+            internal int EquipmentRollSeed => equipmentRollSeed;
 
-            public ItemDropSaveData(int stageId, int roomId, int waveId, string itemId)
+            public ItemDropSaveData(int stageId, int roomId, int waveId, string itemId, int equipmentRollSeed = 0)
             {
                 this.itemId = itemId;
                 this.stageId = stageId;
                 this.roomId = roomId;
                 this.waveId = waveId;
+                this.equipmentRollSeed = equipmentRollSeed;
             }
 
             public static bool operator ==(ItemDropSaveData first, ItemDropSaveData second) => first.Equals(second);

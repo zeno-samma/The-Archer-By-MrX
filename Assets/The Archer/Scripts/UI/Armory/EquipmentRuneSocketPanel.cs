@@ -16,6 +16,7 @@ namespace MrX.UI
         private RuneSocketPicker picker;
         private RectTransform popupRoot;
         private Action<int> onSocketSelected;
+        private bool previewLocked;
 
         public bool IsPickerOpen => picker != null && picker.gameObject.activeSelf;
 
@@ -28,11 +29,12 @@ namespace MrX.UI
             }
         }
 
-        public void Bind(EquipmentSlot slot, RectTransform owner)
+        public void Bind(EquipmentSlot slot, RectTransform owner, bool previewLocked = false)
         {
-            if (equipmentSlot != slot || onSocketSelected != null) Clear();
+            if (equipmentSlot != slot || onSocketSelected != null || this.previewLocked != previewLocked) Clear();
             equipmentSlot = slot;
             popupRoot = owner;
+            this.previewLocked = previewLocked;
             Render(null, -1);
         }
 
@@ -56,6 +58,7 @@ namespace MrX.UI
             onSocketSelected = null;
             equipmentSlot = null;
             popupRoot = null;
+            previewLocked = false;
         }
 
         private void OnEnable() => EquipmentRuneSockets.Changed += OnSocketsChanged;
@@ -80,14 +83,14 @@ namespace MrX.UI
 
         private void OpenSocket(int index)
         {
-            if (!sockets[index].Button.interactable || !equipmentSlot.HasValue) return;
+            if (IsPickerOpen || !sockets[index].Button.interactable || !equipmentSlot.HasValue) return;
             if (onSocketSelected != null)
             {
                 onSocketSelected(index);
                 return;
             }
 
-            if (EnsurePicker()) picker.OpenSlot(equipmentSlot.Value, index, sockets[index].Button);
+            if (EnsurePicker()) picker.OpenSlot(equipmentSlot.Value, index, sockets[index].Button, previewLocked);
         }
 
         private bool EnsurePicker()
@@ -110,9 +113,9 @@ namespace MrX.UI
             {
                 string runeId = EquipmentRuneSockets.GetRuneId(slot, index);
                 bool nextSocket = onSocketSelected == null && unlocked > 0 && index == unlocked;
-                bool available = onSocketSelected == null ? index < unlocked || nextSocket
+                bool available = onSocketSelected == null ? index < unlocked || nextSocket || previewLocked
                     : EquipmentRuneSockets.CanSocket(slot, index, rune);
-                sockets[index].Bind(index < unlocked, available, index == selected, nextSocket, runeId);
+                sockets[index].Bind(index < unlocked, available, index == selected, nextSocket, runeId, previewLocked);
             }
         }
 
@@ -123,6 +126,7 @@ namespace MrX.UI
             [SerializeField] private Image icon;
             [SerializeField] private GameObject locked;
             [SerializeField] private TMP_Text level;
+            [SerializeField] private TMP_Text bonus;
 
             public Button Button => button;
             private Color originalColor;
@@ -133,15 +137,24 @@ namespace MrX.UI
                 button.onClick.AddListener(onClick);
             }
 
-            public void Bind(bool unlocked, bool available, bool selected, bool nextSocket, string runeId)
+            public void Bind(bool unlocked, bool available, bool selected, bool nextSocket, string runeId, bool previewLocked)
             {
                 button.interactable = available;
-                button.image.color = selected ? new Color(1f, .79f, .35f) : originalColor;
+                button.image.color = selected ? new Color(1f, .79f, .35f) :
+                    previewLocked && !unlocked && !nextSocket ? new Color32(91, 116, 143, 255) : originalColor;
                 locked.SetActive(!unlocked && runeId == null);
-                icon.sprite = RuneInventory.Find(runeId)?.Icon;
+                var rune = RuneInventory.Find(runeId);
+                icon.sprite = rune?.Icon;
                 icon.gameObject.SetActive(icon.sprite != null);
-                level.gameObject.SetActive(nextSocket || (runeId != null && icon.sprite == null));
-                level.text = nextSocket ? EquipmentRuneSockets.HammerCost.ToString() : "?";
+                bool showHammerCost = nextSocket && !previewLocked;
+                level.gameObject.SetActive(showHammerCost || (runeId != null && icon.sprite == null));
+                level.text = showHammerCost ? EquipmentRuneSockets.HammerCost.ToString() : "?";
+
+                if (bonus != null)
+                {
+                    bonus.text = previewLocked && unlocked ? rune?.BonusDescription ?? string.Empty : string.Empty;
+                    bonus.gameObject.SetActive(bonus.text.Length > 0);
+                }
             }
         }
     }

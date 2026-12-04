@@ -42,7 +42,6 @@ MonoBehaviour:
   bossHpFactor: 2.03
   bossDamageFactor: 1.2
   waveRecoveryFactor: 0.3
-  normalEnemyRageFactor: 0.55
   evilChestCurrentHpCost: 0.22
   useChallengeBossPatterns: 0
   showLowHealthWarning: 0
@@ -2251,7 +2250,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 08c949c12aad82946b69bc0cb17dc513, type: 2}
@@ -2262,7 +2261,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: fbbf6a0246540094cbcf9c70c1f5f29e, type: 2}
@@ -2273,7 +2272,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: e1093f8aabc234e43ab790916cbb9b83, type: 2}
@@ -2284,7 +2283,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 05fc01e43df2b3641b29d22045226a30, type: 2}
@@ -2295,7 +2294,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 1e4141be0563eb94ab5bdde2bda5db8a, type: 2}
@@ -2306,7 +2305,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 2
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 055db092f857e844c8da9bb37241b531, type: 2}
@@ -2317,7 +2316,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 2
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 99ecfef48e542bc428f246820f9c1a88, type: 2}
@@ -2328,7 +2327,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 1.5
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 7d55e348da0b5bc4ab9feef578bc4553, type: 2}
@@ -2339,7 +2338,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 0ef7171caaa209040b477bbd6aa697fc, type: 2}
@@ -2350,7 +2349,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: f8118b1ecc1b3cc40b62961df49ec361, type: 2}
@@ -2361,7 +2360,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 2
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 6df8965eb4702dd4a9fae96130e5a755, type: 2}
@@ -2372,7 +2371,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 1.5
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 69bb4e8dde8db3746a42c3485b07c738, type: 2}
@@ -2383,7 +2382,40 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.142857
+              chance: 1
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 1ddc6fbc723b5137a3843340a51e85fb, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 7
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 6e7d5822aa535a3faab2ba7724351763, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 6
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 914ab4a7306e575c8ce9769aa6e30c78, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 6
             selectedZoneId: 0
           removeDrop: 
           overrideHP: 0
@@ -4758,7 +4790,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 08c949c12aad82946b69bc0cb17dc513, type: 2}
@@ -4769,7 +4801,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: fbbf6a0246540094cbcf9c70c1f5f29e, type: 2}
@@ -4780,7 +4812,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: e1093f8aabc234e43ab790916cbb9b83, type: 2}
@@ -4791,7 +4823,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 05fc01e43df2b3641b29d22045226a30, type: 2}
@@ -4802,7 +4834,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 1e4141be0563eb94ab5bdde2bda5db8a, type: 2}
@@ -4813,7 +4845,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 2
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 055db092f857e844c8da9bb37241b531, type: 2}
@@ -4824,7 +4856,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 2
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 99ecfef48e542bc428f246820f9c1a88, type: 2}
@@ -4835,7 +4867,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 1.5
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 7d55e348da0b5bc4ab9feef578bc4553, type: 2}
@@ -4846,7 +4878,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 0ef7171caaa209040b477bbd6aa697fc, type: 2}
@@ -4857,7 +4889,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: f8118b1ecc1b3cc40b62961df49ec361, type: 2}
@@ -4868,7 +4900,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 2
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 6df8965eb4702dd4a9fae96130e5a755, type: 2}
@@ -4879,7 +4911,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 1.5
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 69bb4e8dde8db3746a42c3485b07c738, type: 2}
@@ -4890,7 +4922,40 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 2.5
+              chance: 1
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: daf154dc42045696abdefe25556d51a2, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 9
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: e72f63a0d75c596da67bc67a0abbfe98, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 8
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: b17ab32c0007530189953c3de3b065af, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 7
             selectedZoneId: 0
           removeDrop: 
           overrideHP: 0
@@ -7604,7 +7669,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 08c949c12aad82946b69bc0cb17dc513, type: 2}
@@ -7615,7 +7680,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: fbbf6a0246540094cbcf9c70c1f5f29e, type: 2}
@@ -7626,7 +7691,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: e1093f8aabc234e43ab790916cbb9b83, type: 2}
@@ -7637,7 +7702,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 05fc01e43df2b3641b29d22045226a30, type: 2}
@@ -7648,7 +7713,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 1e4141be0563eb94ab5bdde2bda5db8a, type: 2}
@@ -7659,7 +7724,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 2.5
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 055db092f857e844c8da9bb37241b531, type: 2}
@@ -7670,7 +7735,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 2.5
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 99ecfef48e542bc428f246820f9c1a88, type: 2}
@@ -7681,7 +7746,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 2
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 7d55e348da0b5bc4ab9feef578bc4553, type: 2}
@@ -7692,7 +7757,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 0ef7171caaa209040b477bbd6aa697fc, type: 2}
@@ -7703,7 +7768,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 3
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: f8118b1ecc1b3cc40b62961df49ec361, type: 2}
@@ -7714,7 +7779,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 2.5
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 6df8965eb4702dd4a9fae96130e5a755, type: 2}
@@ -7725,7 +7790,7 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 2
             selectedZoneId: 0
           - dropType: 4
             itemData: {fileID: 11400000, guid: 69bb4e8dde8db3746a42c3485b07c738, type: 2}
@@ -7736,7 +7801,40 @@ MonoBehaviour:
                 min: 0
                 max: 1
                 propertyType: 0
-              chance: 3.2142856
+              chance: 1.5
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: afba57c65152539a8fbd61b32f8afeb6, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 9
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: 22fbe239b5cd5c49be4d875ca600f8ae, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 9
+            selectedZoneId: 0
+          - dropType: 4
+            itemData: {fileID: 11400000, guid: d662865fe0565f1cacc2c968bffb97e6, type: 2}
+            hpZones:
+            - hp: 1
+              dropAmount:
+                value: 1
+                min: 0
+                max: 1
+                propertyType: 0
+              chance: 8
             selectedZoneId: 0
           removeDrop: 
           overrideHP: 0

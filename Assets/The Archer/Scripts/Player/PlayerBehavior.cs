@@ -25,6 +25,13 @@ namespace MrX
         [Space]
         [SerializeField] protected Collider trigger;
 
+        [Header("Hero Resources")]
+        [SerializeField, Min(0f)] private float manaRecoveryPerSecond = 5f;
+        [SerializeField, Min(0f)] private float runningStaminaPerSecond = 12.5f;
+        [SerializeField, Min(0f)] private float staminaRecoveryPerSecond = 20f;
+        [SerializeField, Range(HeroRunResources.WalkBlend, 1f)] private float exhaustedWalkSpeed = 0.55f;
+        private readonly HeroRunResources heroResources = new HeroRunResources();
+
         protected EnemiesDetector EnemiesDetector { get; set; }
         public PlayerOrbsManager OrbsManager => orbsManager;
         public PlayerSpiritsManager SpiritsManager => spiritsManager;
@@ -49,6 +56,11 @@ namespace MrX
         public float HP => healthbar.HP;
         public float MaxHP => healthbar.MaxHP;
         public float NormalizedHP => healthbar.HP / healthbar.MaxHP;
+        public float Mana => heroResources.Mana;
+        public float MaxMana => HeroRunResources.MaxMana;
+        public float Stamina => heroResources.Stamina;
+        public float MaxStamina => HeroRunResources.MaxStamina;
+        public bool IsExhausted => heroResources.IsExhausted;
 
         public bool IsAlive => healthbar.HP > 0;
         public bool CanBeRevived => Stats.RevivesStat.Value > RevivedTimes;
@@ -142,6 +154,16 @@ namespace MrX
         protected virtual void SaveHP()
         {
             ContinuePlayingSave.HP = HP;
+            ContinuePlayingSave.HeroMaxHP = MaxHP;
+        }
+
+        public bool TrySpendMana(float cost)
+        {
+            if (!IsPlaying || !IsAlive || StageController.IsResultFinalized || !heroResources.TrySpendMana(cost))
+                return false;
+
+            ContinuePlayingSave.HeroResources = heroResources.Snapshot;
+            return true;
         }
 
         protected virtual void Start()
@@ -220,6 +242,7 @@ namespace MrX
                 {
                     if (ContinuePlayingSave.HasUnfinishedStageData)
                     {
+                        heroResources.Restore(ContinuePlayingSave.HeroResources);
                         float savedHP = Mathf.Clamp(ContinuePlayingSave.HP, 0f, MaxHP);
                         if (savedHP != HP) healthbar.Subtract(HP - savedHP);
                     }
@@ -229,6 +252,7 @@ namespace MrX
                     RunTelemetry.BindPlayerHealthbar(healthbar);
                 }
 
+                ContinuePlayingSave.HeroResources = heroResources.Snapshot;
                 onHPChanged?.Invoke();
             }
         }
@@ -260,9 +284,12 @@ namespace MrX
             onPerfectStanceDeactivated?.Invoke();
         }
 
+        private float equipmentRegenerationTime;
+
         protected virtual void Update()
         {
             if (healthbar.IsZero) return;
+            UpdateEquipmentLifeRegeneration();
 
             if (EnemiesDetector != null)
             {
@@ -277,14 +304,23 @@ namespace MrX
             if (!IsMovingAlowed) return;
 
             var input = WuxingEncounter.IsPreviewing ? Vector3.zero : GameController.InputManager.MovementValue.X0Y();
-            var joysticPower = input.magnitude;
+            var joystickPower = input.magnitude;
 
             // Preventing player position change during navigation in pause menu
-            if (Time.timeScale > 0.1f) Hero.SetMovementBlend(joysticPower);
-
-            if (!Mathf.Approximately(joysticPower, 0) && Time.timeScale > 0)
+            if (Time.deltaTime > 0f && IsPlaying && !WuxingEncounter.IsPreviewing && !StageController.IsResultFinalized)
             {
-                var frameMovement = input * Time.deltaTime * Hero.Speed;
+                heroResources.Advance(Time.deltaTime, joystickPower, manaRecoveryPerSecond,
+                    runningStaminaPerSecond, staminaRecoveryPerSecond);
+                ContinuePlayingSave.HeroResources = heroResources.Snapshot;
+            }
+
+            float movementBlend = IsExhausted ? Mathf.Min(joystickPower, HeroRunResources.WalkBlend) : joystickPower;
+            if (Time.timeScale > 0.1f) Hero.SetMovementBlend(movementBlend);
+
+            if (!Mathf.Approximately(joystickPower, 0) && Time.timeScale > 0)
+            {
+                var movement = IsExhausted ? Vector3.ClampMagnitude(input, exhaustedWalkSpeed) : input;
+                var frameMovement = movement * Time.deltaTime * Hero.Speed;
 
                 transform.position += frameMovement;
 
@@ -319,6 +355,22 @@ namespace MrX
                     }
                 }
             }
+        }
+
+        private void UpdateEquipmentLifeRegeneration()
+        {
+            if (Stats.LifeRegeneration <= 0 || !IsPlaying || HP >= MaxHP ||
+                StageController.IsResultFinalized || StageController.Room == null || StageController.Room.AliveEnemiesCount <= 0)
+            {
+                equipmentRegenerationTime = 0;
+                return;
+            }
+
+            equipmentRegenerationTime += Time.deltaTime;
+            if (equipmentRegenerationTime < 1f) return;
+            int elapsedSeconds = Mathf.FloorToInt(equipmentRegenerationTime);
+            equipmentRegenerationTime -= elapsedSeconds;
+            AddHP(Stats.LifeRegeneration * elapsedSeconds, withSound: false);
         }
 
         public virtual void SubscribeOnDefeat(UnityAction<IDefeatable> action)

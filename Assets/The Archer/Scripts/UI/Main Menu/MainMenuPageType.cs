@@ -10,5 +10,6 @@ namespace MrX.UI
         Forge = 5,
         Pets = 6,
         Heroes = 7,
+        Shop = 8,
     }
 }

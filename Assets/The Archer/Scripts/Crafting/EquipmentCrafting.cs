@@ -37,9 +37,16 @@ namespace MrX.Crafting
             if (string.IsNullOrEmpty(id) || !byId.TryGetValue(id, out quote.item)) return quote;
             var recipe = quote.item.Crafting;
             quote.requiredFragments = recipe.requiredFragments; quote.fragments = Inventory.Count(fragmentKeys[id]);
-            if (!recipe.IsValid() || quote.item.ItemLevels == null || quote.item.ItemLevels.Count == 0 || quote.item.ItemLevels[0] == null || quote.item.ItemLevels[0].Stats == null) return quote;
-            quote.output = quote.item.ItemLevels[0];
-            if (IsOwned(id)) { quote.result = CraftResult.AlreadyOwned; return quote; }
+            var level = quote.item.GetItemLevel(0);
+            if (!recipe.IsValid() || level?.Stats == null) return quote;
+            quote.output = level;
+            var owned = armory.GetItem(id);
+            if (owned != null)
+            {
+                quote.output = owned.ResolveLevel(quote.item, owned.Level) ?? quote.output;
+                quote.result = CraftResult.AlreadyOwned;
+                return quote;
+            }
             if (!armory.HasBagSpace) { quote.result = CraftResult.InventoryFull; return quote; }
             if (quote.fragments < recipe.requiredFragments) { quote.result = CraftResult.MissingFragments; return quote; }
             foreach (var cost in recipe.materials)
@@ -56,7 +63,7 @@ namespace MrX.Crafting
                 // No callbacks until costs and ownership are both committed.
                 if (quote.requiredFragments > 0) Inventory.SpendValidated(fragmentKeys[id], quote.requiredFragments);
                 foreach (var cost in quote.item.Crafting.materials) Inventory.SpendValidated(CraftingInventorySave.MaterialKey(cost.material), cost.amount);
-                armory.AddItem(id); committed = true;
+                armory.AddItem(quote.item); committed = true;
                 RemoveFragmentTarget(id); onUnlocked?.Invoke(id);
                 return CraftResult.Success;
             }
@@ -69,14 +76,16 @@ namespace MrX.Crafting
         public void OnItemUnlocked(string id)
         {
             RemoveFragmentTarget(id);
-            Changed?.Invoke(false);
+            PublishInventoryChanged(saved: false);
         }
+
+        internal void PublishInventoryChanged(bool saved) => Changed?.Invoke(saved);
 
         internal void OnItemsSalvaged(IReadOnlyList<string> ids)
         {
             foreach (var id in ids)
                 if (byId.TryGetValue(id, out var item)) AddFragmentTarget(item);
-            Changed?.Invoke(true);
+            PublishInventoryChanged(saved: true);
         }
 
         private void AddFragmentTarget(ItemData item)

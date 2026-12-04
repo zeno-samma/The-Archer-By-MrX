@@ -10,15 +10,19 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
-  m_Name: "Sunwood Bow"
+  m_Name: Sunwood Bow
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 6759dbfb65ae54469805d422b823f5ea
   itemType: 0
-  itemName: "Sunwood Bow"
+  itemName: Sunwood Bow
   icon: {fileID: 21300000, guid: bc2e79327de4511d9457c0fce5e96c55, type: 3}
+  playerLevelThreshold: 49
+  equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
   isDefaultItem: 0
   isUnlockedByDefault: 0
+  useInitialEquipmentStats: 0
+  initialEquipmentStats: []
   itemLevels:
   - cost: 0
     price:
@@ -30,10 +34,24 @@ MonoBehaviour:
     - statType: 0
       value: 10
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 9
+      maxValue: 11
     - statType: 2
       value: 1
       isVisibleOnUI: 1
-    attachedAbilities: []
+      hasRollRange: 1
+      minValue: 1
+      maxValue: 1
+    - statType: 7
+      value: 21.5
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 18
+      maxValue: 25
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 220
     price:
       currencyId: gold
@@ -44,10 +62,28 @@ MonoBehaviour:
     - statType: 0
       value: 15
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 13.5
+      maxValue: 16.5
     - statType: 2
       value: 1.008
       isVisibleOnUI: 1
-    attachedAbilities: []
+      hasRollRange: 1
+      minValue: 1.0072
+      maxValue: 1.0088
+    - statType: 7
+      value: 22.6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 19.1
+      maxValue: 26.1
+    enhancementStats:
+    - statType: 0
+      value: 0
+      isVisibleOnUI: 1
+      mode: 1
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 425
     price:
       currencyId: gold
@@ -58,10 +94,30 @@ MonoBehaviour:
     - statType: 0
       value: 20
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 18
+      maxValue: 22
     - statType: 2
       value: 1.016
       isVisibleOnUI: 1
-    attachedAbilities: []
+      hasRollRange: 1
+      minValue: 1.0144
+      maxValue: 1.0176
+    - statType: 7
+      value: 23.7
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 20.2
+      maxValue: 27.2
+    - statType: 1
+      value: 4
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 3.6
+      maxValue: 4.4
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 720
     price:
       currencyId: gold
@@ -72,24 +128,30 @@ MonoBehaviour:
     - statType: 0
       value: 24
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 21.6
+      maxValue: 26.4
     - statType: 2
       value: 1.024
       isVisibleOnUI: 1
-    attachedAbilities: []
-  - cost: 1200
-    price:
-      currencyId: gold
-      amount: 1200
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 0
-      value: 29
+      hasRollRange: 1
+      minValue: 1.0216
+      maxValue: 1.0264
+    - statType: 7
+      value: 24.8
       isVisibleOnUI: 1
-    - statType: 2
-      value: 1.032
+      hasRollRange: 1
+      minValue: 21.3
+      maxValue: 28.3
+    - statType: 1
+      value: 6
       isVisibleOnUI: 1
-    attachedAbilities: []
+      hasRollRange: 1
+      minValue: 5.4
+      maxValue: 6.6
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   crafting:
     enabled: 1
     requiredFragments: 0
@@ -102,3 +164,15 @@ MonoBehaviour:
       amount: 1
   weaponPrefab: {fileID: 1044178681556612849, guid: 63845f9746a5f2f4ea82f15f5cc8ebc7, type: 3}
   isRightHandWeapon: 0
+  baseStats:
+    enabled: 1
+    physicalAttack:
+      min: 9
+      max: 11
+    hitRating:
+      min: 18
+      max: 25
+    maximumLife:
+      min: 3.6
+      max: 4.4
+    additionalStats: []

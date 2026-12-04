@@ -235,7 +235,6 @@ namespace MrX.StageCreator
                 EditorGUILayout.PropertyField(stageObject.FindProperty("bossHpFactor"), new GUIContent("Boss HP"));
                 EditorGUILayout.PropertyField(stageObject.FindProperty("bossDamageFactor"), new GUIContent("Boss Damage"));
                 EditorGUILayout.PropertyField(stageObject.FindProperty("waveRecoveryFactor"), new GUIContent("Wave Recovery"));
-                EditorGUILayout.PropertyField(stageObject.FindProperty("normalEnemyRageFactor"), new GUIContent("Rage From Normal Enemies"));
                 EditorGUILayout.PropertyField(stageObject.FindProperty("evilChestCurrentHpCost"), new GUIContent("Evil Chest HP Cost"));
                 EditorGUILayout.PropertyField(stageObject.FindProperty("useChallengeBossPatterns"), new GUIContent("Challenge Boss Patterns"));
                 EditorGUILayout.PropertyField(stageObject.FindProperty("showLowHealthWarning"), new GUIContent("Low Health Warning"));

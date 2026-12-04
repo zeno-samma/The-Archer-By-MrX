@@ -16,7 +16,7 @@ namespace MrX.Crafting
         public void Initialize(CraftingDatabase database, ArmoryDatabase armoryDatabase, ArmorySave armory, ISaveManager persistence, Action<string> unlocked)
         {
             Database = database; saves = persistence;
-            Service = new EquipmentCrafting(armoryDatabase, armory, saves.GetSave<CraftingInventorySave>("Crafting Inventory"), saves, unlocked);
+            Service = new EquipmentCrafting(armoryDatabase, armory, saves.GetSave<CraftingInventorySave>(CraftingInventorySave.SaveKey), saves, unlocked);
             Service.Changed += OnChanged; enabled = false;
         }
         private void OnChanged(bool saved)

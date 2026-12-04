@@ -30,9 +30,15 @@ MonoBehaviour:
     - statType: 5
       value: 2
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.8
+      maxValue: 2.2
     - statType: 2
       value: 1
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1
+      maxValue: 1
     attachedAbilities: []
   - cost: 450
     price:
@@ -44,9 +50,15 @@ MonoBehaviour:
     - statType: 5
       value: 3.1
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 2.79
+      maxValue: 3.41
     - statType: 2
       value: 1.004
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0036
+      maxValue: 1.0044
     attachedAbilities: []
   - cost: 750
     price:
@@ -58,9 +70,15 @@ MonoBehaviour:
     - statType: 5
       value: 4.2
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 3.78
+      maxValue: 4.62
     - statType: 2
       value: 1.008
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0072
+      maxValue: 1.0088
     attachedAbilities: []
   - cost: 1100
     price:
@@ -72,9 +90,15 @@ MonoBehaviour:
     - statType: 5
       value: 5.3
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 4.77
+      maxValue: 5.83
     - statType: 2
       value: 1.012
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0108
+      maxValue: 1.0132
     attachedAbilities: []
   - cost: 1650
     price:
@@ -86,9 +110,15 @@ MonoBehaviour:
     - statType: 5
       value: 6.4
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.76
+      maxValue: 7.04
     - statType: 2
       value: 1.016
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0144
+      maxValue: 1.0176
     attachedAbilities: []
   crafting:
     enabled: 1

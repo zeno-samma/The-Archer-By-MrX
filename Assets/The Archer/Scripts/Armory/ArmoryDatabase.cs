@@ -72,6 +72,10 @@ namespace MrX.Armory
             return set.AnimationsSet;
         }
 
+        internal bool HasWeaponAnimations(string heroId, string weaponId) => weaponAnimationSetData?.Sets != null &&
+            weaponAnimationSetData.Sets.Any(set => set != null && set.HeroId == heroId &&
+                set.WeaponId == weaponId && set.AnimationsSet != null);
+
         public virtual ItemRarityData GetItemRarityData(ItemRarityType rarityType)
         {
             return itemRarities.FirstOrDefault(rarity => rarity.RarityType == rarityType);

@@ -9,5 +9,7 @@ namespace MrX
         HPRecovery,
         CriticalChance,
         DamageReduction,
+        Accuracy,
+        LifeRegeneration,
     }
 }

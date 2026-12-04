@@ -26,6 +26,9 @@ namespace MrX.Armory
         [SerializeField] protected Sprite icon;
         [SerializeField] protected HeroShardDefinition shard;
         [SerializeField] protected GameObject prefab;
+        [FormerlySerializedAs("automaticSkill")]
+        [Tooltip("The hero's unique skill, cast through the combat HUD.")]
+        [SerializeField] private MrX.Player.HeroSkillData activeSkill;
         [Tooltip("Ordered animation clips and timings for the Journey and Armory previews.")]
         [SerializeField] private MenuHeroAnimationSequence menuAnimationSequence;
         [Tooltip("Optional fallback controller if the menu animation sequence has no playable clips.")]
@@ -45,6 +48,7 @@ namespace MrX.Armory
         public HeroShardDefinition Shard => shard;
         public string Name => heroName;
         public GameObject Prefab => prefab;
+        public MrX.Player.HeroSkillData ActiveSkill => activeSkill;
         public MenuHeroAnimationSequence MenuAnimationSequence => menuAnimationSequence;
         public RuntimeAnimatorController MenuAnimatorController => menuAnimatorController;
 

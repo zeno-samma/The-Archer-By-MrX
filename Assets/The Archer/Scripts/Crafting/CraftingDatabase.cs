@@ -62,7 +62,7 @@ namespace MrX.Crafting
         [SerializeField] private CraftingMaterialData refinementEssence = new CraftingMaterialData
         {
             material = CraftingMaterial.RefinementEssence,
-            title = "Refinement Essence"
+            title = "Enhancement Stone"
         };
 
         public CraftingLootSettings Settings(CraftingLootSource source) => source == CraftingLootSource.Boss ? boss : source == CraftingLootSource.Chest ? chest : enemy;

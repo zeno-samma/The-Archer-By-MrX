@@ -16,14 +16,15 @@ Trong tab **Màn chơi**, tích từng stage hoặc bấm **Mở tất cả** đ
 
 Chọn `Assets/The Archer/Scriptables/Developer Tools Settings.asset` trong Inspector:
 
-- **Tools Enabled**: công tắc chung. Tắt thì ẩn nút DEV, đóng bảng đang mở và từ chối cấp tiếp.
-- **Alpha Test** bật nút **DEV** và dùng hồ sơ, phần thưởng, sao, thành tựu và kỷ lục chính thức như bản phát hành, kể cả khi dùng DEV để vào một độ khó. Chỉ độ khó đã thực sự vượt được đánh dấu hoàn thành. Mặc định tắt. Bật ô này trước khi xuất bản alpha và bỏ chọn trước khi xuất bản công khai.
-- **Allow In Development Builds**: cho phép khi build có đánh dấu Development Build. Asset của dự án đang tắt tùy chọn này.
-- **Allow In Release Builds**: cho phép trong build phát hành, mặc định **tắt**.
+- **Alpha Test** áp dụng bộ khởi đầu và ghi hồ sơ, phần thưởng, sao, thành tựu và kỷ lục như bản phát hành. Chỉ độ khó đã thực sự vượt được đánh dấu hoàn thành. Bật ô này trước khi xuất bản alpha và bỏ chọn trước khi xuất bản công khai.
+- **Bộ khởi đầu Alpha Test** được áp dụng một lần cho mỗi hồ sơ khi mở game. Cấp hero đang chọn và số dư tài nguyên được nâng đến mức tối thiểu đã nhập. Trang bị khởi đầu được thêm vào túi hoặc hàng chờ nếu túi đầy. Ô **Mở khóa toàn bộ độ khó** cấp quyền vào mọi độ khó đã cấu hình trong Alpha Test.
+- **Tools Enabled** cấp quyền mở nút DEV trong Editor. Khi đóng gói, bật thêm tùy chọn tương ứng với loại build để dùng bảng DEV.
+- **Allow In Development Builds** cho phép DEV trong Development Build khi **Tools Enabled** đang bật.
+- **Allow In Release Builds** cho phép DEV trong build phát hành khi **Tools Enabled** đang bật. Mặc định tắt.
 - **Currency Amounts**: các mức số lượng để bấm luân phiên, dùng chung cho vàng, ngọc, búa, thẻ tướng và rune.
 - **Armory**: database trang bị dùng để chọn và kiểm tra ID.
 
-Editor được phép khi công tắc chung bật. Để tắt hoàn toàn trước khi xuất bản, bỏ chọn **Tools Enabled**; bản release bình thường cũng tự ẩn theo cấu hình mặc định. Có thể tắt GameObject **Developer Tools** trong Stage prefab/scene nếu không muốn dùng công cụ này. Việc ẩn trong build được thực hiện lúc khởi tạo; không cần tháo script hoặc sửa code.
+Để chỉ dùng bộ khởi đầu trong bản Alpha, bật **Alpha Test** và để **Tools Enabled** tắt.
 
 ## Chỉnh giao diện
 

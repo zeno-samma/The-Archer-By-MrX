@@ -125,6 +125,9 @@ namespace MrX
         [SerializeField] protected float xp;
 
         [SerializeField] protected float hp;
+        [SerializeField] private float heroMaxHP;
+        [SerializeField] private Player.HeroRunResourceSnapshot heroResources;
+        [SerializeField] private Player.HeroSkillProgress heroSkill;
 
         [SerializeField] protected bool killedAllEnemies;
         [SerializeField] protected int revivedTimes;
@@ -202,6 +205,9 @@ namespace MrX
         public float XP { get => xp; set => xp = value; }
 
         public float HP { get => hp; set => hp = value; }
+        internal float HeroMaxHP { get => heroMaxHP; set => heroMaxHP = value; }
+        internal Player.HeroRunResourceSnapshot HeroResources { get => heroResources; set => heroResources = value; }
+        internal Player.HeroSkillProgress HeroSkill { get => heroSkill; set => heroSkill = value; }
 
         public bool KilledAllEnemies { get => killedAllEnemies; set => killedAllEnemies = value; }
         public int RevivedTimes { get => revivedTimes; set => revivedTimes = value; }
@@ -261,6 +267,9 @@ namespace MrX
             XPLevel = 0;
             XP = 0;
             HP = 0;
+            heroMaxHP = 0f;
+            heroResources = default;
+            heroSkill = default;
 
             revivedTimes = 0;
             rerollsCount = 0;

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using MrX.Armory;
+using MrX.Crafting;
 using MrX.Currency;
 using MrX.Development;
 using MrX.Localization;
@@ -19,13 +20,24 @@ namespace MrX.EditorTools
     public static class DeveloperToolsVerification
     {
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
+
+        [MenuItem("Tools/MrX Studio/Stage/Verify Developer Tools")]
+        public static void RunVerification() => Debug.Log(Verify());
+
+        [MenuItem("Tools/MrX Studio/Stage/Verify Developer Tools", true)]
+        private static bool CanRunVerification() => !EditorApplication.isPlayingOrWillChangePlaymode &&
+            ReferenceEquals(GameController.AchievementsManager, null);
+
         public static string Verify()
         {
+            if (!CanRunVerification()) throw new InvalidOperationException("Verify Developer Tools in Edit Mode with no active player profile.");
             int checks = 0; Action<bool, string> check = (ok, name) => { if (!ok) throw new Exception(name); checks++; };
             var config = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<DeveloperToolsSettings>(StagePresentationAuthoring.SettingsPath));
             try
             {
+                VerifyConfiguredAlphaStarterProfile(config, check);
                 config.alphaTest = false;
+                config.alphaUnlockAllStages = false;
                 config.toolsEnabled = true; config.allowInDevelopmentBuilds = true; config.allowInReleaseBuilds = false;
                 check(config.Allows(true, false) && config.Allows(false, true) && !config.Allows(false, false), "Editor/dev allowed; release hidden");
                 var wallets = new Wallets(); var saves = new Saves(); var delivery = new LuckyRewardDelivery(null, wallets);
@@ -48,7 +60,9 @@ namespace MrX.EditorTools
                 VerifyNightmareRecords(config, check);
                 VerifyAlphaStageProgress(config, check);
                 VerifyHammersAndRunes(config, check);
-                return "Developer tools: " + checks + " policy, wallet, overflow, equipment, rune and stage checks passed; real player save untouched.";
+                VerifyAlphaStarterProfile(config, check);
+                VerifyAlphaStageAccess(config, check);
+                return "Developer tools: " + checks + " policy, grant, Alpha Test profile and stage checks passed; real player save untouched.";
             }
             finally { UnityEngine.Object.DestroyImmediate(config); }
         }
@@ -58,36 +72,44 @@ namespace MrX.EditorTools
             var wallets = new Wallets();
             var saves = new Saves();
             var delivery = new LuckyRewardDelivery(null, wallets);
+            var editor = new DeveloperGrantService(config, delivery, saves, true, false);
             var development = new DeveloperGrantService(config, delivery, saves, false, true);
             var standard = new DeveloperGrantService(config, delivery, saves, false, false);
 
             config.allowInDevelopmentBuilds = false;
             config.allowInReleaseBuilds = false;
-            check(config.Allows(true, false) && !config.Allows(false, true) && !config.Allows(false, false),
-                "With both build switches off, tools are available in Editor only");
-
             config.alphaTest = true;
-            check(config.Allows(false, true) && config.Allows(false, false),
-                "Alpha Test shows tools in Development and standard builds with both build switches off");
-            check(development.GrantCurrency("gold", 100, out _) && standard.GrantCurrency("gem", 10, out _) &&
-                wallets.Gold.Amount == 100 && wallets.Gems.Amount == 10 && saves.Calls == 2,
-                "Both Alpha Test builds can grant and save currency");
+            check(config.Allows(true, false) && !config.Allows(false, true) && !config.Allows(false, false) &&
+                !development.GrantCurrency("gold", 100, out _) && !standard.GrantCurrency("gem", 10, out _) &&
+                saves.Calls == 0,
+                "Alpha Test honors both disabled manual DEV build switches");
 
             config.toolsEnabled = false;
+            config.allowInDevelopmentBuilds = true;
+            config.allowInReleaseBuilds = true;
             check(!config.Allows(true, false) && !config.Allows(false, true) && !config.Allows(false, false) &&
-                !development.GrantCurrency("gold", 1, out _) && !standard.GrantCurrency("gold", 1, out _) && saves.Calls == 2,
-                "The master switch hides Alpha Test tools and blocks grants");
+                !editor.GrantCurrency("gold", 1, out _) && !development.GrantCurrency("gold", 1, out _) &&
+                !standard.GrantCurrency("gem", 1, out _) && wallets.Gold.Amount == 0 && wallets.Gems.Amount == 0 &&
+                saves.Calls == 0,
+                "Alpha Test alone leaves the manual DEV tools and grants hidden on every platform");
 
             config.toolsEnabled = true;
-            config.alphaTest = false;
-            check(!config.Allows(false, true) && !config.Allows(false, false) &&
-                !development.GrantCurrency("gold", 1, out _) && !standard.GrantCurrency("gold", 1, out _) &&
-                wallets.Gold.Amount == 100 && wallets.Gems.Amount == 10 && saves.Calls == 2,
-                "Turning off Alpha Test restores visibility and grant restrictions for the existing services");
+            config.allowInReleaseBuilds = false;
+            check(config.Allows(true, false) && config.Allows(false, true) && !config.Allows(false, false) &&
+                development.GrantCurrency("gold", 100, out _) && !standard.GrantCurrency("gem", 10, out _) &&
+                wallets.Gold.Amount == 100 && wallets.Gems.Amount == 0 && saves.Calls == 1,
+                "Tools Enabled plus the Development Build switch permits only the configured manual grants");
 
+            config.allowInDevelopmentBuilds = false;
             config.allowInReleaseBuilds = true;
-            check(config.Allows(false, false) && !config.Allows(false, true),
-                "Release builds can still be enabled with their own switch");
+            check(config.Allows(true, false) && !config.Allows(false, true) && config.Allows(false, false) &&
+                !development.GrantCurrency("gold", 1, out _) && standard.GrantCurrency("gem", 10, out _) &&
+                wallets.Gold.Amount == 100 && wallets.Gems.Amount == 10 && saves.Calls == 2,
+                "Explicit release authorization remains independent of the Development Build switch in Alpha Test");
+
+            config.alphaTest = false;
+            check(config.Allows(true, false) && !config.Allows(false, true) && config.Allows(false, false),
+                "Turning off Alpha Test leaves the explicit DEV policy unchanged");
             config.allowInReleaseBuilds = false;
         }
 
@@ -115,8 +137,10 @@ namespace MrX.EditorTools
                 var editor = new DeveloperGrantService(config, null, saves, true, false);
                 var standard = new DeveloperGrantService(config, null, saves, false, false);
 
+                config.alphaTest = true;
                 check(!ChangeAllStageUnlocks(standard, database, true) && saves.Calls == 0,
-                    "Bulk stage access follows the Alpha Test policy");
+                    "Alpha Test cannot enable manual stage access in a release build without permission");
+                config.alphaTest = false;
                 saves.Run.Enable();
                 check(!ChangeAllStageUnlocks(editor, database, true) && !ChangeAllStageUnlocks(editor, database, false) && saves.Calls == 0,
                     "An unfinished run blocks both bulk stage actions");
@@ -126,22 +150,21 @@ namespace MrX.EditorTools
                 saves.OnSave = () =>
                 {
                     observedWholeBatch = HasStageOverride(saves.Progress, campaignStage) && HasStageOverride(saves.Progress, nightmareStage);
-                    reentered = ChangeAllStageUnlocks(standard, database, false);
+                    reentered = ChangeAllStageUnlocks(editor, database, false);
                 };
-                config.alphaTest = true;
-                check(ChangeAllStageUnlocks(standard, database, true) && saves.Calls == 1 && observedWholeBatch && !reentered &&
+                check(ChangeAllStageUnlocks(editor, database, true) && saves.Calls == 1 && observedWholeBatch && !reentered &&
                     saves.Progress.CanPlayDifficulty(nightmareStage, StageDifficulty.Nightmare),
                     "Bulk unlock saves the complete group once and blocks reentry");
                 saves.OnSave = null;
-                check(!ChangeAllStageUnlocks(standard, database, true) && saves.Calls == 1,
+                check(!ChangeAllStageUnlocks(editor, database, true) && saves.Calls == 1,
                     "Repeating a bulk unlock is a no-op");
-                check(ChangeAllStageUnlocks(standard, database, false) && saves.Calls == 2 &&
+                check(ChangeAllStageUnlocks(editor, database, false) && saves.Calls == 2 &&
                     !HasStageOverride(saves.Progress, campaignStage) && !HasStageOverride(saves.Progress, nightmareStage) &&
                     HasStageOverride(saves.Progress, omittedStage) &&
                     saves.Progress.IsDifficultyCompleted(campaignStage, StageDifficulty.Basic) &&
                     !saves.Progress.CanPlayDifficulty(nightmareStage, StageDifficulty.Nightmare),
                     "Bulk clearing affects registered test overrides only and keeps campaign completion");
-                check(!ChangeAllStageUnlocks(standard, database, false) && saves.Calls == 2,
+                check(!ChangeAllStageUnlocks(editor, database, false) && saves.Calls == 2,
                     "Repeating a bulk clear is a no-op");
             }
             finally
@@ -220,19 +243,20 @@ namespace MrX.EditorTools
             var progress = new StageSave();
             progress.Init();
             typeof(StageSave).GetMethod("SetDeveloperToolsSettings", Flags).Invoke(progress, new object[] { config });
-            typeof(StageSave).GetMethod("SetDeveloperStageUnlocked", Flags).Invoke(progress, new object[] { skippedStage, true });
 
             var isDeveloperRun = typeof(StageSave).GetMethod("IsDeveloperStageRun", Flags);
             var alphaRun = typeof(ContinuePlayingSave).GetProperty("IsAlphaProgressRun", Flags);
             var alphaProgress = typeof(StageSave).GetProperty("RecordsAlphaProgress", Flags);
             var complete = typeof(StageSave).GetMethod("CompleteRunDifficulty", Flags);
             config.alphaTest = true;
+            config.alphaUnlockAllStages = true;
+            config.toolsEnabled = false;
             try
             {
                 check((bool)alphaProgress.GetValue(progress) && progress.CanPlayDifficulty(skippedStage, StageDifficulty.Hard) &&
                     !(bool)isDeveloperRun.Invoke(progress, new object[] { skippedStage, StageDifficulty.Hard, database }) &&
                     !(bool)isDeveloperRun.Invoke(progress, new object[] { campaignStage, StageDifficulty.Nightmare, database }),
-                    "Alpha records official progress for directly opened stages and mixed Nightmare sources");
+                    "Alpha records official progress for directly opened stages and mixed Nightmare sources with Tools Enabled unchecked");
 
                 var run = new ContinuePlayingSave();
                 run.RememberRun(skippedStage, StageDifficulty.Hard);
@@ -254,11 +278,13 @@ namespace MrX.EditorTools
                     "An Alpha win persists its actual difficulty and stars without crediting unplayed difficulties");
 
                 checkpoint.Disable();
+                config.toolsEnabled = true;
+                typeof(StageSave).GetMethod("SetDeveloperStageUnlocked", Flags).Invoke(progress, new object[] { skippedStage, true });
                 check(!(bool)alphaRun.GetValue(checkpoint) &&
                     (bool)isDeveloperRun.Invoke(progress, new object[] { skippedStage, StageDifficulty.Hard, database }),
                     "Starting over clears Alpha provenance and ordinary DEV remains isolated when Alpha is disabled");
             }
-            finally { config.alphaTest = false; }
+            finally { config.alphaTest = false; config.alphaUnlockAllStages = false; config.toolsEnabled = true; }
         }
 
         private static void VerifyHammersAndRunes(DeveloperToolsSettings config, Action<bool, string> check)
@@ -354,6 +380,167 @@ namespace MrX.EditorTools
             }
         }
 
+        private static void VerifyConfiguredAlphaStarterProfile(DeveloperToolsSettings config, Action<bool, string> check)
+        {
+            var items = config.alphaStartingEquipment?.Where(item => item).ToArray();
+            if (!config.alphaTest || config.alphaHeroLevel < 1 || items == null || items.Length == 0) return;
+
+            var hero = config.armory.GetDefaultHero();
+            var inventory = new ArmorySave();
+            inventory.Init();
+            var heroSave = inventory.GetHeroSave(hero.Id);
+            heroSave.IsUnlocked = true;
+            var wallets = new Wallets();
+            var saves = new Saves();
+            var root = new GameObject("Isolated configured Alpha Test starter profile");
+            root.SetActive(false);
+            try
+            {
+                // Verify the current project asset's values from a blank save with Alpha Test as the only switch.
+                config.toolsEnabled = false;
+                var armory = ConfigureStarterArmory(root, config, hero, inventory, wallets, saves);
+                check(ApplyStarterProfile(config, armory, wallets, saves) && saves.Calls == 1 &&
+                    heroSave.Level + 1 == Mathf.Min(config.alphaHeroLevel, hero.HeroLevelCount) &&
+                    wallets.Gold.Amount == Mathf.Max(0, config.alphaGold) &&
+                    wallets.Gems.Amount == Mathf.Max(0, config.alphaGems) &&
+                    wallets.Hammers.Amount == Mathf.Max(0, config.alphaSocketHammers) &&
+                    items.All(item => inventory.GetItem(item.Id) != null || inventory.PendingEquipment.Any(entry => entry.id == item.Id)),
+                    $"Configured Alpha profile grants level {config.alphaHeroLevel}, {items.Length} items and balances through the normal saves");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static ArmoryManager ConfigureStarterArmory(GameObject root, DeveloperToolsSettings config,
+            HeroData hero, ArmorySave inventory, Wallets wallets, Saves saves)
+        {
+            var armory = root.AddComponent<ArmoryManager>();
+            typeof(ArmoryManager).GetField("save", Flags).SetValue(armory, inventory);
+            typeof(ArmoryManager).GetField("database", Flags).SetValue(armory, config.armory);
+            typeof(ArmoryManager).GetProperty(nameof(ArmoryManager.EquippedHero)).SetValue(armory, hero);
+            typeof(ArmoryManager).GetProperty(nameof(ArmoryManager.Bag)).SetValue(armory,
+                new InventoryBagService(inventory, null, wallets, saves));
+            return armory;
+        }
+
+        private static bool ApplyStarterProfile(DeveloperToolsSettings config, ArmoryManager armory, Wallets wallets, Saves saves) =>
+            (bool)typeof(DeveloperToolsSettings).Assembly.GetType("MrX.Development.AlphaStarterProfile")
+                .GetMethod("Apply", BindingFlags.Static | BindingFlags.NonPublic)
+                .Invoke(null, new object[] { config, armory, wallets, saves });
+
+        private static void VerifyAlphaStarterProfile(DeveloperToolsSettings config, Action<bool, string> check)
+        {
+            var hero = config.armory.Heroes.First(candidate => candidate.Shard && candidate.HeroLevelCount > 0);
+            var rune = RuneInventory.Available.First(candidate => candidate.Quality == RuneQuality.Standard);
+            var equipment = config.armory.Items.Where(item => item && item.ItemLevelCount > 0).Take(3).ToArray();
+            var inventory = new ArmorySave();
+            inventory.Init();
+            var heroSave = inventory.GetHeroSave(hero.Id);
+            heroSave.IsUnlocked = true;
+            heroSave.TryAddShards(4);
+            inventory.AddItem(equipment[0].Id);
+            // Keep one slot free, so the last configured item uses the existing pending equipment queue.
+            for (int i = inventory.UsedSlots; i < inventory.BagCapacity - 1; i++)
+                inventory.AddItem("verification-bag-filler-" + i);
+
+            var wallets = new Wallets();
+            wallets.Gold.Deposit(130);
+            var saves = new Saves();
+            var root = new GameObject("Isolated Alpha Test starter profile");
+            root.SetActive(false);
+            try
+            {
+                var armory = ConfigureStarterArmory(root, config, hero, inventory, wallets, saves);
+                var saveField = typeof(ArmoryManager).GetField("save", Flags);
+                var bagProperty = typeof(ArmoryManager).GetProperty(nameof(ArmoryManager.Bag));
+
+                config.alphaTest = false;
+                config.toolsEnabled = true;
+                config.alphaHeroLevel = HeroData.MaxLevel + 5;
+                config.alphaGold = 100;
+                config.alphaGems = 50;
+                config.alphaHeroCardType = null;
+                config.alphaHeroCards = 25;
+                config.alphaSocketHammers = 7;
+                int runeTarget = inventory.AvailableRuneAmount(rune.Id) + 3;
+                config.alphaStartingRunes = new[] { new DeveloperToolsSettings.AlphaRuneEntry { rune = rune, quantity = runeTarget } };
+                config.alphaStartingEquipment = equipment.Concat(new[] { equipment[0] }).ToArray();
+
+                bool Apply() => ApplyStarterProfile(config, armory, wallets, saves);
+
+                check(!Apply() && saves.Calls == 0 && wallets.Gems.Amount == 0 && heroSave.Level == 0,
+                    "Starter resources cannot be granted while Alpha Test is off");
+                config.alphaTest = true;
+                config.toolsEnabled = false;
+                saves.Run.Enable();
+                check(!Apply() && saves.Calls == 0 && inventory.GetItem(equipment[1].Id) == null,
+                    "An unfinished run delays the starter profile");
+                saves.Run.Disable();
+
+                bool observedCompleteProfile = false;
+                bool reentered = false;
+                UnityEngine.Events.UnityAction<CurrencySave> observer = _ =>
+                {
+                    observedCompleteProfile = wallets.Hammers.Amount == 7 && heroSave.Shards == 25 &&
+                        inventory.GetItem(equipment[1].Id) != null && inventory.AvailableRuneAmount(rune.Id) == runeTarget;
+                    reentered |= Apply();
+                };
+                wallets.Gems.OnAmountChanged += observer;
+                check(Apply() && saves.Calls == 1 && observedCompleteProfile && !reentered &&
+                    heroSave.Level == hero.HeroLevelCount - 1 && heroSave.Shards == 25 &&
+                    wallets.Gold.Amount == 130 && wallets.Gems.Amount == 50 && wallets.Hammers.Amount == 7 && wallets.Gameplay.Amount == 0,
+                    "Alpha Test alone grants starter minimums, respects caps, and commits before observers");
+                wallets.Gems.OnAmountChanged -= observer;
+                check(inventory.GetItem(equipment[0].Id).Level == 0 && inventory.GetItem(equipment[1].Id).Level == 0 &&
+                    inventory.PendingEquipment.Count == 1 && inventory.PendingEquipment[0].id == equipment[2].Id &&
+                    inventory.PendingEquipment[0].amount == 1,
+                    "Equipment minimums leave owned levels intact and queue one copy when the bag is full");
+
+                inventory.Flush();
+                var restored = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(inventory));
+                restored.Init();
+                saveField.SetValue(armory, restored);
+                bagProperty.SetValue(armory, new InventoryBagService(restored, null, wallets, saves));
+                wallets.Gems.Withdraw(49);
+                check(!Apply() && saves.Calls == 1 && wallets.Gems.Amount == 1 &&
+                    restored.GetHeroSave(hero.Id).Shards == 25 && restored.AvailableRuneAmount(rune.Id) == runeTarget &&
+                    restored.PendingEquipment.Count == 1 && restored.PendingEquipment[0].amount == 1,
+                    "The serialized starter profile cannot refill spent balances or duplicate items after reloading");
+            }
+            finally
+            {
+                config.alphaTest = false;
+                config.toolsEnabled = true;
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void VerifyAlphaStageAccess(DeveloperToolsSettings config, Action<bool, string> check)
+        {
+            var database = AssetDatabase.LoadAssetAtPath<StageDatabase>(StageDifficultyTrial.SourceDatabasePath);
+            var stages = database.Stages.Where(stage => stage && !string.IsNullOrEmpty(stage.StageId)).ToArray();
+            var progress = new StageSave();
+            progress.Init();
+            typeof(StageSave).GetMethod("SetDeveloperToolsSettings", Flags).Invoke(progress, new object[] { config });
+            config.toolsEnabled = false;
+            config.alphaUnlockAllStages = true;
+            check(stages.Length > 0 && stages.All(stage => !progress.IsStageUnlocked(stage)),
+                "The settings shortcut does not open stages with Alpha Test off");
+            config.alphaTest = true;
+            var difficulties = (StageDifficulty[])Enum.GetValues(typeof(StageDifficulty));
+            check(!config.IsAvailable && stages.All(stage => difficulties.All(difficulty =>
+                    progress.CanPlayDifficulty(stage, difficulty) == (stage.UsesDifficulties || difficulty == StageDifficulty.Basic))) &&
+                stages.All(stage => difficulties.All(difficulty => !progress.IsDifficultyCompleted(stage, difficulty))),
+                "Alpha Test opens every configured difficulty without showing DEV or marking stages completed");
+            config.alphaUnlockAllStages = false;
+            check(stages.All(stage => !progress.IsStageUnlocked(stage)),
+                "Turning off the settings shortcut leaves the previous campaign access intact");
+            config.alphaTest = false;
+            config.toolsEnabled = true;
+        }
+
         public static string VerifyLiveButtons()
         {
             var panel = UnityEngine.Object.FindAnyObjectByType<DeveloperToolsPanel>();
@@ -365,6 +552,8 @@ namespace MrX.EditorTools
                 .Select(name => typeof(DeveloperToolsPanel).GetField(name, Flags))
                 .Where(field => field != null).ToDictionary(field => field.Name, field => field.GetValue(panel));
             var config = UnityEngine.Object.Instantiate((DeveloperToolsSettings)state["settings"]);
+            config.alphaTest = false;
+            config.alphaUnlockAllStages = false;
             config.toolsEnabled = true;
             var saves = new Saves();
             saves.Progress.Init();
@@ -398,6 +587,11 @@ namespace MrX.EditorTools
                 Click(panel, "hammerButton");
                 if (delivery.Last.currencyId != EquipmentRuneSockets.HammerCurrencyId || delivery.Last.amount != selectedAmount)
                     throw new Exception("Hammer button did not use the selected amount");
+                int resourceSaves = saves.Calls;
+                Click(panel, "enhancementStoneButton");
+                if (delivery.Last.kind != LuckyRewardKind.Material || delivery.Last.material != CraftingMaterial.RefinementEssence ||
+                    delivery.Last.amount != selectedAmount || saves.Calls != resourceSaves + 1)
+                    throw new Exception("Enhancement Stone button did not save the selected amount as forge material");
 
                 if (PanelField<Button>(panel, "itemsTabButton"))
                 {
@@ -540,6 +734,7 @@ namespace MrX.EditorTools
                 {
                     kind = prize.kind,
                     currencyId = prize.currencyId,
+                    material = prize.material,
                     itemId = prize.item ? prize.item.Id : null,
                     heroId = prize.heroShard?.Hero?.Id,
                     runeId = prize.rune?.Id,

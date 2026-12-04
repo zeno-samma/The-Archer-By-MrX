@@ -398,7 +398,7 @@ namespace MrX
             bool applyWaveRewards = !ContinuePlayingSave.IsWaveRewardPaid(endlessWave);
             if (applyWaveRewards)
             {
-                float recovery = StageController.Player.Stats.HPRecoveryStat.Value * StageController.StageData.WaveRecoveryFactor;
+                float recovery = StageController.Player.Stats.HPRecovery * StageController.StageData.WaveRecoveryFactor;
                 if (CurrentWave.EnemySpawns.Count > 0 && recovery > 0)
                     StageController.Player.AddHP(recovery);
 
@@ -656,7 +656,6 @@ namespace MrX
             if (aliveEnemies.Remove(enemy))
             {
                 ContinuePlayingSave.RecordNightmareEnemyDefeat();
-                StageController.RegisterRageDefeat(enemy.Data != null && enemy.Data.IsBoss);
                 GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.DefeatEnemies);
                 GameController.AchievementsManager?.Record(Achievements.AchievementMetric.EnemiesDefeated, countForDay: false);
                 RecordDailyEnemyDefeat(enemy);

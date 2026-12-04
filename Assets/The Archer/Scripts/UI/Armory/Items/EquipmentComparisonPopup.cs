@@ -1,7 +1,6 @@
 using System;
-using System.Text;
-using MrX.Abilities;
 using MrX.Armory;
+using MrX.Progression;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -14,22 +13,11 @@ namespace MrX.UI
     {
         public const string ResourcePath = "Equipment/Equipment Comparison Popup";
 
-        [SerializeField] private AbilitiesDatabase abilities;
-        [SerializeField] private ItemView equippedItem, selectedItem;
-        [SerializeField] private StatRow[] equippedStats, selectedStats;
-        [SerializeField] private Button closeButton, detailsButton, equipButton;
+        [SerializeField] private EquipmentDetailBody equippedBody, selectedBody;
+        [SerializeField] private RectTransform panel;
+        [SerializeField] private ScrollRect comparisonScroll;
+        [SerializeField] private Button closeButton, equipButton;
         [SerializeField] private TMP_Text equipmentType, equipLabel;
-
-        private static readonly (StatType type, string label, string unit)[] StatDefinitions =
-        {
-            (StatType.Damage, "ATK", ""),
-            (StatType.HP, "HP", ""),
-            (StatType.AttackSpeed, "ATK Speed", "×"),
-            (StatType.MovementSpeed, "Move Speed", "×"),
-            (StatType.CriticalChance, "CRIT Rate", "%"),
-            (StatType.DamageReduction, "Damage Taken", "×"),
-            (StatType.HPRecovery, "HP Recovery", "")
-        };
 
         private ItemData candidate;
         private ItemSaveData owned;
@@ -37,27 +25,30 @@ namespace MrX.UI
         private MainMenuScreenBehavior menu;
         private ArmoryManager armory;
         private InputAction cancel;
+        private Action onSlotEmptied;
+        private ItemSaveData equippedSave;
 
         private void Awake()
         {
             closeButton.onClick.AddListener(Close);
-            detailsButton.onClick.AddListener(OpenDetails);
             equipButton.onClick.AddListener(Equip);
         }
 
-        public bool Open(ItemData candidate, ItemSaveData owned, Button opener)
+        public bool Open(ItemData candidate, ItemSaveData owned, Button opener, Action onSlotEmptied = null)
         {
             var currentMenu = GameController.MainMenuScreenBehavior;
             var currentArmory = GameController.ArmoryManager;
             if (gameObject.activeSelf || candidate == null || owned == null || owned.Id != candidate.Id ||
                 owned.IsEquipped || candidate.GetItemLevel(owned.Level) == null || currentMenu == null ||
                 !currentMenu.IsDockEnabled || currentArmory == null ||
-                !currentArmory.GetItemSaveList().Contains(owned))
+                !currentArmory.GetItemSaveList().Contains(owned) ||
+                currentArmory.GetEquippedItemSave(candidate.RuneTargetSlot) == null)
                 return false;
 
             this.candidate = candidate;
             this.owned = owned;
             this.opener = opener;
+            this.onSlotEmptied = onSlotEmptied;
             armory = currentArmory;
             menu = currentMenu;
             transform.SetAsLastSibling();
@@ -68,8 +59,12 @@ namespace MrX.UI
             armory.OnItemEquipmentChanged += Refresh;
             armory.OnInventoryChanged += CheckOwnership;
             owned.OnItemLevelChanged += OnLevelChanged;
+            PlayerProgression.Changed += Refresh;
             Refresh();
-            EventSystem.current?.SetSelectedGameObject(equipButton.gameObject);
+            if (!isActiveAndEnabled) return true;
+            Canvas.ForceUpdateCanvases();
+            comparisonScroll.verticalNormalizedPosition = 1f;
+            EventSystem.current?.SetSelectedGameObject((equipButton.interactable ? equipButton : closeButton).gameObject);
             return true;
         }
 
@@ -80,6 +75,7 @@ namespace MrX.UI
 
         private void OnDisable()
         {
+            PlayerProgression.Changed -= Refresh;
             if (cancel != null) cancel.performed -= Cancel;
             cancel = null;
             if (armory != null)
@@ -97,144 +93,92 @@ namespace MrX.UI
             opener = null;
             owned = null;
             candidate = null;
+            if (equippedSave != null) equippedSave.OnItemLevelChanged -= OnLevelChanged;
+            equippedSave = null;
+            onSlotEmptied = null;
         }
 
         private void Cancel(InputAction.CallbackContext _) => Close();
 
         private void OnLevelChanged(ItemSaveData _, int __) => Refresh();
 
+        private void OnRectTransformDimensionsChange()
+        {
+            if (candidate != null && panel != null) FitPanel();
+        }
+
+        private void FitPanel()
+        {
+            var bounds = ((RectTransform)panel.parent).rect.size;
+            if (bounds.x <= 0f || bounds.y <= 0f) return;
+
+            var size = panel.sizeDelta;
+            size.x = Mathf.Min(bounds.x, 1420f);
+            panel.sizeDelta = size;
+            LayoutRebuilder.ForceRebuildLayoutImmediate(comparisonScroll.content);
+            size.y = Mathf.Min(bounds.y, LayoutUtility.GetPreferredHeight(comparisonScroll.content) + 258f);
+            panel.sizeDelta = size;
+        }
+
         private void CheckOwnership()
         {
             if (armory != null && !armory.GetItemSaveList().Contains(owned)) Close();
         }
 
-        private void OpenDetails()
-        {
-            var details = menu?.ExpandedItemPopup;
-            if (details == null || candidate == null || owned == null) return;
-
-            var item = candidate;
-            var itemSave = owned;
-            Close();
-            details.Show(item, itemSave);
-        }
-
         private void Equip()
         {
-            if (candidate == null || owned == null || owned.IsEquipped) return;
+            if (!equipButton.interactable || candidate == null || owned == null || owned.IsEquipped) return;
             if (armory.TrySetItemEquipped(candidate.Id, true))
             {
                 GameController.AudioManager.PlayButtonClick();
                 Close();
             }
+            else Refresh();
         }
 
         private void Refresh()
         {
             if (candidate == null || owned == null || armory == null) return;
 
-            var slot = candidate.ItemType.ToEquipmentSlot();
+            if (owned.IsEquipped)
+            {
+                Close();
+                return;
+            }
+
+            var slot = candidate.RuneTargetSlot;
             var current = armory.GetEquippedItemData(slot);
             var currentSave = armory.GetEquippedItemSave(slot);
-            var before = currentSave != null && current != null ? current.GetItemLevel(currentSave.Level) : null;
-            var after = candidate.GetItemLevel(owned.Level);
+            if (currentSave == null)
+            {
+                var openDetails = onSlotEmptied;
+                Close();
+                openDetails?.Invoke();
+                return;
+            }
+
+            var before = armory.GetResolvedItemLevel(current, currentSave.Level);
+            var after = armory.GetResolvedItemLevel(candidate, owned.Level);
 
             equipmentType.text = candidate.ItemType.ToString();
-            equippedItem.Bind(current, currentSave, before, armory, abilities);
-            selectedItem.Bind(candidate, owned, after, armory, abilities);
-            equipLabel.text = before == null ? "Equip" : "Replace";
-            equipButton.interactable = after != null && !owned.IsEquipped;
-            detailsButton.interactable = after != null;
-
-            int rowIndex = 0;
-            foreach (var (type, label, unit) in StatDefinitions)
+            if (equippedSave != currentSave)
             {
-                if (!IsVisible(before, type) && !IsVisible(after, type)) continue;
-                float basic = type == StatType.AttackSpeed || type == StatType.MovementSpeed ||
-                    type == StatType.DamageReduction ? 1f : 0f;
-                float currentValue = before?.GetStatValue(type) ?? basic;
-                float candidateValue = after?.GetStatValue(type) ?? basic;
-                equippedStats[rowIndex].Bind(label, unit, before != null ? currentValue : null);
-                selectedStats[rowIndex].Bind(label, unit, candidateValue, currentValue, type == StatType.DamageReduction);
-                rowIndex++;
+                if (equippedSave != null) equippedSave.OnItemLevelChanged -= OnLevelChanged;
+                equippedSave = currentSave;
+                equippedSave.OnItemLevelChanged += OnLevelChanged;
             }
-            for (int i = rowIndex; i < equippedStats.Length; i++)
-            {
-                equippedStats[i].Hide();
-                selectedStats[i].Hide();
-            }
-        }
-
-        private static bool IsVisible(ItemLevel level, StatType type) =>
-            level?.Stats?.Exists(stat => stat != null && stat.StatType == type && stat.IsVisibleOnUI) == true;
-
-        [Serializable]
-        private sealed class ItemView
-        {
-            [SerializeField] private Image icon, iconFrame, rarityStripe;
-            [SerializeField] private TMP_Text itemName, rarity, levelLabel, bonuses;
-            [SerializeField] private GameObject bonusSection;
-
-            public void Bind(ItemData item, ItemSaveData save, ItemLevel level, ArmoryManager armory,
-                AbilitiesDatabase abilityData)
-            {
-                bool available = item != null && save != null && level != null;
-                itemName.text = available ? item.ItemName : "Empty equipment slot";
-                icon.sprite = available ? item.Icon : null;
-                icon.enabled = icon.sprite != null;
-                rarity.text = available ? level.ItemRarity.ToString() : string.Empty;
-                var rarityData = available ? armory.GetItemRarityData(level.ItemRarity) : null;
-                if (iconFrame != null)
-                {
-                    iconFrame.sprite = rarityData?.NarrowBorderBackground;
-                    iconFrame.color = Color.white;
-                    iconFrame.enabled = iconFrame.sprite != null;
-                }
-                rarityStripe.color = rarityData?.MainColor ?? new Color(.25f, .36f, .52f);
-                levelLabel.text = available ? $"Level {save.Level + 1}" : string.Empty;
-                string skills = available ? DescribeAbilities(level, abilityData) : string.Empty;
-                bonuses.text = skills;
-                if (bonusSection != null) bonusSection.SetActive(skills.Length > 0);
-            }
-
-            private static string DescribeAbilities(ItemLevel level, AbilitiesDatabase abilityData)
-            {
-                if (abilityData == null || level.AttachedAbilities == null || level.AttachedAbilities.Count == 0)
-                    return string.Empty;
-
-                var result = new StringBuilder();
-                foreach (var type in level.AttachedAbilities)
-                {
-                    var ability = abilityData.GetAbility(type);
-                    if (ability == null || string.IsNullOrWhiteSpace(ability.Title)) continue;
-                    if (result.Length > 0) result.AppendLine();
-                    result.Append(ability.Title);
-                }
-                return result.ToString();
-            }
-        }
-
-        [Serializable]
-        private sealed class StatRow
-        {
-            [SerializeField] private GameObject root;
-            [SerializeField] private TMP_Text label, value, change;
-
-            public void Hide() => root.SetActive(false);
-
-            public void Bind(string label, string unit, float? amount, float? comparison = null, bool lowerIsBetter = false)
-            {
-                root.SetActive(true);
-                this.label.text = label;
-                value.text = amount.HasValue ? amount.Value.ToString("0.###") + unit : "—";
-                if (change == null) return;
-
-                float delta = amount.GetValueOrDefault() - comparison.GetValueOrDefault();
-                bool hasChange = amount.HasValue && comparison.HasValue && Mathf.Abs(delta) >= .0005f;
-                change.text = hasChange ? delta.ToString("+0.###;-0.###") + unit : string.Empty;
-                bool improves = lowerIsBetter ? delta < 0 : delta > 0;
-                change.color = improves ? new Color(.49f, .98f, .67f) : new Color(1f, .57f, .54f);
-            }
+            bool available = selectedBody.Bind(candidate, owned, armory, before, showDeltas: true);
+            equippedBody.Bind(current, currentSave, armory, after);
+            FitPanel();
+            string blockReason = armory.GetItemEquipBlockReason(candidate.Id);
+            equipLabel.text = blockReason ?? "Replace";
+            equipButton.interactable = available && !owned.IsEquipped && blockReason == null;
+            var closeNavigation = closeButton.navigation;
+            closeNavigation.selectOnUp = closeNavigation.selectOnDown = equipButton.interactable ? equipButton : null;
+            closeButton.navigation = closeNavigation;
+            var events = EventSystem.current;
+            if (!equipButton.interactable && events?.currentSelectedGameObject == equipButton.gameObject)
+                events.SetSelectedGameObject(closeButton.gameObject);
         }
     }
 }

@@ -201,7 +201,7 @@ namespace MrX.UI
                 confirmButton.interactable = count > 0 && block == null;
                 summaryText.text = fusing
                     ? $"{amount:N0} runes from {count:N0} groups"
-                    : $"{count:N0} selected · +{amount:N0} Refinement Essence";
+                    : $"{count:N0} selected · +{amount:N0} Enhancement Stone";
                 statusText.text = block ?? (fusing
                     ? entries.Count > 0 ? $"Fuse {RuneFusion.CopiesPerFusion} identical runes into one higher-tier rune for the same slot."
                         : "No identical rune groups can be fused."
@@ -267,7 +267,7 @@ namespace MrX.UI
             completed = true;
             entries.Clear();
             summaryIcon.sprite = null;
-            entries.Add(new Entry { Icon = armory.GetSalvageMaterialIcon(), Title = "Refinement Essence", Amount = amount });
+            entries.Add(new Entry { Icon = armory.GetSalvageMaterialIcon(), Title = "Enhancement Stone", Amount = amount });
             titleText.text = "Salvage Rewards";
             summaryText.text = $"{chosen.Length:N0} items salvaged";
             Finish();

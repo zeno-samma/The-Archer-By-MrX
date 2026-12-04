@@ -1,0 +1,221 @@
+using System;
+using MrX.Armory;
+using MrX.Enemy;
+using MrX.Projectile;
+using UnityEngine;
+
+namespace MrX.Player
+{
+    [Serializable]
+    internal struct HeroSkillProgress
+    {
+        public string heroId;
+        public float cooldownRemaining;
+        public float buffRemaining;
+    }
+
+    public sealed class HeroSkillController : MonoBehaviour
+    {
+        [SerializeField] private UI.RunRageBar view;
+
+        private PlayerBehavior player;
+        private HeroBehavior caster;
+        private HeroSkillData skill;
+        private ContinuePlayingSave checkpoint;
+        private string heroId;
+        private float cooldownRemaining;
+        private float buffRemaining;
+        private float shotRemaining;
+        private StatMultiplier speedBuff;
+        private StatMultiplier damageBuff;
+
+        public void Begin(PlayerBehavior runPlayer, HeroData hero, ContinuePlayingSave run)
+        {
+            End();
+            if (hero == null || runPlayer == null || run == null || !(runPlayer.Hero is HeroBehavior runHero)) return;
+
+            var configuredSkill = hero.ActiveSkill;
+            if (configuredSkill is MageIceOrbSkillData iceOrb)
+            {
+                if (iceOrb.ProjectilePrefab == null || StageController.ProjectilesManager == null) return;
+                StageController.ProjectilesManager.RegisterProjectile(iceOrb.ProjectilePrefab);
+            }
+            else if (!(configuredSkill is RangerFurySkillData))
+            {
+                return;
+            }
+
+            player = runPlayer;
+            caster = runHero;
+            checkpoint = run;
+            heroId = hero.Id;
+            skill = configuredSkill;
+            player.SubscribeOnDefeat(OnPlayerDefeated);
+
+            if (checkpoint.HasUnfinishedStageData && checkpoint.HeroSkill.heroId == heroId)
+            {
+                var saved = checkpoint.HeroSkill;
+                cooldownRemaining = Mathf.Clamp(saved.cooldownRemaining, 0f, skill.Cooldown);
+                if (skill is RangerFurySkillData fury && saved.buffRemaining > 0f)
+                    ApplyFury(fury, Mathf.Min(saved.buffRemaining, fury.Duration));
+            }
+
+            if (view != null)
+                view.Bind(skill.DisplayName, skill.Icon, skill.ManaCost, OnCastPressed);
+            RefreshView();
+        }
+
+        private void LateUpdate()
+        {
+            if (player == null) return;
+
+            float deltaTime = Time.deltaTime;
+            if (deltaTime > 0f && player.IsAlive && !StageController.IsResultFinalized && !WuxingEncounter.IsPreviewing)
+            {
+                cooldownRemaining = Mathf.Max(0f, cooldownRemaining - deltaTime);
+
+                if (skill is RangerFurySkillData fury)
+                    UpdateFury(fury, deltaTime);
+
+                RecordProgress();
+            }
+
+            RefreshView();
+        }
+
+        private bool CanUseControls =>
+            player != null && player.IsPlaying && player.IsAlive && player.IsMovingAlowed && Time.timeScale > 0f &&
+            StageController.CanUseHeroSkillInput && !WuxingEncounter.IsPreviewing &&
+            StageController.GameScreen != null && !StageController.GameScreen.HasAnyOpenedPage();
+
+        private void OnCastPressed()
+        {
+            // Revalidate here as well as in the HUD so repeated clicks cannot spend mana twice.
+            if (skill == null || !CanUseControls || cooldownRemaining > 0f || buffRemaining > 0f ||
+                player.Mana < skill.ManaCost)
+                return;
+
+            if (skill is MageIceOrbSkillData iceOrb)
+            {
+                if (!TryCastIceOrb(iceOrb)) return;
+            }
+            else if (skill is RangerFurySkillData fury)
+            {
+                if (!player.TrySpendMana(fury.ManaCost)) return;
+                ApplyFury(fury, fury.Duration);
+            }
+
+            cooldownRemaining = skill.Cooldown;
+            RecordProgress();
+            RefreshView();
+        }
+
+        private void UpdateFury(RangerFurySkillData fury, float deltaTime)
+        {
+            if (buffRemaining > 0f)
+            {
+                buffRemaining = Mathf.Max(0f, buffRemaining - deltaTime);
+                if (buffRemaining <= 0f) RemoveFury();
+            }
+
+            if (buffRemaining <= 0f || !CanUseControls || !StageController.CanCastHeroSkill || player.MovedThisFrame)
+                return;
+
+            shotRemaining -= deltaTime;
+            if (shotRemaining <= 0f && caster.TryShootFuryVolley())
+                shotRemaining = fury.ShotInterval;
+        }
+
+        private bool TryCastIceOrb(MageIceOrbSkillData iceOrb)
+        {
+            var target = player.ClosestEnemy;
+            if (!MageIceOrbProjectile.CanLaunchAt(player, target)) return false;
+
+            var orb = StageController.ProjectilesManager.GetProjectile<MageIceOrbProjectile>(iceOrb.ProjectilePrefab);
+            if (orb == null || !orb.LaunchAt(player, target, player.Damage * iceOrb.DamageMultiplier,
+                Mathf.Clamp(player.Stats.CriticalChance + iceOrb.BonusCriticalChance, 0f, 100f),
+                player.Stats.CritDamageMultiplierStat.Value, iceOrb.Radius, iceOrb.TravelSpeed))
+                return false;
+
+            if (!player.TrySpendMana(iceOrb.ManaCost))
+            {
+                orb.Clear();
+                return false;
+            }
+
+            return true;
+        }
+
+        private void ApplyFury(RangerFurySkillData fury, float remaining)
+        {
+            buffRemaining = remaining;
+            shotRemaining = 0f;
+            speedBuff = fury.AttackSpeedMultiplier;
+            damageBuff = fury.DamageMultiplier;
+            caster.SetFuryShooting(true);
+            player.Stats.AttackSpeedStat.AddMultiplier(speedBuff);
+            player.Stats.AttackDamageStat.AddMultiplier(damageBuff);
+        }
+
+        private void RemoveFury()
+        {
+            if (speedBuff == null) return;
+
+            if (caster != null) caster.SetFuryShooting(false);
+            if (player != null)
+            {
+                player.Stats.AttackSpeedStat.RemoveMultiplier(speedBuff);
+                player.Stats.AttackDamageStat.RemoveMultiplier(damageBuff);
+            }
+
+            speedBuff = null;
+            damageBuff = null;
+            buffRemaining = 0f;
+        }
+
+        private void RecordProgress()
+        {
+            if (checkpoint?.HasUnfinishedStageData != true) return;
+
+            checkpoint.HeroSkill = new HeroSkillProgress
+            {
+                heroId = heroId,
+                cooldownRemaining = cooldownRemaining,
+                buffRemaining = buffRemaining
+            };
+        }
+
+        private void RefreshView()
+        {
+            if (view == null || skill == null || player == null) return;
+
+            bool canUseControls = CanUseControls;
+            bool hasMana = player.Mana >= skill.ManaCost;
+            bool hasTarget = !(skill is MageIceOrbSkillData) ||
+                (canUseControls && hasMana && cooldownRemaining <= 0f &&
+                    MageIceOrbProjectile.CanLaunchAt(player, player.ClosestEnemy));
+            view.ShowState(cooldownRemaining, skill.Cooldown, buffRemaining, canUseControls, hasMana, hasTarget);
+        }
+
+        private void OnPlayerDefeated(IDefeatable _)
+        {
+            RemoveFury();
+            RecordProgress();
+        }
+
+        public void End()
+        {
+            RemoveFury();
+            if (player != null) player.UnsubscribeOnDefeat(OnPlayerDefeated);
+            player = null;
+            caster = null;
+            skill = null;
+            checkpoint = null;
+            heroId = null;
+            cooldownRemaining = 0f;
+            if (view != null) view.Hide();
+        }
+
+        private void OnDisable() => End();
+    }
+}

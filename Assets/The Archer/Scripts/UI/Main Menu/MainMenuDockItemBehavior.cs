@@ -13,6 +13,7 @@ namespace MrX.UI
 
         [Header("Text")]
         [SerializeField] protected TMP_Text pageNameText;
+        [SerializeField] private bool alwaysShowLabel;
 
         [Header("Icon")]
         [SerializeField] protected Image iconImage;
@@ -67,7 +68,7 @@ namespace MrX.UI
 
         protected virtual void Awake()
         {
-            pageNameText.alpha = IsSelected ? 1f : 0f;
+            pageNameText.alpha = IsSelected || alwaysShowLabel ? 1f : 0f;
             button.onClick.AddListener(OnButtonClicked);
         }
 
@@ -86,7 +87,7 @@ namespace MrX.UI
 
         public virtual void Deselect()
         {
-            pageNameText.alpha = 0f;
+            pageNameText.alpha = alwaysShowLabel ? 1f : 0f;
             if (IsSelected)
             {
                 IsSelected = false;

@@ -226,6 +226,14 @@ namespace MrX.EditorTools
                 prize.kind = LuckyRewardKind.Equipment; prize.item = b;
                 check(delivery.Resolve(prize, 1, 10, out grant) && grant.queuedEquipment, "Full bag resolves equipment as pending"); delivery.Grant(grant);
                 check(save.UsedSlots == 40 && save.GetItem(b.Id) == null && save.PendingEquipment.Count == 1 && save.PendingEquipment[0].id == b.Id, "Full bag never discards purchased equipment");
+                int pendingSeed = save.PendingEquipment[0].rollSeed;
+                var firstStat = b.GetItemLevel(0).Stats[0];
+                var expected = firstStat.GetRolledValue((float)new System.Random(pendingSeed).NextDouble());
+                save.RemoveItem("full-39");
+                armory.ClaimPendingEquipment();
+                check(pendingSeed > 0 && save.PendingEquipment.Count == 0 && save.GetItem(b.Id) != null &&
+                    armory.GetResolvedItemLevel(b, 0).GetStatValue(firstStat.StatType) == expected,
+                    "Claim uses the original pending roll when a bag slot opens");
                 return checks;
             }
             finally { achievements.SetValue(null, previous); UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(a); UnityEngine.Object.DestroyImmediate(b); UnityEngine.Object.DestroyImmediate(data); UnityEngine.Object.DestroyImmediate(config); }

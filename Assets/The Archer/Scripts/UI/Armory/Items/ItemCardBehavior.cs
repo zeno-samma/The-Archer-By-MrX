@@ -1,11 +1,12 @@
 using MrX.Armory;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace MrX.UI.Armory
 {
-    public class ItemCardBehavior : ArmoryCardBehavior
+    public class ItemCardBehavior : ArmoryCardBehavior, IPointerEnterHandler, IPointerExitHandler
     {
         [Space]
         [SerializeField] protected Image itemTypeImage;
@@ -36,6 +37,7 @@ namespace MrX.UI.Armory
         }
         public virtual void SetData(ItemData data, ItemSaveData saveData)
         {
+            if (data != ItemData || saveData != SaveData) EquipmentTooltipSource.Hide(button);
             if (SaveData != null)
             {
                 SaveData.OnItemLevelChanged -= OnItemLevelChanged;
@@ -65,6 +67,11 @@ namespace MrX.UI.Armory
 
         private void BindLevel(int level)
         {
+            if (ItemData.EquipmentSet != null)
+            {
+                levelText.text = $"+{level}";
+                return;
+            }
             int displayLevel = level + 1;
             levelText.text = useCompactLevelLabel ? $"Lv.{displayLevel}" : displayLevel.ToString();
         }
@@ -90,6 +97,7 @@ namespace MrX.UI.Armory
 
         public override void Clear()
         {
+            EquipmentTooltipSource.Hide(button);
             base.Clear();
 
             if (SaveData != null)
@@ -98,22 +106,19 @@ namespace MrX.UI.Armory
             }
         }
 
+        public void OnPointerEnter(PointerEventData args) => EquipmentTooltipSource.Show(ItemData, SaveData, button, args);
+        public void OnPointerExit(PointerEventData args) => EquipmentTooltipSource.Hide(button);
+        private void OnDisable() => EquipmentTooltipSource.Hide(button);
+
         protected override void OnButtonClicked()
         {
             if (ItemData == null || SaveData == null) return;
 
-            var screen = GameController.MainMenuScreenBehavior;
-            if (screen == null) return;
-            if (screen.CurrentPage is MainMenuArmoryPageBehavior armoryPage)
-            {
-                if (SaveData.IsEquipped)
-                    armoryPage.OpenEquipmentSlot(ItemData.RuneTargetSlot, -1, button);
-                else
-                    armoryPage.OpenBagItem(ItemData, SaveData, button);
-                return;
-            }
-
-            screen.ExpandedItemPopup.Show(ItemData, SaveData);
+            if (GameController.MainMenuScreenBehavior?.CurrentPage is not MainMenuArmoryPageBehavior armoryPage) return;
+            if (SaveData.IsEquipped)
+                armoryPage.OpenEquipmentSlot(ItemData.RuneTargetSlot, -1, button);
+            else
+                armoryPage.OpenBagItem(ItemData, SaveData, button);
         }
 
         [System.Serializable]

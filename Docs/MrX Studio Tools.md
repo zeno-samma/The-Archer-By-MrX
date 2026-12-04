@@ -151,7 +151,7 @@ Giá thử nghiệm hiện tại là 10 gem/vòng quay và 30 gem/rương, có t
 
 Trong Play Mode, nút **DEV** trên trang Stage mở bảng cấp vàng, ngọc và búa đục lỗ. Bấm tên nhóm trang bị, thẻ tướng hoặc rune để đổi nhóm, rồi dùng mũi tên chọn phần thưởng cụ thể. **AMOUNT** áp dụng cho tài nguyên, thẻ tướng và rune. Mỗi lần cấp trang bị nhận một món. Các lần cấp này ghi vào hồ sơ thật ngay.
 
-Tắt tại `Scriptables/Developer Tools Settings.asset` bằng **Tools Enabled**, hoặc tắt GameObject Developer Tools. Cấu hình hiện tại bật DEV trong Editor. **Allow In Development Builds** và **Allow In Release Builds** đều đang tắt. Xem [hướng dẫn DEV/Stage](Developer%20Tools%20and%20Stage%20Preview.md).
+Trong `Scriptables/Developer Tools Settings.asset`, **Alpha Test** điều khiển bộ khởi đầu và tiến độ Alpha. **Tools Enabled** cấp quyền mở nút DEV, cùng với tùy chọn cho loại build tương ứng. Xem [hướng dẫn DEV/Stage](Developer%20Tools%20and%20Stage%20Preview.md).
 
 ## 11. Abilities Tester — Shift+A
 

@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
-using MrX.Abilities;
 using MrX.Armory;
+using MrX.Localization;
+using MrX.Progression;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -17,11 +19,9 @@ namespace MrX.UI
         [SerializeField] private TMP_Text titleText, levelText, statusText, upgradeText, runeCountText;
         [SerializeField] private Image itemIcon;
         [SerializeField] private GameObject runePanel, equipmentPanel, runeTabSelected, equipmentTabSelected;
-        [SerializeField] private RectTransform equipmentRowsParent;
         [SerializeField] private EquippedItemRuneRow[] runeRows;
-        [SerializeField] private EquippedItemLevelRow currentLevelRow, nextLevelRow;
+        [SerializeField] private EquipmentDetailBody equipmentDetails;
         [SerializeField] private ScrollRect equipmentScroll;
-        [SerializeField] private AbilitiesDatabase abilitiesDatabase;
 
         private readonly List<Selectable> navigation = new List<Selectable>();
         private ArmoryManager armory;
@@ -31,12 +31,12 @@ namespace MrX.UI
         private EquipmentSlot slot;
         private ItemData item;
         private ItemSaveData itemSave;
-        private CurrencySave upgradeWallet, hammerWallet;
+        private CurrencySave hammerWallet;
         private RuneSocketPicker picker;
+        private Action openEnhancement;
         private bool showingRunes;
         private int lastLevel = -1;
         private ItemData lastLevelItem;
-        private float nextUpgradeTime;
 
         public bool IsShown => gameObject.activeSelf;
 
@@ -54,7 +54,7 @@ namespace MrX.UI
             }
         }
 
-        public void Open(EquipmentSlot position, Button source, int preferredSocketIndex = -1)
+        public void Open(EquipmentSlot position, Button source, int preferredSocketIndex, Action onEnhance)
         {
             var screen = GameController.MainMenuScreenBehavior;
             if (IsShown || screen == null || !screen.IsDockEnabled || !EquipmentRuneSockets.IsValidSlot(position) ||
@@ -63,6 +63,7 @@ namespace MrX.UI
             menu = screen;
             armory = GameController.ArmoryManager;
             opener = source;
+            openEnhancement = onEnhance;
             slot = position;
             showingRunes = true;
             lastLevelItem = null;
@@ -75,6 +76,8 @@ namespace MrX.UI
             EquipmentRuneSockets.Changed += RefreshRunes;
             armory.OnItemEquipmentChanged += Refresh;
             armory.OnInventoryChanged += Refresh;
+            MenuLanguage.Changed += Refresh;
+            PlayerProgression.Changed += Refresh;
             hammerWallet = GameController.CurrenciesManager?.GetCurrency(EquipmentRuneSockets.HammerCurrencyId, false);
             if (hammerWallet != null) hammerWallet.OnAmountChanged += OnWalletChanged;
 
@@ -100,6 +103,9 @@ namespace MrX.UI
             if (cancel != null) cancel.performed -= OnCancel;
             cancel = null;
             EquipmentRuneSockets.Changed -= RefreshRunes;
+            MenuLanguage.Changed -= Refresh;
+            PlayerProgression.Changed -= Refresh;
+            WatchItem(null);
             if (armory != null)
             {
                 armory.OnItemEquipmentChanged -= Refresh;
@@ -107,26 +113,26 @@ namespace MrX.UI
             }
             if (hammerWallet != null) hammerWallet.OnAmountChanged -= OnWalletChanged;
             hammerWallet = null;
-            WatchUpgradeWallet(null);
             if (picker != null && picker.gameObject.activeSelf) picker.Close();
             if (menu != null) menu.EnableDock();
             if (opener != null && opener.IsActive() && opener.IsInteractable()) Focus(opener);
             menu = null;
             armory = null;
             opener = null;
+            openEnhancement = null;
             item = null;
-            itemSave = null;
-        }
-
-        private void WatchUpgradeWallet(CurrencySave wallet)
-        {
-            if (upgradeWallet == wallet) return;
-            if (upgradeWallet != null) upgradeWallet.OnAmountChanged -= OnWalletChanged;
-            upgradeWallet = wallet;
-            if (upgradeWallet != null) upgradeWallet.OnAmountChanged += OnWalletChanged;
         }
 
         private void OnWalletChanged(CurrencySave _) => Refresh();
+        private void OnItemLevelChanged(ItemSaveData _, int __) => Refresh();
+
+        private void WatchItem(ItemSaveData saved)
+        {
+            if (itemSave == saved) return;
+            if (itemSave != null) itemSave.OnItemLevelChanged -= OnItemLevelChanged;
+            itemSave = saved;
+            if (itemSave != null) itemSave.OnItemLevelChanged += OnItemLevelChanged;
+        }
 
         private void SelectTab(bool runes)
         {
@@ -140,7 +146,7 @@ namespace MrX.UI
         private void Refresh()
         {
             item = armory.GetEquippedItemData(slot);
-            itemSave = armory.GetEquippedItemSave(slot);
+            WatchItem(armory.GetEquippedItemSave(slot));
             int level = itemSave?.Level ?? -1;
             bool hasEquipment = item != null && itemSave != null;
             var quote = hasEquipment ? armory.Forge.GetQuote(item.Id) : default;
@@ -148,8 +154,8 @@ namespace MrX.UI
 
             titleText.text = hasEquipment ? item.ItemName : slot.ToString();
             var current = quote.current;
-            levelText.text = current != null ? $"Lv. {level + 1}/{item.ItemLevelCount} · {current.ItemRarity}" :
-                hasEquipment ? "Level data unavailable" : "Empty equipment slot";
+            string progress = item?.EquipmentSet != null ? $"+{level}/{item.ItemLevelCount - 1}" : $"Lv. {level + 1}/{item?.ItemLevelCount}";
+            levelText.text = current != null ? $"{progress} · {current.ItemRarity}" : hasEquipment ? "Level data unavailable" : "Empty equipment slot";
             itemIcon.sprite = hasEquipment ? item.Icon : armory.GetItemTypeData(slot.ToItemType())?.ItemTypeIcon;
             itemIcon.enabled = itemIcon.sprite != null;
             equipmentTabButton.interactable = hasEquipment;
@@ -159,7 +165,7 @@ namespace MrX.UI
             equipmentTabSelected.SetActive(!showingRunes);
 
             BindRunes();
-            if (!showingRunes) BindEquipment(level, quote);
+            if (!showingRunes) BindEquipment(level);
             BindActions(quote);
             UpdateNavigation();
         }
@@ -183,53 +189,34 @@ namespace MrX.UI
             }
         }
 
-        private void BindEquipment(int level, ForgeQuote quote)
+        private void BindEquipment(int level)
         {
-            if (lastLevelItem == item && lastLevel == level) return;
+            bool resetScroll = lastLevelItem != item || lastLevel != level;
             lastLevelItem = item;
             lastLevel = level;
-
-            currentLevelRow.Bind(level, level, quote.current, null, abilitiesDatabase, RevealLevel);
-            if (quote.result == ForgeResult.MaxLevel)
-                nextLevelRow.BindMaxLevel(RevealLevel);
-            else
-                nextLevelRow.Bind(level + 1, level, quote.next, quote.current, abilitiesDatabase, RevealLevel);
-            ResetEquipmentScroll();
-        }
-
-        private void ResetEquipmentScroll()
-        {
-            if (equipmentScroll == null) return;
-            LayoutRebuilder.ForceRebuildLayoutImmediate(equipmentRowsParent);
+            bool hasDetails = equipmentDetails.Bind(item, itemSave, armory, showSetUpgrade: true);
+            equipmentDetails.gameObject.SetActive(hasDetails);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(equipmentScroll.content);
+            var scrollbar = equipmentScroll.verticalScrollbar;
+            bool canScroll = hasDetails && equipmentScroll.content.rect.height > equipmentScroll.viewport.rect.height + .01f;
+            if (!canScroll && EventSystem.current?.currentSelectedGameObject == scrollbar.gameObject)
+                Focus(equipmentTabButton);
+            scrollbar.interactable = canScroll;
+            scrollbar.gameObject.SetActive(canScroll);
+            if (!resetScroll) return;
             equipmentScroll.StopMovement();
             equipmentScroll.verticalNormalizedPosition = 1f;
         }
 
-        private void RevealLevel(RectTransform row)
-        {
-            if (equipmentScroll == null || equipmentScroll.viewport == null) return;
-            var viewport = equipmentScroll.viewport;
-            var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, row);
-            float above = viewport.rect.yMax - bounds.max.y;
-            float below = viewport.rect.yMin - bounds.min.y;
-            float adjustment = above < 0 ? above : Mathf.Max(0, below);
-            if (Mathf.Approximately(adjustment, 0)) return;
-            equipmentScroll.StopMovement();
-            equipmentRowsParent.anchoredPosition += Vector2.up * adjustment;
-        }
-
         private void BindActions(ForgeQuote quote)
         {
-            WatchUpgradeWallet(quote.wallet);
-            upgradeButton.interactable = itemSave != null && quote.result == ForgeResult.Ready;
-            string price = quote.price == null ? "Upgrade" :
-                $"Upgrade · {quote.price.Amount:N0} {quote.wallet?.Data?.Name ?? quote.price.CurrencyId}";
-            upgradeText.text = quote.result == ForgeResult.MaxLevel ? "Max level" : price;
+            upgradeButton.interactable = quote.next != null && openEnhancement != null;
+            upgradeText.text = MenuLanguage.Text(quote.result == ForgeResult.MaxLevel ? "Max level" : "Enhance");
 
             string block = itemSave == null ? null : armory.GetItemUnequipBlockReason(item.Id);
             unequipButton.interactable = itemSave != null && block == null;
             statusText.text = itemSave == null ? "Rune bonuses activate when this slot has equipment." :
-                block ?? (quote.result == ForgeResult.InsufficientFunds ? "Not enough currency to upgrade." : string.Empty);
+                block ?? string.Empty;
         }
 
         private void OpenRunePicker(int index)
@@ -246,13 +233,10 @@ namespace MrX.UI
 
         private void Upgrade()
         {
-            if (itemSave == null || Time.unscaledTime < nextUpgradeTime) return;
-            var result = armory.Forge.TryUpgrade(item.Id, itemSave.Level);
-            Refresh();
-            if (result != ForgeResult.Success) return;
-            nextUpgradeTime = Time.unscaledTime + .35f;
-            GameController.AudioManager?.PlayButtonClick();
-            if (!upgradeButton.IsInteractable()) Focus(showingRunes ? runeTabButton : equipmentTabButton);
+            if (!upgradeButton.interactable || openEnhancement == null) return;
+            var show = openEnhancement;
+            Close();
+            show();
         }
 
         private void Unequip()
@@ -265,6 +249,7 @@ namespace MrX.UI
 
         private void UpdateNavigation()
         {
+            var scrollbar = equipmentScroll.verticalScrollbar;
             navigation.Clear();
             AddNavigation(closeButton);
             AddNavigation(runeTabButton);
@@ -272,10 +257,7 @@ namespace MrX.UI
             if (showingRunes)
                 foreach (var row in runeRows) AddNavigation(row.ActionButton);
             else
-            {
-                AddNavigation(currentLevelRow.FocusTarget);
-                AddNavigation(nextLevelRow.FocusTarget);
-            }
+                AddNavigation(scrollbar);
             AddNavigation(upgradeButton);
             AddNavigation(unequipButton);
 
@@ -283,12 +265,14 @@ namespace MrX.UI
             {
                 var previous = navigation[(i + navigation.Count - 1) % navigation.Count];
                 var next = navigation[(i + 1) % navigation.Count];
-                navigation[i].navigation = new Navigation
+                var selectable = navigation[i];
+                // A vertical Scrollbar uses up/down to scroll when those links are empty.
+                selectable.navigation = new Navigation
                 {
                     mode = Navigation.Mode.Explicit,
-                    selectOnUp = previous,
+                    selectOnUp = selectable == scrollbar ? null : previous,
                     selectOnLeft = previous,
-                    selectOnDown = next,
+                    selectOnDown = selectable == scrollbar ? null : next,
                     selectOnRight = next
                 };
             }

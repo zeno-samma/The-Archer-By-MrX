@@ -44,6 +44,9 @@ namespace MrX.EditorTools
                 loaded.RecoverPending();check(restoredDelivery.Total==0,"Reload cannot pay unfinished run or ground loot");
                 loaded.CommitRun("run");loaded.CommitRun("run");
                 check(restoredDelivery.Total==1&&restored.Calls==0,"Settlement pays picked loot once; owner controls save");
+                check(a.grant.equipmentRollSeed > 0 &&
+                    restored.GetSave<BossChestSave>("Boss Chests").receipts[0].grant.equipmentRollSeed == a.grant.equipmentRollSeed,
+                    "Boss loot keeps its stat seed from spawn through checkpoint reload and settlement");
                 check(!restored.GetSave<BossChestSave>("Boss Chests").receipts[1].claimed,"Ground chest never awarded");
                 var old=restored.GetSave<BossChestSave>("Boss Chests").receipts[0];
                 old.collected=false;old.claimed=true;loaded.CommitRun("run");check(restoredDelivery.Total==1,"Legacy claimed flag never regrants");

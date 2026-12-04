@@ -1,6 +1,8 @@
+using System.Collections.Generic;
 using MrX.UI;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace MrX.Input
@@ -20,6 +22,7 @@ namespace MrX.Input
         public Vector2 MovementValue { get; protected set; }
 
         public JoystickBehavior Joystick { get; protected set; }
+        private readonly List<RaycastResult> skillPointerHits = new List<RaycastResult>();
 
         public event UnityAction<InputType, InputType> onInputChanged;
 
@@ -79,7 +82,7 @@ namespace MrX.Input
             }
 
             if (ActiveInput != InputType.UIJoystick &&
-                (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame ||
+                (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame && !IsSkillButtonClick() ||
                 ActiveInput == InputType.Gamepad && Gamepad.current == null ||
                 Touchscreen.current != null && Touchscreen.current.wasUpdatedThisFrame))
             {
@@ -103,6 +106,19 @@ namespace MrX.Input
             {
                 MovementValue = inputAsset.Gameplay.Movement.ReadValue<Vector2>();
             }
+        }
+
+        private bool IsSkillButtonClick()
+        {
+            var eventSystem = EventSystem.current;
+            if (eventSystem == null || !StageController.IsLoaded) return false;
+
+            var pointer = new PointerEventData(eventSystem) { position = Mouse.current.position.ReadValue() };
+            eventSystem.RaycastAll(pointer, skillPointerHits);
+            bool hitSkill = skillPointerHits.Count > 0 &&
+                skillPointerHits[0].gameObject.GetComponentInParent<RunRageBar>() != null;
+            skillPointerHits.Clear();
+            return hitSkill;
         }
 
         protected virtual void GamepadDetection(InputAction.CallbackContext obj)

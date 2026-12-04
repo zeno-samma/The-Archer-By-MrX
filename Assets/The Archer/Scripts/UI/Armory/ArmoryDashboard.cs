@@ -9,7 +9,7 @@ using UnityEngine.UI;
 namespace MrX.UI
 {
     /// <summary>Presentation over the existing scene panels; no second inventory or player instance.</summary>
-    public sealed class ArmoryDashboard : MonoBehaviour
+    public sealed class ArmoryDashboard : MonoBehaviour, IPointerMoveHandler, IPointerExitHandler
     {
         [SerializeField] private ArmoryDashboardDatabase art;
         [SerializeField] private RectTransform page, inventory, heroPanel, content, viewport;
@@ -37,6 +37,7 @@ namespace MrX.UI
         private InventoryWorkshopPopup workshopPopup;
         private bool showCapacity, showExpand, showFilter;
         private IReadOnlyList<RuneData> visibleRunes = Array.Empty<RuneData>();
+        private Cell hoveredCell;
         [SerializeField, Range(1, 5)] private int columns = 5;
         public void SetColumns(int value) { value = Mathf.Clamp(value, 1, 5); if (columns == value) return; columns = value; MarkDirty(); }
         private ItemType? filter;
@@ -162,6 +163,7 @@ namespace MrX.UI
         }
         public void Hide()
         {
+            ClearCellHover();
             if (runePopup != null) runePopup.Close();
             if (workshopPopup != null) workshopPopup.Close();
             CloseModal();
@@ -254,13 +256,41 @@ namespace MrX.UI
                 ShowStack(cell.stack);
         }
 
+        public void OnPointerMove(PointerEventData eventData)
+        {
+            if (!listening) return;
+            if (eventData.dragging)
+            {
+                ClearCellHover();
+                return;
+            }
+            var hit = eventData.pointerCurrentRaycast.gameObject;
+            var button = hit != null ? hit.GetComponentInParent<Button>() : null;
+            if (hoveredCell?.button != button)
+            {
+                ClearCellHover();
+                if (button != null) hoveredCell = cells.Find(cell => cell.button == button);
+            }
+            if (hoveredCell?.item is { IsEquipped: false })
+                EquipmentTooltipSource.Show(hoveredCell.itemData, hoveredCell.item, hoveredCell.button, eventData);
+        }
+
+        public void OnPointerExit(PointerEventData eventData) => ClearCellHover();
+
+        private void ClearCellHover()
+        {
+            if (hoveredCell == null) return;
+            EquipmentTooltipSource.Hide(hoveredCell.button);
+            hoveredCell = null;
+        }
+
         private void Refresh()
         {
             enabled = true;
             var oldStats = heroPanel.Find("Stats Background"); if (oldStats) oldStats.gameObject.SetActive(false);
             var snapshot = ArmoryStatsSnapshot.Current(); var t = snapshot.Total; var b = snapshot.HeroOnly;
-            float[] values = { t.AttackDamageStat.Value, t.MaxHPStat.Value, t.CritChanceStat.Value, t.MovementSpeedStat.Value };
-            float[] basic = { b.AttackDamageStat.Value, b.MaxHPStat.Value, b.CritChanceStat.Value, b.MovementSpeedStat.Value };
+            float[] values = { t.AttackDamageStat.Value, t.MaxHPStat.Value, t.CriticalChance, t.MovementSpeedStat.Value };
+            float[] basic = { b.AttackDamageStat.Value, b.MaxHPStat.Value, b.CriticalChance, b.MovementSpeedStat.Value };
             for (int i = 0; i < 4; i++)
             {
                 string unit = i == 2 ? "%" : ""; statValues[i].text = values[i].ToString("0.##") + unit;
@@ -332,7 +362,7 @@ namespace MrX.UI
                     visibleStacks.Add(new InventoryStack
                     {
                         key = Crafting.CraftingInventorySave.MaterialKey(Crafting.CraftingMaterial.RefinementEssence),
-                        title = "Refinement Essence",
+                        title = "Enhancement Stone",
                         icon = Armory.GetSalvageMaterialIcon(),
                         amount = essence
                     });
@@ -350,13 +380,18 @@ namespace MrX.UI
             return cell;
         }
 #endif
-        private void OnScroll(Vector2 _) => RenderCells();
+        private void OnScroll(Vector2 _)
+        {
+            ClearCellHover();
+            RenderCells();
+        }
         private void OnRectTransformDimensionsChange() { if (content != null) MarkDirty(); }
         private void RenderCells()
         {
             if (stride <= 0) return;
             int row = Mathf.Max(0, Mathf.FloorToInt(content.anchoredPosition.y / stride));
             if (row == firstRow) return; firstRow = row;
+            ClearCellHover();
             for (int i = 0; i < cells.Count; i++)
             {
                 var cell = cells[i]; int index = row * columns + i;
@@ -371,6 +406,7 @@ namespace MrX.UI
                 cell.rune = index < visibleRunes.Count ? visibleRunes[index] : null;
                 bool empty = cell.item == null && cell.stack == null && cell.rune == null;
                 var itemData = cell.item != null ? Armory.GetItemData(cell.item.Id) : null;
+                cell.itemData = itemData;
                 cell.button.interactable = !empty;
                 var rarity = cell.rune != null ? GetRuneFrameRarity(cell.rune.Quality)
                     : itemData?.GetItemLevel(cell.item.Level)?.ItemRarity;
@@ -389,7 +425,8 @@ namespace MrX.UI
                         empty ? 1 : .9f, empty ? 1 : .92f);
                 cell.label.gameObject.SetActive(!empty);
                 cell.label.text = cell.rune?.ShortName ?? (cell.item != null
-                    ? "Lv." + (cell.item.Level + 1) : cell.stack != null ? "× " + cell.stack.amount.ToString("N0") : "");
+                    ? (itemData?.EquipmentSet != null ? $"+{cell.item.Level}" : $"Lv.{cell.item.Level + 1}")
+                    : cell.stack != null ? "× " + cell.stack.amount.ToString("N0") : "");
                 if (cell.rune != null)
                     cell.label.text += $"\nT{(int)cell.rune.Quality + 1} · ×{Armory.Bag.Save.AvailableRuneAmount(cell.rune.Id):N0}";
                 Place(cell.label.rectTransform, .05f, .02f, .95f, cell.rune != null ? .32f : .25f);
@@ -489,6 +526,7 @@ namespace MrX.UI
             public Image icon, lockIcon;
             public TMP_Text label;
             [NonSerialized] public ItemSaveData item;
+            [NonSerialized] public ItemData itemData;
             [NonSerialized] public InventoryStack stack;
             [NonSerialized] public RuneData rune;
             [NonSerialized] public RuneEquipmentBadge runeBadge;

@@ -78,7 +78,7 @@ namespace MrX.UI
         {
             if (!IsDockEnabled || !IsPageUnlocked(pageType)) return false;
             var item = dockItems.Find(tab => tab.PageType == pageType);
-            if (item == null) return false;
+            if (item == null || !item.isActiveAndEnabled) return false;
             item.Select();
             OnPageSelected(pageType);
             return true;
@@ -92,8 +92,9 @@ namespace MrX.UI
 
         public virtual void Init(MainMenuPageType firstPageType)
         {
-            UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
-            dockItems.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+            if (TryGetComponent<MainMenuDockWidthFit>(out var fit) && fit.enabled) fit.PrepareLayout();
+            else UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
+            SortByVisualOrder();
 
             for (int i = 0; i < dockItems.Count; i++)
             {
@@ -116,8 +117,12 @@ namespace MrX.UI
 
         public virtual int GetDockItemIndex(MainMenuPageType pageType)
         {
+            SortByVisualOrder();
             return dockItems.FindIndex(item => item.PageType == pageType);
         }
+
+        private void SortByVisualOrder() =>
+            dockItems.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
 
         protected virtual void OnPageSelected(MainMenuPageType pageType)
         {
@@ -183,7 +188,7 @@ namespace MrX.UI
             for (int index = selectedIndex + step; index >= 0 && index < dockItems.Count; index += step)
             {
                 var item = dockItems[index];
-                if (!IsPageUnlocked(item.PageType)) continue;
+                if (!item.isActiveAndEnabled || !IsPageUnlocked(item.PageType)) continue;
 
                 OnPageSelected(item.PageType);
                 item.Select();

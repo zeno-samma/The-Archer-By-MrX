@@ -207,7 +207,7 @@ namespace MrX.Weapon
                 var projectile = StageController.ProjectilesManager.GetProjectile<SimpleProjectile>(projectilePrefab);
                 projectile.transform.position = position;
 
-                var spreadAngle = player.Stats.ArrowSpreadStat;
+                float spreadAngle = player.Stats.ArrowSpreadStat.Value * player.Stats.AccuracySpreadFactor;
 
                 var forward = Quaternion.Euler(0, Random.Range(-1f, 1f) * spreadAngle, 0) * direction;
                 if (forward == Vector3.zero) forward = Vector3.forward;
@@ -220,7 +220,8 @@ namespace MrX.Weapon
 
                 projectile.DamageWithDistanceMultiplier = player.DistanceDamageMultiplierCurve;
                 projectile.IgnoresObstacles = player.ProjectilesIgnoreObstacles;
-                projectile.Magnetism = player.Stats.MagnetismStat.Value;
+                // A small correction toward the target gives Accuracy an effect even with zero spread.
+                projectile.Magnetism = player.Stats.MagnetismStat.Value + Mathf.Clamp(player.Stats.Accuracy * .01f, 0f, .3f);
 
                 projectile.transform.localScale = Vector3.one * player.Stats.ArrowSizeStat;
 
@@ -250,7 +251,7 @@ namespace MrX.Weapon
                 }
 
                 float projectileDamage = damage;
-                projectile.IsCriticalHit = Random.value * 100 < player.Stats.CritChanceStat;
+                projectile.IsCriticalHit = Random.value * 100 < player.Stats.CriticalChance;
                 if (projectile.IsCriticalHit)
                 {
                     projectileDamage *= player.Stats.CritDamageMultiplierStat;

@@ -16,7 +16,7 @@ MonoBehaviour:
   guid: 3147461ef96d2d24f85746adfcbaef36
   itemType: 0
   itemName: Signature Bow
-  icon: {fileID: 21300000, guid: 62107eb3b627fa449af8c087b23d5eeb, type: 3}
+  icon: {fileID: 21300000, guid: bc2e79327de4511d9457c0fce5e96c55, type: 3}
   isDefaultItem: 1
   isUnlockedByDefault: 1
   itemLevels:
@@ -30,6 +30,9 @@ MonoBehaviour:
     - statType: 0
       value: 10
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 9
+      maxValue: 11
     attachedAbilities: 
   - cost: 220
     price:
@@ -41,6 +44,9 @@ MonoBehaviour:
     - statType: 0
       value: 14
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 12.6
+      maxValue: 15.4
     attachedAbilities: 
   - cost: 400
     price:
@@ -52,6 +58,9 @@ MonoBehaviour:
     - statType: 0
       value: 18
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 16.2
+      maxValue: 19.8
     attachedAbilities: 
   - cost: 620
     price:
@@ -63,6 +72,9 @@ MonoBehaviour:
     - statType: 0
       value: 22
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 19.8
+      maxValue: 24.2
     attachedAbilities: 
   - cost: 875
     price:
@@ -74,6 +86,9 @@ MonoBehaviour:
     - statType: 0
       value: 26
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 23.4
+      maxValue: 28.6
     attachedAbilities: 
   - cost: 1200
     price:
@@ -85,9 +100,15 @@ MonoBehaviour:
     - statType: 0
       value: 30
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 27
+      maxValue: 33
     - statType: 2
       value: 1.01
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.009
+      maxValue: 1.011
     attachedAbilities: 
   - cost: 1650
     price:
@@ -99,9 +120,15 @@ MonoBehaviour:
     - statType: 0
       value: 34
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 30.6
+      maxValue: 37.4
     - statType: 2
       value: 1.02
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.018
+      maxValue: 1.022
     attachedAbilities: 
   - cost: 2250
     price:
@@ -113,9 +140,15 @@ MonoBehaviour:
     - statType: 0
       value: 38
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 34.2
+      maxValue: 41.8
     - statType: 2
       value: 1.04
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.036
+      maxValue: 1.044
     attachedAbilities: 
   - cost: 3000
     price:
@@ -127,9 +160,15 @@ MonoBehaviour:
     - statType: 0
       value: 42
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 37.8
+      maxValue: 46.2
     - statType: 2
       value: 1.06
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.054
+      maxValue: 1.066
     attachedAbilities: 
   crafting:
     enabled: 0

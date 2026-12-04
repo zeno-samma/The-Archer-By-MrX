@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MrX.Armory;
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -16,7 +17,7 @@ namespace MrX.UI
         [SerializeField] private TMP_Text currentBonus, pageLabel;
         [SerializeField] private Image currentIcon;
         [SerializeField] private Button closeButton;
-        [SerializeField] private Button removeButton;
+        [SerializeField] private Button removeButton, inlayButton;
         [SerializeField] private TMP_Text actionLabel;
         [SerializeField] private Button previousPageButton, nextPageButton;
         [SerializeField] private Choice[] choices;
@@ -26,6 +27,7 @@ namespace MrX.UI
         private Button opener;
         private Func<RuneData, bool> equip;
         private Func<bool> confirmAction;
+        private Action beginReplacement;
         private RuneData[] available = Array.Empty<RuneData>();
         private readonly List<Button> navigation = new List<Button>();
         private int page;
@@ -39,6 +41,7 @@ namespace MrX.UI
             {
                 if (confirmAction?.Invoke() == true) Close();
             });
+            inlayButton.onClick.AddListener(() => beginReplacement?.Invoke());
             foreach (var choice in choices)
             {
                 choice.Button.onClick.AddListener(() =>
@@ -49,66 +52,91 @@ namespace MrX.UI
             }
         }
 
-        internal void OpenSlot(EquipmentSlot slot, int index, Button source)
+        internal void OpenSlot(EquipmentSlot slot, int index, Button source, bool previewLocked = false)
         {
             int opened = EquipmentRuneSockets.GetUnlockedCount(slot);
-            if (index < 0 || opened == 0 || index > opened || index >= EquipmentRuneSockets.MaxSockets) return;
+            if (index < 0 || opened == 0 || index >= EquipmentRuneSockets.MaxSockets || (index > opened && !previewLocked)) return;
 
-            if (index == opened)
+            if (index >= opened)
             {
-                OpenUnlock(slot, index, source, () => EquipmentRuneSockets.TryUnlockNext(slot, index));
+                OpenUnlock(slot, index, opened, source);
                 return;
             }
 
             string equippedId = EquipmentRuneSockets.GetRuneId(slot, index);
-            Open(slot, index, equippedId, source,
-                rune => EquipmentRuneSockets.TrySocket(slot, index, rune),
-                () => EquipmentRuneSockets.GetRuneId(slot, index) == equippedId &&
-                    EquipmentRuneSockets.TryRemove(slot, index));
-        }
-
-        private void Open(EquipmentSlot slot, int index, string equippedId, Button source,
-            Func<RuneData, bool> onEquip, Func<bool> onUnequip)
-        {
             opener = source;
             bool occupied = !string.IsNullOrEmpty(equippedId);
-            equip = occupied ? null : onEquip;
-            confirmAction = occupied ? onUnequip : null;
-            title.text = $"Rune Slot {index + 1}";
-            var rune = RuneInventory.Find(equippedId);
-            available = occupied ? Array.Empty<RuneData>()
-                : RuneInventory.InBag(GameController.ArmoryManager?.Bag?.Save)
-                    .Where(entry => EquipmentRuneSockets.CanSocket(slot, index, entry)).ToArray();
+            title.text = Format("Rune Slot {0}", index + 1);
+            if (!occupied)
+            {
+                ShowChoices(
+                    rune => EquipmentRuneSockets.CanSocket(slot, index, rune),
+                    rune => EquipmentRuneSockets.TrySocket(slot, index, rune));
+                return;
+            }
+
+            equip = null;
+            confirmAction = () => EquipmentRuneSockets.GetRuneId(slot, index) == equippedId &&
+                EquipmentRuneSockets.TryRemove(slot, index);
+            beginReplacement = () => ShowChoices(
+                rune => EquipmentRuneSockets.CanReplace(slot, index, equippedId, rune),
+                rune => EquipmentRuneSockets.TryReplace(slot, index, equippedId, rune));
+            var current = RuneInventory.Find(equippedId);
+            available = Array.Empty<RuneData>();
             page = 0;
-            currentRune.text = occupied ? rune?.Name ?? "Rune unavailable"
-                : available.Length > 0 ? "Choose a rune" : "No compatible runes.";
-            currentBonus.text = rune?.BonusDescription ?? string.Empty;
-            currentIcon.sprite = rune?.Icon;
-            currentIcon.gameObject.SetActive(currentIcon.sprite != null);
-            removeButton.gameObject.SetActive(occupied);
-            removeButton.interactable = occupied;
-            actionLabel.text = "Remove Rune";
+            currentRune.text = current?.Name ?? MenuLanguage.Text("Rune unavailable");
+            currentBonus.text = current?.BonusDescription ?? string.Empty;
+            ShowIcon(current?.Icon);
+            removeButton.gameObject.SetActive(true);
+            removeButton.interactable = true;
+            actionLabel.text = MenuLanguage.Text("Remove Rune");
+            inlayButton.gameObject.SetActive(previewLocked);
 
             Show();
         }
 
-        private void OpenUnlock(EquipmentSlot slot, int index, Button source, Func<bool> onUnlock)
+        private void ShowChoices(Func<RuneData, bool> canEquip, Func<RuneData, bool> onEquip)
+        {
+            equip = onEquip;
+            confirmAction = null;
+            beginReplacement = null;
+            available = RuneInventory.InBag(GameController.ArmoryManager?.Bag?.Save)
+                .Where(canEquip).ToArray();
+            page = 0;
+            currentRune.text = MenuLanguage.Text(available.Length > 0 ? "Choose a rune" : "No compatible runes.");
+            currentBonus.text = string.Empty;
+            ShowIcon(null);
+            removeButton.gameObject.SetActive(false);
+            inlayButton.gameObject.SetActive(false);
+            Show();
+        }
+
+        private void OpenUnlock(EquipmentSlot slot, int index, int opened, Button source)
         {
             opener = source;
             equip = null;
-            confirmAction = onUnlock;
+            confirmAction = () => EquipmentRuneSockets.TryUnlockNext(slot, index);
+            beginReplacement = null;
             available = Array.Empty<RuneData>();
             page = 0;
-            title.text = $"Open rune slot {index + 1}";
-            currentRune.text = slot.ToString();
-            currentBonus.text = $"Hammers owned {EquipmentRuneSockets.GetHammerBalance()} / {EquipmentRuneSockets.HammerCost} needed";
-            currentIcon.sprite = GameController.CurrenciesManager?.GetCurrency(EquipmentRuneSockets.HammerCurrencyId, false)?.Data?.Icon;
-            currentIcon.gameObject.SetActive(currentIcon.sprite != null);
+            title.text = Format("Open rune slot {0}", index + 1);
+            currentRune.text = index == opened ? MenuLanguage.Text(slot.ToString()) : Format("Drill rune slot {0} first", opened + 1);
+            currentBonus.text = Format("Hammers owned {0} / {1} needed", EquipmentRuneSockets.GetHammerBalance(), EquipmentRuneSockets.HammerCost);
+            ShowIcon(GameController.CurrenciesManager?.GetCurrency(EquipmentRuneSockets.HammerCurrencyId, false)?.Data?.Icon);
             removeButton.gameObject.SetActive(true);
-            removeButton.interactable = EquipmentRuneSockets.CanUnlockNext(slot);
-            actionLabel.text = "Use hammers";
+            removeButton.interactable = index == opened && EquipmentRuneSockets.CanUnlockNext(slot);
+            actionLabel.text = MenuLanguage.Text("Use hammers");
+            inlayButton.gameObject.SetActive(false);
             Show();
         }
+
+        private void ShowIcon(Sprite icon)
+        {
+            currentIcon.sprite = icon;
+            currentIcon.gameObject.SetActive(icon != null);
+        }
+
+        private static string Format(string key, params object[] values) => string.Format(MenuLanguage.Text(key), values);
 
         private void Show()
         {
@@ -132,6 +160,7 @@ namespace MrX.UI
             navigation.Clear();
             navigation.Add(closeButton);
             if (removeButton.gameObject.activeSelf && removeButton.interactable) navigation.Add(removeButton);
+            if (inlayButton.gameObject.activeSelf && inlayButton.interactable) navigation.Add(inlayButton);
             int cursor = page * choices.Length;
             bool center = available.Length - cursor == 1;
             for (int i = 0; i < choices.Length; i++)
@@ -169,6 +198,7 @@ namespace MrX.UI
             opener = null;
             equip = null;
             confirmAction = null;
+            beginReplacement = null;
         }
 
         internal void Close()

@@ -98,7 +98,6 @@ namespace MrX
         [SerializeField, Min(1f)] private float bossHpFactor = 1f;
         [SerializeField, Min(1f)] private float bossDamageFactor = 1f;
         [SerializeField, Range(0f, 1f)] private float waveRecoveryFactor = 1f;
-        [SerializeField, Range(0f, 1f)] private float normalEnemyRageFactor = 1f;
         [SerializeField, Range(0f, 1f)] private float evilChestCurrentHpCost;
         [SerializeField] private bool useChallengeBossPatterns;
         [SerializeField] private bool showLowHealthWarning;
@@ -106,7 +105,6 @@ namespace MrX
         public float BossHpFactor => bossHpFactor;
         public float BossDamageFactor => bossDamageFactor;
         public float WaveRecoveryFactor => waveRecoveryFactor;
-        public float NormalEnemyRageFactor => normalEnemyRageFactor;
         public float EvilChestCurrentHpCost => evilChestCurrentHpCost;
         public bool UseChallengeBossPatterns => useChallengeBossPatterns;
         public bool ShowLowHealthWarning => showLowHealthWarning;

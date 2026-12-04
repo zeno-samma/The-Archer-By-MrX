@@ -263,8 +263,8 @@ MonoBehaviour:
   rectTransform: {fileID: 1225636680121649303}
   iconImage: {fileID: 5832338798755676280}
   valueText: {fileID: 5668838505958320923}
-  singleValueFormat: '{0}'
-  multipleValueFormat: '{0} > <color=#44CB42>{1}</color>'
+  singleValueFormat: '{0:0.###}'
+  multipleValueFormat: '{0:0.###} > <color=#44CB42>{1:0.###}</color>'
 --- !u!1 &8091350308782156612
 GameObject:
   m_ObjectHideFlags: 0

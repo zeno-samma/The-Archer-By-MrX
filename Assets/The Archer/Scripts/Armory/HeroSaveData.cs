@@ -69,6 +69,16 @@ namespace MrX
         public event UnityAction<HeroSaveData> OnHeroSelected;
         public event UnityAction<HeroSaveData, int> OnHeroLevelChanged;
 
+        // Seeding a test profile is not an upgrade performed by the player.
+        internal bool RaiseStartingLevel(int levelIndex)
+        {
+            if (!IsUnlocked || levelIndex <= level) return false;
+            level = levelIndex;
+            return true;
+        }
+
+        internal void NotifyStartingLevelChanged() => OnHeroLevelChanged?.Invoke(this, level);
+
         public HeroSaveData(string id)
         {
             this.id = id;

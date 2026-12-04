@@ -8,6 +8,7 @@ namespace MrX.Crafting
     [Serializable] public class CraftingStack { public string id; public long amount; }
     [Serializable] public class CraftingInventorySave : ISave
     {
+        internal const string SaveKey = "Crafting Inventory";
         [SerializeField] private List<CraftingStack> stacks = new List<CraftingStack>();
         [NonSerialized] private Dictionary<string, CraftingStack> lookup;
         public static string FragmentKey(string itemId) => "fragment:" + itemId;

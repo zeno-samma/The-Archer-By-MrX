@@ -17,8 +17,24 @@ MonoBehaviour:
   itemType: 4
   itemName: "Sunmark Pendant"
   icon: {fileID: 21300000, guid: 74dc712e4fce5aa6a13152f9ae899e77, type: 3}
+  playerLevelThreshold: 47
+  equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
   isDefaultItem: 0
   isUnlockedByDefault: 0
+  useInitialEquipmentStats: 1
+  initialEquipmentStats:
+  - statType: 1
+    value: 5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 4.5
+    maxValue: 5.5
+  - statType: 5
+    value: 0.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 0.45
+    maxValue: 0.55
   itemLevels:
   - cost: 0
     price:
@@ -26,13 +42,7 @@ MonoBehaviour:
       amount: 0
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 1
-      value: 5
-      isVisibleOnUI: 1
-    - statType: 5
-      value: 0.5
-      isVisibleOnUI: 1
+    stats: []
     attachedAbilities: []
   - cost: 450
     price:
@@ -42,11 +52,17 @@ MonoBehaviour:
     itemRarity: 0
     stats:
     - statType: 1
-      value: 8
+      value: 3
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 2.7
+      maxValue: 3.3
     - statType: 5
-      value: 0.75
+      value: 0.25
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.225
+      maxValue: 0.275
     attachedAbilities: []
   - cost: 750
     price:
@@ -56,11 +72,17 @@ MonoBehaviour:
     itemRarity: 0
     stats:
     - statType: 1
-      value: 11
+      value: 6
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.4
+      maxValue: 6.6
     - statType: 5
-      value: 1
+      value: 0.5
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.45
+      maxValue: 0.55
     attachedAbilities: []
   - cost: 1100
     price:
@@ -70,11 +92,17 @@ MonoBehaviour:
     itemRarity: 0
     stats:
     - statType: 1
-      value: 14
+      value: 9
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 8.1
+      maxValue: 9.9
     - statType: 5
-      value: 1.25
+      value: 0.75
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.675
+      maxValue: 0.825
     attachedAbilities: []
   - cost: 1650
     price:
@@ -84,11 +112,97 @@ MonoBehaviour:
     itemRarity: 0
     stats:
     - statType: 1
-      value: 17
+      value: 12
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 10.8
+      maxValue: 13.2
+    - statType: 5
+      value: 1
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9
+      maxValue: 1.1
+    attachedAbilities: []
+  - cost: 2250
+    price:
+      currencyId: gold
+      amount: 2250
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 1
+      value: 15
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 13.5
+      maxValue: 16.5
+    - statType: 5
+      value: 1.25
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.125
+      maxValue: 1.375
+    attachedAbilities: []
+  - cost: 2975
+    price:
+      currencyId: gold
+      amount: 2975
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 1
+      value: 18
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 16.2
+      maxValue: 19.8
     - statType: 5
       value: 1.5
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.35
+      maxValue: 1.65
+    attachedAbilities: []
+  - cost: 3825
+    price:
+      currencyId: gold
+      amount: 3825
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 1
+      value: 21
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 18.9
+      maxValue: 23.1
+    - statType: 5
+      value: 1.75
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.575
+      maxValue: 1.925
+    attachedAbilities: []
+  - cost: 4800
+    price:
+      currencyId: gold
+      amount: 4800
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 1
+      value: 24
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 21.6
+      maxValue: 26.4
+    - statType: 5
+      value: 2
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.8
+      maxValue: 2.2
     attachedAbilities: []
   crafting:
     enabled: 1

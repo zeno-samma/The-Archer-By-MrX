@@ -230,18 +230,18 @@ namespace MrX.Player
             animator.SetFloat(MOVEMENT_SPEED_MULTIPLIER_FLOAT, speed / movementAnimationSpeed);
         }
 
-        private bool rageShooting;
+        private bool furyShooting;
         private int shootingVersion;
 
-        public void SetRageShooting(bool enabled)
+        internal void SetFuryShooting(bool enabled)
         {
-            rageShooting = enabled;
+            furyShooting = enabled;
             shootingVersion++;
         }
 
-        public bool TryShootRageVolley()
+        internal bool TryShootFuryVolley()
         {
-            if (!rageShooting || movementBlend >= 0.01f || Weapon == null || Weapon.IsDetached ||
+            if (!furyShooting || movementBlend >= 0.01f || Weapon == null || Weapon.IsDetached ||
                 StageController.Player.ClosestEnemy == null || !StageController.Player.ClosestEnemy.IsAlive)
                 return false;
 
@@ -251,7 +251,7 @@ namespace MrX.Player
 
         public virtual void OnShootAnimationEventFired()
         {
-            if (!rageShooting && movementBlend < 0.01f)
+            if (!furyShooting && movementBlend < 0.01f)
             {
                 var multishotCount = StageController.Player.Stats.MultishotStat + 1;
                 StartCoroutine(ShootCoroutine(multishotCount));
@@ -264,7 +264,7 @@ namespace MrX.Player
             for (int i = 0; i < multiShotCount; i++)
             {
                 if (version != shootingVersion ||
-                    (rageShooting && (movementBlend >= 0.01f || Weapon == null || Weapon.IsDetached)))
+                    (furyShooting && (movementBlend >= 0.01f || Weapon == null || Weapon.IsDetached)))
                     yield break;
 
                 Shoot();

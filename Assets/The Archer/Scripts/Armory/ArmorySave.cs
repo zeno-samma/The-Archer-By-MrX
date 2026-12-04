@@ -24,6 +24,12 @@ namespace MrX
         [SerializeField] private List<EquipmentSlotRunes> equipmentSlotRunes = new List<EquipmentSlotRunes>();
         [SerializeField] private bool migratedEquipmentSlotRunes;
         [SerializeField] private List<string> deletedStarterItems = new List<string>();
+        [SerializeField] private bool alphaStarterProfileApplied;
+        internal bool AlphaStarterProfileApplied
+        {
+            get => alphaStarterProfileApplied;
+            set => alphaStarterProfileApplied = value;
+        }
         internal long RuneInventoryRevision { get; private set; }
         public int BagCapacity => System.Math.Max(DefaultBagCapacity, bagCapacity);
         public int UsedSlots
@@ -43,10 +49,17 @@ namespace MrX
         public bool HasBagSpace => UsedSlots < BagCapacity;
         public List<PendingEquipmentEntry> PendingEquipment => pendingEquipment;
         public void SetBagCapacity(int capacity) { bagCapacity = System.Math.Max(BagCapacity, capacity); }
-        public void QueueEquipment(string id)
+        public void QueueEquipment(string id) => QueueEquipment(id, 0);
+
+        internal void QueueEquipment(string id, int rollSeed)
         {
             foreach (var entry in pendingEquipment) if (entry.id == id) { if (entry.amount < int.MaxValue) entry.amount++; return; }
-            pendingEquipment.Add(new PendingEquipmentEntry { id = id, amount = 1 });
+            pendingEquipment.Add(new PendingEquipmentEntry
+            {
+                id = id,
+                amount = 1,
+                rollSeed = rollSeed == 0 ? ItemSaveData.NewRollSeed() : rollSeed
+            });
         }
 
         public bool IsInitialized { get; protected set; }
@@ -85,7 +98,13 @@ namespace MrX
 
         #region Items
 
-        [System.Serializable] public class PendingEquipmentEntry { public string id; public int amount; }
+        [Serializable]
+        public class PendingEquipmentEntry
+        {
+            public string id;
+            public int amount;
+            public int rollSeed;
+        }
 
         [System.Serializable]
         private sealed class RuneStack
@@ -236,7 +255,7 @@ namespace MrX
         }
 
         private RuneStack FindRuneStack(string id) => awardedRunes?.Find(stack => stack != null && stack.id == id);
-        private int RuneAmount(string id) => System.Math.Max(0, FindRuneStack(id)?.amount ?? 0);
+        internal int RuneAmount(string id) => System.Math.Max(0, FindRuneStack(id)?.amount ?? 0);
 
         internal void MigrateEquipmentSlotRunes(ArmoryDatabase database)
         {
@@ -368,6 +387,17 @@ namespace MrX
             }
 
             return itemSaveData;
+        }
+
+        internal ItemSaveData AddItem(ItemData data, int rollSeed = 0)
+        {
+            var existing = GetItem(data.Id);
+            if (existing != null) return existing;
+
+            var item = new ItemSaveData(data.Id);
+            item.RollStats(data, rollSeed);
+            Items.Add(item);
+            return item;
         }
 
         public virtual List<ItemSaveData> GetItems()

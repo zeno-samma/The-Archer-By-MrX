@@ -2,9 +2,11 @@ using System;
 using System.Collections.Generic;
 using MrX.Armory;
 using MrX.Crafting;
+using MrX.Weapon;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace MrX.UI
@@ -15,6 +17,7 @@ namespace MrX.UI
         [SerializeField] private Image showcaseIcon, detailIcon;
         [SerializeField] private TMP_Text itemName, levelLabel, enhancementLabel, selectionLabel, goldLabel, costLabel, statusLabel, resultLabel, forgeLabel, feedback;
         [SerializeField] private Button previousButton, nextButton, forgeButton, settingsButton;
+        [SerializeField] private Button closeButton;
         [SerializeField] private Image forgeImage;
         [SerializeField] private RectTransform statsRoot;
         [SerializeField] private List<StatRow> rows = new List<StatRow>();
@@ -23,6 +26,7 @@ namespace MrX.UI
         private readonly List<ItemData> owned = new List<ItemData>(16);
         private readonly List<StatType> visibleStats = new List<StatType>(7);
         private ArmoryManager armory;
+        private InputAction cancelAction;
         private EquipmentCrafting service;
         private CraftingManager craftingManager;
         private CurrencySave gold;
@@ -30,10 +34,10 @@ namespace MrX.UI
         private int selectedIndex;
         private bool dirty = true, layoutDirty = true;
         private float textScale = -1, nextForgeTime;
-        private static readonly Color Ink = new Color32(37, 60, 137, 255);
-        private static readonly Color Muted = new Color32(110, 137, 183, 255);
-        private static readonly Color Green = new Color32(46, 165, 82, 255);
-        private static readonly Color Red = new Color32(211, 86, 91, 255);
+        private static readonly Color Ink = new Color32(243, 235, 221, 255);
+        private static readonly Color Muted = new Color32(172, 187, 198, 255);
+        private static readonly Color Green = new Color32(145, 224, 185, 255);
+        private static readonly Color Red = new Color32(255, 156, 141, 255);
         private static readonly Color Pastel = new Color(.73f, .83f, .95f);
         [Serializable] private class TextStyle { public TMP_Text text; public float size; }
         [Serializable] private class StatRow { public RectTransform rect; public TMP_Text title, before, after, arrow; }
@@ -42,11 +46,21 @@ namespace MrX.UI
         protected override void Start()
         {
             base.Start(); armory = GameController.ArmoryManager;
+            if (armory != null) armory.OnInventoryChanged += OnCraftingChanged;
             gold = GameController.CurrenciesManager.GetCurrency("gold", false);
             if (gold != null) gold.OnAmountChanged += OnWalletChanged;
             previousButton.onClick.AddListener(PreviousItem); nextButton.onClick.AddListener(NextItem);
             forgeButton.onClick.AddListener(Forge); settingsButton.onClick.AddListener(OpenSettings);
+            if (closeButton != null) closeButton.onClick.AddListener(ClosePage);
+            var sharedEconomy = GameController.MainMenuScreenBehavior?.GetSharedEconomyPanel();
+            if (closeButton != null || sharedEconomy != null)
+            {
+                var pageEconomy = GetComponentInChildren<MenuEconomyPanel>(true);
+                if (pageEconomy != null) pageEconomy.gameObject.SetActive(false);
+                settingsButton.gameObject.SetActive(false);
+            }
             enabled = canvas.enabled;
+            if (canvas.enabled) BindCancel();
         }
         private void OnWalletChanged(CurrencySave _) { dirty = true; }
         private void OnCraftingChanged() { dirty = true; }
@@ -73,17 +87,56 @@ namespace MrX.UI
         public override void MoveCenter()
         {
             enabled = true; canvasGroup.interactable = canvasGroup.blocksRaycasts = true;
-            service = null; dirty = layoutDirty = true; feedback.text = "Collect fragments and materials to craft new equipment.";
+            service = null; dirty = layoutDirty = true; feedback.text = string.Empty;
+            if (armory?.Crafting?.Service == null)
+            {
+                owned.Clear();
+                Refresh();
+            }
             base.MoveCenter();
+            BindCancel();
         }
         public override void MoveLeft() { DisableInteraction(); base.MoveLeft(); }
         public override void MoveRight() { DisableInteraction(); base.MoveRight(); }
-        private void DisableInteraction() { canvasGroup.interactable = canvasGroup.blocksRaycasts = false; }
+        private void DisableInteraction()
+        {
+            canvasGroup.interactable = canvasGroup.blocksRaycasts = false;
+            UnbindCancel();
+        }
         public override void OnMoveFinished() { base.OnMoveFinished(); DisableInteraction(); enabled = false; }
         protected override void OnMoveCenterFinished()
         {
-            if (GameController.InputManager.ActiveInput != Input.InputType.UIJoystick && EventSystem.current != null)
-                EventSystem.current.SetSelectedGameObject(forgeButton.interactable ? forgeButton.gameObject : nextButton.interactable ? nextButton.gameObject : settingsButton.gameObject);
+            if (CanInteract() && GameController.InputManager.ActiveInput != Input.InputType.UIJoystick && EventSystem.current != null)
+            {
+                var target = forgeButton.interactable ? forgeButton : nextButton.interactable ? nextButton : HeaderAction;
+                EventSystem.current.SetSelectedGameObject(target != null ? target.gameObject : null);
+            }
+        }
+
+        private Selectable HeaderAction => closeButton != null ? closeButton :
+            settingsButton.isActiveAndEnabled ? settingsButton : null;
+
+        private void BindCancel()
+        {
+            if (closeButton == null || cancelAction != null) return;
+            cancelAction = GameController.InputManager?.InputAsset.UI.Cancel;
+            if (cancelAction != null) cancelAction.performed += OnCancel;
+        }
+
+        private void UnbindCancel()
+        {
+            if (cancelAction == null) return;
+            cancelAction.performed -= OnCancel;
+            cancelAction = null;
+        }
+
+        private void OnCancel(InputAction.CallbackContext _) => ClosePage();
+
+        private void ClosePage()
+        {
+            if (!CanInteract()) return;
+            GameController.MainMenuScreenBehavior.ReturnToPreviousPage();
+            GameController.AudioManager.PlayButtonClick();
         }
 
         private void RebuildOwned()
@@ -105,17 +158,23 @@ namespace MrX.UI
         private void NextItem() { ChangeItem(1); }
         private void ChangeItem(int direction)
         {
-            if (owned.Count < 2 || !CanInteract()) return;
+            if (service == null || owned.Count < 2 || !CanInteract()) return;
             selectedIndex = (selectedIndex + direction + owned.Count) % owned.Count; BindSelected();
-            feedback.text = service.GetQuote(selectedId).requiredFragments > 0
-                ? "Each equipment recipe uses its own fragments." : "Requires materials only";
+            feedback.text = string.Empty;
+            Refresh();
+            dirty = false;
             GameController.AudioManager.PlayButtonClick();
         }
-        private bool CanInteract() => canvas.enabled && canvasGroup.blocksRaycasts && GameController.MainMenuScreenBehavior.IsDockEnabled;
+        private bool CanInteract()
+        {
+            var screen = GameController.MainMenuScreenBehavior;
+            return canvas.enabled && canvasGroup.blocksRaycasts && screen != null && screen.CurrentPage == this &&
+                screen.IsDockEnabled;
+        }
 
         private void Refresh()
         {
-            var quote = service.GetQuote(selectedId);
+            var quote = service?.GetQuote(selectedId) ?? new CraftQuote { result = CraftResult.InvalidRecipe };
             goldLabel.text = gold != null ? gold.Amount.ToString("N0") : "0";
             var valid = quote.output != null;
             var isOwned = quote.result == CraftResult.AlreadyOwned;
@@ -127,55 +186,74 @@ namespace MrX.UI
             previousButton.interactable = nextButton.interactable = owned.Count > 1;
             costLabel.text = quote.item == null ? "No recipe selected" : quote.requiredFragments == 0
                 ? "Requires materials only" : "FRAGMENTS: " + quote.fragments + " / " + quote.requiredFragments;
-            costLabel.color = quote.fragments < quote.requiredFragments ? Red : Green;
+            costLabel.color = quote.item == null ? Muted : quote.fragments < quote.requiredFragments ? Red : Green;
             foreach (var view in materialViews)
             {
                 var required = quote.item != null ? quote.item.Crafting.Cost(view.material) : 0;
-                var amount = service.Inventory.Count(CraftingInventorySave.MaterialKey(view.material));
+                var amount = service?.Inventory.Count(CraftingInventorySave.MaterialKey(view.material)) ?? 0;
                 view.count.text = amount + " / " + required; view.count.color = amount >= required ? Green : Red;
             }
             var ready = quote.result == CraftResult.Ready;
             forgeButton.interactable = ready && nextForgeTime == 0;
             forgeImage.sprite = forgeButton.interactable ? database.forgeButtonSprite : database.disabledButtonSprite;
-            forgeLabel.text = isOwned ? "OWNED" : "FORGE";
-            statusLabel.text = ready ? "Success Rate: 100%" : isOwned ? "Upgrade levels in Stage / Armory" : quote.result == CraftResult.InventoryFull ? "Equipment bag full - expand in Armory" : quote.result == CraftResult.MissingFragments ? "Collect this equipment's fragments" : quote.result == CraftResult.MissingMaterials ? "Not enough crafting materials" : "Recipe unavailable";
+            forgeLabel.text = isOwned ? "OWNED" : "Craft equipment";
+            statusLabel.text = ready ? "Ready" : isOwned ? "Upgrade levels in Stage / Armory" : quote.result == CraftResult.InventoryFull ? "Equipment bag full - expand in Armory" : quote.result == CraftResult.MissingFragments ? "Collect this equipment's fragments" : quote.result == CraftResult.MissingMaterials ? "Not enough crafting materials" : "Recipe unavailable";
             statusLabel.color = ready || isOwned ? Green : Red;
             resultLabel.text = isOwned ? "Already in your Armory" : "Unlock equipment - Lv.1";
             RefreshStats(quote);
-            var target = forgeButton.interactable ? forgeButton : settingsButton;
-            previousButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = nextButton, selectOnUp = settingsButton, selectOnDown = target };
-            nextButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = previousButton, selectOnRight = target, selectOnDown = target };
-            forgeButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = nextButton.interactable ? nextButton : settingsButton, selectOnUp = settingsButton };
-            settingsButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = forgeButton.interactable ? forgeButton : nextButton.interactable ? nextButton : settingsButton };
+            var headerAction = HeaderAction;
+            var target = forgeButton.interactable ? forgeButton : headerAction;
+            previousButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = nextButton, selectOnUp = headerAction, selectOnDown = target };
+            nextButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = previousButton, selectOnUp = headerAction, selectOnDown = target };
+            var recipeAction = nextButton.interactable ? nextButton : headerAction;
+            forgeButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = recipeAction, selectOnUp = recipeAction };
+            if (headerAction != null)
+                headerAction.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = nextButton.interactable ? nextButton : forgeButton.interactable ? forgeButton : null };
             if (EventSystem.current != null && EventSystem.current.currentSelectedGameObject == forgeButton.gameObject && !forgeButton.interactable) OnMoveCenterFinished();
         }
         private void RefreshStats(CraftQuote quote)
         {
             visibleStats.Clear();
-            if (quote.output != null)
-            {
-                if (quote.item.ItemType == ItemType.Weapon)
-                { visibleStats.Add(StatType.Damage); visibleStats.Add(StatType.CriticalChance); visibleStats.Add(StatType.AttackSpeed); }
+            bool usesBaseStats = quote.item is WeaponData { UsesBaseStats: true };
+            if (quote.output?.Stats != null)
                 foreach (var stat in quote.output.Stats) if (stat != null && stat.IsVisibleOnUI && !visibleStats.Contains(stat.StatType)) visibleStats.Add(stat.StatType);
-            }
-            var count = Mathf.Max(3, visibleStats.Count);
+            var count = Mathf.Max(3, Mathf.Min(rows.Count, visibleStats.Count));
             for (var i = 0; i < rows.Count; i++)
             {
                 var row = rows[i]; row.rect.gameObject.SetActive(i < visibleStats.Count);
                 if (i >= visibleStats.Count) continue;
                 row.rect.anchorMin = new Vector2(.04f, 1 - (i + 1f) / count); row.rect.anchorMax = new Vector2(.96f, 1 - i / (float)count);
-                var stat = visibleStats[i]; var value = quote.output.GetStatValue(stat);
-                row.title.text = StatName(stat); row.before.text = ""; row.after.text = StatValue(stat, value);
+                var type = visibleStats[i];
+                var stat = quote.output.Stats.Find(value => value != null && value.StatType == type);
+                row.title.text = usesBaseStats ? type switch
+                {
+                    StatType.Damage => "Physical Attack",
+                    StatType.Accuracy => "Hit Rating",
+                    StatType.HP => "Maximum life",
+                    _ => StatName(type)
+                } : StatName(type);
+                row.before.text = "";
+                row.after.text = quote.result != CraftResult.AlreadyOwned && stat != null && stat.MinValue != stat.MaxValue
+                    ? $"{StatValue(type, stat.MinValue)}–{StatValue(type, stat.MaxValue)}"
+                    : StatValue(type, quote.result != CraftResult.AlreadyOwned && stat != null ? stat.MinValue : quote.output.GetStatValue(type));
                 row.after.color = Ink; row.arrow.text = "";
             }
         }
         private static string StatName(StatType stat)
         {
             switch (stat) { case StatType.Damage: return "ATK"; case StatType.HP: return "HP"; case StatType.CriticalChance: return "CRIT Rate";
-                case StatType.AttackSpeed: return "ATK Speed"; case StatType.MovementSpeed: return "Move Speed"; case StatType.HPRecovery: return "HP Recovery"; default: return "Damage Taken"; }
+                case StatType.AttackSpeed: return "ATK Speed"; case StatType.MovementSpeed: return "Move Speed"; case StatType.HPRecovery: return "HP Recovery";
+                case StatType.Accuracy: return "Accuracy"; case StatType.LifeRegeneration: return "HP Recovery per second"; default: return "Damage Taken"; }
         }
         private static string StatValue(StatType stat, float value)
-        { return stat == StatType.CriticalChance ? value.ToString("0.#") + "%" : stat == StatType.Damage || stat == StatType.HP || stat == StatType.HPRecovery ? value.ToString("0.##") : value.ToString("0.00") + "x"; }
+        {
+            return stat switch
+            {
+                StatType.CriticalChance => value.ToString("0.##") + "%",
+                StatType.AttackSpeed or StatType.MovementSpeed or StatType.DamageReduction => value.ToString("0.0##") + "x",
+                _ => value.ToString("0.##")
+            };
+        }
 
         private void Forge()
         {
@@ -204,8 +282,11 @@ namespace MrX.UI
         }
         private void SettingsClosed()
         { var screen = GameController.MainMenuScreenBehavior; screen.SettingsPopup.onPopupClosed -= SettingsClosed; screen.EnableDock(); OnMoveCenterFinished(); }
+        private void OnDisable() => UnbindCancel();
         private void OnDestroy()
         {
+            if (closeButton != null) closeButton.onClick.RemoveListener(ClosePage);
+            if (armory != null) armory.OnInventoryChanged -= OnCraftingChanged;
             if (craftingManager != null) craftingManager.Changed -= OnCraftingChanged;
             if (gold != null) gold.OnAmountChanged -= OnWalletChanged;
             moveEasingCoroutine?.Stop(); alphaEasingCoroutine?.Stop();

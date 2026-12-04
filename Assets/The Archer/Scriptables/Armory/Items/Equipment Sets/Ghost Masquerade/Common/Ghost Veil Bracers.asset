@@ -1,0 +1,164 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: Ghost Veil Bracers
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: 8fb7df8f24905232823f04db83fbe4db
+  itemType: 7
+  itemName: Ghost Veil Bracers
+  icon: {fileID: 21300000, guid: f7df9bf3797a5eb9afb28a95f9574e00, type: 3}
+  playerLevelThreshold: 0
+  equipmentSet: {fileID: 0}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 3
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 2.7
+      maxValue: 3.3
+    - statType: 2
+      value: 1.008
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0072
+      maxValue: 1.0088
+    - statType: 7
+      value: 20
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 18
+      maxValue: 22
+    attachedAbilities: []
+  - cost: 190
+    price:
+      currencyId: gold
+      amount: 190
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 4
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 3.6
+      maxValue: 4.4
+    - statType: 2
+      value: 1.012
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0108
+      maxValue: 1.0132
+    - statType: 7
+      value: 20.65
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 18.585
+      maxValue: 22.715
+    attachedAbilities: []
+  - cost: 350
+    price:
+      currencyId: gold
+      amount: 350
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 5
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 4.5
+      maxValue: 5.5
+    - statType: 2
+      value: 1.016
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0144
+      maxValue: 1.0176
+    - statType: 7
+      value: 21.3
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 19.17
+      maxValue: 23.43
+    attachedAbilities: []
+  - cost: 570
+    price:
+      currencyId: gold
+      amount: 570
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.4
+      maxValue: 6.6
+    - statType: 2
+      value: 1.02
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.018
+      maxValue: 1.022
+    - statType: 7
+      value: 21.95
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 19.755
+      maxValue: 24.145
+    attachedAbilities: []
+  - cost: 900
+    price:
+      currencyId: gold
+      amount: 900
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 7
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 6.3
+      maxValue: 7.7
+    - statType: 2
+      value: 1.024
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0216
+      maxValue: 1.0264
+    - statType: 7
+      value: 22.6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 20.34
+      maxValue: 24.86
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 6
+    - material: 4
+      amount: 3
+    - material: 3
+      amount: 1

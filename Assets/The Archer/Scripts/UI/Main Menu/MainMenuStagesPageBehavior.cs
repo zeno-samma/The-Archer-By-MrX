@@ -15,6 +15,7 @@ namespace MrX.UI
         [Space]
         [SerializeField] protected StageDatabase stageDatabase;
         [SerializeField] protected ArmoryHeroPanel heroPanel;
+        private StageCharacterHud stageCharacterHud;
         [SerializeField] protected ArmoryTabsPanel tabsPanel;
         [SerializeField] protected ItemsGridBehavior itemsGrid;
         [SerializeField] protected HeroesGridBehavior heroesGrid;
@@ -604,6 +605,8 @@ namespace MrX.UI
             }
             // Debug.Log("[STAGE] Init Hero Panel");
             heroPanel.Init();
+            if (stageCharacterHud == null) stageCharacterHud = GetComponentInChildren<StageCharacterHud>(true);
+            stageCharacterHud?.RefreshJourney();
             // itemsTab.Init(true);
             // heroesTab.Init(false);
 
@@ -673,6 +676,7 @@ namespace MrX.UI
         public virtual void OnContinuePlayingPopupClosed()
         {
             GameController.MainMenuScreenBehavior.ContinuePlayingPopup.onPopupClosed -= OnContinuePlayingPopupClosed;
+            stageCharacterHud?.RefreshJourney();
             SubscribeToInputEvents();
 
             GameController.MainMenuScreenBehavior.EnableDock();

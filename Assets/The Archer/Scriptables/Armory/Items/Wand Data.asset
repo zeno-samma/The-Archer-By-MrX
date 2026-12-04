@@ -30,6 +30,9 @@ MonoBehaviour:
     - statType: 0
       value: 12
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 10.8
+      maxValue: 13.2
     attachedAbilities: 
   - cost: 200
     price:
@@ -41,6 +44,9 @@ MonoBehaviour:
     - statType: 0
       value: 18
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 16.2
+      maxValue: 19.8
     attachedAbilities: 
   - cost: 300
     price:
@@ -52,6 +58,9 @@ MonoBehaviour:
     - statType: 0
       value: 24
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 21.6
+      maxValue: 26.4
     attachedAbilities: 
   - cost: 400
     price:
@@ -63,6 +72,9 @@ MonoBehaviour:
     - statType: 0
       value: 30
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 27
+      maxValue: 33
     attachedAbilities: 
   - cost: 500
     price:
@@ -74,6 +86,9 @@ MonoBehaviour:
     - statType: 0
       value: 36
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 32.4
+      maxValue: 39.6
     attachedAbilities: 
   - cost: 800
     price:
@@ -85,9 +100,15 @@ MonoBehaviour:
     - statType: 0
       value: 42
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 37.8
+      maxValue: 46.2
     - statType: 2
       value: 1.02
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.018
+      maxValue: 1.022
     attachedAbilities: 
   - cost: 1200
     price:
@@ -99,9 +120,15 @@ MonoBehaviour:
     - statType: 0
       value: 48
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 43.2
+      maxValue: 52.8
     - statType: 2
       value: 1.04
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.036
+      maxValue: 1.044
     attachedAbilities: 12000000i
   - cost: 1800
     price:
@@ -113,9 +140,15 @@ MonoBehaviour:
     - statType: 0
       value: 54
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 48.6
+      maxValue: 59.4
     - statType: 2
       value: 1.06
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.054
+      maxValue: 1.066
     attachedAbilities: 12000000i
   - cost: 2400
     price:
@@ -127,9 +160,15 @@ MonoBehaviour:
     - statType: 0
       value: 60
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 54
+      maxValue: 66
     - statType: 2
       value: 1.08
       isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.072
+      maxValue: 1.088
     attachedAbilities: 18000000i
   crafting:
     enabled: 1

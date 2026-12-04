@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: Embercore Belt
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: 00cf37b3155c552a9651b4b41577b870
+  itemType: 9
+  itemName: Embercore Belt
+  icon: {fileID: 21300000, guid: 0a9002b87255555ca828f359b71d4827, type: 3}
+  playerLevelThreshold: 0
+  equipmentSet: {fileID: 0}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 1
+      value: 9.45
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 8.505
+      maxValue: 10.395
+    - statType: 6
+      value: 0.987
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9857
+      maxValue: 0.9883
+    attachedAbilities: []
+  - cost: 250
+    price:
+      currencyId: gold
+      amount: 250
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 1
+      value: 11.7
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 10.53
+      maxValue: 12.87
+    - statType: 6
+      value: 0.983
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9813
+      maxValue: 0.9847
+    attachedAbilities: []
+  - cost: 480
+    price:
+      currencyId: gold
+      amount: 480
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 1
+      value: 13.95
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 12.555
+      maxValue: 15.345
+    - statType: 6
+      value: 0.979
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9769
+      maxValue: 0.9811
+    attachedAbilities: []
+  - cost: 780
+    price:
+      currencyId: gold
+      amount: 780
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 1
+      value: 16.2
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 14.58
+      maxValue: 17.82
+    - statType: 6
+      value: 0.975
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9725
+      maxValue: 0.9775
+    attachedAbilities: []
+  - cost: 1260
+    price:
+      currencyId: gold
+      amount: 1260
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 1
+      value: 18.45
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 16.605
+      maxValue: 20.295
+    - statType: 6
+      value: 0.971
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9681
+      maxValue: 0.9739
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 16
+    - material: 4
+      amount: 6
+    - material: 3
+      amount: 2

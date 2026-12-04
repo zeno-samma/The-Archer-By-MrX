@@ -41,6 +41,7 @@ namespace MrX.UI
         {
             var armory = GameController.ArmoryManager;
             var snapshot = Calculate(armory.GetEquippedHeroLevel(), armory.GetEquippedItemLevels(), upgrades ?? GameController.UpgradesManager);
+            snapshot.Total.ApplyEquipmentBonuses(armory.GetActiveEquipmentBonuses());
             snapshot.Total.ApplyEquipmentRunes(armory.GetEquippedRunes());
             return snapshot;
         }
@@ -50,7 +51,8 @@ namespace MrX.UI
             AppendHeading(text, "Combat");
             AppendNumber(text, "Attack Damage", Total.AttackDamageStat.Value);
             AppendNumber(text, "Attack Speed", Total.AttackSpeedStat.Value, "×");
-            AppendNumber(text, "Crit Chance", Total.CritChanceStat.Value, "%");
+            AppendNumber(text, "Crit Chance", Total.CriticalChance, "%");
+            if (Total.Accuracy > 0) AppendNumber(text, "Accuracy", Total.Accuracy);
             AppendNumber(text, "Critical Damage", Total.CritDamageMultiplierStat.Value, "×");
             AppendNumber(text, "Front Arrows Count", Total.FrontArrowsCountStat.Value);
 
@@ -60,7 +62,8 @@ namespace MrX.UI
             AppendNumber(text, "Movement Speed", Total.MovementSpeedStat.Value);
             AppendNumber(text, "Dodge Chance", Total.DodgeChanceStat.Value, "%");
             AppendNumber(text, "Damage Reduction", (1f - Total.DamageReduction.Value) * 100f, "%");
-            AppendNumber(text, "HP Recovery", Total.HPRecoveryStat.Value);
+            AppendNumber(text, "HP Recovery", Total.HPRecovery);
+            if (Total.LifeRegeneration > 0) AppendNumber(text, "HP Recovery per second", Total.LifeRegeneration);
 
             text.AppendLine();
             AppendHeading(text, "Rune bonuses in combat");

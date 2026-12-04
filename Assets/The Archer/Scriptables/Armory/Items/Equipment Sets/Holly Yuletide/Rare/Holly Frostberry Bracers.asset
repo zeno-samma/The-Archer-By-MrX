@@ -1,0 +1,164 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: Holly Frostberry Bracers
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: e7b5a48063ec5432888738a1c3894a13
+  itemType: 7
+  itemName: Holly Frostberry Bracers
+  icon: {fileID: 21300000, guid: fc8b8adebebc54688a592d6334186921, type: 3}
+  playerLevelThreshold: 0
+  equipmentSet: {fileID: 0}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 0
+      value: 3
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 2.7
+      maxValue: 3.3
+    - statType: 2
+      value: 1.016
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0144
+      maxValue: 1.0176
+    - statType: 7
+      value: 24
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 21.6
+      maxValue: 26.4
+    attachedAbilities: []
+  - cost: 230
+    price:
+      currencyId: gold
+      amount: 230
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 0
+      value: 4
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 3.6
+      maxValue: 4.4
+    - statType: 2
+      value: 1.02
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.018
+      maxValue: 1.022
+    - statType: 7
+      value: 24.65
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 22.185
+      maxValue: 27.115
+    attachedAbilities: []
+  - cost: 420
+    price:
+      currencyId: gold
+      amount: 420
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 0
+      value: 4.8
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 4.32
+      maxValue: 5.28
+    - statType: 2
+      value: 1.024
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0216
+      maxValue: 1.0264
+    - statType: 7
+      value: 25.3
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 22.77
+      maxValue: 27.83
+    attachedAbilities: []
+  - cost: 685
+    price:
+      currencyId: gold
+      amount: 685
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 0
+      value: 5.8
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.22
+      maxValue: 6.38
+    - statType: 2
+      value: 1.028
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0252
+      maxValue: 1.0308
+    - statType: 7
+      value: 25.95
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 23.355
+      maxValue: 28.545
+    attachedAbilities: []
+  - cost: 1080
+    price:
+      currencyId: gold
+      amount: 1080
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats:
+    - statType: 0
+      value: 6.8
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 6.12
+      maxValue: 7.48
+    - statType: 2
+      value: 1.032
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0288
+      maxValue: 1.0352
+    - statType: 7
+      value: 26.6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 23.94
+      maxValue: 29.26
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 16
+    - material: 4
+      amount: 6
+    - material: 3
+      amount: 2

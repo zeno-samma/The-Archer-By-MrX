@@ -23,12 +23,17 @@ namespace MrX.UI
         public MainMenuPageType CurrentPageType => CurrentPage.PageType;
         public MainMenuPageBehavior CurrentPage { get; protected set; }
         public bool IsDockEnabled => dockBehavior.IsDockEnabled;
+        private MainMenuPageType returnPage = MainMenuPageType.Stages;
 
         internal MenuEconomyPanel GetEconomyPanel()
         {
             if (CurrentPage == null) return null;
             var pageWallet = CurrentPage.GetComponentInChildren<MenuEconomyPanel>();
-            if (pageWallet != null) return pageWallet;
+            return pageWallet != null ? pageWallet : GetSharedEconomyPanel();
+        }
+
+        internal MenuEconomyPanel GetSharedEconomyPanel()
+        {
             foreach (Transform child in CurrentPage.transform.parent)
                 if (child.gameObject.activeInHierarchy && child.TryGetComponent<MenuEconomyPanel>(out var wallet)) return wallet;
             return null;
@@ -57,12 +62,18 @@ namespace MrX.UI
 
             GameController.RegisterMainMenuScreenBehavior(this);
             foreach (var page in pages) page.PrepareInitialState(page == CurrentPage);
+            RefreshCurrencyLayout();
         }
 
         public virtual bool OpenPage(MainMenuPageType pageType)
         {
             if (!pages.Exists(page => page.PageType == pageType)) return false;
             return dockBehavior.TrySelectPage(pageType);
+        }
+
+        internal void ReturnToPreviousPage()
+        {
+            if (!OpenPage(returnPage)) OpenPage(MainMenuPageType.Stages);
         }
 
         public virtual bool OpenHeroUpgrades()
@@ -93,6 +104,9 @@ namespace MrX.UI
             var targetPage = pages.Find(page => page.PageType == pageType);
             if (targetPage == null || targetIndex < 0) return;
 
+            if (CurrentPageType is not (MainMenuPageType.Forge or MainMenuPageType.Shop))
+                returnPage = CurrentPageType;
+
             if (targetIndex > currentIndex)
             {
                 CurrentPage.MoveLeft();
@@ -107,6 +121,12 @@ namespace MrX.UI
             targetPage.MoveCenter();
 
             CurrentPage = targetPage;
+            RefreshCurrencyLayout();
+        }
+
+        private void RefreshCurrencyLayout()
+        {
+            GetSharedEconomyPanel()?.SetJourneyCurrencyLayout(CurrentPageType == MainMenuPageType.Stages);
         }
 
         public virtual void EnableDock()

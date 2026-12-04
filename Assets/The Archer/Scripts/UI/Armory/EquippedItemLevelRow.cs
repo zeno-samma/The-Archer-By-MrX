@@ -22,12 +22,12 @@ namespace MrX.UI
         internal Selectable FocusTarget => focusTarget;
 
         internal void Bind(int index, int current, ItemLevel data, ItemLevel previous,
-            AbilitiesDatabase abilities, Action<RectTransform> onSelect)
+            AbilitiesDatabase abilities, Action<RectTransform> onSelect, bool enhancement = false)
         {
             reveal = onSelect;
             bool isCurrent = index == current;
             string state = isCurrent ? "Current" : "Next level";
-            levelText.text = $"Lv. {index + 1} · {state}";
+            levelText.text = enhancement ? $"+{index} · {state}" : $"Lv. {index + 1} · {state}";
             if (currentIndicator != null) currentIndicator.SetActive(isCurrent);
             bool hasData = data?.Stats != null;
             abilitiesText.gameObject.SetActive(hasData);
@@ -82,12 +82,14 @@ namespace MrX.UI
                 StatType.HPRecovery => ("HP Recovery", ""),
                 StatType.CriticalChance => ("CRIT Rate", "%"),
                 StatType.DamageReduction => ("Damage Taken", "x"),
+                StatType.Accuracy => ("Accuracy", ""),
+                StatType.LifeRegeneration => ("HP Recovery per second", ""),
                 _ => (type.ToString(), "")
             };
 
-            string total = $"{label} {amount:0.##}{suffix}";
-            return delta.HasValue && Mathf.Abs(delta.Value) >= .005f
-                ? $"{total} ({delta.Value:+0.##;-0.##}{suffix})"
+            string total = $"{label} {amount:0.###}{suffix}";
+            return delta.HasValue && Mathf.Abs(delta.Value) >= .0005f
+                ? $"{total} ({delta.Value:+0.###;-0.###}{suffix})"
                 : total;
         }
 

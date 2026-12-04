@@ -1,0 +1,77 @@
+using System;
+using UnityEngine;
+
+namespace MrX.Player
+{
+    [Serializable]
+    internal struct HeroRunResourceSnapshot
+    {
+        public bool initialized;
+        public float mana;
+        public float stamina;
+        public bool exhausted;
+        public float staminaRecoveryDelay;
+    }
+
+    internal sealed class HeroRunResources
+    {
+        internal const float MaxMana = 100f;
+        internal const float MaxStamina = 100f;
+        internal const float WalkBlend = 0.2f;
+
+        private const float StaminaRecoveryDelay = 0.75f;
+        private const float StaminaToRunAgain = 30f;
+
+        private HeroRunResourceSnapshot state = new HeroRunResourceSnapshot
+        {
+            initialized = true,
+            mana = MaxMana,
+            stamina = MaxStamina
+        };
+
+        internal float Mana => state.mana;
+        internal float Stamina => state.stamina;
+        internal bool IsExhausted => state.exhausted;
+        internal HeroRunResourceSnapshot Snapshot => state;
+
+        internal void Restore(HeroRunResourceSnapshot snapshot)
+        {
+            if (!snapshot.initialized) return;
+
+            state = snapshot;
+            state.mana = Mathf.Clamp(state.mana, 0f, MaxMana);
+            state.stamina = Mathf.Clamp(state.stamina, 0f, MaxStamina);
+            state.staminaRecoveryDelay = Mathf.Clamp(state.staminaRecoveryDelay, 0f, StaminaRecoveryDelay);
+            state.exhausted = state.stamina < StaminaToRunAgain && (state.exhausted || state.stamina <= 0f);
+        }
+
+        internal bool TrySpendMana(float cost)
+        {
+            if (float.IsNaN(cost) || cost < 0f || state.mana < cost) return false;
+
+            state.mana -= cost;
+            return true;
+        }
+
+        internal void Advance(float deltaTime, float movementInput, float manaPerSecond,
+            float runCostPerSecond, float staminaPerSecond)
+        {
+            if (deltaTime <= 0f) return;
+
+            state.mana = Mathf.Min(MaxMana, state.mana + manaPerSecond * deltaTime);
+
+            if (!state.exhausted && movementInput > WalkBlend)
+            {
+                state.stamina = Mathf.Max(0f, state.stamina - runCostPerSecond * deltaTime);
+                state.staminaRecoveryDelay = StaminaRecoveryDelay;
+                state.exhausted = state.stamina <= 0f;
+                return;
+            }
+
+            float recoveryTime = Mathf.Max(0f, deltaTime - state.staminaRecoveryDelay);
+            state.staminaRecoveryDelay = Mathf.Max(0f, state.staminaRecoveryDelay - deltaTime);
+            state.stamina = Mathf.Min(MaxStamina, state.stamina + staminaPerSecond * recoveryTime);
+            if (state.stamina >= StaminaToRunAgain) state.exhausted = false;
+        }
+    }
+}

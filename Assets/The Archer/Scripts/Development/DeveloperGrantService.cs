@@ -6,7 +6,7 @@ using System.Collections.Generic;
 
 namespace MrX.Development
 {
-    // Uses the existing reward delivery path for currency, equipment, hero cards and runes.
+    // Uses the existing reward delivery path for currency, equipment, hero cards, runes and materials.
     public sealed class DeveloperGrantService
     {
         private readonly DeveloperToolsSettings settings;
@@ -31,6 +31,14 @@ namespace MrX.Development
             return Grant(new LuckyPrize { kind = LuckyRewardKind.Rune, rune = rune }, amount, out message);
         }
 
+        public bool GrantEnhancementStones(int amount, out string message) =>
+            Grant(new LuckyPrize
+            {
+                kind = LuckyRewardKind.Material,
+                material = EquipmentForge.StoneMaterial,
+                title = "Enhancement Stone"
+            }, amount, out message);
+
         public bool GrantHeroCards(HeroShardDefinition shard, int amount, out string message)
         {
             var hero = shard ? shard.Hero : null;
@@ -51,6 +59,11 @@ namespace MrX.Development
         {
             message = "Developer tools disabled.";
             if (!settings || !settings.Allows(editor, developmentBuild) || saves == null || busy) return false;
+            if (settings.alphaTest && settings.alphaUnlockAllStages)
+            {
+                message = "All stages are unlocked by the Alpha Test settings.";
+                return false;
+            }
             if (stage == null || string.IsNullOrEmpty(stage.StageId) || database?.Stages == null ||
                 Array.IndexOf(database.Stages, stage) < 0)
             {
@@ -84,6 +97,11 @@ namespace MrX.Development
         {
             message = "Developer tools disabled.";
             if (!settings || !settings.Allows(editor, developmentBuild) || saves == null || busy) return false;
+            if (settings.alphaTest && settings.alphaUnlockAllStages)
+            {
+                message = "All stages are unlocked by the Alpha Test settings.";
+                return false;
+            }
             var stages = database?.Stages;
             if (stages == null || stages.Length == 0)
             {
@@ -156,7 +174,8 @@ namespace MrX.Development
             {
                 try { delivery.Grant(grant); }
                 finally { saves.Save(); }
-                message = "+" + grant.amount.ToString("N0") + " " + grant.title +
+                string title = string.IsNullOrEmpty(prize.title) ? grant.title : Localization.MenuLanguage.Text(prize.title);
+                message = "+" + grant.amount.ToString("N0") + " " + title +
                     (grant.queuedEquipment ? " (queued: bag full)" : " (saved)");
                 return true;
             }

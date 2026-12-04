@@ -56,11 +56,12 @@ namespace MrX.UI.Armory
             indicatorsPool.DisableAllEntities();
             indicators.Clear();
 
-            var itemLevel = data.GetItemLevel(level);
+            var armory = GameController.ArmoryManager;
+            var itemLevel = armory.GetResolvedItemLevel(data, level);
 
             if (level + 1 < data.ItemLevelCount && isUnlocked)
             {
-                var nextItemLevel = data.GetItemLevel(level + 1);
+                var nextItemLevel = armory.GetResolvedItemLevel(data, level + 1);
 
                 InitDoubleLevel(itemLevel.Stats, nextItemLevel.Stats);
             }
@@ -94,12 +95,12 @@ namespace MrX.UI.Armory
                 }
             }
 
-            var height = Mathf.Max(minHeight, -y + indicators[0].RectTransform.sizeDelta.y);
+            var height = indicators.Count == 0 ? minHeight : Mathf.Max(minHeight, -y + indicators[0].RectTransform.sizeDelta.y);
 
             rectTransform.SetSizeDeltaY(height);
         }
 
-        protected virtual void InitSingleLevel(List<StatData> statList)
+        protected virtual void InitSingleLevel(IReadOnlyList<StatData> statList)
         {
             for (int i = 0; i < statList.Count; i++)
             {
@@ -114,7 +115,7 @@ namespace MrX.UI.Armory
             }
         }
 
-        protected virtual void InitDoubleLevel(List<StatData> statList, List<StatData> nextStatList)
+        protected virtual void InitDoubleLevel(IReadOnlyList<StatData> statList, IReadOnlyList<StatData> nextStatList)
         {
             for (int i = 0; i < statList.Count; i++)
             {
@@ -151,7 +152,7 @@ namespace MrX.UI.Armory
             }
         }
 
-        protected virtual bool HasStat(List<StatData> statsList, StatType statType)
+        protected virtual bool HasStat(IReadOnlyList<StatData> statsList, StatType statType)
         {
             foreach (var stat in statsList)
             {
@@ -163,7 +164,7 @@ namespace MrX.UI.Armory
             return false;
         }
 
-        protected virtual float GetStatValue(List<StatData> statsList, StatType statType)
+        protected virtual float GetStatValue(IReadOnlyList<StatData> statsList, StatType statType)
         {
             foreach (var stat in statsList)
             {
@@ -193,6 +194,8 @@ namespace MrX.UI.Armory
 
         protected virtual Sprite GetIcon(StatType statType)
         {
+            if (statType == StatType.Accuracy) statType = StatType.CriticalChance;
+            if (statType == StatType.LifeRegeneration) statType = StatType.HPRecovery;
             for (int i = 0; i < statsIcons.Count; i++)
             {
                 if (statsIcons[i].StatType == statType)

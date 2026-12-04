@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MrX.Armory;
 using MrX.Development;
 using MrX.Save;
 using UnityEngine;
@@ -173,7 +174,14 @@ namespace MrX.Rewards
             int amount = prize.minimumAmount + Math.Min(prize.maximumAmount - prize.minimumAmount, (int)(quantity * ((long)prize.maximumAmount - prize.minimumAmount + 1)));
             // Selection is run-local. Ownership/full-bag/MAX compensation is resolved
             // at settlement, not when the chest drops or is picked up.
-            var grant = new LuckyGrant { kind = prize.kind, itemId = prize.item.Id, amount = amount, title = prize.item.ItemName + (prize.kind == LuckyRewardKind.Fragments ? " fragments" : "") };
+            var grant = new LuckyGrant
+            {
+                kind = prize.kind,
+                itemId = prize.item.Id,
+                amount = amount,
+                title = prize.item.ItemName + (prize.kind == LuckyRewardKind.Fragments ? " fragments" : ""),
+                equipmentRollSeed = prize.kind == LuckyRewardKind.Equipment ? ItemSaveData.NewRollSeed() : 0
+            };
             var receipt = new BossChestReceipt { key = key, runToken = token, grant = grant, maxLevelDuplicateGold = prize.maxLevelDuplicateGold };
             AddReceipt(receipt);
             return receipt;
@@ -260,6 +268,7 @@ namespace MrX.Rewards
                         maxLevelDuplicateGold = receipt.maxLevelDuplicateGold
                     };
                     if (!delivery.Resolve(p, prior.amount, 0, out var actual)) { prior.pendingDelivery = true; continue; }
+                    if (actual.kind == LuckyRewardKind.Equipment) actual.equipmentRollSeed = prior.equipmentRollSeed;
                     receipt.claimed = true; receipt.grant = actual; delivery.Grant(actual);
                 }
             }

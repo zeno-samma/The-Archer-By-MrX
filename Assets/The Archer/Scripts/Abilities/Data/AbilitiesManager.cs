@@ -99,15 +99,19 @@ namespace MrX.Abilities
 
         protected virtual void LoadArmoryAbilities()
         {
-            var armoryAbilities = GameController.ArmoryManager.GetEquippedItemAndHeroAbilities();
-
-            for (int i = 0; i < armoryAbilities.Count; i++)
+            foreach (var grant in GameController.ArmoryManager.GetEquippedItemAndHeroAbilityLevels())
             {
-                var abilityType = armoryAbilities[i];
-                if (IsAbilityAquired(abilityType)) continue;
+                var data = abilitiesDatabase.GetAbility(grant.Ability);
+                int level = grant.GetEffectiveLevel(data) - 1;
+                if (level < 0 || !CanUseInRun(grant.Ability)) continue;
 
-                var data = abilitiesDatabase.GetAbility(abilityType);
-                AddAbility(data);
+                if (!IsAbilityAquired(grant.Ability))
+                    AddAbility(data, level);
+                else if (save.GetAbilityLevel(grant.Ability) < level)
+                {
+                    save.SetAbilityLevel(grant.Ability, level);
+                    data.Upgrade(level);
+                }
             }
         }
 

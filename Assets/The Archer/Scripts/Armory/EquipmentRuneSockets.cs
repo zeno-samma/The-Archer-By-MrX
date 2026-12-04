@@ -21,15 +21,23 @@ namespace MrX.Armory
 
         public static bool IsValidSlot(EquipmentSlot slot) =>
             slot is EquipmentSlot.Weapon or EquipmentSlot.Armor or EquipmentSlot.Helmet or
-                EquipmentSlot.Ring or EquipmentSlot.Necklace or EquipmentSlot.Boots;
+                EquipmentSlot.Ring or EquipmentSlot.Necklace or EquipmentSlot.Boots or
+                EquipmentSlot.Talisman or EquipmentSlot.Bracers or EquipmentSlot.Charm or EquipmentSlot.Belt;
 
         public static bool IsCompatible(EquipmentSlot slot, RuneData rune) =>
             IsValidSlot(slot) && rune != null && (rune.TargetSlot == slot ||
                 (slot == EquipmentSlot.Ring && rune.TargetSlot == EquipmentSlot.SecondRing));
 
         public static bool CanSocket(EquipmentSlot slot, int index, RuneData rune) =>
+            CanSetRune(slot, index, rune) && GetRuneId(slot, index) == null;
+
+        internal static bool CanReplace(EquipmentSlot slot, int index, string expectedRuneId, RuneData rune) =>
+            !string.IsNullOrEmpty(expectedRuneId) && rune != null && rune.Id != expectedRuneId &&
+            CanSetRune(slot, index, rune) && GetRuneId(slot, index) == expectedRuneId;
+
+        private static bool CanSetRune(EquipmentSlot slot, int index, RuneData rune) =>
             IsCompatible(slot, rune) && index >= 0 && index < GetUnlockedCount(slot) &&
-            GetRuneId(slot, index) == null && RuneInventory.Find(rune.Id) == rune &&
+            RuneInventory.Find(rune.Id) == rune &&
             RuneInventory.HasAvailableCopy(rune, Save);
 
         public static int GetUnlockedCount(EquipmentSlot slot) =>
@@ -84,6 +92,12 @@ namespace MrX.Armory
         public static bool TrySocket(EquipmentSlot slot, int index, RuneData rune)
         {
             if (changingSockets || !CanSocket(slot, index, rune)) return false;
+            return TrySetRuneId(slot, index, rune.Id);
+        }
+
+        internal static bool TryReplace(EquipmentSlot slot, int index, string expectedRuneId, RuneData rune)
+        {
+            if (changingSockets || !CanReplace(slot, index, expectedRuneId, rune)) return false;
             return TrySetRuneId(slot, index, rune.Id);
         }
 

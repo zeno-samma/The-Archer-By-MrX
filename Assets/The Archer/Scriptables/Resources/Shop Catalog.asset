@@ -1,0 +1,287 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a27dbd96aed4a96a88275926cd72974, type: 3}
+  m_Name: Shop Catalog
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.Shop.ShopCatalog
+  offers:
+  - id: new_gold_stones
+    enabled: 1
+    category: 0
+    title: Enhancement Stone
+    icon: {fileID: 21300000, guid: 0a3d05ad0128046b38d3ba4a8dac46ea, type: 3}
+    price:
+      currencyId: gold
+      amount: 650
+    comparisonPrice: 0
+    quantity: 4
+    startsUtc: ""
+    endsUtc: ""
+    rewardKind: 3
+    material: 5
+    rewardCurrencyId: ""
+    item: {fileID: 0}
+    rune: {fileID: 0}
+  - id: new_gold_helm
+    enabled: 1
+    category: 0
+    title: Claycrest Helm
+    icon: {fileID: 21300000, guid: 32566f46c97357fcb968e8ad0e92f6e2, type: 3}
+    price:
+      currencyId: gold
+      amount: 4000
+    comparisonPrice: 0
+    quantity: 1
+    startsUtc: ""
+    endsUtc: ""
+    rewardKind: 1
+    material: 0
+    rewardCurrencyId: ""
+    item: {fileID: 11400000, guid: 8d158618a16853eebd55b3273223f1df, type: 2}
+    rune: {fileID: 0}
+  - id: new_gem_rune
+    enabled: 1
+    category: 0
+    title: Vitality Rune
+    icon: {fileID: 21300000, guid: 90c8f58fe84f04667b2f5d09d89ef7d4, type: 3}
+    price:
+      currencyId: gem
+      amount: 12
+    comparisonPrice: 0
+    quantity: 1
+    startsUtc: ""
+    endsUtc: ""
+    rewardKind: 8
+    material: 0
+    rewardCurrencyId: ""
+    item: {fileID: 0}
+    rune: {fileID: 11400000, guid: b7d7d3c650945311966e2507f2dd15f2, type: 2}
+  - id: new_gem_bow
+    enabled: 1
+    category: 0
+    title: Sunwood Bow
+    icon: {fileID: 21300000, guid: bc2e79327de4511d9457c0fce5e96c55, type: 3}
+    price:
+      currencyId: gem
+      amount: 38
+    comparisonPrice: 0
+    quantity: 1
+    startsUtc: ""
+    endsUtc: ""
+    rewardKind: 1
+    material: 0
+    rewardCurrencyId: ""
+    item: {fileID: 11400000, guid: 6759dbfb65ae54469805d422b823f5ea, type: 2}
+    rune: {fileID: 0}
+  - id: promotion_gold_iron
+    enabled: 1
+    category: 1
+    title: Iron
+    icon: {fileID: 21300000, guid: a6badf9e07dcb814580bff7d07d5c325, type: 3}
+    price:
+      currencyId: gold
+      amount: 420
+    comparisonPrice: 540
+    quantity: 10
+    startsUtc: ""
+    endsUtc: ""
+    rewardKind: 3
+    material: 0
+    rewardCurrencyId: ""
+    item: {fileID: 0}
+    rune: {fileID: 0}
+  - id: promotion_gold_leather
+    enabled: 1
+    category: 1
+    title: Leather
+    icon: {fileID: 21300000, guid: 327292e6adfe50f41b55a09430a372c2, type: 3}
+    price:
+      currencyId: gold
+      amount: 550
+    comparisonPrice: 700
+    quantity: 8
+    startsUtc: ""
+    endsUtc: ""
+    rewardKind: 3
+    material: 3
+    rewardCurrencyId: ""
+    item: {fileID: 0}
+    rune: {fileID: 0}
+  - id: promotion_gem_stones
+    enabled: 1
+    category: 1
+    title: Enhancement Stone
+    icon: {fileID: 21300000, guid: 0a3d05ad0128046b38d3ba4a8dac46ea, type: 3}
+    price:
+      currencyId: gem
+      amount: 12
+    comparisonPrice: 16
+    quantity: 10
+    startsUtc: ""
+    endsUtc: ""
+    rewardKind: 3
+    material: 5
+    rewardCurrencyId: ""
+    item: {fileID: 0}
+    rune: {fileID: 0}
+  - id: promotion_gem_hammers
+    enabled: 1
+    category: 1
+    title: Socket Hammer
+    icon: {fileID: 21300000, guid: 22f7e3cc2a7fa45dabc8d265a23f0426, type: 3}
+    price:
+      currencyId: gem
+      amount: 14
+    comparisonPrice: 20
+    quantity: 5
+    startsUtc: ""
+    endsUtc: ""
+    rewardKind: 0
+    material: 0
+    rewardCurrencyId: socket_hammer
+    item: {fileID: 0}
+    rune: {fileID: 0}
+  - id: december_gold_silver_keys
+    enabled: 1
+    category: 2
+    title: Silver Chest Key
+    icon: {fileID: 21300000, guid: d9da45c4fa5094e5c8446c9c9177dd62, type: 3}
+    price:
+      currencyId: gold
+      amount: 1100
+    comparisonPrice: 0
+    quantity: 2
+    startsUtc: "2026-12-01"
+    endsUtc: "2027-01-01"
+    rewardKind: 0
+    material: 0
+    rewardCurrencyId: silver_chest_key
+    item: {fileID: 0}
+    rune: {fileID: 0}
+  - id: december_gold_rune
+    enabled: 1
+    category: 2
+    title: Attack Damage Rune
+    icon: {fileID: 21300000, guid: 05e04cc30f2f542728dd23a5113330f4, type: 3}
+    price:
+      currencyId: gold
+      amount: 2300
+    comparisonPrice: 0
+    quantity: 1
+    startsUtc: "2026-12-01"
+    endsUtc: "2027-01-01"
+    rewardKind: 8
+    material: 0
+    rewardCurrencyId: ""
+    item: {fileID: 0}
+    rune: {fileID: 11400000, guid: e4bf3b15ea715bfaa8611cc6553afcf1, type: 2}
+  - id: december_gem_gold_keys
+    enabled: 1
+    category: 2
+    title: Gold Chest Key
+    icon: {fileID: 21300000, guid: f10f07ea60d01459eb3086bf51dce82e, type: 3}
+    price:
+      currencyId: gem
+      amount: 18
+    comparisonPrice: 0
+    quantity: 2
+    startsUtc: "2026-12-01"
+    endsUtc: "2027-01-01"
+    rewardKind: 0
+    material: 0
+    rewardCurrencyId: gold_chest_key
+    item: {fileID: 0}
+    rune: {fileID: 0}
+  - id: december_gem_amber_rune
+    enabled: 1
+    category: 2
+    title: Amber Rune
+    icon: {fileID: 21300000, guid: c72933f8e75df431893ba60b22a00b73, type: 3}
+    price:
+      currencyId: gem
+      amount: 22
+    comparisonPrice: 0
+    quantity: 1
+    startsUtc: "2026-12-01"
+    endsUtc: "2027-01-01"
+    rewardKind: 8
+    material: 0
+    rewardCurrencyId: ""
+    item: {fileID: 0}
+    rune: {fileID: 11400000, guid: 638ab45a026143299ad2e4150db2e5df, type: 2}
+  - id: common_gold_wood
+    enabled: 1
+    category: 3
+    title: Wood
+    icon: {fileID: 21300000, guid: d7bf4cc17d8504445a933a6d339bd765, type: 3}
+    price:
+      currencyId: gold
+      amount: 280
+    comparisonPrice: 0
+    quantity: 8
+    startsUtc: ""
+    endsUtc: ""
+    rewardKind: 3
+    material: 4
+    rewardCurrencyId: ""
+    item: {fileID: 0}
+    rune: {fileID: 0}
+  - id: common_gold_iron
+    enabled: 1
+    category: 3
+    title: Iron
+    icon: {fileID: 21300000, guid: a6badf9e07dcb814580bff7d07d5c325, type: 3}
+    price:
+      currencyId: gold
+      amount: 270
+    comparisonPrice: 0
+    quantity: 5
+    startsUtc: ""
+    endsUtc: ""
+    rewardKind: 3
+    material: 0
+    rewardCurrencyId: ""
+    item: {fileID: 0}
+    rune: {fileID: 0}
+  - id: common_gem_hammer
+    enabled: 1
+    category: 3
+    title: Socket Hammer
+    icon: {fileID: 21300000, guid: 22f7e3cc2a7fa45dabc8d265a23f0426, type: 3}
+    price:
+      currencyId: gem
+      amount: 4
+    comparisonPrice: 0
+    quantity: 1
+    startsUtc: ""
+    endsUtc: ""
+    rewardKind: 0
+    material: 0
+    rewardCurrencyId: socket_hammer
+    item: {fileID: 0}
+    rune: {fileID: 0}
+  - id: common_gem_stones
+    enabled: 1
+    category: 3
+    title: Enhancement Stone
+    icon: {fileID: 21300000, guid: 0a3d05ad0128046b38d3ba4a8dac46ea, type: 3}
+    price:
+      currencyId: gem
+      amount: 8
+    comparisonPrice: 0
+    quantity: 5
+    startsUtc: ""
+    endsUtc: ""
+    rewardKind: 3
+    material: 5
+    rewardCurrencyId: ""
+    item: {fileID: 0}
+    rune: {fileID: 0}

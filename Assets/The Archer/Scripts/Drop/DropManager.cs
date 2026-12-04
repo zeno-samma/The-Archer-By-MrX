@@ -90,7 +90,7 @@ namespace MrX.Drop
                 }
                 else
                 {
-                    GameController.ArmoryManager.UnlockItem(itemData.ItemId);
+                    GameController.ArmoryManager.UnlockItem(item.Id, itemData.EquipmentRollSeed);
                 }
             }
 
@@ -254,7 +254,7 @@ namespace MrX.Drop
         public virtual ItemDropSaveData CreateItemDropSaveData(ItemData itemData)
         {
             if (StageController.TryGetNightmareRoomOrigin(out int sourceStage, out int sourceRoom, out int sourceWave))
-                return new ItemDropSaveData(sourceStage, sourceRoom, sourceWave, itemData.Id);
+                return new ItemDropSaveData(sourceStage, sourceRoom, sourceWave, itemData.Id, ItemSaveData.NewRollSeed());
 
             var roomsShuffler = StageController.RoomsShuffler;
             var roomData = roomsShuffler.GetActiveRoomData();
@@ -266,7 +266,7 @@ namespace MrX.Drop
             var stageIndex = StageSave.SelectedStageId;
             var itemId = itemData.Id;
 
-            return new ItemDropSaveData(stageIndex, realRoomIndex, realWaveIndex, itemId);
+            return new ItemDropSaveData(stageIndex, realRoomIndex, realWaveIndex, itemId, ItemSaveData.NewRollSeed());
         }
 
         protected virtual void SpawnItemIndicator(ItemData itemData) //sinh ra thông báo khi nhặt được item

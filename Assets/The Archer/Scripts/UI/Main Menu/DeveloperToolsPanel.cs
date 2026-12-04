@@ -18,6 +18,7 @@ namespace MrX.UI
     public sealed class DeveloperToolsPanel : MonoBehaviour
     {
         [SerializeField] private DeveloperToolsSettings settings;
+        internal DeveloperToolsSettings Settings => settings;
         [SerializeField] private GameObject shortcut, panel;
         [SerializeField] private Button openButton, closeButton, amountButton, goldButton, gemButton, previousItem, nextItem, grantItem;
         [SerializeField] private TMP_Text amountLabel, itemLabel, status;
@@ -25,6 +26,7 @@ namespace MrX.UI
         [SerializeField] private Button addXpButton, resetXpButton;
         [SerializeField] private TMP_Text addXpLabel;
         [SerializeField] private Button hammerButton, categoryButton;
+        [SerializeField] private Button enhancementStoneButton;
         [SerializeField] private TMP_Text categoryLabel, grantItemLabel;
         [SerializeField] private Button grantsTabButton, stagesTabButton;
         [SerializeField] private GameObject[] grantsView;
@@ -81,6 +83,7 @@ namespace MrX.UI
             }
             goldButton.onClick.AddListener(() => Currency("gold")); gemButton.onClick.AddListener(() => Currency("gem"));
             if (hammerButton) hammerButton.onClick.AddListener(() => Currency(EquipmentRuneSockets.HammerCurrencyId));
+            if (enhancementStoneButton) enhancementStoneButton.onClick.AddListener(GrantEnhancementStones);
             if (categoryButton) categoryButton.onClick.AddListener(SelectNextCategory);
             if (categoryButtons != null)
             {
@@ -119,6 +122,7 @@ namespace MrX.UI
             if (!available) Close();
             if (GameController.MainMenuScreenBehavior?.CurrentPage is MainMenuStagesPageBehavior stagesPage)
                 stagesPage.RefreshDeveloperStageAccess();
+            if (ownsDock && currentTab == ToolsTab.Stages) RefreshStageRows();
         }
         private void Open()
         {
@@ -178,7 +182,8 @@ namespace MrX.UI
             var database = StagePage?.StageDatabase;
             var stages = database != null ? database.Stages : null;
             int visibleRows = 0, unlockedCount = 0;
-            bool canChangeStages = !currentRun.HasUnfinishedStageData;
+            bool hasConfiguredAccess = stageProgress.HasConfiguredAlphaStageAccess;
+            bool canChangeStages = !hasConfiguredAccess && !currentRun.HasUnfinishedStageData;
             for (int stageIndex = 0; stages != null && stageIndex < stages.Length; stageIndex++)
             {
                 var stage = stages[stageIndex];
@@ -200,7 +205,8 @@ namespace MrX.UI
             if (stageCountLabel) stageCountLabel.text = $"{unlockedCount} / {visibleRows} stages unlocked";
             if (unlockAllStagesButton) unlockAllStagesButton.interactable = canChangeStages && unlockedCount < visibleRows;
             if (clearStageOverridesButton) clearStageOverridesButton.interactable = canChangeStages && unlockedCount > 0;
-            if (!canChangeStages) status.text = "Finish the current run before changing stage unlocks.";
+            if (hasConfiguredAccess) status.text = "All stages are unlocked by the Alpha Test settings.";
+            else if (!canChangeStages) status.text = "Finish the current run before changing stage unlocks.";
         }
 
         private void ChangeStageUnlock(StageDatabase database, StageData stage, Toggle row, bool unlocked)
@@ -325,6 +331,7 @@ namespace MrX.UI
             amountLabel.text = amountView ? $"Amount {amount:N0}" : $"AMOUNT: {amount:N0}   >";
             goldButton.interactable = gemButton.interactable = Amount > 0;
             if (hammerButton) hammerButton.interactable = Amount > 0;
+            if (enhancementStoneButton) enhancementStoneButton.interactable = amount > 0;
             if (addXpButton) addXpButton.interactable = Amount > 0;
             if (addXpLabel) addXpLabel.text = $"XP +{amount:N0}";
             if (accountXpLabel) accountXpLabel.text = XpStatus();
@@ -384,6 +391,13 @@ namespace MrX.UI
 
         private void Currency(string id)
         { service.GrantCurrency(id, Amount, out var message); status.text = message; }
+
+        private void GrantEnhancementStones()
+        {
+            if (!ownsDock || currentTab != ToolsTab.Resources || !enhancementStoneButton.interactable) return;
+            service.GrantEnhancementStones(Amount, out var message);
+            status.text = message;
+        }
         private void GrantItem()
         {
             if (!grantItem.interactable) return;

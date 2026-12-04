@@ -103,9 +103,10 @@ namespace MrX.EditorTools
             Set(ui, "closeButton", Button(body, "Close", "X", .87f, .87f, .97f, .97f));
             Text(body, "Subtitle", "Quick grants for testing", 42, .05f, .79f, .95f, .86f);
             var amount = Button(body, "Amount", "AMOUNT: 1,000   >", .06f, .65f, .94f, .76f); Set(ui, "amountButton", amount); Set(ui, "amountLabel", amount.GetComponentInChildren<TMP_Text>());
-            Set(ui, "goldButton", Button(body, "Add Gold", "+ GOLD", .06f, .51f, .338f, .63f));
-            Set(ui, "gemButton", Button(body, "Add Gems", "+ GEMS", .361f, .51f, .639f, .63f));
-            Set(ui, "hammerButton", Button(body, "Add Socket Hammers", "+ HAMMERS", .662f, .51f, .94f, .63f));
+            Set(ui, "goldButton", Button(body, "Add Gold", "+ GOLD", .06f, .51f, .27f, .63f));
+            Set(ui, "gemButton", Button(body, "Add Gems", "+ GEMS", .283f, .51f, .493f, .63f));
+            Set(ui, "hammerButton", Button(body, "Add Socket Hammers", "+ HAMMERS", .507f, .51f, .717f, .63f));
+            Set(ui, "enhancementStoneButton", Button(body, "Add Enhancement Stones", "Enhancement Stone", .73f, .51f, .94f, .63f));
             var addXp = Button(body, "Add XP", "Add XP", .06f, .395f, .48f, .49f);
             Set(ui, "addXpButton", addXp);
             Set(ui, "addXpLabel", addXp.GetComponentInChildren<TMP_Text>());

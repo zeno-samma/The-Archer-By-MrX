@@ -1,0 +1,164 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: Sakura Petalwind Bracers
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: 17da41eed8225cd2a5f70a4fc0526f75
+  itemType: 7
+  itemName: Sakura Petalwind Bracers
+  icon: {fileID: 21300000, guid: f269c78192eb5721832afb0ac591c0ed, type: 3}
+  playerLevelThreshold: 0
+  equipmentSet: {fileID: 0}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 0
+      value: 3.4
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 3.06
+      maxValue: 3.74
+    - statType: 2
+      value: 1.02
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.018
+      maxValue: 1.022
+    - statType: 7
+      value: 26
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 23.4
+      maxValue: 28.6
+    attachedAbilities: []
+  - cost: 245
+    price:
+      currencyId: gold
+      amount: 245
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 0
+      value: 4.4
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 3.96
+      maxValue: 4.84
+    - statType: 2
+      value: 1.024
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0216
+      maxValue: 1.0264
+    - statType: 7
+      value: 26.65
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 23.985
+      maxValue: 29.315
+    attachedAbilities: []
+  - cost: 455
+    price:
+      currencyId: gold
+      amount: 455
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 0
+      value: 5.2
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 4.68
+      maxValue: 5.72
+    - statType: 2
+      value: 1.028
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0252
+      maxValue: 1.0308
+    - statType: 7
+      value: 27.3
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 24.57
+      maxValue: 30.03
+    attachedAbilities: []
+  - cost: 740
+    price:
+      currencyId: gold
+      amount: 740
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 0
+      value: 6.2
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.58
+      maxValue: 6.82
+    - statType: 2
+      value: 1.032
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0288
+      maxValue: 1.0352
+    - statType: 7
+      value: 27.95
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 25.155
+      maxValue: 30.745
+    attachedAbilities: []
+  - cost: 1170
+    price:
+      currencyId: gold
+      amount: 1170
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 0
+      value: 7.2
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 6.48
+      maxValue: 7.92
+    - statType: 2
+      value: 1.036
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0324
+      maxValue: 1.0396
+    - statType: 7
+      value: 28.6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 25.74
+      maxValue: 31.46
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 24
+    - material: 4
+      amount: 9
+    - material: 3
+      amount: 2

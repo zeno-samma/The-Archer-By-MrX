@@ -17,6 +17,7 @@ namespace MrX.Rewards
         public int amount;
         public bool queuedEquipment;
         public bool pendingDelivery;
+        public int equipmentRollSeed;
 
         public string DisplayTitle
         {

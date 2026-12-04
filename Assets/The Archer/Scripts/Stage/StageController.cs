@@ -9,6 +9,7 @@ using MrX.UI;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.Serialization;
 using static MrX.StageSave;
 
 namespace MrX
@@ -25,18 +26,17 @@ namespace MrX
 
         [Space]
         [SerializeField] protected GameScreenBehavior gameScreen;
-        [SerializeField] private MrX.Player.RunRageController runRage;
-
-        internal static void RegisterRageDefeat(bool isBoss)
-        {
-            if (instance != null && !IsResultFinalized)
-                instance.runRage?.RegisterDefeat(isBoss);
-        }
+        [FormerlySerializedAs("runRage")]
+        [SerializeField] private MrX.Player.HeroSkillController heroSkill;
         [SerializeField] protected GameObject playerPrefab;
 
         public static bool IsLoaded => instance != null;
         public static bool IsResultFinalized { get; private set; }
         private static bool settlingResult;
+        internal static bool CanUseHeroSkillInput => instance != null && !instance.roomTransitionPending &&
+            !IsResultFinalized && !settlingResult && Room != null && Room.IsLoaded;
+        internal static bool CanCastHeroSkill => CanUseHeroSkillInput && Room.AliveEnemiesCount > 0;
+
         internal static bool CanRecordDailyStageProgress => instance != null && !IsResultFinalized && !settlingResult &&
             ContinuePlayingSave?.HasUnfinishedStageData == true && !ContinuePlayingSave.IsDailyAchievementTrial;
 
@@ -415,7 +415,7 @@ namespace MrX
                 if (IsResultFinalized || settlingResult) return;
 
                 Player.StartPlaying(Room.RoomData.PlayerSpawnPoint);
-                runRage?.Begin(Player, GameController.ArmoryManager.EquippedHero);
+                heroSkill?.Begin(Player, GameController.ArmoryManager.EquippedHero, ContinuePlayingSave);
                 CameraManager.TeleportCamera(Player.transform);
 
                 ContinuePlayingSave.Enable();
@@ -710,7 +710,7 @@ namespace MrX
                 GameController.AchievementsManager?.FlushPending();
                 GameController.ArmoryManager.Crafting?.FlushPending();
                 IsResultFinalized = true;
-                instance.runRage?.End();
+                instance.heroSkill?.End();
                 GameScreen.PrepareForResult();
                 ResultProfileXp = MrX.Progression.PlayerProgression.SettleRun();
                 var saves = GameController.SaveManager as Save.SaveManager;
@@ -756,7 +756,7 @@ namespace MrX
 
             if (IsResultFinalized && ResultWasEndless && instance != null)
                 GameController.NightmareStageToSelect = instance.stageDatabase.GetStageData(StageIndex).StageId;
-            if (instance != null) instance.runRage?.End();
+            if (instance != null) instance.heroSkill?.End();
             GameController.UpgradesManager.OnStageUnloaded();
             // Debug.Log("[RETURN] 2 - Unloaded DONE");    
             onDefeat = null;

@@ -109,8 +109,8 @@ namespace MrX.UI
             upgradeButton.image.sprite = upgradeButton.interactable ? yellowButton : grayButton;
             var now = ArmoryStatsSnapshot.Current();
             var preview = hasNext ? ArmoryStatsSnapshot.Current(new PreviewUpgrades(GameController.UpgradesManager, selected.data.UpgradeType, current + 1)) : now;
-            float[] before = { now.Total.AttackDamageStat.Value, now.Total.MaxHPStat.Value, now.Total.CritChanceStat.Value, now.Total.MovementSpeedStat.Value, now.Total.AttackSpeedStat.Value };
-            float[] after = { preview.Total.AttackDamageStat.Value, preview.Total.MaxHPStat.Value, preview.Total.CritChanceStat.Value, preview.Total.MovementSpeedStat.Value, preview.Total.AttackSpeedStat.Value };
+            float[] before = { now.Total.AttackDamageStat.Value, now.Total.MaxHPStat.Value, now.Total.CriticalChance, now.Total.MovementSpeedStat.Value, now.Total.AttackSpeedStat.Value };
+            float[] after = { preview.Total.AttackDamageStat.Value, preview.Total.MaxHPStat.Value, preview.Total.CriticalChance, preview.Total.MovementSpeedStat.Value, preview.Total.AttackSpeedStat.Value };
             for (int i = 0; i < currentStats.Length; i++)
             {
                 var unit = i == 2 ? "%" : "";

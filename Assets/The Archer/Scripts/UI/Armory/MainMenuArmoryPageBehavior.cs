@@ -23,12 +23,36 @@ namespace MrX.UI
         [SerializeField] private ArmoryDashboard dashboard;
         private WuxingGearControl wuxingGear;
         private EquippedItemDetailsPopup equippedDetails;
+        private EquipmentEnhancementPopup equipmentEnhancement;
         private EquipmentComparisonPopup equipmentComparison;
+        private EquipmentTooltip equipmentTooltip;
 
         internal void OpenEquipmentSlot(EquipmentSlot slot, int socketIndex, Button source)
         {
             var screen = GameController.MainMenuScreenBehavior;
             if (screen == null || screen.CurrentPage != this || !screen.IsDockEnabled) return;
+            var armory = GameController.ArmoryManager;
+            if (socketIndex < 0 && armory != null && armory.GetEquippedItemSave(slot) is ItemSaveData saved &&
+                GetEquipmentTooltip() is EquipmentTooltip tooltip &&
+                tooltip.OpenEquipped(armory.GetEquippedItemData(slot), saved, source,
+                    () => OpenEquipmentEnhancement(slot, source))) return;
+            OpenEquippedDetails(slot, socketIndex, source);
+        }
+
+        private void OpenEquipmentEnhancement(EquipmentSlot slot, Button source)
+        {
+            if (equipmentEnhancement == null)
+            {
+                var prefab = Resources.Load<GameObject>(EquipmentEnhancementPopup.ResourcePath);
+                if (prefab == null || !prefab.TryGetComponent(out EquipmentEnhancementPopup view)) return;
+                equipmentEnhancement = Instantiate(view, transform, false);
+            }
+            equipmentEnhancement.Open(slot, source);
+        }
+
+        private void OpenEquippedDetails(EquipmentSlot slot, int socketIndex, Button source)
+        {
+            if (equipmentTooltip != null) equipmentTooltip.Close();
             if (equippedDetails == null)
             {
                 var prefab = Resources.Load<GameObject>(EquippedItemDetailsPopup.ResourcePath);
@@ -36,14 +60,30 @@ namespace MrX.UI
                 equippedDetails = Instantiate(view, transform, false);
             }
 
-            equippedDetails.Open(slot, source, socketIndex);
+            equippedDetails.Open(slot, source, socketIndex, () => OpenEquipmentEnhancement(slot, source));
         }
 
         internal void OpenBagItem(ItemData item, ItemSaveData saved, Button source)
         {
             var screen = GameController.MainMenuScreenBehavior;
+            var armory = GameController.ArmoryManager;
             if (screen == null || screen.CurrentPage != this || !screen.IsDockEnabled ||
-                item == null || saved == null || saved.IsEquipped) return;
+                armory == null || item == null || saved == null || saved.Id != item.Id ||
+                saved.IsEquipped || !armory.GetItemSaveList().Contains(saved) ||
+                armory.GetResolvedItemLevel(item, saved.Level) == null) return;
+
+            if (armory.GetEquippedItemSave(item.RuneTargetSlot) != null)
+            {
+                OpenComparison(item, saved, source);
+                return;
+            }
+
+            GetEquipmentTooltip()?.OpenForEquip(item, saved, source, () => OpenBagItem(item, saved, source));
+        }
+
+        private void OpenComparison(ItemData item, ItemSaveData saved, Button source)
+        {
+            if (equipmentTooltip != null) equipmentTooltip.Close();
             if (equipmentComparison == null)
             {
                 var prefab = Resources.Load<GameObject>(EquipmentComparisonPopup.ResourcePath);
@@ -51,7 +91,28 @@ namespace MrX.UI
                 equipmentComparison = Instantiate(view, transform, false);
             }
 
-            equipmentComparison.Open(item, saved, source);
+            equipmentComparison.Open(item, saved, source, () => OpenBagItem(item, saved, source));
+        }
+
+        internal void ShowEquipmentHover(ItemData item, ItemSaveData saved, Button source, Vector2 pointer, Camera eventCamera)
+        {
+            var screen = GameController.MainMenuScreenBehavior;
+            if (screen == null || screen.CurrentPage != this || !screen.IsDockEnabled) return;
+            GetEquipmentTooltip()?.ShowHover(item, saved, source, pointer, eventCamera);
+        }
+
+        internal void HideEquipmentHover(Button source)
+        {
+            if (equipmentTooltip != null) equipmentTooltip.HideHover(source);
+        }
+
+        private EquipmentTooltip GetEquipmentTooltip()
+        {
+            if (equipmentTooltip != null) return equipmentTooltip;
+            var root = Resources.Load<GameObject>(EquipmentTooltip.ResourcePath);
+            if (root == null || !root.TryGetComponent(out EquipmentTooltip prefab)) return null;
+            equipmentTooltip = Instantiate(prefab, transform, false);
+            return equipmentTooltip;
         }
 
         protected override void Start()
@@ -61,7 +122,6 @@ namespace MrX.UI
             tabsPanel.onHeroesTabSelected += OnHeroesTabSelected;
             tabsPanel.onItemsTabSelected += OnItemsTabSelected;
 
-            GameController.MainMenuScreenBehavior.ExpandedItemPopup.OnPopupHidden += ResetSelection;
             GameController.MainMenuScreenBehavior.ExpandedHeroPopup.OnPopupHidden += OnHeroPopupHidden;
 
             GameController.ArmoryManager.OnItemEquipmentChanged += RecalculateSelection;
@@ -233,7 +293,6 @@ namespace MrX.UI
             tabsPanel.onItemsTabSelected -= OnItemsTabSelected;
             if (GameController.MainMenuScreenBehavior != null)
             {
-                GameController.MainMenuScreenBehavior.ExpandedItemPopup.OnPopupHidden -= ResetSelection;
                 GameController.MainMenuScreenBehavior.ExpandedHeroPopup.OnPopupHidden -= OnHeroPopupHidden;
             }
             if (GameController.ArmoryManager != null) GameController.ArmoryManager.OnItemEquipmentChanged -= RecalculateSelection;
@@ -242,6 +301,7 @@ namespace MrX.UI
 
         private void CloseEquipmentPopups()
         {
+            if (equipmentTooltip != null) equipmentTooltip.Close();
             if (equippedDetails != null) equippedDetails.Close();
             if (equipmentComparison != null) equipmentComparison.Close();
         }

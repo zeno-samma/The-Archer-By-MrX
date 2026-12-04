@@ -80,6 +80,14 @@ namespace MrX.Player
 
         public AdditiveStat HPRecoveryStat { get; protected set; } = 0;
 
+        private float rolledCriticalChance;
+        private float rolledHPRecovery;
+        public float CriticalChance => CritChanceStat.Value + rolledCriticalChance;
+        public float HPRecovery => HPRecoveryStat.Value + rolledHPRecovery;
+        public float Accuracy { get; private set; }
+        public float LifeRegeneration { get; private set; }
+        public float AccuracySpreadFactor => 100f / (100f + Mathf.Max(0, Accuracy));
+
         public MultiplicativeStat CritDamageMultiplierStat { get; protected set; } = 1.75f;
 
         public AdditiveStat RevivesStat { get; protected set; } = 0;
@@ -120,7 +128,24 @@ namespace MrX.Player
         {
             var armory = GameController.ArmoryManager;
             Init(armory.GetEquippedHeroLevel(), armory.GetEquippedItemLevels());
+            ApplyEquipmentBonuses(armory.GetActiveEquipmentBonuses());
             ApplyEquipmentRunes(armory.GetEquippedRunes());
+        }
+
+        internal void ApplyEquipmentBonuses(IEnumerable<EquipmentBonusMilestone> bonuses)
+        {
+            foreach (var bonus in bonuses)
+            {
+                switch (bonus.StatType)
+                {
+                    case StatType.HP: MaxHPStat.ChangeInitialValue(MaxHPStat.InitialValue + bonus.Amount); break;
+                    case StatType.Damage: AttackDamageStat.ChangeInitialValue(AttackDamageStat.InitialValue + bonus.Amount); break;
+                    case StatType.CriticalChance: rolledCriticalChance += bonus.Amount; break;
+                    case StatType.HPRecovery: rolledHPRecovery += bonus.Amount; break;
+                    case StatType.Accuracy: Accuracy += bonus.Amount; break;
+                    case StatType.LifeRegeneration: LifeRegeneration += bonus.Amount; break;
+                }
+            }
         }
 
         internal void ApplyEquipmentRunes(IEnumerable<RuneData> runes)
@@ -158,6 +183,10 @@ namespace MrX.Player
 
             var criticalChance = heroLevel.GetStatValue(StatType.CriticalChance);
             var hpRecovery = heroLevel.GetStatValue(StatType.HPRecovery);
+            rolledCriticalChance = 0;
+            rolledHPRecovery = 0;
+            Accuracy = 0;
+            LifeRegeneration = 0;
 
             for (int i = 0; i < itemLevels.Count; i++)
             {
@@ -171,9 +200,16 @@ namespace MrX.Player
                 movementSpeed *= itemLevel.GetStatValue(StatType.MovementSpeed);
                 attackSpeed *= itemLevel.GetStatValue(StatType.AttackSpeed);
                 damageReduction *= itemLevel.GetStatValue(StatType.DamageReduction);
+                Accuracy += itemLevel.GetStatValue(StatType.Accuracy);
+                LifeRegeneration += itemLevel.GetStatValue(StatType.LifeRegeneration);
 
-                criticalChance += itemLevel.GetStatValue(StatType.CriticalChance);
-                hpRecovery += itemLevel.GetStatValue(StatType.HPRecovery);
+                float itemCriticalChance = itemLevel.GetStatValue(StatType.CriticalChance, out bool preciseCriticalChance);
+                if (preciseCriticalChance) rolledCriticalChance += itemCriticalChance;
+                else criticalChance += itemCriticalChance;
+
+                float itemHPRecovery = itemLevel.GetStatValue(StatType.HPRecovery, out bool preciseHPRecovery);
+                if (preciseHPRecovery) rolledHPRecovery += itemHPRecovery;
+                else hpRecovery += itemHPRecovery;
             }
 
             MaxHPStat.ChangeInitialValue(maxHP);

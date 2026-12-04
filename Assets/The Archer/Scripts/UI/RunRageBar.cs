@@ -1,54 +1,113 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.Events;
 using UnityEngine.UI;
 
 namespace MrX.UI
 {
     public sealed class RunRageBar : MonoBehaviour
     {
+        [SerializeField] private Button castButton;
         [SerializeField] private Image icon;
-        [SerializeField] private Image fill;
-        [SerializeField] private TMP_Text label;
-        [SerializeField] private Color chargingColor = Color.white;
-        [SerializeField] private Color activeColor = new Color(1f, 0.65f, 0.3f);
-        [SerializeField] private Color chargingFillColor = new Color(0.68f, 0.30f, 0.035f);
-        [SerializeField] private Color activeFillColor = new Color(0.73f, 0.23f, 0.11f);
-        private bool showingActive;
-        private int displayedValue = -1;
+        [SerializeField] private Material unavailableIconMaterial;
+        [SerializeField] private Image cooldownRing;
+        [SerializeField] private Image readyRim;
+        [SerializeField] private Image dimOverlay;
+        [SerializeField] private TMP_Text countdownLabel;
+        [SerializeField] private TMP_Text skillNameLabel;
+        [SerializeField] private TMP_Text statusLabel;
 
-        public void ShowCharge(int percent)
+        private enum DisplayState { Unset, Ready, NoMana, NoTarget, Cooldown, Unavailable }
+
+        private DisplayState displayedState;
+        private int displayedCooldown = -1;
+        private int displayedBuff = -1;
+        private int manaCost;
+        private Sprite defaultIcon;
+        private Material readyIconMaterial;
+        private bool defaultArtCaptured;
+        private UnityAction castAction;
+
+        public void Bind(string skillName, Sprite skillIcon, float cost, UnityAction onCast)
         {
+            RemoveCastListener();
+            castAction = onCast;
+            castButton.onClick.AddListener(castAction);
+
+            if (!defaultArtCaptured)
+            {
+                defaultIcon = icon.sprite;
+                readyIconMaterial = icon.material;
+                defaultArtCaptured = true;
+            }
+
+            icon.sprite = skillIcon != null ? skillIcon : defaultIcon;
+            manaCost = Mathf.Max(0, Mathf.CeilToInt(cost));
+            skillNameLabel.text = string.IsNullOrWhiteSpace(skillName) ? "Hero Skill" : skillName;
+            displayedState = DisplayState.Unset;
             gameObject.SetActive(true);
-            SetFill(percent / 100f);
-            if (!showingActive && displayedValue == percent) return;
-
-            showingActive = false;
-            displayedValue = percent;
-            fill.color = chargingFillColor;
-            icon.color = chargingColor;
-            label.text = $"Rage {percent}%";
         }
 
-        public void ShowActive(float remaining, float duration)
+        public void ShowState(float cooldownRemaining, float cooldownDuration, float buffRemaining,
+            bool controlsAvailable, bool hasMana, bool hasTarget)
         {
-            SetFill(remaining / duration);
-            int tenths = Mathf.CeilToInt(remaining * 10f);
-            if (showingActive && displayedValue == tenths) return;
+            var state = cooldownRemaining > 0f || buffRemaining > 0f ? DisplayState.Cooldown
+                : !controlsAvailable ? DisplayState.Unavailable
+                : !hasMana ? DisplayState.NoMana
+                : !hasTarget ? DisplayState.NoTarget : DisplayState.Ready;
+            bool ready = state == DisplayState.Ready;
+            if (castButton.interactable != ready) castButton.interactable = ready;
 
-            showingActive = true;
-            displayedValue = tenths;
-            fill.color = activeFillColor;
-            icon.color = activeColor;
-            label.text = $"Rage! {tenths / 10f:0.0}s";
+            // Cover the joystick surface while cooling down, but give modals priority.
+            if (castButton.targetGraphic.raycastTarget != controlsAvailable)
+                castButton.targetGraphic.raycastTarget = controlsAvailable;
+
+            bool stateChanged = state != displayedState;
+            if (stateChanged)
+            {
+                icon.material = ready ? readyIconMaterial : unavailableIconMaterial;
+                readyRim.enabled = ready;
+                dimOverlay.enabled = !ready;
+            }
+
+            bool isCoolingDown = cooldownRemaining > 0f;
+            cooldownRing.fillAmount = isCoolingDown && cooldownDuration > 0f
+                ? 1f - Mathf.Clamp01(cooldownRemaining / cooldownDuration) : 0f;
+            cooldownRing.enabled = isCoolingDown;
+
+            int cooldownSeconds = Mathf.CeilToInt(cooldownRemaining);
+            int buffSeconds = Mathf.CeilToInt(buffRemaining);
+            if (!stateChanged && displayedCooldown == cooldownSeconds && displayedBuff == buffSeconds) return;
+
+            displayedState = state;
+            displayedCooldown = cooldownSeconds;
+            displayedBuff = buffSeconds;
+            countdownLabel.text = isCoolingDown ? cooldownSeconds.ToString() : string.Empty;
+            statusLabel.text = state switch
+            {
+                DisplayState.Cooldown when buffSeconds > 0 => $"Buff {buffSeconds}s",
+                DisplayState.NoMana => $"Need {manaCost} MP",
+                DisplayState.NoTarget => "No target in range",
+                DisplayState.Ready when manaCost > 0 => $"Ready · {manaCost} MP",
+                DisplayState.Ready => "Ready",
+                _ => string.Empty
+            };
         }
 
-        private void SetFill(float amount)
+        public void Hide()
         {
-            amount = Mathf.Clamp01(amount);
-            fill.rectTransform.anchorMax = new Vector2(amount, 1f);
-            fill.enabled = amount > 0f;
+            RemoveCastListener();
+            if (castButton != null) castButton.interactable = false;
+            gameObject.SetActive(false);
         }
 
-        public void Hide() => gameObject.SetActive(false);
+        private void RemoveCastListener()
+        {
+            if (castAction == null) return;
+            if (castButton != null) castButton.onClick.RemoveListener(castAction);
+            castAction = null;
+        }
+
+        private void OnDestroy() => RemoveCastListener();
     }
 }

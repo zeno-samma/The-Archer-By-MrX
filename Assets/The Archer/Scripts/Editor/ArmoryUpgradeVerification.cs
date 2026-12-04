@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using MrX.Armory;
+using MrX.Crafting;
 using MrX.Currency;
 using MrX.Progression;
 using MrX.Save;
@@ -97,10 +98,263 @@ namespace MrX.EditorTools
                 {
                     VerifyHeroProgression(check);
                     VerifySlotRunes(check, upgrades);
+                    VerifyEquipmentStatRanges(check);
+                    VerifyPlayerLevelRequirement(check);
+                    VerifySunstonePilot(check);
+                    VerifySunwoodBaseStats(check);
                 }
                 return "Armory / Upgrades: " + checks + " isolated checks passed. Player data untouched.";
             }
             finally { UnityEngine.Object.DestroyImmediate(config); upgrades.Dispose(); }
+        }
+
+        private static void VerifyEquipmentStatRanges(Action<bool, string> check)
+        {
+            const BindingFlags nonPublic = BindingFlags.Instance | BindingFlags.NonPublic;
+            var add = typeof(ArmorySave).GetMethod("AddItem", nonPublic, null, new[] { typeof(ItemData), typeof(int) }, null);
+            var resolve = typeof(ItemSaveData).GetMethod("ResolveLevel", nonPublic);
+            var bow = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/The Archer/Scriptables/Armory/Items/Bow.asset");
+            var baseStat = bow.GetItemLevel(0).Stats.Find(stat => stat.StatType == StatType.Damage);
+            var upgradeStat = bow.GetItemLevel(1).Stats.Find(stat => stat.StatType == StatType.Damage);
+            check(baseStat.MinValue < baseStat.MaxValue && baseStat.GetRolledValue(0) == baseStat.MinValue &&
+                baseStat.GetRolledValue(1) == baseStat.MaxValue, "Unity imports both Inspector endpoints and includes the range boundaries");
+
+            var save = new ArmorySave();
+            save.Init();
+            var seeded = (ItemSaveData)add.Invoke(save, new object[] { bow, 123 });
+            float Damage(ItemSaveData item, int level) => ((ItemLevel)resolve.Invoke(item, new object[] { bow, level })).GetStatValue(StatType.Damage);
+            float damage = Damage(seeded, 0);
+            float next = Damage(seeded, 1);
+            check(damage >= baseStat.MinValue && damage <= baseStat.MaxValue && next >= upgradeStat.MinValue && next <= upgradeStat.MaxValue,
+                "New equipment and its next level are within their own configured ranges");
+            if (upgradeStat.MinValue < upgradeStat.MaxValue)
+                check(Mathf.Abs(Mathf.InverseLerp(baseStat.MinValue, baseStat.MaxValue, damage) -
+                    Mathf.InverseLerp(upgradeStat.MinValue, upgradeStat.MaxValue, next)) < .0001f,
+                    "Upgrades retain the stat roll percentile without drawing again");
+
+            check(ReferenceEquals(seeded, add.Invoke(save, new object[] { bow, 456 })) && Damage(seeded, 0) == damage,
+                "Receiving a duplicate does not overwrite an owned item's stats");
+            seeded.Level = 1;
+            save.Flush();
+            var restored = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(save));
+            restored.Init();
+            check(restored.GetItem(bow.Id).Level == 1 && Damage(restored.GetItem(bow.Id), 1) == next,
+                "Save roundtrip retains the rolled next-level value after an upgrade");
+
+            var legacy = JsonUtility.FromJson<ItemSaveData>($"{{\"id\":\"{bow.Id}\",\"level\":1}}");
+            check(Damage(legacy, 1) == upgradeStat.Value, "Existing inventory still uses its original stats");
+            var pending = new ArmorySave(); pending.Init(); pending.QueueEquipment(bow.Id); pending.Flush();
+            var loadedPending = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(pending)); loadedPending.Init();
+            int rollSeed = pending.PendingEquipment[0].rollSeed;
+            check(rollSeed > 0 && loadedPending.PendingEquipment[0].rollSeed == rollSeed,
+                "Equipment awaiting a bag slot retains its roll seed after loading");
+        }
+
+        private static void VerifyPlayerLevelRequirement(Action<bool, string> check)
+        {
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            var stock = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
+            var database = UnityEngine.Object.Instantiate(stock);
+            var starter = UnityEngine.Object.Instantiate(stock.Items.OfType<WeaponData>().First(weapon => weapon.IsDefaultItem));
+            var gated = UnityEngine.Object.Instantiate(stock.Items.OfType<WeaponData>().First(weapon => !weapon.IsDefaultItem));
+            var root = new GameObject("Isolated equipment level requirements");
+            root.SetActive(false);
+            var manager = root.AddComponent<ArmoryManager>();
+            var saveManager = typeof(GameController).GetProperty(nameof(GameController.SaveManager));
+            var previous = GameController.SaveManager;
+            var threshold = typeof(ItemData).GetField("playerLevelThreshold", fields);
+            int levelTwoXp = PlayerXpCurve.Evaluate(0).XpToNextLevel;
+            int levelThreeXp = levelTwoXp + PlayerXpCurve.Evaluate(levelTwoXp).XpToNextLevel;
+            var persistence = new MemorySaves();
+
+            try
+            {
+                typeof(ArmoryDatabase).GetField("items", fields).SetValue(database, new List<ItemData> { starter, gated });
+                typeof(ArmoryManager).GetField("database", fields).SetValue(manager, database);
+                JsonUtility.FromJsonOverwrite("{\"isDefaultItem\":false,\"isUnlockedByDefault\":false}", gated);
+                threshold.SetValue(starter, 0);
+                threshold.SetValue(gated, 2);
+                saveManager.SetValue(null, persistence);
+
+                var inventory = new ArmorySave(); inventory.Init();
+                var candidate = inventory.AddItem(gated.Id);
+                SetAccountLevel(levelTwoXp);
+                Load(inventory);
+                check(PlayerProgression.Current.Level == 2 && manager.GetEquippedItemData(EquipmentSlot.Weapon) == starter &&
+                    manager.GetItemEquipBlockReason(gated.Id) == "Account Lv. 3 required", "At the configured threshold, equipment requests the following account level");
+                var translations = Resources.Load<MrX.Localization.MenuTranslations>("Menu Translations");
+                check(translations.Translate(manager.GetItemEquipBlockReason(gated.Id), "vi") == "Cần cấp tài khoản 3",
+                    "The player sees the actual required account level in Vietnamese");
+                candidate.IsEquipped = true;
+                check(!manager.TrySetItemEquipped(gated.Id, true) && !candidate.IsEquipped && persistence.Calls == 0 &&
+                    manager.GetEquippedItemData(EquipmentSlot.Weapon) == starter, "A rejected replacement leaves the loadout and save unchanged");
+
+                SetAccountLevel(levelThreeXp);
+                check(manager.GetItemEquipBlockReason(gated.Id) == null && manager.TrySetItemEquipped(gated.Id, true) &&
+                    manager.GetEquippedItemData(EquipmentSlot.Weapon) == gated, "One level above the threshold permits replacing a weapon");
+
+                inventory.Flush();
+                var restored = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(inventory)); restored.Init();
+                SetAccountLevel(levelTwoXp);
+                typeof(ArmoryManager).GetMethod("RevalidateEquippedItems", fields).Invoke(manager, null);
+                check(!candidate.IsEquipped && manager.GetEquippedItemData(EquipmentSlot.Weapon) == starter,
+                    "Dropping below the requirement returns equipment to the bag and equips an eligible weapon");
+                Load(restored);
+                check(restored.GetItem(gated.Id) is { IsEquipped: false } && manager.GetEquippedItemData(EquipmentSlot.Weapon) == starter,
+                    "Loading an ineligible saved weapon retains ownership and replaces it with the eligible starter");
+                manager.TrySetItemEquipped(starter.Id, false);
+                check(manager.GetItemDeletionBlockReason(starter.Id) == "Last weapon protected", "The only eligible weapon is protected from deletion");
+
+                threshold.SetValue(starter, 2);
+                var fresh = new ArmorySave(); fresh.Init();
+                Load(fresh);
+                check(fresh.GetItem(starter.Id) is { IsEquipped: false } && !manager.HasEquippedWeapon,
+                    "A level-locked starter may be received but never auto-equips");
+            }
+            finally
+            {
+                saveManager.SetValue(null, previous);
+                UnityEngine.Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(database);
+                UnityEngine.Object.DestroyImmediate(starter);
+                UnityEngine.Object.DestroyImmediate(gated);
+            }
+
+            void SetAccountLevel(int xp) => persistence.Profile = JsonUtility.FromJson<PlayerProgressionSave>($"{{\"totalXp\":{xp}}}");
+            void Load(ArmorySave inventory)
+            {
+                typeof(ArmoryManager).GetField("save", fields).SetValue(manager, inventory);
+                typeof(ArmoryManager).GetMethod("InitItems", fields).Invoke(manager, null);
+            }
+        }
+
+        private static void VerifySunstonePilot(Action<bool, string> check)
+        {
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
+            var set = AssetDatabase.LoadAssetAtPath<EquipmentSetData>(
+                "Assets/The Archer/Scriptables/Armory/Items/Equipment Sets/Sunstone/Sunstone Common Set.asset");
+            check(set != null && set.Tier == 5 && set.Pieces.Count == 10 &&
+                database.Items.Count(item => item != null && item.EquipmentSet != null) == 10,
+                "Only the ten Sunstone Common pieces opt into the equipment set pilot");
+            check(set.Pieces.Select(piece => piece.RuneTargetSlot).Distinct().Count() == 10 &&
+                set.Pieces.Select(piece => piece.PlayerLevelThreshold + 1).SequenceEqual(Enumerable.Range(41, 10)),
+                "All ten slots have the requested effective account levels 41 through 50");
+            check(set.Pieces.All(piece => database.GetItem(piece.Id) == piece && piece.Icon != null &&
+                piece.ItemLevelCount == 9 && piece.ItemLevels.All(level => level.ItemRarity == ItemRarityType.Common)),
+                "Every pilot piece is registered, has a sprite, and supports Common enhancements +0 through +8");
+
+            var root = new GameObject("Isolated Sunstone set verification");
+            root.SetActive(false);
+            var manager = root.AddComponent<ArmoryManager>();
+            var saveManager = typeof(GameController).GetProperty(nameof(GameController.SaveManager));
+            var previous = GameController.SaveManager;
+            var inventory = new ArmorySave(); inventory.Init();
+            var persistence = new MemorySaves { Profile = JsonUtility.FromJson<PlayerProgressionSave>($"{{\"totalXp\":{PlayerXpCurve.MaxTotalXp}}}") };
+
+            try
+            {
+                saveManager.SetValue(null, persistence);
+                typeof(ArmoryManager).GetField("database", fields).SetValue(manager, database);
+                typeof(ArmoryManager).GetField("save", fields).SetValue(manager, inventory);
+                var add = typeof(ArmorySave).GetMethod("AddItem", fields, null, new[] { typeof(ItemData), typeof(int) }, null);
+                foreach (var piece in set.Pieces) add.Invoke(inventory, new object[] { piece, 179 });
+                typeof(ArmoryManager).GetMethod("InitItems", fields).Invoke(manager, null);
+
+                var activeBonuses = typeof(ArmoryManager).GetMethod("GetActiveEquipmentBonuses", fields);
+                IEnumerable<EquipmentBonusMilestone> Bonuses() => (IEnumerable<EquipmentBonusMilestone>)activeBonuses.Invoke(manager, null);
+                check(manager.GetEquippedSetPieceCount(set) == 0 && !Bonuses().Any(), "Pieces in the bag do not activate set bonuses");
+                foreach (var piece in set.Pieces.Take(2)) manager.TrySetItemEquipped(piece.Id, true);
+                check(manager.GetEquippedSetPieceCount(set) == 2 && Bonuses().Count() == 1 && Bonuses().Single().StatType == StatType.HP,
+                    "Equipping two matching pieces unlocks the HP bonus once");
+
+                foreach (var piece in set.Pieces.Skip(2).Take(2)) manager.TrySetItemEquipped(piece.Id, true);
+                inventory.GetItem(set.Pieces[0].Id).Level = 4;
+                inventory.GetItem(set.Pieces[1].Id).Level = 8;
+                var hero = database.GetDefaultHero().GetHeroLevel(0);
+                var baseline = ArmoryStatsSnapshot.Calculate(hero, manager.GetEquippedItemLevels(), null).Total;
+                var stats = ArmoryStatsSnapshot.Calculate(hero, manager.GetEquippedItemLevels(), null).Total;
+                typeof(Player.PlayerStatsHandler).GetMethod("ApplyEquipmentBonuses", fields).Invoke(stats, new object[] { Bonuses() });
+                check(manager.GetEquippedSetPieceCount(set) == 4 &&
+                    Mathf.Approximately(stats.MaxHPStat.Value - baseline.MaxHPStat.Value, 120) &&
+                    Mathf.Approximately(stats.AttackDamageStat.Value - baseline.AttackDamageStat.Value, 24) &&
+                    Mathf.Approximately(stats.CriticalChance - baseline.CriticalChance, 2) && stats.LifeRegeneration == 2 &&
+                    stats.Accuracy > 0 && stats.AccuracySpreadFactor < 1,
+                    "Combat stats receive both set milestones, per-piece +4/+8 effects and rolled Accuracy");
+
+                check(manager.TrySetItemEquipped(set.Pieces[1].Id, false) && manager.GetEquippedSetPieceCount(set) == 3 &&
+                    !Bonuses().Any(bonus => bonus.StatType == StatType.Damage || bonus.StatType == StatType.CriticalChance),
+                    "Removing a piece disables the four-piece bonus and its own enhancement bonus");
+            }
+            finally
+            {
+                saveManager.SetValue(null, previous);
+                UnityEngine.Object.DestroyImmediate(root);
+            }
+        }
+
+        private static void VerifySunwoodBaseStats(Action<bool, string> check)
+        {
+            const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
+            var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
+            var bow = AssetDatabase.LoadAssetAtPath<WeaponData>(
+                "Assets/The Archer/Scriptables/Armory/Items/Equipment Sets/Sunstone/Common/Sunwood Bow.asset");
+            var types = new[] { StatType.Damage, StatType.Accuracy, StatType.HP };
+            check(bow != null && bow.UsesBaseStats && database.Items.OfType<WeaponData>().Where(item => item.UsesBaseStats).SequenceEqual(new[] { bow }),
+                "Only the Sunwood Bow in Sunstone Common uses the new base table");
+
+            int cap = bow.ItemLevelCount - 1;
+            var authored = bow.GetItemLevel(0).Stats;
+            check(authored.Select(stat => stat.StatType).SequenceEqual(types) &&
+                Enumerable.Range(0, cap + 1).All(index => bow.GetItemLevel(index).Stats.Select(stat => stat.StatType).SequenceEqual(types)) &&
+                bow.GetItemLevel(cap).Price == bow.ItemLevels[cap].Price && bow.GetItemLevel(cap).AttachedAbilities == bow.ItemLevels[cap].AttachedAbilities,
+                "The three base stats use their own table while price, enhancement levels and abilities keep their authored data");
+
+            var add = typeof(ArmorySave).GetMethod("AddItem", fields, null, new[] { typeof(ItemData), typeof(int) }, null);
+            var resolve = typeof(ItemSaveData).GetMethod("ResolveLevel", fields);
+            ItemLevel Resolve(ItemSaveData save, int level) => (ItemLevel)resolve.Invoke(save, new object[] { bow, level });
+            var inventory = new ArmorySave(); inventory.Init();
+            const int seed = 231;
+            var candidate = (ItemSaveData)add.Invoke(inventory, new object[] { bow, seed });
+            var picked = Resolve(candidate, 0).Stats.Select(stat => stat.Value).ToArray();
+            var random = new System.Random(seed);
+            check(picked.SequenceEqual(authored.Select(stat => stat.GetRolledValue((float)random.NextDouble()))) &&
+                picked.Zip(authored, (value, stat) => value >= stat.MinValue && value <= stat.MaxValue).All(valid => valid),
+                "Acquisition rolls each of the three stats independently inside its configured range");
+            check(ReferenceEquals(candidate, add.Invoke(inventory, new object[] { bow, 501 })) &&
+                Resolve(candidate, cap).Stats.Select(stat => stat.Value).SequenceEqual(picked),
+                "Receiving a duplicate or reading another enhancement level leaves the base roll alone");
+
+            candidate.Level = cap;
+            inventory.Flush();
+            var reloaded = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(inventory)); reloaded.Init();
+            check(reloaded.GetItem(bow.Id).Level == cap && Resolve(reloaded.GetItem(bow.Id), cap).Stats.Select(stat => stat.Value).SequenceEqual(picked),
+                "Reloading preserves all three base values and the enhancement level");
+
+            var legacy = JsonUtility.FromJson<ItemSaveData>(
+                $"{{\"id\":\"{bow.Id}\",\"level\":3,\"rolledLevels\":[{{\"stats\":[{{\"type\":0,\"value\":10.25}},{{\"type\":7,\"value\":21.5}}]}},{{\"stats\":[{{\"type\":0,\"value\":27}},{{\"type\":1,\"value\":4.1}}]}}]}}");
+            float[] migrated = Resolve(legacy, legacy.Level).Stats.Select(stat => stat.Value).ToArray();
+            var expected = new[] { 10.25f, 21.5f, 4.1f }.Zip(authored, (value, stat) => Mathf.Clamp(value, stat.MinValue, stat.MaxValue));
+            check(legacy.Level == 3 && migrated.SequenceEqual(expected) &&
+                JsonUtility.ToJson(legacy).Contains("\"value\":27"), "Old per-level rolls migrate by their first saved value and remain stored for future enhancement work");
+
+            var materials = new CraftingInventorySave();
+            var craftInventory = new ArmorySave(); craftInventory.Init();
+            var crafting = new EquipmentCrafting(database, craftInventory, materials, new MemorySaves());
+            if (bow.Crafting.requiredFragments > 0)
+                materials.Add(CraftingInventorySave.FragmentKey(bow.Id), bow.Crafting.requiredFragments);
+            foreach (var entry in bow.Crafting.materials)
+                materials.Add(CraftingInventorySave.MaterialKey(entry.material), entry.amount);
+            check(crafting.GetQuote(bow.Id).output.Stats.Select(stat => stat.StatType).SequenceEqual(types) &&
+                crafting.TryCraft(bow.Id) == CraftResult.Success && Resolve(craftInventory.GetItem(bow.Id), 0).Stats.Count == 3,
+                "Crafting preview and actual crafting both use the same three-stat profile");
+
+            var hero = database.GetDefaultHero().GetHeroLevel(0);
+            var combat = ArmoryStatsSnapshot.Calculate(hero, new[] { Resolve(candidate, cap) }, null);
+            check(Mathf.Approximately(combat.Total.AttackDamageStat.Value, combat.HeroOnly.AttackDamageStat.Value + picked[0]) &&
+                combat.Total.Accuracy == picked[1] && Mathf.Approximately(combat.Total.MaxHPStat.Value, combat.HeroOnly.MaxHPStat.Value + picked[2]) &&
+                Mathf.Approximately(combat.Total.AttackSpeedStat.Value, combat.HeroOnly.AttackSpeedStat.Value),
+                "Combat uses the original base roll at every enhancement level and no longer gets a fourth base stat");
         }
 
         private static void VerifyHeroProgression(Action<bool, string> check)

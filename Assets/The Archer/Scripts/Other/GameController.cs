@@ -1,4 +1,5 @@
 using MrX.Currency;
+using MrX.Development;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -35,6 +36,7 @@ namespace MrX
         internal static string NightmareStageToSelect { get; set; }
 
         [SerializeField] protected SceneSettings sceneSettings;
+        private DeveloperToolsSettings developerTools;
         public static SceneSettings SceneSettings => instance.sceneSettings;
 
         // Indicates that the main menu is just loaded, and not exited from the game scene
@@ -146,7 +148,11 @@ namespace MrX
         private void Start()
         {
             GraphicsEffectsSettings.Initialize(SaveManager);
-            SaveManager.GetSave<StageSave>("Stage").Init();
+            // The Android canvas owns the settings reference and is also present in the PC menu scene.
+            developerTools = FindAnyObjectByType<DeveloperToolsPanel>(FindObjectsInactive.Include)?.Settings;
+            var stageProgress = SaveManager.GetSave<StageSave>("Stage");
+            stageProgress.Init();
+            stageProgress.SetDeveloperToolsSettings(developerTools);
 
             var dailyQuestsDatabase = Resources.Load<Quests.DailyQuestsDatabase>(Quests.DailyQuestsDatabase.ResourcePath);
             if (dailyQuestsDatabase != null)
@@ -155,7 +161,11 @@ namespace MrX
                 DailyQuestsManager.Initialize(dailyQuestsDatabase);
             }
 
-            EasingManager.DoNextFrame(ChechForTesting);
+            EasingManager.DoNextFrame(() =>
+            {
+                ApplyAlphaStarterProfile();
+                ChechForTesting();
+            });
             var achievementsDatabase = Resources.Load<Achievements.AchievementsDatabase>(Achievements.AchievementsDatabase.ResourcePath);
             if (achievementsDatabase != null)
             {
@@ -172,6 +182,9 @@ namespace MrX
             EasingManager.DoNextFrame(AudioManager.PlayMainMusic);
 #endif
         }
+
+        private void ApplyAlphaStarterProfile() =>
+            AlphaStarterProfile.Apply(developerTools, ArmoryManager, CurrenciesManager, SaveManager);
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         protected virtual void MusicStartWebGL(UnityEngine.InputSystem.InputAction.CallbackContext context)
@@ -263,7 +276,7 @@ namespace MrX
                     var item = ArmoryManager.GetItemData(itemId);
                     if (item == null) continue;
                     if (ArmoryManager.IsItemUnlocked(item)) ArmoryManager.IncreaseItemLevel(item);
-                    else ArmoryManager.UnlockItem(item);
+                    else ArmoryManager.UnlockItem(item.Id, drop.EquipmentRollSeed);
                 }
             }
 
@@ -358,7 +371,10 @@ namespace MrX
                 }
 
                 if (destination == SceneSettings.MainMenuScene.SceneName)
+                {
+                    instance.ApplyAlphaStarterProfile();
                     AudioManager.PlayMainMusic();
+                }
             }
             finally
             {
