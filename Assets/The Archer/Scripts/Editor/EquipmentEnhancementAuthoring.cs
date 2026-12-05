@@ -1,10 +1,10 @@
 using System;
+using MrX.Crafting;
 using MrX.UI;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.UI;
-using Object = UnityEngine.Object;
 
 namespace MrX.EditorTools
 {
@@ -15,120 +15,78 @@ namespace MrX.EditorTools
         [MenuItem("Tools/MrX Studio/UI/Build Equipment Enhancement Popup")]
         public static void BuildEnhancement()
         {
-            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/The Archer/Scriptables/Resources/Menu Latin Font.asset");
-            if (font == null) throw new InvalidOperationException("The menu font is missing.");
-
-            var root = Rect(null, "Equipment Enhancement");
+            var root = PrefabUtility.LoadPrefabContents(EnhancementPath);
             try
             {
-                var canvas = root.gameObject.AddComponent<Canvas>();
-                canvas.overrideSorting = true;
-                canvas.sortingOrder = 78;
-                root.gameObject.AddComponent<GraphicRaycaster>();
-                root.gameObject.AddComponent<LocalizedMenuScope>();
-                var view = root.gameObject.AddComponent<EquipmentEnhancementPopup>();
+                var view = root.GetComponent<EquipmentEnhancementPopup>();
                 var props = new SerializedObject(view);
+                if (props.FindProperty("fillStones").objectReferenceValue != null) return;
 
-                var backdrop = Button(root, "Tap outside to close", new Color32(5, 13, 28, 180));
-                backdrop.transition = Selectable.Transition.None;
-                backdrop.navigation = new Navigation { mode = Navigation.Mode.None };
-                Link(props, "backdrop", backdrop);
+                // Extend the saved prefab so the equipment preview and existing styles stay editable.
+                var panel = (RectTransform)root.transform.Find("Enhancement panel");
+                var footer = (RectTransform)panel.Find("Costs and confirmation");
+                var scroll = (ScrollRect)props.FindProperty("scroll").objectReferenceValue;
+                var confirm = (Button)props.FindProperty("confirmButton").objectReferenceValue;
+                var status = (TMP_Text)props.FindProperty("status").objectReferenceValue;
+                var wallet = (TMP_Text)props.FindProperty("walletName").objectReferenceValue;
+                var stoneTile = footer.Find("Enhancement Stone cost");
+                var stoneName = stoneTile.Find("Resource name").GetComponent<TMP_Text>();
+                var font = wallet.font;
 
-                var panel = Rect(root, "Enhancement panel");
-                panel.anchorMin = panel.anchorMax = new Vector2(.5f, .5f);
-                panel.sizeDelta = new Vector2(704, 876);
-                Paint(panel, Hex(0x091624));
-                var inner = Rect(panel, "Inner panel");
-                Inset(inner, 5, 5, 5, 5);
-                Paint(inner, Hex(0x172D47)).raycastTarget = false;
-                Link(props, "panel", panel);
+                var bounds = Rect(root.transform, "Enhancement bounds");
+                bounds.SetSiblingIndex(panel.GetSiblingIndex());
+                Inset(bounds, 18, 18, 18, 18);
+                panel.SetParent(bounds, false);
+                var aspect = panel.gameObject.AddComponent<AspectRatioFitter>();
+                aspect.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+                aspect.aspectRatio = 704f / 1040f;
+                Inset((RectTransform)scroll.transform, 23, 275, 16, 82);
+                footer.offsetMax = new Vector2(footer.offsetMax.x, 266);
+                Box(status.rectTransform, 0, 1, 0, 37, 166);
+                Box((RectTransform)confirm.transform.parent, 0, 1, 0, 46, 207);
 
-                var strip = Rect(panel, "Title underline");
-                Box(strip, .035f, .965f, 0, 2, 70);
-                Paint(strip, Hex(0x41657D), false).raycastTarget = false;
-                var title = Text(panel, "Title", "Enhance equipment", font, 33, Ink, TextAlignmentOptions.MidlineLeft, true);
-                Box(title.rectTransform, .035f, .855f, 0, 56, 8);
-                var closeArea = Rect(panel, "Close");
-                Box(closeArea, .887f, .963f, 0, 48, 15);
-                var close = Button(closeArea, "Close popup", Hex(0x284863));
-                Text(close.transform, "Close icon", "×", font, 34, Ink, TextAlignmentOptions.Center, true);
-                Link(props, "closeButton", close);
+                var goldIcon = wallet.transform.parent.Find("Cost icon").GetComponent<Image>();
+                if (goldIcon.sprite == null)
+                    goldIcon.sprite = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/The Archer/Sprites/UI/Generic/ui_coin.png");
+                var stoneIcon = stoneTile.Find("Cost icon").GetComponent<Image>();
+                if (stoneIcon.sprite == null)
+                {
+                    var crafting = AssetDatabase.LoadAssetAtPath<CraftingDatabase>("Assets/The Archer/Scriptables/Resources/Crafting Database.asset");
+                    stoneIcon.sprite = crafting?.Material(CraftingMaterial.RefinementEssence)?.icon;
+                }
+                stoneName.text = "Huyen Tinh";
+                Link(props, "stoneName", stoneName);
 
-                var scrollArea = Rect(panel, "Item detail scroll");
-                Inset(scrollArea, 23, 166, 16, 82);
-                Paint(scrollArea, new Color32(0, 0, 0, 0), false);
-                var scroll = scrollArea.gameObject.AddComponent<ScrollRect>();
-                scroll.horizontal = false;
-                scroll.movementType = ScrollRect.MovementType.Clamped;
-                scroll.scrollSensitivity = 54;
-                var viewport = Rect(scrollArea, "Viewport");
-                Inset(viewport, 0, 0, 13, 0);
-                viewport.gameObject.AddComponent<RectMask2D>();
-                scroll.viewport = viewport;
-                var details = BuildBody(viewport, font, compact: false, upgradePreview: true);
-                scroll.content = (RectTransform)details.transform;
-                var track = Rect(scrollArea, "Scroll track");
-                track.anchorMin = new Vector2(1, 0);
-                track.offsetMin = new Vector2(-8, 0);
-                track.offsetMax = Vector2.zero;
-                Paint(track, Hex(0x102337), false);
-                var bar = track.gameObject.AddComponent<Scrollbar>();
-                bar.direction = Scrollbar.Direction.BottomToTop;
-                var handle = Rect(Rect(track, "Sliding area"), "Handle");
-                bar.handleRect = handle;
-                bar.targetGraphic = Paint(handle, Hex(0x6CB5CF));
-                scroll.verticalScrollbar = bar;
-                scroll.verticalScrollbarVisibility = ScrollRect.ScrollbarVisibility.AutoHide;
-                Link(props, "scroll", scroll);
-                Link(props, "details", details);
+                Link(props, "previousStone", StoneButton(footer, "Previous stone type", "‹", 0f, .10f, font));
+                Link(props, "nextStone", StoneButton(footer, "Next stone type", "›", .109f, .209f, font));
+                Link(props, "removeStone", StoneButton(footer, "Remove one stone", "−", .33f, .43f, font));
+                Link(props, "addStone", StoneButton(footer, "Add one stone", "+", .439f, .539f, font));
+                Link(props, "fillStones", StoneButton(footer, "Fill to 100%", "Fill to 100%", .55f, .80f, font));
+                Link(props, "clearStones", StoneButton(footer, "Clear stones", "Clear", .81f, 1f, font));
 
-                var footer = Rect(panel, "Costs and confirmation");
-                footer.anchorMin = Vector2.zero;
-                footer.anchorMax = Vector2.right;
-                footer.offsetMin = new Vector2(23, 13);
-                footer.offsetMax = new Vector2(-23, 158);
-                var goldLabels = CostTile(footer, "Gold", 0f, .488f, Gold, font, out var goldIcon);
-                var stoneLabels = CostTile(footer, "Enhancement Stone", .512f, 1f, Hex(0x7FD9F6), font, out var stoneIcon);
-                Link(props, "walletIcon", goldIcon);
-                Link(props, "walletName", goldLabels.name);
-                Link(props, "walletCounts", goldLabels.counts);
-                Link(props, "stoneIcon", stoneIcon);
-                Link(props, "stoneCounts", stoneLabels.counts);
+                var selection = Text(footer, "Total stones selected", "0 enhancement stones selected", font, 18, Secondary, TextAlignmentOptions.MidlineLeft);
+                Box(selection.rectTransform, 0, .57f, 0, 24, 114);
+                Link(props, "selection", selection);
+                var chance = Text(footer, "Success chance", "Enhancement chance: 0%", font, 19, Gold, TextAlignmentOptions.MidlineRight, true);
+                Box(chance.rectTransform, .58f, 1, 0, 24, 114);
+                Link(props, "chance", chance);
+                var warning = Text(footer, "Failed attempt cost explanation", "A failed attempt consumes the selected stones and gold.", font,
+                    17, Secondary, TextAlignmentOptions.Center);
+                Box(warning.rectTransform, 0, 1, 0, 22, 141);
 
-                var status = Text(footer, "Status", string.Empty, font, 20, Secondary, TextAlignmentOptions.Center);
-                Box(status.rectTransform, 0, 1, 0, 27, 66);
-                Link(props, "status", status);
-
-                var confirmArea = Rect(footer, "Confirm area");
-                Box(confirmArea, 0, 1, 0, 48, 97);
-                var confirm = Button(confirmArea, "Confirm enhancement", Hex(0xE9AA43));
-                Text(confirm.transform, "Confirm label", "Enhance", font, 26, Hex(0x1D2732), TextAlignmentOptions.Center, true);
-                Link(props, "confirmButton", confirm);
                 props.ApplyModifiedPropertiesWithoutUndo();
-
-                root.gameObject.SetActive(false);
-                if (PrefabUtility.SaveAsPrefabAsset(root.gameObject, EnhancementPath) == null)
+                if (PrefabUtility.SaveAsPrefabAsset(root, EnhancementPath) == null)
                     throw new InvalidOperationException("Unable to save the Equipment Enhancement prefab.");
             }
-            finally { Object.DestroyImmediate(root.gameObject); }
+            finally { PrefabUtility.UnloadPrefabContents(root); }
         }
 
-        private static (TMP_Text name, TMP_Text counts) CostTile(RectTransform footer, string name, float left, float right,
-            Color accent, TMP_FontAsset font, out Image icon)
+        private static Button StoneButton(RectTransform parent, string name, string caption, float left, float right, TMP_FontAsset font)
         {
-            var tile = Rect(footer, name + " cost");
-            Box(tile, left, right, 0, 63, 0);
-            Paint(tile, Hex(0x112337)).raycastTarget = false;
-            var iconRect = Rect(tile, "Cost icon");
-            Box(iconRect, .025f, .157f, 0, 41, 11);
-            icon = Paint(iconRect, Color.white, false);
-            icon.preserveAspect = true;
-            icon.raycastTarget = false;
-            var label = Text(tile, "Resource name", name, font, 22, accent, TextAlignmentOptions.MidlineLeft, true);
-            Box(label.rectTransform, .181f, .981f, 0, 24, 6);
-            var counts = Text(tile, "Owned and required", string.Empty, font, 20, Ink, TextAlignmentOptions.MidlineLeft);
-            Box(counts.rectTransform, .181f, .981f, 0, 23, 32);
-            return (label, counts);
+            var button = Button(parent, name, Hex(0x284863));
+            Box((RectTransform)button.transform, left, right, 0, 40, 69);
+            Text(button.transform, "Label", caption, font, 21, Ink, TextAlignmentOptions.Center, true);
+            return button;
         }
     }
 }

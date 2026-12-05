@@ -15,42 +15,61 @@ MonoBehaviour:
   dataVersion: 1
   guid: 6759dbfb65ae54469805d422b823f5ea
   itemType: 0
-  allowedHeroClasses: 01000000
   itemName: Sunwood Bow
   icon: {fileID: 21300000, guid: bc2e79327de4511d9457c0fce5e96c55, type: 3}
+  vendorSellPrice: 0
   playerLevelThreshold: 0
+  allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
+  equipmentElement: 0
+  elementActivation:
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 0
   initialEquipmentStats: []
-  fixedStats:
-  - statType: 11
-    rollId: physical-attack
-    value: 0
-    min: 5
-    max: 10
-    isVisibleOnUI: 1
-  - statType: 12
-    rollId: magic-attack
-    value: 0
-    min: 5
-    max: 10
-    isVisibleOnUI: 1
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 10
     value: 10
     isVisibleOnUI: 1
     mode: 1
+    recoveryIntervalSeconds: 0
   - statType: 7
     value: 51
     isVisibleOnUI: 1
     mode: 1
+    recoveryIntervalSeconds: 0
   - statType: 1
     value: 10
     isVisibleOnUI: 1
     mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 11
+    rollId: physical-attack
+    hasRollRange: 0
+    value: 0
+    min: 5
+    max: 10
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 12
+    rollId: magic-attack
+    hasRollRange: 0
+    value: 0
+    min: 5
+    max: 10
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
   itemLevels:
   - cost: 0
     price:
@@ -65,18 +84,21 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 9
       maxValue: 11
+      recoveryIntervalSeconds: 0
     - statType: 2
       value: 1
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 1
       maxValue: 1
+      recoveryIntervalSeconds: 0
     - statType: 7
       value: 21.5
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 18
       maxValue: 25
+      recoveryIntervalSeconds: 0
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -93,18 +115,21 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 13.5
       maxValue: 16.5
+      recoveryIntervalSeconds: 0
     - statType: 2
       value: 1.008
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 1.0072
       maxValue: 1.0088
+      recoveryIntervalSeconds: 0
     - statType: 7
       value: 22.6
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 19.1
       maxValue: 26.1
+      recoveryIntervalSeconds: 0
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -121,24 +146,28 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 18
       maxValue: 22
+      recoveryIntervalSeconds: 0
     - statType: 2
       value: 1.016
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 1.0144
       maxValue: 1.0176
+      recoveryIntervalSeconds: 0
     - statType: 7
       value: 23.7
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 20.2
       maxValue: 27.2
+      recoveryIntervalSeconds: 0
     - statType: 1
       value: 4
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 3.6
       maxValue: 4.4
+      recoveryIntervalSeconds: 0
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -155,24 +184,28 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 21.6
       maxValue: 26.4
+      recoveryIntervalSeconds: 0
     - statType: 2
       value: 1.024
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 1.0216
       maxValue: 1.0264
+      recoveryIntervalSeconds: 0
     - statType: 7
       value: 24.8
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 21.3
       maxValue: 28.3
+      recoveryIntervalSeconds: 0
     - statType: 1
       value: 6
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 5.4
       maxValue: 6.6
+      recoveryIntervalSeconds: 0
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -189,29 +222,34 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 21.6
       maxValue: 26.4
+      recoveryIntervalSeconds: 0
     - statType: 2
       value: 1.024
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 1.0216
       maxValue: 1.0264
+      recoveryIntervalSeconds: 0
     - statType: 7
       value: 24.8
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 21.3
       maxValue: 28.3
+      recoveryIntervalSeconds: 0
     - statType: 1
       value: 6
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 5.4
       maxValue: 6.6
+      recoveryIntervalSeconds: 0
     enhancementStats:
     - statType: 9
       value: 50
       isVisibleOnUI: 1
       mode: 1
+      recoveryIntervalSeconds: 0
     attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
@@ -226,10 +264,27 @@ MonoBehaviour:
       amount: 1
   weaponPrefab: {fileID: 1044178681556612849, guid: 63845f9746a5f2f4ea82f15f5cc8ebc7, type: 3}
   isRightHandWeapon: 0
+  hasFixedAttackRange: 0
+  fixedPhysicalAttack:
+    min: 0
+    max: 0
+  fixedMagicAttack:
+    min: 0
+    max: 0
   baseStats:
     enabled: 1
-    physicalAttackIsPercent: 1
     useStatList: 1
+    physicalAttackIsPercent: 1
+    physicalAttack:
+      min: 0
+      max: 0
+    hitRating:
+      min: 0
+      max: 0
+    maximumLife:
+      min: 0
+      max: 0
+    additionalStats: []
     stats:
     - statType: 10
       value: 25.5

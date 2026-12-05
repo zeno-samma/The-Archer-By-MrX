@@ -355,18 +355,24 @@ namespace MrX.UI
                 }
                 foreach (var material in Armory.Crafting.Database.materials)
                 {
+                    if (material == null || material.material >= Crafting.CraftingMaterial.RefinementEssence) continue;
                     var key = Crafting.CraftingInventorySave.MaterialKey(material.material); long amount = warehouse.Count(key);
                     if (amount > 0) visibleStacks.Add(new InventoryStack { key = key, title = material.title, icon = material.icon, amount = amount });
                 }
-                long essence = Armory.GetSalvageMaterialAmount();
-                if (essence > 0)
+                foreach (var stone in EquipmentEnhancementRules.Stones)
+                {
+                    var key = Crafting.CraftingInventorySave.MaterialKey(stone.Material);
+                    long amount = warehouse.Count(key);
+                    if (amount <= 0) continue;
+                    var material = Armory.Crafting.Database.Material(stone.Material);
                     visibleStacks.Add(new InventoryStack
                     {
-                        key = Crafting.CraftingInventorySave.MaterialKey(Crafting.CraftingMaterial.RefinementEssence),
-                        title = "Enhancement Stone",
-                        icon = Armory.GetSalvageMaterialIcon(),
-                        amount = essence
+                        key = key,
+                        title = stone.IsBound ? $"Bound Huyen Tinh {stone.Grade}" : $"Huyen Tinh {stone.Grade}",
+                        icon = material?.icon,
+                        amount = amount
                     });
+                }
             }
             return visibleItems.Count + visibleStacks.Count + bag.Save.BagCapacity - bag.Save.UsedSlots;
         }

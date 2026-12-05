@@ -1,6 +1,4 @@
-using System.Collections.Generic;
 using MrX.Crafting;
-using MrX.Currency;
 using UnityEditor;
 using UnityEngine;
 
@@ -59,54 +57,4 @@ namespace MrX.EditorTools
         }
     }
 
-    internal static class EquipmentPriceField
-    {
-        private static readonly GUIContent CurrencyLabel = EquipmentInspectorLabels.WithCode("Loại tiền", "currencyId");
-        private static readonly GUIContent AmountLabel = EquipmentInspectorLabels.WithCode("Số tiền", "amount");
-
-        internal static void Draw(SerializedProperty price)
-        {
-            EditorGUILayout.LabelField(EquipmentInspectorLabels.WithCode("Giá cường hóa", price.name), EditorStyles.boldLabel);
-            using var indent = new EditorGUI.IndentLevelScope();
-            DrawCurrency(price.FindPropertyRelative("currencyId"));
-            EditorGUILayout.PropertyField(price.FindPropertyRelative("amount"), AmountLabel);
-        }
-
-        private static void DrawCurrency(SerializedProperty currencyId)
-        {
-            var database = CurrencyCache.Database;
-            if (database == null || database.Count == 0)
-            {
-                EditorGUILayout.PropertyField(currencyId, CurrencyLabel);
-                return;
-            }
-
-            string current = currencyId.stringValue;
-            var ids = new List<string>(database.Count + 1) { current };
-            var labels = new List<GUIContent>(database.Count + 1)
-            {
-                new GUIContent(string.IsNullOrEmpty(current) ? "Chưa chọn" : current)
-            };
-            int selected = 0;
-            for (int i = 0; i < database.Count; i++)
-            {
-                var currency = database.GetCurrency(i);
-                if (currency == null) continue;
-                if (currency.ID == current) selected = labels.Count;
-                ids.Add(currency.ID);
-                labels.Add(new GUIContent(currency.Name));
-            }
-            if (selected > 0)
-            {
-                ids.RemoveAt(0);
-                labels.RemoveAt(0);
-                selected--;
-            }
-
-            EditorGUI.BeginChangeCheck();
-            int modified = EditorGUILayout.Popup(CurrencyLabel, selected, labels.ToArray());
-            if (EditorGUI.EndChangeCheck() && modified >= 0 && modified < ids.Count)
-                currencyId.stringValue = ids[modified];
-        }
-    }
 }

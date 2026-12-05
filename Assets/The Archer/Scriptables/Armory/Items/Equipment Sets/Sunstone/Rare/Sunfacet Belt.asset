@@ -30,10 +30,28 @@ MonoBehaviour:
     bonusStatType: 18
     bonusMin: 2
     bonusMax: 5
+    bonusEnhancementSteps:
+    - level: 1
+      amount: 2
+    - level: 2
+      amount: 2
+    - level: 3
+      amount: 2
+    - level: 4
+      amount: 2
     additionalBonuses:
     - statType: 34
       min: 6
       max: 10
+      enhancementSteps:
+      - level: 1
+        amount: 2
+      - level: 2
+        amount: 2
+      - level: 3
+        amount: 2
+      - level: 4
+        amount: 2
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1

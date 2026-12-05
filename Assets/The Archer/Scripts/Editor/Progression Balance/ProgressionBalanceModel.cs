@@ -139,8 +139,9 @@ namespace MrX.EditorTools
                 budget.Unknown.Add("Thiếu trang bị hoặc cấp");
                 return budget;
             }
-            for (int index = Math.Max(1, currentLevel); index < item.ItemLevelCount; index++)
-                budget.Add(item.GetItemLevel(index)?.Price);
+            int cap = EquipmentEnhancementRules.MaximumLevel(item);
+            for (int index = Math.Max(1, currentLevel); index <= cap; index++)
+                budget.Add(item.GetItemLevel(index) != null ? EquipmentEnhancementRules.GetPrice(item.ItemType, index) : null);
             return budget;
         }
 

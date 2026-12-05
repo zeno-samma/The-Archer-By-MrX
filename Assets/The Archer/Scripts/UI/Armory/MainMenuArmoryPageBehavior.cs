@@ -41,13 +41,20 @@ namespace MrX.UI
 
         private void OpenEquipmentEnhancement(EquipmentSlot slot, Button source)
         {
+            var armory = GameController.ArmoryManager;
+            OpenEquipmentEnhancement(armory?.GetEquippedItemData(slot), armory?.GetEquippedItemSave(slot), source);
+        }
+
+        internal void OpenEquipmentEnhancement(ItemData item, ItemSaveData owned, Button source)
+        {
+            if (item == null || owned == null) return;
             if (equipmentEnhancement == null)
             {
                 var prefab = Resources.Load<GameObject>(EquipmentEnhancementPopup.ResourcePath);
                 if (prefab == null || !prefab.TryGetComponent(out EquipmentEnhancementPopup view)) return;
                 equipmentEnhancement = Instantiate(view, transform, false);
             }
-            equipmentEnhancement.Open(slot, source);
+            equipmentEnhancement.Open(item, owned, source);
         }
 
         private void OpenEquippedDetails(EquipmentSlot slot, int socketIndex, Button source)

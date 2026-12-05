@@ -1,3 +1,4 @@
+using System;
 using MrX.Armory;
 using MrX.Localization;
 using MrX.Progression;
@@ -13,23 +14,25 @@ namespace MrX.UI
     {
         public const string ResourcePath = "Equipment/Equipment Enhancement";
 
-        [SerializeField] private RectTransform panel;
         [SerializeField] private ScrollRect scroll;
         [SerializeField] private EquipmentDetailBody details;
         [SerializeField] private Button backdrop, closeButton, confirmButton;
-        [SerializeField] private Image walletIcon, stoneIcon;
-        [SerializeField] private TMP_Text walletName, walletCounts, stoneCounts, status;
+        [SerializeField] private Button previousStone, nextStone, removeStone, addStone, fillStones, clearStones;
+        [SerializeField] private TMP_Text walletName, walletCounts, stoneName, stoneCounts, selection, chance, status;
+        private readonly int[] selectedStones = new int[EquipmentEnhancementRules.Stones.Count];
+        private readonly Selectable[] navigation = new Selectable[9];
 
         private MainMenuScreenBehavior menu;
         private ArmoryManager armory;
-        private EquipmentSlot slot;
         private ItemData item;
         private ItemSaveData owned;
         private Button opener;
         private CurrencySave wallet;
         private InputAction cancel;
         private int displayedLevel;
-        private int? enhancedLevel;
+        private int stoneIndex;
+        private ForgeResult lastResult;
+        private int spentGold, spentStones;
         private bool applying;
 
         private void Awake()
@@ -37,25 +40,39 @@ namespace MrX.UI
             backdrop.onClick.AddListener(Close);
             closeButton.onClick.AddListener(Close);
             confirmButton.onClick.AddListener(Enhance);
+            previousStone.onClick.AddListener(() => ChangeStone(-1));
+            nextStone.onClick.AddListener(() => ChangeStone(1));
+            removeStone.onClick.AddListener(() => ChangeQuantity(-1));
+            addStone.onClick.AddListener(() => ChangeQuantity(1));
+            fillStones.onClick.AddListener(FillSelection);
+            clearStones.onClick.AddListener(ClearSelection);
+            navigation[0] = closeButton;
+            navigation[1] = scroll.verticalScrollbar;
+            navigation[2] = previousStone;
+            navigation[3] = nextStone;
+            navigation[4] = removeStone;
+            navigation[5] = addStone;
+            navigation[6] = fillStones;
+            navigation[7] = clearStones;
+            navigation[8] = confirmButton;
         }
 
-        public void Open(EquipmentSlot position, Button source)
+        public void Open(ItemData data, ItemSaveData saved, Button source)
         {
             var screen = GameController.MainMenuScreenBehavior;
             var manager = GameController.ArmoryManager;
             if (gameObject.activeSelf || screen == null || !screen.IsDockEnabled || manager == null) return;
-
-            var data = manager.GetEquippedItemData(position);
-            var saved = manager.GetEquippedItemSave(position);
-            if (data == null || saved == null) return;
+            if (data == null || saved == null || data.Id != saved.Id || !manager.GetItemSaveList().Contains(saved)) return;
 
             menu = screen;
             armory = manager;
-            slot = position;
             item = data;
             owned = saved;
             opener = source;
-            enhancedLevel = null;
+            stoneIndex = 0;
+            lastResult = ForgeResult.Ready;
+            Array.Clear(selectedStones, 0, selectedStones.Length);
+            stoneIndex = FindStockedStone(-1, 1);
             transform.SetAsLastSibling();
             menu.DisableDock();
             gameObject.SetActive(true);
@@ -70,11 +87,9 @@ namespace MrX.UI
 
             Refresh();
             if (!gameObject.activeSelf) return;
-            Canvas.ForceUpdateCanvases();
-            FitPanel();
             scroll.StopMovement();
             scroll.verticalNormalizedPosition = 1f;
-            EventSystem.current?.SetSelectedGameObject((confirmButton.interactable ? confirmButton : closeButton).gameObject);
+            FocusPreferredControl();
         }
 
         public void Close() => gameObject.SetActive(false);
@@ -107,7 +122,11 @@ namespace MrX.UI
         }
 
         private void Cancel(InputAction.CallbackContext _) => Close();
-        private void ItemLevelChanged(ItemSaveData _, int __) => Refresh();
+        private void ItemLevelChanged(ItemSaveData _, int level)
+        {
+            if (!applying && level != displayedLevel) ClearSelection();
+            else Refresh();
+        }
         private void WalletChanged(CurrencySave _) => Refresh();
 
         private void WatchWallet(CurrencySave value)
@@ -121,56 +140,131 @@ namespace MrX.UI
         private void Refresh()
         {
             if (applying || armory == null) return;
-            if (armory.GetEquippedItemSave(slot) != owned)
+            if (!armory.GetItemSaveList().Contains(owned))
             {
                 Close();
                 return;
             }
 
-            var quote = armory.Forge.GetQuote(item.Id);
+            int stockedTypes = 0;
+            for (int i = 0; i < selectedStones.Length; i++)
+            {
+                long available = armory.Forge.GetStoneCount(i);
+                selectedStones[i] = (int)Math.Min(selectedStones[i], available);
+                if (available > 0) stockedTypes++;
+            }
+
+            if (stockedTypes > 0 && armory.Forge.GetStoneCount(stoneIndex) == 0)
+                stoneIndex = FindStockedStone(stoneIndex, 1);
+
+            var quote = armory.Forge.GetQuote(item.Id, selectedStones);
             displayedLevel = quote.level;
             WatchWallet(quote.wallet);
             details.gameObject.SetActive(details.BindUpgrade(item, owned, armory, quote.current, quote.next));
 
             var displayWallet = quote.wallet ?? GameController.CurrenciesManager?.GetCurrency("gold", false);
-            walletIcon.sprite = displayWallet?.Data?.Icon;
-            walletIcon.enabled = walletIcon.sprite != null;
-            stoneIcon.sprite = armory.GetSalvageMaterialIcon();
-            stoneIcon.enabled = stoneIcon.sprite != null;
             walletName.text = MenuLanguage.Text(displayWallet?.Data?.Name ?? "Gold");
-            BindCost(walletCounts, displayWallet?.Amount ?? 0, quote.price?.Amount ?? 0);
-            BindCost(stoneCounts, quote.ownedStones, quote.requiredStones);
+            walletCounts.text = string.Format(MenuLanguage.Text("Owned {0} · Required {1}"),
+                (displayWallet?.Amount ?? 0).ToString("N0"), (quote.price?.Amount ?? 0).ToString("N0"));
 
-            string reason = quote.BlockReason;
-            string result = enhancedLevel.HasValue
-                ? string.Format(MenuLanguage.Text("Enhanced to {0}"), "+" + enhancedLevel.Value)
-                : string.Empty;
-            status.text = string.IsNullOrEmpty(result) ? MenuLanguage.Text(reason ?? string.Empty)
-                : string.IsNullOrEmpty(reason) ? result : result + " · " + MenuLanguage.Text(reason);
-            status.color = string.IsNullOrEmpty(reason) ? new Color32(168, 236, 202, 255) : new Color32(255, 199, 127, 255);
+            var stone = EquipmentEnhancementRules.Stones[stoneIndex];
+            long ownedCount = armory.Forge.GetStoneCount(stoneIndex);
+            stoneName.text = string.Format(MenuLanguage.Text(stone.IsBound ? "Bound Huyen Tinh {0}" : "Huyen Tinh {0}"), stone.Grade);
+            stoneCounts.text = string.Format(MenuLanguage.Text("Owned {0} · Selected {1}"),
+                ownedCount.ToString("N0"), selectedStones[stoneIndex].ToString("N0"));
+            selection.text = string.Format(MenuLanguage.Text("{0} enhancement stones selected"), quote.requiredStones.ToString("N0"));
+            chance.text = string.Format(MenuLanguage.Text("Enhancement chance: {0}%"), quote.successChance);
+            status.text = lastResult switch
+            {
+                ForgeResult.Success => string.Format(MenuLanguage.Text("Enhanced to {0}"), "+" + owned.Level),
+                ForgeResult.RollFailed => string.Format(MenuLanguage.Text("Enhancement failed. {0} {1} and {2} stones were consumed."),
+                    spentGold.ToString("N0"), MenuLanguage.Text(displayWallet?.Data?.Name ?? "Gold"), spentStones.ToString("N0")),
+                _ => MenuLanguage.Text(quote.BlockReason ?? string.Empty)
+            };
 
+            bool hasNext = quote.next != null;
+            previousStone.interactable = nextStone.interactable = hasNext && stockedTypes > 1;
+            removeStone.interactable = hasNext && selectedStones[stoneIndex] > 0;
+            addStone.interactable = hasNext && selectedStones[stoneIndex] < ownedCount && quote.requiredStones < int.MaxValue;
+            fillStones.interactable = AdditionalStonesForGuarantee(quote) > 0;
+            clearStones.interactable = hasNext && quote.requiredStones > 0;
             confirmButton.interactable = quote.result == ForgeResult.Ready;
-            if (!confirmButton.interactable && EventSystem.current?.currentSelectedGameObject == confirmButton.gameObject)
-                EventSystem.current.SetSelectedGameObject(closeButton.gameObject);
-            FitPanel();
+            RefreshNavigation();
+            if (EventSystem.current?.currentSelectedGameObject is GameObject selected &&
+                Array.Exists(navigation, control => control.gameObject == selected && !control.IsInteractable()))
+                FocusPreferredControl();
         }
 
-        private static void BindCost(TMP_Text label, long available, int required)
+        private int FindStockedStone(int current, int direction)
         {
-            label.text = string.Format(MenuLanguage.Text("Owned {0} · Required {1}"), available.ToString("N0"), required.ToString("N0"));
-            label.color = available >= required ? new Color32(237, 246, 255, 255) : new Color32(255, 149, 139, 255);
+            int count = selectedStones.Length;
+            for (int step = 1; step <= count; step++)
+            {
+                int index = (current + direction * step + count) % count;
+                if (armory.Forge.GetStoneCount(index) > 0) return index;
+            }
+            return 0;
+        }
+
+        private void ChangeStone(int direction)
+        {
+            if (armory == null) return;
+            stoneIndex = FindStockedStone(stoneIndex, direction);
+            Refresh();
+        }
+
+        private void ChangeQuantity(int amount)
+        {
+            if (armory == null || (amount < 0 ? !removeStone.interactable : !addStone.interactable)) return;
+            selectedStones[stoneIndex] += amount;
+            lastResult = ForgeResult.Ready;
+            Refresh();
+        }
+
+        private int AdditionalStonesForGuarantee(ForgeQuote quote)
+        {
+            long missing = quote.requiredStoneValue - quote.stoneValue;
+            if (quote.next == null || missing <= 0) return 0;
+
+            int value = EquipmentEnhancementRules.Stones[stoneIndex].ItemValue;
+            if (value <= 0) return 0;
+            long needed = (missing + value - 1) / value;
+            long available = armory.Forge.GetStoneCount(stoneIndex) - selectedStones[stoneIndex];
+            return (int)Math.Clamp(needed, 0, Math.Min(Math.Max(0, available), int.MaxValue - quote.requiredStones));
+        }
+
+        private void FillSelection()
+        {
+            if (armory == null || !fillStones.interactable) return;
+            int added = AdditionalStonesForGuarantee(armory.Forge.GetQuote(item.Id, selectedStones));
+            if (added == 0) return;
+
+            selectedStones[stoneIndex] += added;
+            lastResult = ForgeResult.Ready;
+            Refresh();
+        }
+
+        private void ClearSelection()
+        {
+            Array.Clear(selectedStones, 0, selectedStones.Length);
+            lastResult = ForgeResult.Ready;
+            Refresh();
         }
 
         private void Enhance()
         {
-            if (applying || !confirmButton.interactable || armory == null || armory.GetEquippedItemSave(slot) != owned) return;
+            if (applying || !confirmButton.interactable || armory == null || !armory.GetItemSaveList().Contains(owned)) return;
 
             applying = true;
             try
             {
-                if (armory.Forge.TryUpgrade(item.Id, displayedLevel) == ForgeResult.Success)
+                var quote = armory.Forge.GetQuote(item.Id, selectedStones);
+                lastResult = armory.Forge.TryUpgrade(item.Id, displayedLevel, selectedStones);
+                if (lastResult is ForgeResult.Success or ForgeResult.RollFailed)
                 {
-                    enhancedLevel = owned.Level;
+                    spentGold = quote.price.Amount;
+                    spentStones = quote.requiredStones;
+                    Array.Clear(selectedStones, 0, selectedStones.Length);
                     GameController.AudioManager?.PlayButtonClick();
                 }
             }
@@ -181,35 +275,32 @@ namespace MrX.UI
             }
         }
 
-        private void OnRectTransformDimensionsChange()
+        private void FocusPreferredControl()
         {
-            if (isActiveAndEnabled && armory != null) FitPanel();
+            var control = confirmButton.interactable ? confirmButton : addStone.interactable ? addStone : closeButton;
+            EventSystem.current?.SetSelectedGameObject(control.gameObject);
         }
 
-        private void FitPanel()
+        private void RefreshNavigation()
         {
-            var bounds = ((RectTransform)transform).rect.size;
-            if (bounds.x <= 36f || bounds.y <= 36f) return;
-
-            const float width = 704f;
-            const float chrome = 248f;
-            float scale = Mathf.Min(1.42f, (bounds.x - 36f) / width, (bounds.y - 36f) / 420f);
             LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
-            float height = Mathf.Min(LayoutUtility.GetPreferredHeight(scroll.content) + chrome, (bounds.y - 36f) / scale, 1070f);
-            panel.localScale = new Vector3(scale, scale, 1f);
-            panel.sizeDelta = new Vector2(width, height);
-            LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
-
             var bar = scroll.verticalScrollbar;
             bool canScroll = details.gameObject.activeSelf && scroll.content.rect.height > scroll.viewport.rect.height + .01f;
-            if (!canScroll && EventSystem.current?.currentSelectedGameObject == bar.gameObject)
-                EventSystem.current.SetSelectedGameObject(closeButton.gameObject);
             bar.interactable = canScroll;
             bar.gameObject.SetActive(canScroll);
-            var bottom = confirmButton.interactable ? confirmButton : closeButton;
-            closeButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = canScroll ? bar : bottom };
-            bar.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = closeButton, selectOnRight = bottom };
-            confirmButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = canScroll ? bar : closeButton };
+            Selectable previous = null;
+            foreach (var control in navigation)
+            {
+                if (control == null || !control.IsActive() || !control.IsInteractable()) continue;
+                control.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = previous, selectOnLeft = previous };
+                if (previous != null)
+                {
+                    var links = previous.navigation;
+                    links.selectOnDown = links.selectOnRight = control;
+                    previous.navigation = links;
+                }
+                previous = control;
+            }
         }
     }
 }

@@ -21,6 +21,7 @@ namespace MrX.UI
         [SerializeField] private RectTransform content;
         [SerializeField] private ScrollRect scroll;
         [SerializeField] private DailyAchievementRow dailyRow;
+        [SerializeField] private TMP_Text dailyResetCountdown;
         [SerializeField] private List<CategoryView> tabs = new List<CategoryView>();
         [SerializeField] private List<RowView> rowPool = new List<RowView>();
         [SerializeField] private List<TextStyle> typography = new List<TextStyle>();
@@ -34,6 +35,7 @@ namespace MrX.UI
         private bool rebind = true;
         private bool layoutDirty = true;
         private float nextDailyRefresh;
+        private long shownResetSeconds = -1;
         private int lastCompleted = -1;
         private int lastTotal = -1;
         private int lastRewardDay = -1;
@@ -43,6 +45,7 @@ namespace MrX.UI
         private static readonly Color Muted = new Color32(108, 133, 183, 255);
         private static readonly Color Blue = new Color32(50, 146, 255, 255);
         private static readonly Color Pale = new Color32(208, 230, 255, 255);
+        private const string DailyResetCaption = "Daily achievements reset in";
 
         [Serializable] private class TextStyle { public TMP_Text text; public float size; }
         [Serializable] private class PrefabPresentation
@@ -132,12 +135,26 @@ namespace MrX.UI
             {
                 nextDailyRefresh = Time.unscaledTime + .25f;
                 manager.RefreshDaily();
-                if (dailyRow != null) dailyRow.SetTimeUntilReset(manager.TimeUntilDailyReset);
+                RefreshDailyResetCountdown();
             }
             if (layoutDirty) { /* Layout is authored in the prefab. */ layoutDirty = false; }
             if (!dirty) return;
             RefreshVisible(); dirty = false;
         }
+
+        private void RefreshDailyResetCountdown()
+        {
+            if (dailyResetCountdown == null) return;
+
+            long seconds = Math.Max(0L, (long)Math.Ceiling(manager.TimeUntilDailyReset.TotalSeconds));
+            if (seconds == shownResetSeconds) return;
+
+            shownResetSeconds = seconds;
+            dailyResetCountdown.text = FormatDailyResetCountdown(seconds);
+        }
+
+        private static string FormatDailyResetCountdown(long seconds) =>
+            $"{DailyResetCaption} {seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}";
 
         public override void MoveCenter()
         {
@@ -199,10 +216,7 @@ namespace MrX.UI
                     var daily = manager.GetDailyAchievement(type);
                     if (daily.CanClaim) claimable++;
                     if (tab.category == selectedCategory)
-                    {
                         dailyRow.Bind(type, daily, GetRewardIcon("gem"));
-                        dailyRow.SetTimeUntilReset(manager.TimeUntilDailyReset);
-                    }
                 }
                 if (tab.lastCompleted != summary.completed || tab.lastTotal != summary.total)
                 {
@@ -433,6 +447,8 @@ namespace MrX.UI
             walletText = Text("Gold Amount", walletPanel, "0", 22, Ink, .32f, .1f, .96f, .9f);
             settingsButton = Button("Settings", top, database.disabledButtonSprite, .92f, .1f, 1, .9f, "", out _, out _);
             Icon("Settings Icon", settingsButton.transform, database.settingsSprite, .2f, .2f, .8f, .8f);
+            dailyResetCountdown = Text("Daily Achievement Reset", pageRect, $"{DailyResetCaption} --:--:--", 32,
+                new Color32(255, 217, 117, 255), .25f, .912f, .75f, .963f, TextAlignmentOptions.Center);
 
             var sheet = Panel("Achievements Sheet - ui_slot sliced", pageRect, new Color(.91f, .97f, 1), .105f, .135f, .895f, .88f);
             Outline(sheet, new Color32(75, 173, 255, 255), 2);

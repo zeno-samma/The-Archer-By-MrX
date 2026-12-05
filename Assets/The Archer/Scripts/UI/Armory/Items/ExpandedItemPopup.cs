@@ -1,6 +1,5 @@
 using MrX.Abilities;
 using MrX.Armory;
-using MrX.Crafting;
 using MrX.Extensions;
 using MrX.Localization;
 using MrX.Progression;
@@ -26,9 +25,7 @@ namespace MrX.UI.Armory
         [SerializeField] private Button cancelDeleteButton;
         [SerializeField] private Button confirmDeleteButton;
         private EquipmentRuneSocketPanel sockets;
-        private CraftingManager crafting;
         private ArmoryManager equipmentArmory;
-        private CurrencySave upgradeWallet;
 
         private void OnEnable()
         {
@@ -43,9 +40,6 @@ namespace MrX.UI.Armory
             MenuLanguage.Changed -= RefreshUpgradeAvailability;
             if (equipmentArmory != null) equipmentArmory.OnSelectedHeroChanged -= RefreshEquipmentButton;
             equipmentArmory = null;
-            if (crafting != null) crafting.Changed -= RefreshUpgradeAvailability;
-            crafting = null;
-            WatchUpgradeWallet(null);
         }
 
         protected override void Awake()
@@ -148,7 +142,6 @@ namespace MrX.UI.Armory
         public ItemData Data { get; protected set; }
         public ItemSaveData SaveData { get; protected set; }
         [SerializeField] private bool useAuthoredPresentation;
-        private float nextUpgradeTime;
 
         public virtual void Show(ItemData data, ItemSaveData saveData)
         {
@@ -160,8 +153,6 @@ namespace MrX.UI.Armory
             if (equipmentArmory != null) equipmentArmory.OnSelectedHeroChanged -= RefreshEquipmentButton;
             equipmentArmory = GameController.ArmoryManager;
             equipmentArmory.OnSelectedHeroChanged += RefreshEquipmentButton;
-            crafting = equipmentArmory.Crafting;
-            if (crafting != null) crafting.Changed += RefreshUpgradeAvailability;
             MenuLanguage.Changed += RefreshUpgradeAvailability;
             if (deleteConfirmation != null) deleteConfirmation.SetActive(false);
 
@@ -210,7 +201,7 @@ namespace MrX.UI.Armory
                 closeButtonRect.SetAnchoredPositionY(closeButtonPosition);
             }
 
-            if (SaveData.Level == Data.ItemLevelCount - 1)
+            if (SaveData.Level >= EquipmentEnhancementRules.MaximumLevel(Data))
             {
                 InitButtonsMaxLevel();
             }
@@ -237,50 +228,22 @@ namespace MrX.UI.Armory
 
         protected virtual void InitButtonsUpgradable()
         {
-            var quote = GameController.ArmoryManager.Forge.GetQuote(Data.Id);
-
-            upgradeButtonLabel.gameObject.SetActive(quote.wallet != null);
+            upgradeButtonLabel.gameObject.SetActive(false);
             upgradeButtonText.gameObject.SetActive(true);
             maxLvlButtonText.gameObject.SetActive(false);
-
-            if (quote.wallet != null)
-            {
-                upgradeButton.SetCurrency(quote.wallet);
-                upgradeButton.SetCost(quote.price.Amount);
-            }
-            WatchUpgradeWallet(quote.wallet);
-            BindUpgradeAvailability(quote);
+            RefreshUpgradeAvailability();
         }
-
-        private void WatchUpgradeWallet(CurrencySave wallet)
-        {
-            if (upgradeWallet == wallet) return;
-            if (upgradeWallet != null) upgradeWallet.OnAmountChanged -= RefreshUpgradeAvailability;
-            upgradeWallet = wallet;
-            if (upgradeWallet != null) upgradeWallet.OnAmountChanged += RefreshUpgradeAvailability;
-        }
-
-        private void RefreshUpgradeAvailability(CurrencySave _) => RefreshUpgradeAvailability();
 
         private void RefreshUpgradeAvailability()
         {
-            if (Data != null && GameController.ArmoryManager?.Forge is EquipmentForge forge)
-                BindUpgradeAvailability(forge.GetQuote(Data.Id));
-        }
-
-        private void BindUpgradeAvailability(ForgeQuote quote)
-        {
-            bool ready = quote.result == ForgeResult.Ready;
-            upgradeButton.Button.interactable = ready;
-            costText.color = ready ? enabledCostTextColor : disabledCostTextColor;
-            upgradeButtonText.text = quote.requiredStones > 0
-                ? string.Format(MenuLanguage.Text("Stones {0}/{1}"), quote.ownedStones, quote.requiredStones)
-                : MenuLanguage.Text("Item unavailable");
+            bool hasNext = Data != null && GameController.ArmoryManager?.Forge?.GetQuote(Data.Id).next != null;
+            upgradeButton.ButtonEnabled = hasNext;
+            upgradeButton.Button.interactable = hasNext;
+            upgradeButtonText.text = MenuLanguage.Text(hasNext ? "Enhance" : "Max level");
         }
 
         protected virtual void InitButtonsMaxLevel()
         {
-            WatchUpgradeWallet(null);
             upgradeButtonLabel.gameObject.SetActive(false);
             upgradeButtonText.gameObject.SetActive(false);
             maxLvlButtonText.gameObject.SetActive(true);
@@ -353,15 +316,19 @@ namespace MrX.UI.Armory
 
         protected override void OnUpgradeButtonClicked()
         {
-            if (Time.unscaledTime < nextUpgradeTime) return;
-            var result = GameController.ArmoryManager.Forge.TryUpgrade(Data.Id, SaveData.Level);
-            if (result != ForgeResult.Success) { InitVisuals(); return; }
-            nextUpgradeTime = Time.unscaledTime + .35f;
-            GameController.AudioManager.PlayButtonClick();
+            if (GameController.MainMenuScreenBehavior?.CurrentPage is not MainMenuArmoryPageBehavior page) return;
 
-            InitVisuals();
+            var item = Data;
+            var owned = SaveData;
+            OnPopupHidden += OpenEnhancement;
+            upgradeButton.Button.interactable = false;
+            OnCloseButtonClicked();
 
-            if (!upgradeButton.ButtonEnabled || !upgradeButton.Button.IsInteractable()) SelectButtonsGamepad();
+            void OpenEnhancement()
+            {
+                OnPopupHidden -= OpenEnhancement;
+                page.OpenEquipmentEnhancement(item, owned, null);
+            }
         }
     }
 }

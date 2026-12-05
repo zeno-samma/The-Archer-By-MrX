@@ -8,7 +8,6 @@ using MrX.Save;
 using MrX.UI;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace MrX.EditorTools
 {
@@ -19,100 +18,232 @@ namespace MrX.EditorTools
         public static void Run() { Debug.Log(Verify()); }
         public static string Verify()
         {
-            var checks = 0;
-            Action<bool, string> check = (ok, reason) => { if (!ok) throw new Exception("Forge check: " + reason); checks++; };
+            int checks = 0;
+            void Check(bool ok, string reason)
+            {
+                if (!ok) throw new Exception("Forge check: " + reason);
+                checks++;
+            }
+
             var achievements = typeof(GameController).GetProperty("AchievementsManager");
-            var originalAchievements = achievements.GetValue(null); achievements.SetValue(null, null);
+            var originalAchievements = achievements.GetValue(null);
             var database = ScriptableObject.CreateInstance<ArmoryDatabase>();
-            var item = ScriptableObject.CreateInstance<ItemData>();
+            var highTier = ScriptableObject.CreateInstance<EquipmentSetData>();
+            var armor = CreateItem("forge-armor", ItemType.Armor, 6);
+            var weapon = CreateItem("forge-weapon", ItemType.Weapon, 14);
             try
             {
-                JsonUtility.FromJsonOverwrite("{\"guid\":\"forge-test\",\"itemName\":\"Test Bow\",\"itemType\":0,\"itemLevels\":[{\"price\":{\"currencyId\":\"gold\",\"amount\":0},\"stats\":[{\"statType\":0,\"value\":10,\"isVisibleOnUI\":true}]},{\"price\":{\"currencyId\":\"gold\",\"amount\":100},\"stats\":[{\"statType\":0,\"value\":15,\"isVisibleOnUI\":true}]},{\"price\":{\"currencyId\":\"gold\",\"amount\":200},\"stats\":[{\"statType\":0,\"value\":20,\"isVisibleOnUI\":true}]}]}", item);
-                typeof(ArmoryDatabase).GetField("items", Fields).SetValue(database, new List<ItemData> { item });
-                var saves = new MemorySaves(); var wallets = new MemoryCurrencies(); var armory = saves.GetSave<ArmorySave>("Armory"); armory.Init();
-                var stones = CraftingInventorySave.MaterialKey(CraftingMaterial.RefinementEssence);
-                var inventory = saves.GetSave<CraftingInventorySave>("Crafting Inventory");
-                var crafting = new EquipmentCrafting(database, armory, inventory, saves);
-                var service = new EquipmentForge(database, armory, wallets, saves, crafting);
-                check(service.GetQuote(null).result == ForgeResult.InvalidData && service.GetQuote("unknown").result == ForgeResult.InvalidData, "null/unknown identities");
-                check(service.TryUpgrade(item.Id, 0) == ForgeResult.Locked, "unowned equipment locked");
-                var owned = armory.AddItem(item.Id); owned.IsEquipped = true;
-                check(service.GetQuote(item.Id).result == ForgeResult.InsufficientFunds && service.TryUpgrade(item.Id, 0) == ForgeResult.InsufficientFunds, "insufficient funds rejected");
-                check(owned.Level == 0 && saves.SaveCalls == 0, "rejection does not change data");
-                wallets.Meta.Deposit(100);
-                var quote = service.GetQuote(item.Id);
-                check(quote.result == ForgeResult.InsufficientStones && quote.requiredStones == 1 && quote.ownedStones == 0 &&
-                    service.TryUpgrade(item.Id, 0) == ForgeResult.InsufficientStones && wallets.Meta.Amount == 100 &&
-                    owned.Level == 0 && saves.SaveCalls == 0, "gold alone cannot upgrade");
-                inventory.Add(stones, 3);
-                quote = service.GetQuote(item.Id);
-                check(quote.result == ForgeResult.Ready && quote.level == 0 && quote.price.Amount == 100 &&
-                    quote.requiredStones == 1 && quote.ownedStones == 3 &&
-                    quote.current.GetStatValue(StatType.Damage) == 10 && quote.next.GetStatValue(StatType.Damage) == 15, "quote matches next-level costs and stats");
-                ForgeResult reentrant = ForgeResult.Success;
-                bool consistent = false;
-                bool savedMaterialsChanged = false;
-                crafting.Changed += saved => savedMaterialsChanged = saved && inventory.Count(stones) == 2 && saves.SaveCalls == 1;
-                wallets.Meta.OnAmountChanged += currency =>
-                {
-                    consistent = owned.Level == 1 && currency.Amount == 0 && inventory.Count(stones) == 2;
-                    reentrant = service.TryUpgrade(item.Id, 0);
-                };
-                check(service.TryUpgrade(item.Id, 0) == ForgeResult.Success && reentrant == ForgeResult.Busy && consistent, "wallet observers see committed level and cannot reenter");
-                check(owned.Level == 1 && owned.IsEquipped && wallets.Meta.Amount == 0 && wallets.Gameplay.Amount == 0 &&
-                    inventory.Count(stones) == 2 && saves.SaveCalls == 1 && savedMaterialsChanged,
-                    "one level, permanent payment, equipped state and immediately persisted materials");
-                wallets.Meta.Deposit(200);
-                check(service.TryUpgrade(item.Id, 0) == ForgeResult.StaleLevel && wallets.Meta.Amount == 200 &&
-                    owned.Level == 1 && inventory.Count(stones) == 2, "stale displayed level cannot buy the next tier");
-                check(service.TryUpgrade(item.Id, 1) == ForgeResult.Success && owned.Level == 2 && wallets.Meta.Amount == 0 &&
-                    inventory.Count(stones) == 0, "next tier uses its own costs");
-                check(service.TryUpgrade(item.Id, 2) == ForgeResult.MaxLevel && service.GetQuote(item.Id).next == null && saves.SaveCalls == 2, "maximum level safe and free of further charges");
-                var restored = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(Flush(armory))); restored.Init();
-                check(restored.GetItem(item.Id).Level == 2 && restored.GetItem(item.Id).IsEquipped, "existing Armory save roundtrip");
-                JsonUtility.FromJsonOverwrite("{\"level\":-1}", owned);
-                check(service.GetQuote(item.Id).result == ForgeResult.InvalidData, "negative legacy index guarded");
-                JsonUtility.FromJsonOverwrite("{\"level\":9999}", owned);
-                check(service.GetQuote(item.Id).result == ForgeResult.InvalidData, "out-of-range legacy index guarded");
-                JsonUtility.FromJsonOverwrite("{\"level\":0}", owned);
-                wallets.HasCurrency = false;
-                check(service.TryUpgrade(item.Id, 0) == ForgeResult.InvalidData && owned.Level == 0, "missing wallet guarded");
-                wallets.HasCurrency = true;
-                typeof(ItemLevel).GetField("price", Fields).SetValue(item.ItemLevels[1], new Price("gold", -100));
-                check(service.TryUpgrade(item.Id, 0) == ForgeResult.InvalidData, "negative price cannot mint gold");
-                typeof(ItemLevel).GetField("price", Fields).SetValue(item.ItemLevels[1], new Price("gold", 100));
-                var throwingWallets = new MemoryCurrencies(); throwingWallets.Meta.Deposit(100);
-                var failureSaves = new MemorySaves();
-                var failureInventory = failureSaves.GetSave<CraftingInventorySave>("Crafting Inventory");
-                failureInventory.Add(stones, 1);
-                var failureService = new EquipmentForge(database, armory, throwingWallets, failureSaves);
-                throwingWallets.Meta.OnAmountChanged += currency => { throw new InvalidOperationException("test wallet listener"); };
-                try { failureService.TryUpgrade(item.Id, 0); } catch (InvalidOperationException) { }
-                check(owned.Level == 1 && throwingWallets.Meta.Amount == 0 && failureInventory.Count(stones) == 0 &&
-                    failureSaves.SaveCalls == 1, "throwing wallet listener cannot leave a paid but unapplied upgrade");
-                JsonUtility.FromJsonOverwrite("{\"level\":0}", owned);
-                var itemFailureWallets = new MemoryCurrencies(); itemFailureWallets.Meta.Deposit(100);
-                var itemFailureSaves = new MemorySaves();
-                var itemFailureInventory = itemFailureSaves.GetSave<CraftingInventorySave>("Crafting Inventory");
-                itemFailureInventory.Add(stones, 1);
-                var itemFailureService = new EquipmentForge(database, armory, itemFailureWallets, itemFailureSaves);
-                owned.OnItemLevelChanged += (entry, level) => { throw new InvalidOperationException("test item listener"); };
-                try { itemFailureService.TryUpgrade(item.Id, 0); } catch (InvalidOperationException) { }
-                check(owned.Level == 1 && itemFailureWallets.Meta.Amount == 0 && itemFailureInventory.Count(stones) == 0 &&
-                    itemFailureSaves.SaveCalls == 1, "throwing item listener preserves gold, stones and the level change");
-                bool negativeCommit = false;
-                check(!itemFailureWallets.Meta.TryWithdrawAndCommit(-1, () => negativeCommit = true) && !negativeCommit && itemFailureWallets.Meta.Amount == 0, "transaction rejects negative withdrawals before commit");
+                achievements.SetValue(null, null);
+                JsonUtility.FromJsonOverwrite("{\"tier\":7}", highTier);
+                typeof(ItemData).GetField("equipmentSet", Fields).SetValue(weapon, highTier);
+                typeof(ArmoryDatabase).GetField("items", Fields).SetValue(database, new List<ItemData> { armor, weapon });
+                VerifyArmor(database, armor, Check);
+                VerifyWeapon(database, weapon, Check);
+                VerifyThrowingObservers(database, armor, Check);
                 var pageData = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath);
-                check(pageData != null && pageData.slotSprite != null && pageData.slotSprite.border.sqrMagnitude > 0 && pageData.slotMaterial != null && pageData.font != null, "real page references sliced pastel background and font");
+                Check(pageData != null && pageData.slotSprite != null && pageData.slotSprite.border.sqrMagnitude > 0 &&
+                    pageData.slotMaterial != null && pageData.font != null, "real page references sliced background and font");
                 return "Stage/Armory upgrades: " + checks + " isolated logic checks passed. Player save, wallet and achievements untouched.";
             }
-            finally { achievements.SetValue(null, originalAchievements); UnityEngine.Object.DestroyImmediate(item); UnityEngine.Object.DestroyImmediate(database); }
+            finally
+            {
+                achievements.SetValue(null, originalAchievements);
+                UnityEngine.Object.DestroyImmediate(armor);
+                UnityEngine.Object.DestroyImmediate(weapon);
+                UnityEngine.Object.DestroyImmediate(highTier);
+                UnityEngine.Object.DestroyImmediate(database);
+            }
         }
-        private static ArmorySave Flush(ArmorySave save) { save.Flush(); return save; }
+
+        private static ItemData CreateItem(string id, ItemType itemType, int levels)
+        {
+            var item = ScriptableObject.CreateInstance<ItemData>();
+            var entries = new string[levels];
+            for (int level = 0; level < entries.Length; level++)
+                entries[level] = "{\"price\":{\"currencyId\":\"gold\",\"amount\":999},\"stats\":[{\"statType\":0,\"value\":" +
+                    (10 + level * 5) + ",\"isVisibleOnUI\":true}]}";
+            JsonUtility.FromJsonOverwrite("{\"guid\":\"" + id + "\",\"itemType\":" + (int)itemType +
+                ",\"itemLevels\":[" + string.Join(",", entries) + "]}", item);
+            return item;
+        }
+
+        private static void VerifyArmor(ArmoryDatabase database, ItemData item, Action<bool, string> check)
+        {
+            int roll = 28;
+            var fixture = new ForgeFixture(database, () => roll);
+            var service = fixture.Forge;
+            var id = item.Id;
+            var normal = Stones(0);
+            var bound = Stones(12);
+            check(service.GetQuote(null).result == ForgeResult.InvalidData &&
+                service.GetQuote("unknown").result == ForgeResult.InvalidData, "null and unknown identities");
+            check(service.TryUpgrade(id, 0, normal) == ForgeResult.Locked, "unowned equipment cannot be enhanced");
+            var owned = fixture.Armory.AddItem(id);
+            owned.IsEquipped = true;
+            check(service.GetQuote(id).next != null && service.TryUpgrade(id, 0) == ForgeResult.InsufficientStones &&
+                service.TryUpgrade(id, 0, normal) == ForgeResult.InsufficientStones, "preview needs no selection, attempt needs owned stones");
+            check(Key(0) == "material:refinement_essence", "old stones remain available as ordinary grade 1");
+            fixture.Inventory.Add(Key(0), 2);
+            fixture.Inventory.Add(Key(1), 1);
+            fixture.Inventory.Add(Key(12), 2);
+            check(service.TryUpgrade(id, 0, normal) == ForgeResult.InsufficientFunds && fixture.Saves.SaveCalls == 0 &&
+                service.GetStoneCount(0) == 2, "insufficient funds do not consume stones");
+
+            fixture.Wallets.Meta.Deposit(80);
+            fixture.Wallets.Gameplay.Deposit(7);
+            var quote = service.GetQuote(id, normal);
+            check(quote.result == ForgeResult.Ready && quote.successChance == 27 && quote.rawChance == 27 &&
+                quote.requiredStoneValue == 360 && quote.price.Amount == 40 && quote.price.CurrencyId == "gold" &&
+                quote.current.GetStatValue(StatType.Damage) == 10 && quote.next.GetStatValue(StatType.Damage) == 15,
+                "armor grade 1 reference case, computed fee and authored stat preview");
+            quote = service.GetQuote(id, Stones(1));
+            check(quote.result == ForgeResult.Ready && quote.successChance == 100 && quote.rawChance == 100,
+                "armor grade 2 reference case");
+            var invalid = Stones(0);
+            invalid[0] = -1;
+            check(service.TryUpgrade(id, 0, invalid) == ForgeResult.InvalidData &&
+                service.TryUpgrade(id, 0, new[] { 1 }) == ForgeResult.InvalidData &&
+                fixture.Wallets.Meta.Amount == 80 && service.GetStoneCount(0) == 2 && fixture.Saves.SaveCalls == 0,
+                "malformed selections are side-effect free");
+
+            int levelNotifications = 0;
+            owned.OnItemLevelChanged += (_, __) => levelNotifications++;
+            ForgeResult reentrant = ForgeResult.Success;
+            bool consistent = false;
+            bool savedMaterialsChanged = false;
+            fixture.Crafting.Changed += saved =>
+                savedMaterialsChanged = saved && service.GetStoneCount(12) == 1 && fixture.Saves.SaveCalls == 1;
+            fixture.Wallets.Meta.OnAmountChanged += currency =>
+            {
+                consistent = owned.Level == 0 && currency.Amount == 40 && service.GetStoneCount(12) == 1;
+                reentrant = service.TryUpgrade(id, 0, bound);
+            };
+            check(service.TryUpgrade(id, 0, bound) == ForgeResult.RollFailed && owned.Level == 0 && !owned.IsBound &&
+                owned.IsEquipped && levelNotifications == 0, "roll 28 at 27% keeps the level and leaves the armor unbound");
+            check(fixture.Wallets.Meta.Amount == 40 && fixture.Wallets.Gameplay.Amount == 7 && service.GetStoneCount(12) == 1 &&
+                fixture.Saves.SaveCalls == 1 && savedMaterialsChanged && consistent && reentrant == ForgeResult.Busy,
+                "failed attempts spend both resources, persist, notify and guard reentry");
+
+            roll = 27;
+            check(service.TryUpgrade(id, 0, bound) == ForgeResult.Success && owned.Level == 1 && owned.IsBound &&
+                levelNotifications == 1 && fixture.Wallets.Meta.Amount == 0 && service.GetStoneCount(12) == 0 &&
+                fixture.Saves.SaveCalls == 2, "roll 27 at 27% gains exactly one level and binds the armor");
+            check(service.TryUpgrade(id, 0, normal) == ForgeResult.StaleLevel && service.GetStoneCount(0) == 2 &&
+                fixture.Saves.SaveCalls == 2, "stale level cannot pay or consume the next selection");
+
+            fixture.Armory.Flush();
+            var restored = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(fixture.Armory));
+            restored.Init();
+            check(restored.GetItem(id).Level == 1 && restored.GetItem(id).IsEquipped && restored.GetItem(id).IsBound,
+                "upgrade, equipped state and new bind flag survive Armory serialization");
+
+            SetLevel(owned, 4);
+            check(service.GetQuote(id, normal).next == null && service.TryUpgrade(id, 4, normal) == ForgeResult.MaxLevel,
+                "tier 1 caps at +4 even with extra authored levels");
+            SetLevel(owned, -1);
+            check(service.GetQuote(id).result == ForgeResult.InvalidData, "negative legacy index guarded");
+            SetLevel(owned, 9999);
+            check(service.GetQuote(id).result == ForgeResult.InvalidData, "out-of-range legacy index guarded");
+            SetLevel(owned, 0);
+            fixture.Wallets.HasCurrency = false;
+            check(service.TryUpgrade(id, 0, normal) == ForgeResult.InvalidData && fixture.Saves.SaveCalls == 2,
+                "missing wallet guarded");
+        }
+
+        private static void VerifyWeapon(ArmoryDatabase database, ItemData item, Action<bool, string> check)
+        {
+            var fixture = new ForgeFixture(database, () => 100);
+            var owned = fixture.Armory.AddItem(item.Id);
+            var service = fixture.Forge;
+            fixture.Inventory.Add(Key(0), 1);
+            fixture.Inventory.Add(Key(8), 1);
+            fixture.Inventory.Add(Key(9), 1);
+            fixture.Inventory.Add(Key(10), 1);
+            const int fee = 1280000;
+            fixture.Wallets.Meta.Deposit(fee);
+            check(service.TryUpgrade(item.Id, 0, Stones(0)) == ForgeResult.BelowMinimumChance &&
+                service.GetStoneCount(0) == 1, "attempt below 10% is rejected before consuming");
+            SetLevel(owned, 11);
+            var grade10 = Stones(9);
+            var grades9And10 = Stones(8, 9);
+            var grade11 = Stones(10);
+            var quote = service.GetQuote(item.Id, grade10);
+            check(quote.requiredStoneValue == 11520000 && quote.price.Amount == fee && quote.successChance == 88 &&
+                service.TryUpgrade(item.Id, 11, grade10) == ForgeResult.GuaranteedChanceRequired,
+                "weapon +12 with grade 10 matches reference and requires 100%");
+            quote = service.GetQuote(item.Id, grade11);
+            check(quote.rawChance == 317 && service.TryUpgrade(item.Id, 11, grade11) == ForgeResult.ExcessStones &&
+                fixture.Wallets.Meta.Amount == fee && service.GetStoneCount(10) == 1 && service.GetStoneCount(9) == 1 &&
+                fixture.Saves.SaveCalls == 0 && owned.Level == 11, "excess stone and other rejected attempts are free");
+            quote = service.GetQuote(item.Id, grades9And10);
+            check(quote.result == ForgeResult.Ready && quote.rawChance == 112 && quote.successChance == 100,
+                "weapon +12 with grades 9 and 10 matches reference");
+            check(service.TryUpgrade(item.Id, 11, grades9And10) == ForgeResult.Success && owned.Level == 12 && !owned.IsBound &&
+                service.GetStoneCount(8) == 0 && service.GetStoneCount(9) == 0 && service.GetStoneCount(10) == 1 &&
+                fixture.Wallets.Meta.Amount == 0 && fixture.Saves.SaveCalls == 1, "roll 100 succeeds at 100% and spends only selected stones");
+            check(service.GetQuote(item.Id).result == ForgeResult.MaxLevel, "tier 7 caps at +12 despite authored +13");
+        }
+
+        private static void VerifyThrowingObservers(ArmoryDatabase database, ItemData item, Action<bool, string> check)
+        {
+            for (int listener = 0; listener < 2; listener++)
+            {
+                var fixture = new ForgeFixture(database, () => 1);
+                var owned = fixture.Armory.AddItem(item.Id);
+                fixture.Wallets.Meta.Deposit(40);
+                fixture.Inventory.Add(Key(0), 1);
+                var expected = new InvalidOperationException("test forge observer");
+                if (listener == 0) fixture.Wallets.Meta.OnAmountChanged += _ => throw expected;
+                else owned.OnItemLevelChanged += (_, __) => throw expected;
+                bool threw = false;
+                try { fixture.Forge.TryUpgrade(item.Id, 0, Stones(0)); }
+                catch (InvalidOperationException exception) when (exception == expected) { threw = true; }
+                check(threw && owned.Level == 1 && fixture.Wallets.Meta.Amount == 0 && fixture.Forge.GetStoneCount(0) == 0 &&
+                    fixture.Saves.SaveCalls == 1, "throwing observers cannot prevent committing a valid attempt");
+            }
+            bool negativeCommit = false;
+            var wallet = new CurrencySave();
+            check(!wallet.TryWithdrawAndCommit(-1, () => negativeCommit = true) && !negativeCommit && wallet.Amount == 0,
+                "transaction rejects negative withdrawals before commit");
+        }
+
+        private static void SetLevel(ItemSaveData item, int level) =>
+            JsonUtility.FromJsonOverwrite("{\"level\":" + level + "}", item);
+
+        private static int[] Stones(params int[] indexes)
+        {
+            var amounts = new int[EquipmentEnhancementRules.Stones.Count];
+            foreach (int index in indexes) amounts[index]++;
+            return amounts;
+        }
+
+        private static string Key(int index) =>
+            CraftingInventorySave.MaterialKey(EquipmentEnhancementRules.Stones[index].Material);
 
         public static string VerifyLiveButtons()
         {
             return CraftingVerification.VerifyLiveButtons();
+        }
+        private sealed class ForgeFixture
+        {
+            private static readonly ConstructorInfo Constructor = typeof(EquipmentForge).GetConstructor(Fields, null,
+                new[] { typeof(ArmoryDatabase), typeof(ArmorySave), typeof(ICurrenciesManager), typeof(ISaveManager),
+                    typeof(EquipmentCrafting), typeof(Func<int>) }, null);
+            public readonly MemorySaves Saves = new MemorySaves();
+            public readonly MemoryCurrencies Wallets = new MemoryCurrencies();
+            public readonly ArmorySave Armory;
+            public readonly CraftingInventorySave Inventory;
+            public readonly EquipmentCrafting Crafting;
+            public readonly EquipmentForge Forge;
+
+            public ForgeFixture(ArmoryDatabase database, Func<int> roll)
+            {
+                Armory = Saves.GetSave<ArmorySave>("Armory");
+                Armory.Init();
+                Inventory = Saves.GetSave<CraftingInventorySave>("Crafting Inventory");
+                Crafting = new EquipmentCrafting(database, Armory, Inventory, Saves);
+                Forge = (EquipmentForge)Constructor.Invoke(new object[] { database, Armory, Wallets, Saves, Crafting, roll });
+            }
         }
         private class MemorySaves : ISaveManager
         {

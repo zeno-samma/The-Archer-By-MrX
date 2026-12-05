@@ -348,6 +348,9 @@ namespace MrX.Armory
         private int bonusMin;
         [SerializeField, InspectorName("Điểm tối đa (bonusMax)")]
         private int bonusMax;
+        [SerializeField, InspectorName("Mức tăng theo mốc (bonusEnhancementSteps)")]
+        [Tooltip("Cộng vào giá trị đã quay khi đạt mốc. Số điểm đã cộng được giữ ở các cấp sau.")]
+        private List<EquipmentElementEnhancementStep> bonusEnhancementSteps;
         [SerializeField, InspectorName("Chỉ số thưởng bổ sung (additionalBonuses)")]
         private List<EquipmentElementActivationBonus> additionalBonuses = new();
 
@@ -367,6 +370,27 @@ namespace MrX.Armory
                     bonuses.Add(bonus.CreateBonus());
             return bonuses;
         }
+
+        internal IReadOnlyList<FixedEquipmentStat> ApplyEnhancements(IReadOnlyList<FixedEquipmentStat> rolledBonuses, int level)
+        {
+            if (level <= 0) return rolledBonuses;
+
+            List<FixedEquipmentStat> enhanced = null;
+            for (int i = 0; i < rolledBonuses.Count; i++)
+            {
+                var steps = i == 0 ? bonusEnhancementSteps : additionalBonuses[i - 1].EnhancementSteps;
+                if (steps == null) continue;
+
+                float points = 0f;
+                foreach (var step in steps)
+                    if (step.Level > 0 && step.Level <= level) points += step.Amount;
+
+                if (points == 0f) continue;
+                enhanced ??= new List<FixedEquipmentStat>(rolledBonuses);
+                enhanced[i] = rolledBonuses[i].WithEnhancementPoints(points);
+            }
+            return enhanced ?? rolledBonuses;
+        }
     }
 
     [Serializable]
@@ -378,9 +402,27 @@ namespace MrX.Armory
         private int min;
         [SerializeField, InspectorName("Điểm tối đa (max)")]
         private int max;
+        [SerializeField, InspectorName("Mức tăng theo mốc (enhancementSteps)")]
+        [Tooltip("Cộng vào giá trị đã quay khi đạt mốc. Số điểm đã cộng được giữ ở các cấp sau.")]
+        private List<EquipmentElementEnhancementStep> enhancementSteps;
+
+        internal IReadOnlyList<EquipmentElementEnhancementStep> EnhancementSteps => enhancementSteps;
 
         internal FixedEquipmentStat CreateBonus() =>
             FixedEquipmentStat.RollRange(statType, min, max, "additionalElementActivation");
+    }
+
+    [Serializable]
+    public struct EquipmentElementEnhancementStep
+    {
+        [SerializeField, Min(1), InspectorName("Mốc cường hóa (level)")]
+        private int level;
+        [SerializeField, InspectorName("Số điểm cộng (amount)")]
+        [Tooltip("Với chỉ số theo %, nhập số điểm phần trăm.")]
+        private int amount;
+
+        internal int Level => level;
+        internal int Amount => amount;
     }
 
     [Serializable]
@@ -426,6 +468,15 @@ namespace MrX.Armory
             var resolved = (FixedEquipmentStat)MemberwiseClone();
             resolved.resolvedValue = Mathf.Clamp(amount, Min, Max);
             return resolved;
+        }
+
+        internal FixedEquipmentStat WithEnhancementPoints(float points)
+        {
+            var enhanced = (FixedEquipmentStat)MemberwiseClone();
+            float amount = Value + EquipmentStatData.FromWholeUnits(statType, points);
+            // Min and Max describe the original roll. The enhanced value can exceed them.
+            enhanced.resolvedValue = ItemLevel.IsEnhancementMultiplier(statType) ? Mathf.Max(0f, amount) : amount;
+            return enhanced;
         }
 
         private float FixedValue() => EquipmentStatData.IsPeriodicRecovery(statType) ? RangeEndpoint(value) : Finite(value);

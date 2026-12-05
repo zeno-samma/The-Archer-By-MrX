@@ -4,7 +4,16 @@ using UnityEngine;
 
 namespace MrX.Crafting
 {
-    public enum CraftingMaterial { Iron = 0, Crystal = 1, Scroll = 2, Leather = 3, Wood = 4, RefinementEssence = 5 }
+    public enum CraftingMaterial
+    {
+        Iron = 0, Crystal = 1, Scroll = 2, Leather = 3, Wood = 4,
+        [InspectorName("Huyền Tinh 1 (RefinementEssence)")] RefinementEssence = 5,
+        EnhancementStone2 = 6, EnhancementStone3, EnhancementStone4, EnhancementStone5, EnhancementStone6,
+        EnhancementStone7, EnhancementStone8, EnhancementStone9, EnhancementStone10, EnhancementStone11, EnhancementStone12,
+        BoundEnhancementStone1 = 17, BoundEnhancementStone2, BoundEnhancementStone3, BoundEnhancementStone4,
+        BoundEnhancementStone5, BoundEnhancementStone6, BoundEnhancementStone7, BoundEnhancementStone8,
+        BoundEnhancementStone9, BoundEnhancementStone10, BoundEnhancementStone11, BoundEnhancementStone12
+    }
     public enum CraftingLootSource { Enemy = 0, Boss = 1, Chest = 2 }
     public enum CraftResult { Ready, Success, AlreadyOwned, MissingFragments, MissingMaterials, InvalidRecipe, Busy, InventoryFull }
     [Serializable] public class MaterialCost { public CraftingMaterial material; [Min(1)] public int amount = 1; }
@@ -71,6 +80,18 @@ namespace MrX.Crafting
             if (type == CraftingMaterial.RefinementEssence) return refinementEssence;
             foreach (var data in materials)
                 if (data != null && data.material == type) return data;
+            int index = (int)type - (int)CraftingMaterial.RefinementEssence;
+            var stones = Armory.EquipmentEnhancementRules.Stones;
+            if (index > 0 && index < stones.Count)
+            {
+                var stone = stones[index];
+                return new CraftingMaterialData
+                {
+                    material = type,
+                    title = stone.IsBound ? $"Bound Huyen Tinh {stone.Grade}" : $"Huyen Tinh {stone.Grade}",
+                    icon = refinementEssence?.icon
+                };
+            }
             return null;
         }
     }

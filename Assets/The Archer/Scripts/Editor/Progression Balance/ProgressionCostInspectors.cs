@@ -179,7 +179,7 @@ namespace MrX.EditorTools
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
                 ProgressionCostInspector.DrawValue($"Chi phí cường hóa từ +0 đến tối đa ({nameof(ItemBudget)})", ItemBudget(item, 1).Format());
-                if (item.ItemLevelCount > 0) EditorGUILayout.LabelField($"Cường hóa tối đa +{item.ItemLevelCount - 1}");
+                if (item.ItemLevelCount > 0) EditorGUILayout.LabelField($"Cường hóa tối đa +{EquipmentEnhancementRules.MaximumLevel(item)}");
             }
 
             EditorGUILayout.PropertyField(serializedObject.FindProperty("allowedHeroClasses"), AllowedHeroClassesLabel, true);
@@ -538,7 +538,7 @@ namespace MrX.EditorTools
                     continue;
                 if (property.name == "itemLevels")
                 {
-                    DrawEnhancementLevels(property, useSeparateWeaponStats, useInitialEquipmentStats, usePerLevelGrowth);
+                    DrawEnhancementLevels(property, (ItemData)target, useSeparateWeaponStats, useInitialEquipmentStats, usePerLevelGrowth);
                     continue;
                 }
                 if (property.name == "crafting")
@@ -583,7 +583,7 @@ namespace MrX.EditorTools
             EditorGUI.EndProperty();
         }
 
-        private static void DrawEnhancementLevels(SerializedProperty levels, bool useSeparateWeaponStats,
+        private static void DrawEnhancementLevels(SerializedProperty levels, ItemData item, bool useSeparateWeaponStats,
             bool useInitialEquipmentStats, bool usePerLevelGrowth)
         {
             levels.isExpanded = EditorGUILayout.Foldout(levels.isExpanded, LevelsLabel, true);
@@ -602,7 +602,13 @@ namespace MrX.EditorTools
 
                     using (new EditorGUI.IndentLevelScope())
                     {
-                        EquipmentPriceField.Draw(level.FindPropertyRelative("price"));
+                        if (i > 0)
+                        {
+                            var fee = EquipmentEnhancementRules.GetPrice(item.ItemType, i);
+                            EditorGUILayout.LabelField("Phí theo bảng cường hóa", i <= EquipmentEnhancementRules.MaximumLevel(item)
+                                ? fee == null ? "Thiếu cấu hình phí" : $"{fee.Amount:N0} vàng"
+                                : "Vượt trần cường hóa");
+                        }
                         DrawEnum(EditorGUILayout.GetControlRect(), level.FindPropertyRelative("itemRarity"), RarityLabel, Rarities);
                         if (!usePerLevelGrowth && useInitialEquipmentStats && i > 0)
                             DrawTierStatGrowth(level.FindPropertyRelative("stats"));

@@ -69,8 +69,8 @@ namespace MrX.UI
             var weapon = item as WeaponData;
             bool usesBaseStats = weapon?.UsesBaseStats == true;
             bool previewNext = upgradePreview && next != null;
-            int enhancementCap = Mathf.Max(0, item.ItemLevelCount - 1);
-            int enhancement = Mathf.Clamp(owned.Level, 0, enhancementCap);
+            int enhancement = Mathf.Clamp(owned.Level, 0, item.ItemLevelCount - 1);
+            int enhancementCap = Mathf.Max(enhancement, EquipmentEnhancementRules.MaximumLevel(item));
             bool showEnhancement = set != null || enhancementCap > 8 || HasEnhancementRewards(item);
             icon.sprite = item.Icon;
             title.text = Text(item.ItemName);
@@ -83,6 +83,8 @@ namespace MrX.UI
             classification.text = $"{Text(item.ItemType.ToString())}  ·  {ClassText(item, armory)}";
             if (WuxingEncounter.IsElement(item.EquipmentElement))
                 classification.text = Text($"{classification.text} (Element: {WuxingUiText.Name(item.EquipmentElement)})");
+            if (owned.IsBound)
+                classification.text += " · " + Text("Bound equipment");
             requirement.text = string.Format(Text("Level {0}"), (long)item.PlayerLevelThreshold + 1);
             tier.text = string.Format(Text("Level {0}"), set != null ? set.Tier : owned.Level + 1);
             requirement.color = item.MeetsPlayerLevelRequirement(PlayerProgression.Current.Level) ? Active : Gold;
@@ -123,11 +125,14 @@ namespace MrX.UI
             progressionSection.SetActive(showUpgrade);
             if (showUpgrade)
             {
-                string nextLevel = showEnhancement ? $"+{owned.Level + 1}" : (owned.Level + 2).ToString();
-                progressionLabel.text = next?.Price == null ? Text("Max Level")
+                int targetLevel = owned.Level + 1;
+                string nextLevel = showEnhancement ? $"+{targetLevel}" : (targetLevel + 1).ToString();
+                var price = next == null || targetLevel > EquipmentEnhancementRules.MaximumLevel(item)
+                    ? null : EquipmentEnhancementRules.GetPrice(item.ItemType, targetLevel);
+                progressionLabel.text = price == null ? Text("Max Level")
                     : string.Format(Text("Next level {0} · {1} {2}"), nextLevel,
-                        next.Price.Amount.ToString("N0"), Text(next.Price.CurrencyId == "gold" ? "Gold" : next.Price.CurrencyId));
-                if (next?.Stats != null)
+                        price.Amount.ToString("N0"), Text("Gold"));
+                if (price != null && next.Stats != null)
                 {
                     var changes = new List<string>();
                     foreach (var stat in next.Stats)
@@ -146,7 +151,7 @@ namespace MrX.UI
             if (nextAbilities.Length > 0) effects.Add(Text("Next level abilities") + "\n" + nextAbilities);
             var activation = item.ElementActivation;
             if (activation != null)
-                effects.Add(FormatElementActivation(item, owned, armory, activation));
+                effects.Add(FormatElementActivation(item, owned, armory, activation, enhancement, previewNext));
             abilitySection.SetActive(effects.Count > 0);
             if (abilitiesHeading != null)
                 abilitiesHeading.text = Text(activation != null ? "Equipment effects" : "Abilities");
@@ -155,9 +160,10 @@ namespace MrX.UI
         }
 
         private string FormatElementActivation(ItemData item, ItemSaveData owned, ArmoryManager armory,
-            EquipmentElementActivation activation)
+            EquipmentElementActivation activation, int enhancement, bool previewNext)
         {
-            var bonuses = owned.ResolveElementActivationBonuses(item);
+            var bonuses = owned.ResolveElementActivationBonuses(item, enhancement);
+            var nextBonuses = previewNext ? owned.ResolveElementActivationBonuses(item, enhancement + 1) : null;
             var (first, second, seal, isActive) = armory.GetElementActivationState(item);
             int activeCount = isActive ? bonuses.Count : 0;
             string status = string.Format(Text("Elemental activation ({0}/{1})"), activeCount, bonuses.Count);
@@ -166,9 +172,12 @@ namespace MrX.UI
             var secondSource = FormatSource(Text(activation.SecondSlot.ToItemType().ToString()), second);
             var sealSource = FormatSource(Text("Character seal"), seal, isSeal: true);
             var lines = new List<string>(bonuses.Count + 2) { status, $"{firstSource} · {secondSource} · {sealSource}" };
-            foreach (var bonus in bonuses)
+            for (int i = 0; i < bonuses.Count; i++)
             {
+                var bonus = bonuses[i];
                 string amount = FormatEquipmentStat(bonus.StatType, bonus.Value, true);
+                if (nextBonuses != null && nextBonuses[i].Value != bonus.Value)
+                    amount += $" → {FormatEquipmentStat(bonus.StatType, nextBonuses[i].Value, true)}";
                 string line = $"{StatName(bonus.StatType, bonus.RecoveryIntervalSeconds)} {amount} ({FormatRange(bonus.StatType, bonus.Min, bonus.Max)})";
                 lines.Add(isActive ? Highlight(line, matchingElementSourceColor) : line);
             }

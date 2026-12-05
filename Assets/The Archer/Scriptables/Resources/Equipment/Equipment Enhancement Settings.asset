@@ -1,0 +1,82 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7bae3252ff0841808a20289b3f64f9b0, type: 3}
+  m_Name: Equipment Enhancement Settings
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.Armory.EquipmentEnhancementSettings
+  levels:
+  - enhanceValue: 400
+    strengthenValue: 200
+  - enhanceValue: 1000
+    strengthenValue: 500
+  - enhanceValue: 3000
+    strengthenValue: 1500
+  - enhanceValue: 12000
+    strengthenValue: 6000
+  - enhanceValue: 16000
+    strengthenValue: 8000
+  - enhanceValue: 25000
+    strengthenValue: 12500
+  - enhanceValue: 50000
+    strengthenValue: 25000
+  - enhanceValue: 210000
+    strengthenValue: 105000
+  - enhanceValue: 265000
+    strengthenValue: 132500
+  - enhanceValue: 400000
+    strengthenValue: 200000
+  - enhanceValue: 800000
+    strengthenValue: 400000
+  - enhanceValue: 3200000
+    strengthenValue: 1600000
+  - enhanceValue: 4000000
+    strengthenValue: 2000000
+  - enhanceValue: 6000000
+    strengthenValue: 3000000
+  - enhanceValue: 12000000
+    strengthenValue: 6000000
+  - enhanceValue: 48000000
+    strengthenValue: 24000000
+  itemTypeRates: 90010000640000006400000096000000960000006400000096000000640000009600000064000000
+  stoneValues:
+  - normal: 100
+    bound: 100
+  - normal: 360
+    bound: 360
+  - normal: 1296
+    bound: 1296
+  - normal: 4665
+    bound: 4665
+  - normal: 16796
+    bound: 16796
+  - normal: 60466
+    bound: 60466
+  - normal: 217678
+    bound: 217678
+  - normal: 783641
+    bound: 783641
+  - normal: 2821109
+    bound: 2821109
+  - normal: 10155995
+    bound: 10155995
+  - normal: 36565762
+    bound: 36565762
+  - normal: 131636744
+    bound: 131636744
+  tierCaps: 0400000004000000040000000800000008000000080000000c0000000c0000000c00000010000000
+  feePercent: 10
+  exchangeRatePercent: 100
+  minimumExchangeRatePercent: 50
+  maximumExchangeRatePercent: 200
+  minimumChance: 10
+  guaranteedFromLevel: 12
+  excessChance: 120
+  excessStoneValue: 16796

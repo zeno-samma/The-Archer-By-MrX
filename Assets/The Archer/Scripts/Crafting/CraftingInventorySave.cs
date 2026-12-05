@@ -20,6 +20,10 @@ namespace MrX.Crafting
             CraftingMaterial.Leather => "material:leather",
             CraftingMaterial.Wood => "material:wood",
             CraftingMaterial.RefinementEssence => "material:refinement_essence",
+            >= CraftingMaterial.EnhancementStone2 and <= CraftingMaterial.EnhancementStone12 =>
+                "material:huyen_tinh:" + ((int)material - (int)CraftingMaterial.RefinementEssence + 1),
+            >= CraftingMaterial.BoundEnhancementStone1 and <= CraftingMaterial.BoundEnhancementStone12 =>
+                "material:huyen_tinh_bound:" + ((int)material - (int)CraftingMaterial.BoundEnhancementStone1 + 1),
             _ => null
         };
         private void Initialize()

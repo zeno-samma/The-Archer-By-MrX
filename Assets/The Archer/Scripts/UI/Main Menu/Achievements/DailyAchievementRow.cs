@@ -1,4 +1,3 @@
-using System;
 using MrX.Achievements;
 using TMPro;
 using UnityEngine;
@@ -8,7 +7,7 @@ namespace MrX.UI
 {
     public sealed class DailyAchievementRow : MonoBehaviour
     {
-        [SerializeField] private TMP_Text descriptionText, countdownText, progressText, rewardText, claimText;
+        [SerializeField] private TMP_Text descriptionText, progressText, rewardText, claimText;
         [SerializeField] private Image progressBar, rewardIcon;
         [SerializeField] private Button claimButton;
         [SerializeField] private Image objectiveIcon;
@@ -20,7 +19,6 @@ namespace MrX.UI
         private Sprite defaultObjectiveIcon;
         private bool hasBound;
         private bool shownClaimed;
-        private long shownSeconds = -1;
 
         internal void Bind(DailyAchievementType type, DailyAchievementStatus status, Sprite gem)
         {
@@ -62,14 +60,6 @@ namespace MrX.UI
             rewardText.text = status.GemReward.ToString("N0");
             if (gem != null) rewardIcon.sprite = gem;
             claimButton.interactable = status.CanClaim;
-        }
-
-        internal void SetTimeUntilReset(TimeSpan remaining)
-        {
-            long seconds = Math.Max(0L, (long)Math.Ceiling(remaining.TotalSeconds));
-            if (seconds == shownSeconds) return;
-            shownSeconds = seconds;
-            countdownText.text = $"{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}";
         }
     }
 }

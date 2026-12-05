@@ -17,6 +17,7 @@ namespace MrX.Armory
         [SerializeField] protected int level;
         [SerializeField] private string[] socketedRuneIds;
         [SerializeField] private int openedRuneSocketCount;
+        [SerializeField] private bool boundByEnhancement;
         [SerializeField] private RolledLevel[] rolledLevels;
         [SerializeField] private RolledStat[] weaponBaseRolls;
         [SerializeField] private FixedStatRoll[] fixedStatRolls;
@@ -44,6 +45,8 @@ namespace MrX.Armory
         }
 
         public string Id => id;
+        public bool IsBound => boundByEnhancement;
+        internal void BindFromEnhancement() => boundByEnhancement = true;
         public bool IsEquipped
         {
             get => isEquipped; 
@@ -107,7 +110,7 @@ namespace MrX.Armory
         {
             if (seed == 0) seed = NewRollSeed();
             ResolveFixedStats(item.FixedStats, seed);
-            ResolveElementActivationBonuses(item, seed);
+            ResolveElementActivationBonuses(item, enhancementLevel: 0, seed: seed);
             if (item is WeaponData { UsesBaseStats: true } weapon)
             {
                 var random = new System.Random(seed);
@@ -240,13 +243,17 @@ namespace MrX.Armory
         internal void InitializeFixedStatRolls(ItemData item)
         {
             ResolveFixedStats(item.FixedStats);
-            ResolveElementActivationBonuses(item);
+            ResolveElementActivationBonuses(item, enhancementLevel: 0);
         }
 
-        internal IReadOnlyList<FixedEquipmentStat> ResolveElementActivationBonuses(ItemData item, int seed = 0)
+        internal IReadOnlyList<FixedEquipmentStat> ResolveElementActivationBonuses(ItemData item, int? enhancementLevel = null, int seed = 0)
         {
-            var bonuses = item.ElementActivation?.CreateBonuses();
-            return bonuses == null ? Array.Empty<FixedEquipmentStat>() : ResolveFixedStats(bonuses, seed);
+            var activation = item.ElementActivation;
+            if (activation == null) return Array.Empty<FixedEquipmentStat>();
+
+            var rolledBonuses = ResolveFixedStats(activation.CreateBonuses(), seed);
+            int level = Mathf.Clamp(enhancementLevel ?? Level, 0, Mathf.Max(0, item.ItemLevelCount - 1));
+            return activation.ApplyEnhancements(rolledBonuses, level);
         }
 
         private IReadOnlyList<FixedEquipmentStat> ResolveFixedStats(IReadOnlyList<FixedEquipmentStat> authored, int seed = 0)

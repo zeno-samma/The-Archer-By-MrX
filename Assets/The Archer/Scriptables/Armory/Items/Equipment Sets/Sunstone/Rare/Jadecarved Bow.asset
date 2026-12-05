@@ -10,18 +10,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
-  m_Name: "Jadecarved Bow"
+  m_Name: Jadecarved Bow
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 7fa35642807254179044d2a2dd52dae6
   itemType: 0
-  allowedHeroClasses: 01000000
-  itemName: "Jadecarved Bow"
+  itemName: Jadecarved Bow
   icon: {fileID: 21300000, guid: ee03c42b6132539dbf34e92332b4e4d3, type: 3}
-  isDefaultItem: 0
-  isUnlockedByDefault: 0
   vendorSellPrice: 2000
   playerLevelThreshold: 29
+  allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: 04fe2e14cba64a60a778904d3d6b3823, type: 2}
   equipmentElement: 1
   elementActivation:
@@ -32,6 +30,18 @@ MonoBehaviour:
     bonusStatType: 24
     bonusMin: 101
     bonusMax: 200
+    bonusEnhancementSteps:
+    - level: 1
+      amount: 100
+    - level: 2
+      amount: 100
+    - level: 3
+      amount: 100
+    - level: 4
+      amount: 100
+    additionalBonuses: []
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 10
@@ -40,32 +50,38 @@ MonoBehaviour:
     hasRollRange: 1
     minValue: 31
     maxValue: 40
+    recoveryIntervalSeconds: 0
   - statType: 7
     value: 125.5
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 101
     maxValue: 150
+    recoveryIntervalSeconds: 0
   - statType: 1
     value: 20.5
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 16
     maxValue: 25
+    recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 10
     value: 10
     isVisibleOnUI: 1
     mode: 1
+    recoveryIntervalSeconds: 0
   - statType: 7
     value: 51
     isVisibleOnUI: 1
     mode: 1
+    recoveryIntervalSeconds: 0
   - statType: 1
     value: 10
     isVisibleOnUI: 1
     mode: 1
+    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 20
     rollId: e2181653d08e5c9486bc48300137911c
@@ -73,6 +89,7 @@ MonoBehaviour:
     value: 45
     min: 45
     max: 45
+    recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 21
     rollId: ef95450528935bd89d5251f3d12380e5
@@ -80,6 +97,7 @@ MonoBehaviour:
     value: 50
     min: 50
     max: 50
+    recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 22
     rollId: 64d384aff7215aa59869c1c455a47ce2
@@ -87,6 +105,7 @@ MonoBehaviour:
     value: 45
     min: 45
     max: 45
+    recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 23
     rollId: 85865701fdad5a9fa431e4675818a3e9
@@ -94,6 +113,7 @@ MonoBehaviour:
     value: 50
     min: 50
     max: 50
+    recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
   - cost: 0
@@ -104,7 +124,8 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 265
     price:
       currencyId: gold
@@ -113,7 +134,8 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 510
     price:
       currencyId: gold
@@ -122,7 +144,8 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 865
     price:
       currencyId: gold
@@ -131,7 +154,8 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 1440
     price:
       currencyId: gold
@@ -144,7 +168,9 @@ MonoBehaviour:
       value: 50
       isVisibleOnUI: 1
       mode: 1
-    attachedAbilities: []
+      recoveryIntervalSeconds: 0
+    attachedAbilities: 
+    attachedAbilityLevels: []
   crafting:
     enabled: 1
     requiredFragments: 0
@@ -157,3 +183,25 @@ MonoBehaviour:
       amount: 2
   weaponPrefab: {fileID: 1044178681556612849, guid: 63845f9746a5f2f4ea82f15f5cc8ebc7, type: 3}
   isRightHandWeapon: 0
+  hasFixedAttackRange: 0
+  fixedPhysicalAttack:
+    min: 0
+    max: 0
+  fixedMagicAttack:
+    min: 0
+    max: 0
+  baseStats:
+    enabled: 0
+    useStatList: 0
+    physicalAttackIsPercent: 0
+    physicalAttack:
+      min: 0
+      max: 0
+    hitRating:
+      min: 0
+      max: 0
+    maximumLife:
+      min: 0
+      max: 0
+    additionalStats: []
+    stats: []
