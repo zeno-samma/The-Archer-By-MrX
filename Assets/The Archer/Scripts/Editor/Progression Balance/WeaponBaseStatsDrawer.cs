@@ -36,11 +36,11 @@ namespace MrX.EditorTools
                 EditorGUI.LabelField(min, "Min", EditorStyles.miniBoldLabel);
                 EditorGUI.LabelField(max, "Max", EditorStyles.miniBoldLabel);
                 row.y += Line + Gap;
-                DrawRange(row, property.FindPropertyRelative("physicalAttack"), "Vật công");
+                DrawRange(row, property.FindPropertyRelative("physicalAttack"), "Vật công", StatType.Damage);
                 row.y += Line + Gap;
-                DrawRange(row, property.FindPropertyRelative("hitRating"), "Điểm đánh trúng");
+                DrawRange(row, property.FindPropertyRelative("hitRating"), "Điểm đánh trúng", StatType.Accuracy);
                 row.y += Line + Gap;
-                DrawRange(row, property.FindPropertyRelative("maximumLife"), "Sinh lực tối đa");
+                DrawRange(row, property.FindPropertyRelative("maximumLife"), "Sinh lực tối đa", StatType.HP);
                 row.y += Line + Gap;
                 var additional = property.FindPropertyRelative("additionalStats");
                 row.height = EditorGUI.GetPropertyHeight(additional, AdditionalLabel, true);
@@ -49,14 +49,31 @@ namespace MrX.EditorTools
             EditorGUI.EndProperty();
         }
 
-        private static void DrawRange(Rect row, SerializedProperty property, string label)
+        private static void DrawRange(Rect row, SerializedProperty property, string label, StatType type)
         {
             Split(row, out var name, out var min, out var max);
             EditorGUI.LabelField(name, label);
             using (new EditorGUI.IndentLevelScope(-EditorGUI.indentLevel))
             {
-                EditorGUI.PropertyField(min, property.FindPropertyRelative("min"), GUIContent.none);
-                EditorGUI.PropertyField(max, property.FindPropertyRelative("max"), GUIContent.none);
+                var low = property.FindPropertyRelative("min");
+                var high = property.FindPropertyRelative("max");
+                float lowValue = EquipmentStatDataDrawer.ReadWholeUnits(low, type);
+                float highValue = EquipmentStatDataDrawer.ReadWholeUnits(high, type);
+                EditorGUI.BeginChangeCheck();
+                int newMin = EquipmentStatDataDrawer.DrawWholeUnitField(min, GUIContent.none, type, lowValue);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    lowValue = low.floatValue = Mathf.Max(0, newMin);
+                    highValue = high.floatValue = Mathf.Max(lowValue, highValue);
+                }
+
+                EditorGUI.BeginChangeCheck();
+                int newMax = EquipmentStatDataDrawer.DrawWholeUnitField(max, GUIContent.none, type, highValue);
+                if (EditorGUI.EndChangeCheck())
+                {
+                    high.floatValue = Mathf.Max(0, newMax);
+                    low.floatValue = Mathf.Min(lowValue, high.floatValue);
+                }
             }
         }
 

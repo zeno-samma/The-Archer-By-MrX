@@ -114,7 +114,7 @@ namespace MrX.Enemy
                 var rotation = Quaternion.Euler(0, 360f / projectilesCount * i, 0);
                 projectile.transform.rotation = rotationToTarget * rotation;
 
-                projectile.Launch(ProjectileDamage);
+                projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy);
             }
 
             GameController.AudioManager.PlayAudio(shootingSound);

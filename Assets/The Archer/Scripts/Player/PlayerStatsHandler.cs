@@ -1,4 +1,6 @@
 using MrX.Armory;
+using MrX.Combat;
+using MrX.Progression;
 using MrX.StatusEffects;
 using System.Collections.Generic;
 using UnityEngine;
@@ -7,6 +9,8 @@ namespace MrX.Player
 {
     public class PlayerStatsHandler
     {
+        internal const float DodgeRatingPerPercent = 10f;
+
         #region HP Stats
 
         public MultiplicativeStat MaxHPStat { get; protected set; } = 1;
@@ -70,6 +74,9 @@ namespace MrX.Player
         public MultiplicativeStat SizeStat { get; protected set; } = 1;
 
         public MultiplicativeStat AttackDamageStat { get; protected set; } = 1;
+        public bool UsesMagicAttack { get; private set; }
+        public float MaxMana { get; private set; } = HeroRunResources.DefaultMaxMana;
+        public float MaxStamina { get; private set; } = HeroRunResources.DefaultMaxStamina;
         public MultiplicativeStat AttackSpeedStat { get; protected set; } = 1;
         public MultiplicativeStat DamageReduction { get; protected set; } = 1;
 
@@ -85,6 +92,8 @@ namespace MrX.Player
         public float CriticalChance => CritChanceStat.Value + rolledCriticalChance;
         public float HPRecovery => HPRecoveryStat.Value + rolledHPRecovery;
         public float Accuracy { get; private set; }
+        public int DodgeRating { get; private set; }
+        public float DodgeChancePercent => Mathf.Clamp(DodgeChanceStat.Value + DodgeRating / DodgeRatingPerPercent, 0f, 100f);
         public float LifeRegeneration { get; private set; }
         public float AccuracySpreadFactor => 100f / (100f + Mathf.Max(0, Accuracy));
 
@@ -127,9 +136,17 @@ namespace MrX.Player
         public virtual void Init()
         {
             var armory = GameController.ArmoryManager;
-            Init(armory.GetEquippedHeroLevel(), armory.GetEquippedItemLevels());
+            bool useHeroProfile = StageController.PcCombat == null;
+            var pcBase = useHeroProfile ? GetCurrentCharacterBase() : null;
+            Init(armory.GetEquippedHeroLevel(), armory.GetEquippedItemLevels(), pcBase, useHeroProfile ? armory.EquippedHero : null);
             ApplyEquipmentBonuses(armory.GetActiveEquipmentBonuses());
             ApplyEquipmentRunes(armory.GetEquippedRunes());
+        }
+
+        internal static PcCharacterBaseStats.LevelStats? GetCurrentCharacterBase()
+        {
+            var table = GameController.CharacterBaseStats;
+            return table != null && table.LevelCount > 0 ? table.GetGameplayBase(PlayerProgression.Current.Level) : null;
         }
 
         internal void ApplyEquipmentBonuses(IEnumerable<EquipmentBonusMilestone> bonuses)
@@ -173,11 +190,22 @@ namespace MrX.Player
         // Shared by gameplay and the Armory snapshot, without spawning a player.
         public virtual void Init(HeroLevel heroLevel, IReadOnlyList<ItemLevel> itemLevels)
         {
+            Init(heroLevel, itemLevels, null, null);
+        }
 
-            var maxHP = heroLevel.GetStatValue(StatType.HP);
-            var damage = heroLevel.GetStatValue(StatType.Damage);
+        internal void Init(HeroLevel heroLevel, IReadOnlyList<ItemLevel> itemLevels,
+            PcCharacterBaseStats.LevelStats? characterBase, HeroData hero)
+        {
+            var pc = characterBase.GetValueOrDefault();
+            UsesMagicAttack = hero != null && hero.UsesMagicAttack;
+            MaxMana = characterBase.HasValue ? Mathf.Max(0f, pc.Mana + (hero?.MaxManaBonus ?? 0f)) : HeroRunResources.DefaultMaxMana;
+            MaxStamina = characterBase.HasValue ? Mathf.Max(0f, pc.Stamina + (hero?.MaxStaminaBonus ?? 0f)) : HeroRunResources.DefaultMaxStamina;
 
-            var movementSpeed = heroLevel.GetStatValue(StatType.MovementSpeed);
+            var maxHP = pc.HitPoints + heroLevel.GetStatValue(StatType.HP);
+            float baseAttack = UsesMagicAttack ? pc.MagicDamage : pc.PhysicalDamage;
+            var damage = baseAttack + heroLevel.GetStatValue(StatType.Damage);
+
+            var movementSpeed = heroLevel.GetStatValue(StatType.MovementSpeed) * (1f + pc.MoveSpeedAddPercent / 100f);
             var attackSpeed = heroLevel.GetStatValue(StatType.AttackSpeed);
             var damageReduction = heroLevel.GetStatValue(StatType.DamageReduction);
 
@@ -185,7 +213,8 @@ namespace MrX.Player
             var hpRecovery = heroLevel.GetStatValue(StatType.HPRecovery);
             rolledCriticalChance = 0;
             rolledHPRecovery = 0;
-            Accuracy = 0;
+            Accuracy = pc.Accuracy + heroLevel.GetStatValue(StatType.Accuracy);
+            DodgeRating = Mathf.Max(0, pc.Defence);
             LifeRegeneration = 0;
 
             for (int i = 0; i < itemLevels.Count; i++)

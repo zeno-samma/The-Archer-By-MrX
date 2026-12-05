@@ -14,6 +14,12 @@ namespace MrX
         [SerializeField] protected SceneWrapper loadingScene;
         public SceneWrapper LoadingScene => loadingScene;
 
+        [SerializeField] private Combat.PcCharacterBaseStats characterBaseStats;
+        internal Combat.PcCharacterBaseStats CharacterBaseStats => characterBaseStats;
+
+        [SerializeField] private Combat.PcEnemyStatsData enemyStatCurves;
+        public Combat.PcEnemyStatsData EnemyStatCurves => enemyStatCurves;
+
         protected void OnValidate()
         {
 #if UNITY_EDITOR

@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Suntrail Boots"
-  m_EditorClassIdentifier:
+  m_Name: Suntrail Boots
+  m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 14a21a3e9148591191fc72f6e6c1cfec
   itemType: 5
-  itemName: "Suntrail Boots"
+  itemName: Suntrail Boots
   icon: {fileID: 21300000, guid: 84b10adb40cb584980c618704a8261b3, type: 3}
-  playerLevelThreshold: 40
+  playerLevelThreshold: 0
   equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -37,7 +37,9 @@ MonoBehaviour:
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
-    attachedAbilities: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 450
     price:
       currencyId: gold
@@ -51,7 +53,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 0.0045
       maxValue: 0.0055
-    attachedAbilities: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 750
     price:
       currencyId: gold
@@ -65,7 +69,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 0.009
       maxValue: 0.011
-    attachedAbilities: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 1100
     price:
       currencyId: gold
@@ -79,77 +85,25 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 0.0135
       maxValue: 0.0165
-    attachedAbilities: []
-  - cost: 1650
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1100
     price:
       currencyId: gold
-      amount: 1650
+      amount: 1100
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats:
     - statType: 3
-      value: 0.02
+      value: 0.015
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 0.018
-      maxValue: 0.022
-    attachedAbilities: []
-  - cost: 2250
-    price:
-      currencyId: gold
-      amount: 2250
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 3
-      value: 0.025
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.0225
-      maxValue: 0.0275
-    attachedAbilities: []
-  - cost: 2975
-    price:
-      currencyId: gold
-      amount: 2975
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 3
-      value: 0.03
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.027
-      maxValue: 0.033
-    attachedAbilities: []
-  - cost: 3825
-    price:
-      currencyId: gold
-      amount: 3825
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 3
-      value: 0.035
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.0315
-      maxValue: 0.0385
-    attachedAbilities: []
-  - cost: 4800
-    price:
-      currencyId: gold
-      amount: 4800
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 3
-      value: 0.04
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.036
-      maxValue: 0.044
-    attachedAbilities: []
+      minValue: 0.0135
+      maxValue: 0.0165
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   crafting:
     enabled: 1
     requiredFragments: 0

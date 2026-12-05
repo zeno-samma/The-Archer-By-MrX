@@ -1,0 +1,120 @@
+{
+  "Limits": {
+    "HitPercentMin": 5,
+    "HitPercentMax": 95,
+    "DeadlyStrikeBaseRate": 1900,
+    "DeadlyStrikeDamagePercent": 180,
+    "DefenceMaxPercent": 85,
+    "FatallyStrikePercent": 50,
+    "IgnoreResistMaxPercent": 75,
+    "AttackFrameMin": 6,
+    "AttackFrameMax": 27,
+    "CastFrameMin": 6,
+    "CastFrameMax": 27,
+    "NpcAttackMotionFrames": 9,
+    "SeriesTrimMax": 95,
+    "SeriesTrimParam1": 1,
+    "SeriesTrimParam2": 8,
+    "SeriesTrimParam3": 200,
+    "SeriesTrimParam4": 0,
+    "SeriesTrimParam5": 10,
+    "ExcessResistParameter": 400,
+    "DefenceLevelConstValue": 90,
+    "DefenceLevelConstValue2": 95,
+    "FightPowerIncDamage": 110,
+    "FightPowerDecDamage": 90,
+    "WeakDamagePercent": 50,
+    "SlowAllPercent": 50,
+    "BurnDamagePercent": 150
+  },
+  "Skills": [
+    {
+      "Id": 9,
+      "Name": "Đánh thường-Tụ tiễn",
+      "ClassName": "normalattack",
+      "Style": "rangephysicalattack",
+      "Relation": "enemy",
+      "AttackRadius": 520,
+      "IsPhysical": true,
+      "IsDamage": true,
+      "IsMelee": false,
+      "UsesAttackRating": true,
+      "HasAppendDamagePercent": false,
+      "AppendDamagePercent": 0,
+      "SkillCostType": 0,
+      "CostValue": 0,
+      "TimePerCast": 0,
+      "RequiredLevel": 0,
+      "MaxLevel": 0,
+      "Series": 0,
+      "ChildSkillId": 9,
+      "HitSkillId": 0,
+      "CollidSkillId": 0,
+      "CurveSource": "script/fightskill/normal/normalattack.lua",
+      "Curves": [
+        {
+          "Attribute": "physicsenhance_p",
+          "Slot": 1,
+          "Unit": "Percent",
+          "Constant": 0,
+          "Points": [
+            {
+              "level": 1,
+              "value": 0,
+              "mode": 0
+            },
+            {
+              "level": 2,
+              "value": 0,
+              "mode": 0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "Id": 308,
+      "Name": "npc Tấn công tay cận chiến (Không)",
+      "ClassName": "normalattack",
+      "Style": "meleephysicalattack",
+      "Relation": "enemy",
+      "AttackRadius": 80,
+      "IsPhysical": true,
+      "IsDamage": true,
+      "IsMelee": true,
+      "UsesAttackRating": true,
+      "HasAppendDamagePercent": false,
+      "AppendDamagePercent": 0,
+      "SkillCostType": 0,
+      "CostValue": 0,
+      "TimePerCast": 0,
+      "RequiredLevel": 0,
+      "MaxLevel": 0,
+      "Series": 0,
+      "ChildSkillId": 171,
+      "HitSkillId": 0,
+      "CollidSkillId": 0,
+      "CurveSource": "script/fightskill/normal/normalattack.lua",
+      "Curves": [
+        {
+          "Attribute": "physicsenhance_p",
+          "Slot": 1,
+          "Unit": "Percent",
+          "Constant": 0,
+          "Points": [
+            {
+              "level": 1,
+              "value": 0,
+              "mode": 0
+            },
+            {
+              "level": 2,
+              "value": 0,
+              "mode": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

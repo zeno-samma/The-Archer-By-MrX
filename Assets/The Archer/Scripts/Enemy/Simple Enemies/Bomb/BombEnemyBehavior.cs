@@ -117,7 +117,7 @@ namespace MrX.Enemy
         {
             if(Vector3.Distance(player.Position, Position) < explosionRadiuis)
             {
-                player.TakeDamage(ExplosionDamage, DamageType.Physical);
+                DealDamageToPlayer(player, ExplosionDamage, DamageType.Physical);
             }
         }
 

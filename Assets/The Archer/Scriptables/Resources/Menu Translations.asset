@@ -503,6 +503,16 @@ MonoBehaviour:
     spanish: Probabilidad de esquiva
     portuguese: Chance de esquiva
     french: Chance d'esquive
+  - english: Dodge Rating
+    vietnamese: "\u0110i\u1EC3m n\xE9 tr\xE1nh"
+    spanish: "Puntuaci\xF3n de esquiva"
+    portuguese: "Pontua\xE7\xE3o de esquiva"
+    french: Score d'esquive
+  - english: Max Mana
+    vietnamese: "N\u1ED9i l\u1EF1c t\u1ED1i \u0111a"
+    spanish: "Man\xE1 m\xE1ximo"
+    portuguese: "Mana m\xE1xima"
+    french: Mana maximum
   - english: Wave Recovery
     vietnamese: "H\u1ED3i ph\u1EE5c sau \u0111\u1EE3t"
     spanish: "Recuperaci\xF3n por oleada"
@@ -4062,11 +4072,11 @@ MonoBehaviour:
     spanish: 'Sello: {0:loc}'
     portuguese: 'Selo: {0:loc}'
     french: 'Sceau : {0:loc}'
-  - english: 'Damage · {0:loc} {1}%'
-    vietnamese: 'Sát thương · {0:loc} {1}%'
-    spanish: 'Daño · {0:loc} {1}%'
-    portuguese: 'Dano · {0:loc} {1}%'
-    french: 'Dégâts · {0:loc} {1}%'
+  - english: '{0:loc} · Dealt {1}% · Taken {2}%'
+    vietnamese: '{0:loc} · Gây {1}% · Nhận {2}%'
+    spanish: '{0:loc} · Infligido {1}% · Recibido {2}%'
+    portuguese: '{0:loc} · Causado {1}% · Recebido {2}%'
+    french: '{0:loc} · Infligés {1}% · Subis {2}%'
   - english: 'Fight'
     vietnamese: 'Chiến đấu'
     spanish: 'Luchar'
@@ -7552,6 +7562,11 @@ MonoBehaviour:
     spanish: "Ataque f\u00edsico"
     portuguese: "Ataque f\u00edsico"
     french: "Attaque physique"
+  - english: "Magic Attack"
+    vietnamese: "Pháp công"
+    spanish: "Ataque mágico"
+    portuguese: "Ataque mágico"
+    french: "Attaque magique"
   - english: "Accuracy"
     vietnamese: "Ch\u00ednh x\u00e1c"
     spanish: "Precisi\u00f3n"

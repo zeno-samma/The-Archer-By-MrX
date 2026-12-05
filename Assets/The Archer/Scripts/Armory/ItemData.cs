@@ -81,6 +81,8 @@ namespace MrX.Armory
         internal ItemLevel WithEnhancementStats(ItemLevel itemLevel, int levelId)
         {
             if (itemLevel == null) return null;
+            // Keep the stored roll intact. Bonuses use the same rounded base seen in the UI.
+            itemLevel = WithWholeUnitStats(itemLevel, itemLevel.Stats);
             List<EquipmentStatData> resolved = null;
             for (int tier = 0; tier <= levelId; tier++)
             {
@@ -100,7 +102,24 @@ namespace MrX.Armory
                     else resolved[index] = enhanced;
                 }
             }
-            return resolved == null ? itemLevel : itemLevel.WithStats(resolved, itemLevel.HasRolledStats);
+            return resolved == null ? itemLevel : WithWholeUnitStats(itemLevel, resolved);
+        }
+
+        private static ItemLevel WithWholeUnitStats(ItemLevel level, List<EquipmentStatData> stats)
+        {
+            if (stats == null) return level;
+            List<EquipmentStatData> rounded = null;
+            for (int i = 0; i < stats.Count; i++)
+            {
+                var stat = stats[i];
+                if (stat == null) continue;
+                var whole = stat.WithWholeUnits();
+                if (whole == stat) continue;
+                rounded ??= new List<EquipmentStatData>(stats);
+                rounded[i] = whole;
+            }
+            if (rounded == null && stats == level.Stats) return level;
+            return level.WithStats(rounded ?? stats, level.HasRolledStats);
         }
 
         public virtual void RecalculateId()
@@ -135,6 +154,37 @@ namespace MrX.Armory
         public float MinValue => HasValidRange ? Mathf.Min(minValue, maxValue) : Value;
         public float MaxValue => HasValidRange ? Mathf.Max(minValue, maxValue) : Value;
         internal bool HasExplicitEnhancement { get; private set; }
+
+        public static bool UsesPercentUnits(StatType type) =>
+            type == StatType.CriticalChance || ItemLevel.IsEnhancementMultiplier(type);
+
+        public static float WholeUnits(StatType type, float rawValue)
+        {
+            float units = ItemLevel.IsEnhancementMultiplier(type) ? rawValue * 100f : rawValue;
+            return (float)Math.Round(units, MidpointRounding.AwayFromZero);
+        }
+
+        public static float FromWholeUnits(StatType type, float units) =>
+            ItemLevel.IsEnhancementMultiplier(type) ? units / 100f : units;
+
+        internal EquipmentStatData WithWholeUnits()
+        {
+            float min = Round(MinValue);
+            float value = Round(Value);
+            float max = Round(MaxValue);
+            if (min == MinValue && value == Value && max == MaxValue) return this;
+
+            var resolved = WithResolvedValue(value);
+            resolved.minValue = min;
+            resolved.maxValue = max;
+            return resolved;
+
+            float Round(float rawValue)
+            {
+                float units = WholeUnits(StatType, rawValue);
+                return float.IsFinite(units) ? FromWholeUnits(StatType, units) : rawValue;
+            }
+        }
 
         public float GetRolledValue(float roll)
         {

@@ -13,6 +13,7 @@ namespace MrX.SpritePreview
         };
 
         [SerializeField] private SpriteWalkAnimator animator;
+        [SerializeField] private DirectionalSpriteAnimator directionalAnimator;
         [SerializeField] private Camera movementCamera;
         [SerializeField, Min(0f)] private float moveSpeed = 2.6f;
 
@@ -23,12 +24,14 @@ namespace MrX.SpritePreview
         {
             character = GetComponent<CharacterController>();
             if (animator == null) animator = GetComponent<SpriteWalkAnimator>();
+            if (directionalAnimator == null && animator == null)
+                directionalAnimator = GetComponent<DirectionalSpriteAnimator>();
             if (movementCamera == null) movementCamera = Camera.main;
         }
 
         private void Update()
         {
-            if (animator == null || movementCamera == null) return;
+            if ((animator == null && directionalAnimator == null) || movementCamera == null) return;
 
             var keyboard = Keyboard.current;
             if (keyboard != null)
@@ -44,29 +47,52 @@ namespace MrX.SpritePreview
             Vector2 input = ReadMovement(keyboard);
             if (input == Vector2.zero)
             {
-                if (!isPreviewingDirection) animator.Walk(Vector2.zero);
+                if (!isPreviewingDirection) SetMovementAnimation(Vector2.zero, Vector3.zero);
                 return;
             }
 
             isPreviewingDirection = false;
-            Vector3 right = Vector3.ProjectOnPlane(movementCamera.transform.right, Vector3.up).normalized;
-            Vector3 forward = Vector3.Cross(right, Vector3.up);
-            Vector3 displacement = (right * input.x + forward * input.y) * (moveSpeed * Time.deltaTime);
-            character.Move(displacement);
-            animator.Walk(input.normalized);
+            Vector3 worldDirection = ToWorldDirection(input);
+            character.Move(worldDirection * (moveSpeed * Time.deltaTime));
+            SetMovementAnimation(input.normalized, worldDirection);
         }
 
         public void PreviewDirection(int clockwiseIndex)
         {
-            if (animator == null || clockwiseIndex < 0 || clockwiseIndex >= DirectionKeys.Length) return;
+            if (clockwiseIndex < 0 || clockwiseIndex >= DirectionKeys.Length) return;
+            if (directionalAnimator != null)
+            {
+                if (movementCamera == null) return;
+                float angle = clockwiseIndex * (45f * Mathf.Deg2Rad);
+                var input = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle));
+                SetMovementAnimation(input, ToWorldDirection(input));
+            }
+            else
+            {
+                if (animator == null) return;
+                animator.PreviewDirection(clockwiseIndex);
+            }
+
             isPreviewingDirection = true;
-            animator.PreviewDirection(clockwiseIndex);
         }
 
         public void FollowMovement()
         {
             isPreviewingDirection = false;
-            if (animator != null) animator.Walk(Vector2.zero);
+            SetMovementAnimation(Vector2.zero, Vector3.zero);
+        }
+
+        private Vector3 ToWorldDirection(Vector2 input)
+        {
+            Vector3 right = Vector3.ProjectOnPlane(movementCamera.transform.right, Vector3.up).normalized;
+            Vector3 forward = Vector3.Cross(right, Vector3.up);
+            return right * input.x + forward * input.y;
+        }
+
+        private void SetMovementAnimation(Vector2 screenDirection, Vector3 worldDirection)
+        {
+            if (directionalAnimator != null) directionalAnimator.SetMovement(worldDirection);
+            else if (animator != null) animator.Walk(screenDirection);
         }
 
         private static Vector2 ReadMovement(Keyboard keyboard)

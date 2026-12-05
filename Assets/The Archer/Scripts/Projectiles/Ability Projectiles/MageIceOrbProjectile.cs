@@ -140,7 +140,6 @@ namespace MrX.Projectile
 
                 bool critical = criticalChance >= 100f || (criticalChance > 0f && Random.value * 100f < criticalChance);
                 float damage = Damage * (critical ? criticalMultiplier : 1f);
-                damage *= WuxingEncounter.GetBossDamageMultiplier(WuxingElement.Water, target);
                 target.TakeDamage(damage, DamageType.Freezing, critical);
                 var direction = target.Position - center;
                 direction.y = 0f;

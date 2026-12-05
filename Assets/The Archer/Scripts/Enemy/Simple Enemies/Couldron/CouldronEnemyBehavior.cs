@@ -132,7 +132,7 @@ namespace MrX.Enemy
 
             projectile.onProjectileHidden += OnProjectileHidden;
 
-            projectile.Launch(ProjectileDamage);
+            projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy);
 
             GameController.AudioManager.PlayAudio(shootingSound);
 
@@ -151,7 +151,7 @@ namespace MrX.Enemy
             var puddle = StageController.ProjectilesManager.GetProjectile(puddlePrefab);
 
             puddle.transform.position = projectile.transform.position.SetY(0.1f);            
-            puddle.Launch(PuddleDamage);
+            puddle.LaunchFromEnemy(ScaleDamageAgainstPlayer(PuddleDamage), Accuracy);
 
             GameController.AudioManager.PlayAudio(projectileLandingSound);
         }

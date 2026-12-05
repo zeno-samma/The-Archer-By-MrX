@@ -21,10 +21,13 @@ namespace MrX
         private sealed class DirectionalClip
         {
             [SerializeField, Min(.001f)] private float frameSeconds = .06f;
+            [SerializeField, Min(0), Tooltip("Zero-based attack impact frame. Leave at 0 for uniform timing.")]
+            private int impactSpriteIndex;
             [SerializeField, Tooltip("Order: N, NE, E, SE, S, SW, W, NW.")]
             private DirectionFrames[] directions = new DirectionFrames[8];
 
             public float FrameSeconds => Mathf.Max(.001f, frameSeconds);
+            public int ImpactSpriteIndex => impactSpriteIndex;
 
             public Sprite[] GetFrames(Direction direction)
             {
@@ -234,7 +237,7 @@ namespace MrX
             {
                 int index = IsLocomotion
                     ? (int)(elapsed / GetFrameSeconds(CurrentState, clip) % frames.Length)
-                    : Mathf.Min((int)(progress * frames.Length), frames.Length - 1);
+                    : GetActionFrame(clip, progress, frames.Length);
                 frame = frames[index] ?? GetRestSprite();
             }
             else frame = GetRestSprite();
@@ -247,6 +250,18 @@ namespace MrX
             if (spriteRenderer.color != color) spriteRenderer.color = color;
 
             if (visual != null) Pose(progress, hasFrames, cameraRight);
+        }
+
+        private int GetActionFrame(DirectionalClip clip, float progress, int frameCount)
+        {
+            int impactIndex = clip.ImpactSpriteIndex;
+            if (CurrentState != ActionState.Attack || impactIndex <= 0 || impactIndex >= frameCount)
+                return Mathf.Min((int)(progress * frameCount), frameCount - 1);
+
+            if (progress < attackImpact) return (int)(progress / attackImpact * impactIndex);
+
+            float recoveryProgress = (progress - attackImpact) / (1f - attackImpact);
+            return Mathf.Min(impactIndex + (int)(recoveryProgress * (frameCount - impactIndex)), frameCount - 1);
         }
 
         private Sprite GetRestSprite()

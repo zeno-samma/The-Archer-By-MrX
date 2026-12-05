@@ -1,4 +1,5 @@
 using MrX.Abilities;
+using MrX.Combat;
 using MrX.Drop;
 using MrX.Easing;
 using MrX.Enemy;
@@ -89,6 +90,10 @@ namespace MrX
         public static GameScreenBehavior GameScreen => instance.gameScreen;
 
         public static StageData StageData { get; private set; }
+        private PcPveCombat pcCombat;
+        private PcEnemyCombatStats enemyCombatStats;
+        internal static PcPveCombat PcCombat => instance != null ? instance.pcCombat : null;
+        internal static PcEnemyCombatStats EnemyCombatStats => instance != null ? instance.enemyCombatStats : null;
         public static StageDifficulty CurrentDifficulty { get; private set; }
         public static bool IsEndlessRun => ContinuePlayingSave?.IsEndlessRun == true;
         public static int CurrentNightmareCycle => ContinuePlayingSave?.EndlessCycle ?? 0;
@@ -263,7 +268,11 @@ namespace MrX
             ContinuePlayingSave.RememberRun(registeredStage, CurrentDifficulty, StageData.LayoutRevision);
             bool isTestRun = TestingData != null || StageDifficultyTrial.IsActive || ContinuePlayingSave.IsDeveloperStageTest;
             if (isTestRun) MarkDailyAchievementTrial();
-            WuxingEncounter.BeginRun(ContinuePlayingSave);
+            WuxingEncounter.BeginRun(ContinuePlayingSave, GameController.CharacterBaseStats);
+            if (StageData.PcCombatProfile != null)
+                pcCombat = StageData.PcCombatProfile.CreateCombat();
+            else if (GameController.EnemyStatCurves != null)
+                enemyCombatStats = new PcEnemyCombatStats(GameController.EnemyStatCurves, StageData);
             RunTelemetry.BeginBalanceRun(ContinuePlayingSave.RunToken, registeredStage, CurrentDifficulty,
                 ContinuePlayingSave.HasUnfinishedStageData, isTestRun);
 
@@ -415,7 +424,8 @@ namespace MrX
                 if (IsResultFinalized || settlingResult) return;
 
                 Player.StartPlaying(Room.RoomData.PlayerSpawnPoint);
-                heroSkill?.Begin(Player, GameController.ArmoryManager.EquippedHero, ContinuePlayingSave);
+                if (pcCombat == null)
+                    heroSkill?.Begin(Player, GameController.ArmoryManager.EquippedHero, ContinuePlayingSave);
                 CameraManager.TeleportCamera(Player.transform);
 
                 ContinuePlayingSave.Enable();

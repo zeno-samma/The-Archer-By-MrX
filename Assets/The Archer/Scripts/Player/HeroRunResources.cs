@@ -15,8 +15,8 @@ namespace MrX.Player
 
     internal sealed class HeroRunResources
     {
-        internal const float MaxMana = 100f;
-        internal const float MaxStamina = 100f;
+        internal const float DefaultMaxMana = 100f;
+        internal const float DefaultMaxStamina = 100f;
         internal const float WalkBlend = 0.2f;
 
         private const float StaminaRecoveryDelay = 0.75f;
@@ -25,14 +25,25 @@ namespace MrX.Player
         private HeroRunResourceSnapshot state = new HeroRunResourceSnapshot
         {
             initialized = true,
-            mana = MaxMana,
-            stamina = MaxStamina
+            mana = DefaultMaxMana,
+            stamina = DefaultMaxStamina
         };
 
+        internal float MaxMana { get; private set; } = DefaultMaxMana;
+        internal float MaxStamina { get; private set; } = DefaultMaxStamina;
+        private float StaminaResumeThreshold => Mathf.Min(StaminaToRunAgain, MaxStamina);
         internal float Mana => state.mana;
         internal float Stamina => state.stamina;
         internal bool IsExhausted => state.exhausted;
         internal HeroRunResourceSnapshot Snapshot => state;
+
+        internal void Initialize(float maxMana, float maxStamina)
+        {
+            MaxMana = maxMana;
+            MaxStamina = maxStamina;
+            state.mana = maxMana;
+            state.stamina = maxStamina;
+        }
 
         internal void Restore(HeroRunResourceSnapshot snapshot)
         {
@@ -42,7 +53,7 @@ namespace MrX.Player
             state.mana = Mathf.Clamp(state.mana, 0f, MaxMana);
             state.stamina = Mathf.Clamp(state.stamina, 0f, MaxStamina);
             state.staminaRecoveryDelay = Mathf.Clamp(state.staminaRecoveryDelay, 0f, StaminaRecoveryDelay);
-            state.exhausted = state.stamina < StaminaToRunAgain && (state.exhausted || state.stamina <= 0f);
+            state.exhausted = state.stamina < StaminaResumeThreshold && (state.exhausted || state.stamina <= 0f);
         }
 
         internal bool TrySpendMana(float cost)
@@ -53,25 +64,28 @@ namespace MrX.Player
             return true;
         }
 
-        internal void Advance(float deltaTime, float movementInput, float manaPerSecond,
-            float runCostPerSecond, float staminaPerSecond)
+        internal float DrainStamina(float amount)
+        {
+            if (amount <= 0f || float.IsNaN(amount) || float.IsInfinity(amount) || state.stamina <= 0f)
+                return 0f;
+
+            float drained = Mathf.Min(amount, state.stamina);
+            state.stamina -= drained;
+            state.staminaRecoveryDelay = StaminaRecoveryDelay;
+            if (state.stamina == 0f) state.exhausted = true;
+            return drained;
+        }
+
+        internal void Advance(float deltaTime, float manaPerSecond, float staminaPerSecond)
         {
             if (deltaTime <= 0f) return;
 
             state.mana = Mathf.Min(MaxMana, state.mana + manaPerSecond * deltaTime);
 
-            if (!state.exhausted && movementInput > WalkBlend)
-            {
-                state.stamina = Mathf.Max(0f, state.stamina - runCostPerSecond * deltaTime);
-                state.staminaRecoveryDelay = StaminaRecoveryDelay;
-                state.exhausted = state.stamina <= 0f;
-                return;
-            }
-
             float recoveryTime = Mathf.Max(0f, deltaTime - state.staminaRecoveryDelay);
             state.staminaRecoveryDelay = Mathf.Max(0f, state.staminaRecoveryDelay - deltaTime);
             state.stamina = Mathf.Min(MaxStamina, state.stamina + staminaPerSecond * recoveryTime);
-            if (state.stamina >= StaminaToRunAgain) state.exhausted = false;
+            if (state.stamina >= StaminaResumeThreshold) state.exhausted = false;
         }
     }
 }

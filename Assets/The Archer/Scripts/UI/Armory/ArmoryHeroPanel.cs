@@ -4,6 +4,7 @@ using MrX.Extensions;
 using MrX.Pool;
 using System.Collections.Generic;
 using System.Linq;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
@@ -197,25 +198,9 @@ namespace MrX.UI.Armory
         protected virtual void RecalculateStats()
         {
             if (!showCompactStats) return;
-            var heroLevel = GameController.ArmoryManager.GetEquippedHeroLevel();
-
-            var damage = heroLevel.GetStatValue(StatType.Damage);
-            var hp = heroLevel.GetStatValue(StatType.HP);
-
-            foreach (var itemLevel in GameController.ArmoryManager.GetEquippedItemLevels())
-            {
-                damage += itemLevel.GetStatValue(StatType.Damage);
-                hp += itemLevel.GetStatValue(StatType.HP);
-            }
-
-            foreach (var bonus in GameController.ArmoryManager.GetActiveEquipmentBonuses())
-            {
-                if (bonus.StatType == StatType.Damage) damage += bonus.Amount;
-                if (bonus.StatType == StatType.HP) hp += bonus.Amount;
-            }
-
-            damageLabel.SetAmount((int)damage);
-            hpLabel.SetAmount((int)hp);
+            var totals = ArmoryStatsSnapshot.Current().Total;
+            damageLabel.SetAmount((int)totals.AttackDamageStat.Value);
+            hpLabel.SetAmount((int)totals.MaxHPStat.Value);
 
             statsPanelRect.SetSizeDeltaX(damageLabel.Width + hpLabel.Width + statsPanelSpacing + statsPanelPadding * 2f);
             damageLabel.RectTransform.SetAnchoredPositionX(statsPanelPadding);
@@ -231,6 +216,7 @@ namespace MrX.UI.Armory
                 var slot = slots[i];
                 if (slot?.SlotRect == null) continue;
                 var data = GameController.ArmoryManager.GetEquippedItemData(slot.Position);
+                if (slot.EmptyLabel != null) slot.EmptyLabel.gameObject.SetActive(data == null);
                 if (data != null)
                 {
                     var card = cardsPool.GetEntity();
@@ -400,9 +386,11 @@ namespace MrX.UI.Armory
         {
             [SerializeField] protected EquipmentSlot itemType;
             [SerializeField] protected RectTransform slotRect;
+            [SerializeField] private TMP_Text emptyLabel;
 
             public EquipmentSlot Position => itemType;
             public RectTransform SlotRect => slotRect;
+            public TMP_Text EmptyLabel => emptyLabel;
             public EquipmentRuneIndicators RuneIndicators { get; set; }
 
             public void AlignRuneIndicators(RectTransform parent)

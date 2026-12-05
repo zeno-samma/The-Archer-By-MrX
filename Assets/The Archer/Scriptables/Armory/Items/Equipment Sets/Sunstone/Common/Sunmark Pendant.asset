@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Sunmark Pendant"
-  m_EditorClassIdentifier:
+  m_Name: Sunmark Pendant
+  m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 46a3bccd300a5be4b2bfa22da5ee37ec
   itemType: 4
-  itemName: "Sunmark Pendant"
+  itemName: Sunmark Pendant
   icon: {fileID: 21300000, guid: 74dc712e4fce5aa6a13152f9ae899e77, type: 3}
-  playerLevelThreshold: 47
+  playerLevelThreshold: 0
   equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -43,7 +43,9 @@ MonoBehaviour:
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
-    attachedAbilities: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 450
     price:
       currencyId: gold
@@ -63,7 +65,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 0.225
       maxValue: 0.275
-    attachedAbilities: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 750
     price:
       currencyId: gold
@@ -83,7 +87,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 0.45
       maxValue: 0.55
-    attachedAbilities: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 1100
     price:
       currencyId: gold
@@ -103,107 +109,31 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 0.675
       maxValue: 0.825
-    attachedAbilities: []
-  - cost: 1650
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1100
     price:
       currencyId: gold
-      amount: 1650
+      amount: 1100
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats:
     - statType: 1
-      value: 12
+      value: 9
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 10.8
-      maxValue: 13.2
+      minValue: 8.1
+      maxValue: 9.9
     - statType: 5
-      value: 1
+      value: 0.75
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 0.9
-      maxValue: 1.1
-    attachedAbilities: []
-  - cost: 2250
-    price:
-      currencyId: gold
-      amount: 2250
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 1
-      value: 15
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 13.5
-      maxValue: 16.5
-    - statType: 5
-      value: 1.25
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.125
-      maxValue: 1.375
-    attachedAbilities: []
-  - cost: 2975
-    price:
-      currencyId: gold
-      amount: 2975
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 1
-      value: 18
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 16.2
-      maxValue: 19.8
-    - statType: 5
-      value: 1.5
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.35
-      maxValue: 1.65
-    attachedAbilities: []
-  - cost: 3825
-    price:
-      currencyId: gold
-      amount: 3825
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 1
-      value: 21
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 18.9
-      maxValue: 23.1
-    - statType: 5
-      value: 1.75
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.575
-      maxValue: 1.925
-    attachedAbilities: []
-  - cost: 4800
-    price:
-      currencyId: gold
-      amount: 4800
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 1
-      value: 24
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 21.6
-      maxValue: 26.4
-    - statType: 5
-      value: 2
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.8
-      maxValue: 2.2
-    attachedAbilities: []
+      minValue: 0.675
+      maxValue: 0.825
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   crafting:
     enabled: 1
     requiredFragments: 0

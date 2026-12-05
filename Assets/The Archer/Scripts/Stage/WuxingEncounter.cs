@@ -1,4 +1,5 @@
 using System;
+using MrX.Combat;
 using MrX.Enemy;
 using MrX.Save;
 using UnityEngine;
@@ -53,8 +54,11 @@ namespace MrX
     public static class WuxingEncounter
     {
         private static WuxingRunState run;
+        private static (float countering, float countered)? damagePercents;
+        private static int enemyElementSeed;
         private static bool hasBoss;
         private static EnemyType bossType;
+        private static int bossSpawnIndex;
         private static EnemyType? partnerBossType;
 
         public static WuxingElement CombatElement => run?.main ?? WuxingElement.None;
@@ -69,12 +73,18 @@ namespace MrX
         {
             EndEncounter();
             run = null;
+            damagePercents = null;
+            enemyElementSeed = 0;
         }
 
-        internal static void BeginRun(ContinuePlayingSave save)
+        internal static void BeginRun(ContinuePlayingSave save, PcCharacterBaseStats characterBaseStats)
         {
             EndEncounter();
             run = save.Wuxing;
+            damagePercents = characterBaseStats != null
+                ? (characterBaseStats.CounteringDamagePercent, characterBaseStats.CounteredDamagePercent)
+                : null;
+            enemyElementSeed = Guid.TryParse(save.RunToken, out var runId) ? runId.GetHashCode() : 0;
             if (!save.HasUnfinishedStageData) run.ResetWave();
             if (!save.HasUnfinishedStageData || !IsElement(run.main))
                 run.main = WuxingLoadoutSave.Load().Element;
@@ -86,17 +96,16 @@ namespace MrX
             partnerBossType = null;
         }
 
-        internal static void BeginEncounter(EnemyType type, bool showPreview) => BeginDuoEncounter(type, showPreview, null);
-
-        internal static void BeginDuoEncounter(EnemyType type, bool showPreview, EnemyType? partner)
+        internal static void BeginEncounter(EnemyType type, int spawnIndex, bool showPreview, EnemyType? partner)
         {
             hasBoss = true;
             bossType = type;
+            bossSpawnIndex = spawnIndex;
             partnerBossType = partner;
 
             if (!IsElement(run.boss))
             {
-                run.boss = (WuxingElement)UnityEngine.Random.Range((int)WuxingElement.Metal, (int)WuxingElement.Fire + 1);
+                run.boss = RollElement();
                 run.confirmed = !showPreview;
                 SaveCheckpoint();
             }
@@ -120,19 +129,32 @@ namespace MrX
                 saveManager.SaveGameplayCheckpoint();
         }
 
-        public static float GetBossDamageMultiplier(WuxingElement attackElement, EnemyBehavior enemy)
+        internal static WuxingElement GetEnemyElement(EnemyData enemy, int waveSpawnIndex)
         {
-            var target = enemy?.Data;
-            return hasBoss && run.confirmed && target != null && target.IsBoss &&
-                (target.EnemyType == bossType || target.EnemyType == partnerBossType)
-                ? GetDamageMultiplier(attackElement, BossElement) : 1f;
+            if (hasBoss && enemy.IsBoss &&
+                (waveSpawnIndex == bossSpawnIndex && enemy.EnemyType == bossType ||
+                 waveSpawnIndex < 0 && enemy.EnemyType == partnerBossType))
+                return BossElement;
+
+            var room = StageController.Room;
+            if (run == null || room == null || waveSpawnIndex < 0) return RollElement();
+
+            // Keep each authored enemy's roll stable when its wave is restored from a checkpoint.
+            int seed = unchecked(enemyElementSeed ^ StageController.EndlessWaveOffset * 16777619 ^
+                StageController.CurrentRoomIndex * 73856093 ^ room.CurrentWaveIndex * 19349663 ^ waveSpawnIndex * 83492791);
+            return (WuxingElement)new System.Random(seed).Next((int)WuxingElement.Metal, (int)WuxingElement.Fire + 1);
         }
 
-        public static float GetDamageMultiplier(WuxingElement attackElement, WuxingElement bossElement)
+        private static WuxingElement RollElement() =>
+            (WuxingElement)UnityEngine.Random.Range((int)WuxingElement.Metal, (int)WuxingElement.Fire + 1);
+
+        public static float GetDamageMultiplier(WuxingElement attackElement, WuxingElement defendingElement)
         {
-            if (!IsElement(attackElement) || !IsElement(bossElement)) return 1f;
-            if (Overcomes(attackElement) == bossElement) return 1.5f;
-            if (Overcomes(bossElement) == attackElement) return .75f;
+            if (!IsElement(attackElement) || !IsElement(defendingElement)) return 1f;
+            if (Overcomes(attackElement) == defendingElement)
+                return 1f + (damagePercents?.countering ?? PcCharacterBaseStats.DefaultCounteringDamagePercent) / 100f;
+            if (Overcomes(defendingElement) == attackElement)
+                return 1f + (damagePercents?.countered ?? PcCharacterBaseStats.DefaultCounteredDamagePercent) / 100f;
             return 1f;
         }
 

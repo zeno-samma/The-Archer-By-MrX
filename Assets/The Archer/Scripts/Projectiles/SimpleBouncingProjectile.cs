@@ -10,8 +10,8 @@ namespace MrX.Projectile
             var target = other.GetComponent<IProjectileTarget>();
             if (target != null)
             {
-                target.TakeDamage(Damage, GetDamageType());
-                target.ShowHitEffect(Vector3.zero, false);
+                if (TryDamageTarget(target, Damage, GetDamageType()))
+                    target.ShowHitEffect(Vector3.zero, false);
 
                 Hide();
             }

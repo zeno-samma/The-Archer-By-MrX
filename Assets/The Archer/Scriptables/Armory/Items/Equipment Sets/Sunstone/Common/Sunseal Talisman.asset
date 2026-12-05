@@ -11,13 +11,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
   m_Name: Sunseal Talisman
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 8bd4aa293b1b4e8180a7e413aa5fc2af
   itemType: 6
   itemName: Sunseal Talisman
   icon: {fileID: 21300000, guid: 12033d59ccab4ce395baa48e5a0bd6b8, type: 3}
-  playerLevelThreshold: 41
+  playerLevelThreshold: 0
   equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -43,7 +43,9 @@ MonoBehaviour:
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
-    attachedAbilities: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 340
     price:
       currencyId: gold
@@ -63,7 +65,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 1.8
       maxValue: 2.2
-    attachedAbilities: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 590
     price:
       currencyId: gold
@@ -83,7 +87,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 3.6
       maxValue: 4.4
-    attachedAbilities: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 880
     price:
       currencyId: gold
@@ -103,107 +109,31 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 5.4
       maxValue: 6.6
-    attachedAbilities: []
-  - cost: 1250
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 880
     price:
       currencyId: gold
-      amount: 1250
+      amount: 880
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats:
     - statType: 4
-      value: 1
+      value: 0.75
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 0.9
-      maxValue: 1.1
+      minValue: 0.675
+      maxValue: 0.825
     - statType: 1
-      value: 8
+      value: 6
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 7.2
-      maxValue: 8.8
-    attachedAbilities: []
-  - cost: 1725
-    price:
-      currencyId: gold
-      amount: 1725
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 4
-      value: 1.25
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.125
-      maxValue: 1.375
-    - statType: 1
-      value: 10
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 9
-      maxValue: 11
-    attachedAbilities: []
-  - cost: 2300
-    price:
-      currencyId: gold
-      amount: 2300
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 4
-      value: 1.5
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.35
-      maxValue: 1.65
-    - statType: 1
-      value: 12
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 10.8
-      maxValue: 13.2
-    attachedAbilities: []
-  - cost: 3000
-    price:
-      currencyId: gold
-      amount: 3000
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 4
-      value: 1.75
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.575
-      maxValue: 1.925
-    - statType: 1
-      value: 14
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 12.6
-      maxValue: 15.4
-    attachedAbilities: []
-  - cost: 3800
-    price:
-      currencyId: gold
-      amount: 3800
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 4
-      value: 2
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.8
-      maxValue: 2.2
-    - statType: 1
-      value: 16
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 14.4
-      maxValue: 17.6
-    attachedAbilities: []
+      minValue: 5.4
+      maxValue: 6.6
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   crafting:
     enabled: 1
     requiredFragments: 0

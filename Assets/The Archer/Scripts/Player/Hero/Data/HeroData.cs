@@ -29,6 +29,9 @@ namespace MrX.Armory
         [FormerlySerializedAs("automaticSkill")]
         [Tooltip("The hero's unique skill, cast through the combat HUD.")]
         [SerializeField] private MrX.Player.HeroSkillData activeSkill;
+        [SerializeField, InspectorName("Dùng Pháp công")] private bool usesMagicAttack;
+        [SerializeField, Min(0f), InspectorName("Cộng nội lực tối đa")] private float maxManaBonus;
+        [SerializeField, Min(0f), InspectorName("Cộng thể lực tối đa")] private float maxStaminaBonus;
         [Tooltip("Ordered animation clips and timings for the Journey and Armory previews.")]
         [SerializeField] private MenuHeroAnimationSequence menuAnimationSequence;
         [Tooltip("Optional fallback controller if the menu animation sequence has no playable clips.")]
@@ -49,6 +52,9 @@ namespace MrX.Armory
         public string Name => heroName;
         public GameObject Prefab => prefab;
         public MrX.Player.HeroSkillData ActiveSkill => activeSkill;
+        public bool UsesMagicAttack => usesMagicAttack;
+        public float MaxManaBonus => maxManaBonus;
+        public float MaxStaminaBonus => maxStaminaBonus;
         public MenuHeroAnimationSequence MenuAnimationSequence => menuAnimationSequence;
         public RuntimeAnimatorController MenuAnimatorController => menuAnimatorController;
 

@@ -10,14 +10,14 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Sunhide Vest"
-  m_EditorClassIdentifier:
+  m_Name: Sunhide Vest
+  m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 946959eaefcc5b9d90c8b0e9c7231556
   itemType: 1
-  itemName: "Sunhide Vest"
+  itemName: Sunhide Vest
   icon: {fileID: 21300000, guid: 4f12cfe5cc775064a31455c47edbf6dd, type: 3}
-  playerLevelThreshold: 46
+  playerLevelThreshold: 0
   equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -43,7 +43,9 @@ MonoBehaviour:
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
-    attachedAbilities: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 210
     price:
       currencyId: gold
@@ -63,7 +65,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: -0.0132
       maxValue: -0.0108
-    attachedAbilities: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 400
     price:
       currencyId: gold
@@ -83,7 +87,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: -0.0264
       maxValue: -0.0216
-    attachedAbilities: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 650
     price:
       currencyId: gold
@@ -103,107 +109,31 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: -0.0396
       maxValue: -0.0324
-    attachedAbilities: []
-  - cost: 1050
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 650
     price:
       currencyId: gold
-      amount: 1050
+      amount: 650
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats:
     - statType: 1
-      value: 20
+      value: 15
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 18
-      maxValue: 22
+      minValue: 13.5
+      maxValue: 16.5
     - statType: 6
-      value: -0.048
+      value: -0.036
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: -0.0528
-      maxValue: -0.0432
-    attachedAbilities: []
-  - cost: 1540
-    price:
-      currencyId: gold
-      amount: 1540
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 1
-      value: 25
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 22.5
-      maxValue: 27.5
-    - statType: 6
-      value: -0.06
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: -0.066
-      maxValue: -0.054
-    attachedAbilities: []
-  - cost: 2140
-    price:
-      currencyId: gold
-      amount: 2140
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 1
-      value: 30
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 27
-      maxValue: 33
-    - statType: 6
-      value: -0.072
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: -0.0792
-      maxValue: -0.0648
-    attachedAbilities: []
-  - cost: 2850
-    price:
-      currencyId: gold
-      amount: 2850
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 1
-      value: 35
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 31.5
-      maxValue: 38.5
-    - statType: 6
-      value: -0.084
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: -0.0924
-      maxValue: -0.0756
-    attachedAbilities: []
-  - cost: 3675
-    price:
-      currencyId: gold
-      amount: 3675
-    runeSocketsUnlocked: 1
-    itemRarity: 0
-    stats:
-    - statType: 1
-      value: 40
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 36
-      maxValue: 44
-    - statType: 6
-      value: -0.096
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: -0.1056
-      maxValue: -0.0864
-    attachedAbilities: []
+      minValue: -0.0396
+      maxValue: -0.0324
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   crafting:
     enabled: 1
     requiredFragments: 0

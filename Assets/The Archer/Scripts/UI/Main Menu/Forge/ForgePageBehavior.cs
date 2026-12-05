@@ -234,8 +234,9 @@ namespace MrX.UI
                 } : StatName(type);
                 row.before.text = "";
                 row.after.text = quote.result != CraftResult.AlreadyOwned && stat != null && stat.MinValue != stat.MaxValue
-                    ? $"{StatValue(type, stat.MinValue)}–{StatValue(type, stat.MaxValue)}"
-                    : StatValue(type, quote.result != CraftResult.AlreadyOwned && stat != null ? stat.MinValue : quote.output.GetStatValue(type));
+                    ? $"{EquipmentDetailBody.FormatEquipmentStat(type, stat.MinValue)}–{EquipmentDetailBody.FormatEquipmentStat(type, stat.MaxValue)}"
+                    : EquipmentDetailBody.FormatEquipmentStat(type,
+                        quote.result != CraftResult.AlreadyOwned && stat != null ? stat.MinValue : quote.output.GetStatValue(type));
                 row.after.color = Ink; row.arrow.text = "";
             }
         }
@@ -245,16 +246,6 @@ namespace MrX.UI
                 case StatType.AttackSpeed: return "ATK Speed"; case StatType.MovementSpeed: return "Move Speed"; case StatType.HPRecovery: return "HP Recovery";
                 case StatType.Accuracy: return "Accuracy"; case StatType.LifeRegeneration: return "HP Recovery per second"; default: return "Damage Taken"; }
         }
-        private static string StatValue(StatType stat, float value)
-        {
-            return stat switch
-            {
-                StatType.CriticalChance => value.ToString("0.##") + "%",
-                StatType.AttackSpeed or StatType.MovementSpeed or StatType.DamageReduction => value.ToString("0.0##") + "x",
-                _ => value.ToString("0.##")
-            };
-        }
-
         private void Forge()
         {
             if (!CanInteract() || nextForgeTime > 0 || service == null) return;

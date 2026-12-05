@@ -73,23 +73,23 @@ namespace MrX.UI
 
         private static string FormatStat(StatType type, float amount, float? delta)
         {
-            var (label, suffix) = type switch
+            string label = type switch
             {
-                StatType.Damage => ("ATK", ""),
-                StatType.HP => ("HP", ""),
-                StatType.AttackSpeed => ("ATK Speed", "x"),
-                StatType.MovementSpeed => ("Move Speed", "x"),
-                StatType.HPRecovery => ("HP Recovery", ""),
-                StatType.CriticalChance => ("CRIT Rate", "%"),
-                StatType.DamageReduction => ("Damage Taken", "x"),
-                StatType.Accuracy => ("Accuracy", ""),
-                StatType.LifeRegeneration => ("HP Recovery per second", ""),
-                _ => (type.ToString(), "")
+                StatType.Damage => "ATK",
+                StatType.HP => "HP",
+                StatType.AttackSpeed => "ATK Speed",
+                StatType.MovementSpeed => "Move Speed",
+                StatType.HPRecovery => "HP Recovery",
+                StatType.CriticalChance => "CRIT Rate",
+                StatType.DamageReduction => "Damage Taken",
+                StatType.Accuracy => "Accuracy",
+                StatType.LifeRegeneration => "HP Recovery per second",
+                _ => type.ToString()
             };
 
-            string total = $"{label} {amount:0.###}{suffix}";
-            return delta.HasValue && Mathf.Abs(delta.Value) >= .0005f
-                ? $"{total} ({delta.Value:+0.###;-0.###}{suffix})"
+            string total = $"{label} {EquipmentDetailBody.FormatEquipmentStat(type, amount)}";
+            return delta.HasValue && EquipmentStatData.WholeUnits(type, delta.Value) != 0f
+                ? $"{total} ({EquipmentDetailBody.FormatEquipmentStat(type, delta.Value, signed: true)})"
                 : total;
         }
 

@@ -60,6 +60,16 @@ namespace MrX.UI
 
     internal static class WuxingUiText
     {
+        public static Color BadgeColor(WuxingElement element) => element switch
+        {
+            WuxingElement.Metal => new Color32(255, 215, 64, 255),
+            WuxingElement.Wood => new Color32(99, 213, 94, 255),
+            WuxingElement.Earth => new Color32(167, 107, 65, 255),
+            WuxingElement.Water => new Color32(64, 170, 247, 255),
+            WuxingElement.Fire => new Color32(255, 89, 69, 255),
+            _ => Color.clear,
+        };
+
         public static Sprite Icon(Sprite[] icons, WuxingElement element)
         {
             int index = (int)element - 1;

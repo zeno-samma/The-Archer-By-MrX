@@ -163,7 +163,7 @@ namespace MrX.Enemy
                 projectile.transform.DoLocalScale(Vector3.one, 0.05f);
                 projectile.Target = Target.transform;
                 projectile.transform.rotation = Quaternion.LookRotation((Target.transform.position - projectileSpawnPosition.position).SetY(0).normalized);
-                projectile.Launch(ProjectileDamage);
+                projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy);
                 PlayShootingEffects();
                 return;
             }
@@ -209,7 +209,7 @@ namespace MrX.Enemy
             projectile.transform.DoLocalScale(Vector3.one, 0.05f);
             projectile.Target = target;
             projectile.transform.rotation = Quaternion.LookRotation(direction);
-            projectile.Launch(damage);
+            projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(damage), Accuracy);
         }
 
         protected override void OnDisable()

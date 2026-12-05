@@ -6,11 +6,11 @@ namespace MrX.Projectile
     {
         [SerializeField] float slowDownMultiplier = 0.3f;
 
-        protected override void DamageTarget(IProjectileTarget target)
+        protected override bool DamageTarget(IProjectileTarget target)
         {
-            base.DamageTarget(target);
-
+            if (!base.DamageTarget(target)) return false;
             target.SlowDown(slowDownMultiplier);
+            return true;
         }
     }
 }

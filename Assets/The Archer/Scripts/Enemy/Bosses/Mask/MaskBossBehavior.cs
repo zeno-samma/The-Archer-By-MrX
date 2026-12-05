@@ -154,7 +154,7 @@ namespace MrX.Enemy
                     }
 
                     projectile.Target = Target?.Transform;
-                    projectile.Launch(ProjectileDamage);
+                    projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy);
 
                     GameController.AudioManager.PlayAudio(projectilesLaunchedSound);
 
@@ -328,7 +328,7 @@ namespace MrX.Enemy
                 wave.onProjectileHidden += OnWaveHidden;
                 launchedWaves.Add(wave);
 
-                wave.Launch(damage);
+                wave.LaunchFromEnemy(ScaleDamageAgainstPlayer(damage), Accuracy);
             }
 
             GameController.AudioManager.PlayAudio(wavesAttackSound);

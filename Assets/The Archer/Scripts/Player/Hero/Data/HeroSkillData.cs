@@ -6,7 +6,7 @@ namespace MrX.Player
     {
         [SerializeField] private string displayName;
         [SerializeField] private Sprite icon;
-        [SerializeField, Range(0f, HeroRunResources.MaxMana)] private float manaCost;
+        [SerializeField, Min(0f)] private float manaCost;
         [SerializeField, Min(0.1f)] private float cooldown = 12f;
 
         public string DisplayName => displayName;

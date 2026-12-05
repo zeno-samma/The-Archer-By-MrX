@@ -1,0 +1,188 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aeafde8d26bd5bd40955f29d8b654d41, type: 3}
+  m_Name: Sphinx Guardian Trial
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.StageData
+  dataVersion: 1
+  stageId: 3acdd187-04ea-4bca-b46a-05eed235dbb9
+  layoutRevision: 1
+  previousRunLayout: {fileID: 0}
+  stageImage: {fileID: 21300000, guid: 1173b4ad5e1f0f04da9c0483f627baae, type: 3}
+  journeyMap: {fileID: 2800000, guid: c11a7ec9dfb37814089ebfb98f37a356, type: 3}
+  journeyBossPrefab: {fileID: 0}
+  stageName: Sphinx Guardian Trial
+  energyCost: 0
+  showStageObjective: 0
+  stageObjective: 
+  stageMusic: {fileID: 11400000, guid: b1ff3aeba1a032048b384624765ff9df, type: 2}
+  showAbilitySelector: 0
+  enemyDamageMulitplier: 1.12
+  enemyDamageMultiplierRoomStep: 0.034
+  enemyDamageMultiplierWaveStep: 0.035
+  enemyHPMulitplier: 1.22
+  enemyHPMultiplierRoomStep: 0.056
+  enemyHPMultiplierWaveStep: 0.035
+  enableDifficulties: 1
+  intermediateDamageFactor: 1.22
+  intermediateHpFactor: 1.26
+  hardDamageFactor: 1.5
+  hardHpFactor: 1.62
+  nightmareEndless: 1
+  nightmareCycleHpStep: 0.15
+  nightmareCycleDamageStep: 0.08
+  basicStarRewards:
+    oneStar:
+      heroCards: 50
+      gold: 80
+      gems: 8
+      hammers: 0
+      silverKeys: 0
+      goldKeys: 0
+    twoStars:
+      heroCards: 100
+      gold: 160
+      gems: 0
+      hammers: 10
+      silverKeys: 0
+      goldKeys: 0
+    threeStars:
+      heroCards: 150
+      gold: 360
+      gems: 50
+      hammers: 30
+      silverKeys: 0
+      goldKeys: 0
+  intermediateStarRewards:
+    oneStar:
+      heroCards: 65
+      gold: 100
+      gems: 10
+      hammers: 0
+      silverKeys: 0
+      goldKeys: 0
+    twoStars:
+      heroCards: 125
+      gold: 200
+      gems: 0
+      hammers: 13
+      silverKeys: 0
+      goldKeys: 0
+    threeStars:
+      heroCards: 190
+      gold: 450
+      gems: 63
+      hammers: 38
+      silverKeys: 0
+      goldKeys: 0
+  hardStarRewards:
+    oneStar:
+      heroCards: 80
+      gold: 130
+      gems: 13
+      hammers: 0
+      silverKeys: 1
+      goldKeys: 0
+    twoStars:
+      heroCards: 160
+      gold: 255
+      gems: 0
+      hammers: 16
+      silverKeys: 1
+      goldKeys: 0
+    threeStars:
+      heroCards: 240
+      gold: 575
+      gems: 80
+      hammers: 48
+      silverKeys: 0
+      goldKeys: 1
+  bossHpFactor: 1.9
+  bossDamageFactor: 1.22
+  waveRecoveryFactor: 0.3
+  evilChestCurrentHpCost: 0.22
+  useChallengeBossPatterns: 0
+  showLowHealthWarning: 0
+  unlockDescription: 
+  unlockConditions: []
+  abilityRerollPrice:
+    currencyId: gold
+    amount: 60
+  nextAbilityRerollMultiplier: 2
+  rooms:
+  - prefabs:
+    - prefab: {fileID: 8217289688581069273, guid: cf83e171255955d49b2faedf147ff36a, type: 3}
+      transformData:
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: -0, y: -0, z: -0, w: 1}
+        localScale: {x: 1, y: 1, z: 1}
+    - prefab: {fileID: 4980151850167981429, guid: ff6a39d0c99fe3945a580e145c793039, type: 3}
+      transformData:
+        position: {x: -4, y: 0, z: 0}
+        rotation: {x: -0, y: -0, z: -0, w: 1}
+        localScale: {x: 1, y: 1, z: 1}
+    - prefab: {fileID: 4980151850167981429, guid: ff6a39d0c99fe3945a580e145c793039, type: 3}
+      transformData:
+        position: {x: 4, y: 0, z: 0}
+        rotation: {x: -0, y: -0, z: -0, w: 1}
+        localScale: {x: 1, y: 1, z: 1}
+    waves:
+    - enemySpawns:
+      - enemyType: 109
+        transformData:
+          position: {x: 0, y: 0, z: 0.83}
+          rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
+          localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 03000000i
+          overrideHP: 1
+          hp:
+            value: 100000
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 1
+          damage:
+            value: 0
+            min: 0
+            max: 1
+            propertyType: 0
+      chestSpawns: []
+      groupId: 0
+      waveDropExpericence: 0
+      waveDropGold: 0
+      rewards: []
+      customWaveEndDelay: -1
+      icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
+      waveMusic: {fileID: 0}
+      useWuxingBoss: 0
+      replacesEvilChestEncounter: 0
+    playerSpawnPoint: {x: -0.014520608, y: 0, z: -11.498952}
+    groupId: 0
+    roomMusic: {fileID: 0}
+    firstWaveStartDelay: 0.75
+    delayBetweenWaves: 1
+    delayBeforeExitSpawn: 0
+    cameraMovementType: 2
+    cameraConfinementPolygon:
+    - {x: -0.0007107407, y: -5.5105786}
+    - {x: -0.00044718385, y: 6.044464}
+  references:
+    version: 2
+    RefIds: []

@@ -27,8 +27,8 @@ namespace MrX.Projectile
             var target = other.GetComponent<IProjectileTarget>();
             if (target != null)
             {
-                target.TakeDamage(Damage, GetDamageType());
-                target.ShowHitEffect(Vector3.zero, false);
+                if (TryDamageTarget(target, Damage, GetDamageType()))
+                    target.ShowHitEffect(Vector3.zero, false);
             } else
             {
                 SpawnSecondaryProjectiles();
@@ -63,7 +63,7 @@ namespace MrX.Projectile
                 projectile.transform.position = transform.position;
                 projectile.transform.forward = direction;
 
-                projectile.Launch(Damage * secondaryProjectileDamageMultiplier);
+                projectile.LaunchFromEnemy(Damage * secondaryProjectileDamageMultiplier, EnemyAccuracy);
 
                 onSecondaryProjectileSpawned?.Invoke(projectile);
             }

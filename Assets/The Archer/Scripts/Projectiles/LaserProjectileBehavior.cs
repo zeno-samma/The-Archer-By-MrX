@@ -53,7 +53,7 @@ namespace MrX.Projectile
 
             if (target != null)
             {
-                target.TakeDamage(Damage, DamageType.Physical);
+                TryDamageTarget(target, Damage, DamageType.Physical);
             }
         }
 

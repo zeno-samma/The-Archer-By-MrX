@@ -1,5 +1,6 @@
 using MrX.Audio;
 using MrX.Easing;
+using MrX.Projectile;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -23,8 +24,15 @@ namespace MrX.Enemy
         protected List<IProjectileTarget> targets = new List<IProjectileTarget>();
 
         protected bool isCharging = false;
+        private int enemyAccuracy;
 
         public float Damage { get; set; }
+
+        internal void SetAttack(float damage, int accuracy)
+        {
+            Damage = damage;
+            enemyAccuracy = accuracy;
+        }
 
         protected virtual void Awake()
         {
@@ -88,10 +96,8 @@ namespace MrX.Enemy
             for (int i = 0; i < targets.Count; i++)
             {
                 var target = targets[i];
-                var direction = (target.Position - transform.position).normalized;
-
-                targets[i].TakeDamage(Damage, DamageType.Physical);
-                targets[i].ShowHitEffect(Vector3.zero, false);
+                if (AbstractProjectile.TryDamageTarget(target, Damage, DamageType.Physical, enemyAccuracy))
+                    target.ShowHitEffect(Vector3.zero, false);
             }
 
             if(explosionParticlePrefab != null)
@@ -108,6 +114,9 @@ namespace MrX.Enemy
 
         protected virtual void OnDisable()
         {
+            autoExplodeCoroutine.StopIfExists();
+            autoExplodeCoroutine = null;
+            enemyAccuracy = 0;
             isCharging = false;
             trigger.enabled = false;
             targets.Clear();

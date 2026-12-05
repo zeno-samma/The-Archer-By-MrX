@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using MrX.Armory;
+using MrX.Combat;
 using MrX.Player;
 using MrX.Upgrades;
 
@@ -13,8 +14,15 @@ namespace MrX.UI
         public PlayerStatsHandler HeroOnly { get; private set; }
         public static ArmoryStatsSnapshot Calculate(HeroLevel hero, IReadOnlyList<ItemLevel> equipment, IUpgradesManager upgrades)
         {
+            return Calculate(hero, equipment, upgrades, null, null);
+        }
+
+        private static ArmoryStatsSnapshot Calculate(HeroLevel hero, IReadOnlyList<ItemLevel> equipment,
+            IUpgradesManager upgrades, PcCharacterBaseStats.LevelStats? characterBase, HeroData heroData)
+        {
             var snapshot = new ArmoryStatsSnapshot { Total = new PlayerStatsHandler(), HeroOnly = new PlayerStatsHandler() };
-            snapshot.HeroOnly.Init(hero, Array.Empty<ItemLevel>()); snapshot.Total.Init(hero, equipment);
+            snapshot.HeroOnly.Init(hero, Array.Empty<ItemLevel>(), characterBase, heroData);
+            snapshot.Total.Init(hero, equipment, characterBase, heroData);
             if (upgrades != null)
                 foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
                 {
@@ -40,7 +48,8 @@ namespace MrX.UI
         public static ArmoryStatsSnapshot Current(IUpgradesManager upgrades = null)
         {
             var armory = GameController.ArmoryManager;
-            var snapshot = Calculate(armory.GetEquippedHeroLevel(), armory.GetEquippedItemLevels(), upgrades ?? GameController.UpgradesManager);
+            var snapshot = Calculate(armory.GetEquippedHeroLevel(), armory.GetEquippedItemLevels(),
+                upgrades ?? GameController.UpgradesManager, PlayerStatsHandler.GetCurrentCharacterBase(), armory.EquippedHero);
             snapshot.Total.ApplyEquipmentBonuses(armory.GetActiveEquipmentBonuses());
             snapshot.Total.ApplyEquipmentRunes(armory.GetEquippedRunes());
             return snapshot;
@@ -49,7 +58,7 @@ namespace MrX.UI
         {
             var text = new StringBuilder(1024);
             AppendHeading(text, "Combat");
-            AppendNumber(text, "Attack Damage", Total.AttackDamageStat.Value);
+            AppendNumber(text, Total.UsesMagicAttack ? "Magic Attack" : "Physical Attack", Total.AttackDamageStat.Value);
             AppendNumber(text, "Attack Speed", Total.AttackSpeedStat.Value, "×");
             AppendNumber(text, "Crit Chance", Total.CriticalChance, "%");
             if (Total.Accuracy > 0) AppendNumber(text, "Accuracy", Total.Accuracy);
@@ -59,8 +68,10 @@ namespace MrX.UI
             text.AppendLine();
             AppendHeading(text, "Survival");
             AppendNumber(text, "Max HP", Total.MaxHPStat.Value);
+            AppendNumber(text, "Max Mana", Total.MaxMana);
             AppendNumber(text, "Movement Speed", Total.MovementSpeedStat.Value);
-            AppendNumber(text, "Dodge Chance", Total.DodgeChanceStat.Value, "%");
+            if (Total.DodgeRating > 0) AppendNumber(text, "Dodge Rating", Total.DodgeRating);
+            AppendNumber(text, "Dodge Chance", Total.DodgeChancePercent, "%");
             AppendNumber(text, "Damage Reduction", (1f - Total.DamageReduction.Value) * 100f, "%");
             AppendNumber(text, "HP Recovery", Total.HPRecovery);
             if (Total.LifeRegeneration > 0) AppendNumber(text, "HP Recovery per second", Total.LifeRegeneration);

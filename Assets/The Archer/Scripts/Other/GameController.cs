@@ -38,6 +38,8 @@ namespace MrX
         [SerializeField] protected SceneSettings sceneSettings;
         private DeveloperToolsSettings developerTools;
         public static SceneSettings SceneSettings => instance.sceneSettings;
+        internal static Combat.PcCharacterBaseStats CharacterBaseStats => instance != null ? instance.sceneSettings?.CharacterBaseStats : null;
+        internal static Combat.PcEnemyStatsData EnemyStatCurves => instance != null ? instance.sceneSettings?.EnemyStatCurves : null;
 
         // Indicates that the main menu is just loaded, and not exited from the game scene
         public static bool FirstTimeLoaded { get; private set; }

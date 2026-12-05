@@ -296,7 +296,7 @@ namespace MrX.Enemy
 
                 iceSphere.Target = Target?.transform;
 
-                iceSphere.Launch(IceSphereDamage);
+                iceSphere.LaunchFromEnemy(ScaleDamageAgainstPlayer(IceSphereDamage), Accuracy);
                 iceSpheres.Add(iceSphere);
             }
 
@@ -348,7 +348,7 @@ namespace MrX.Enemy
             crystal.transform.position = position;
             crystal.onProjectileHidden += OnProjectileHidden;
             projectiles.Add(crystal);
-            crystal.Launch(IceCrystalDamage);
+            crystal.LaunchFromEnemy(ScaleDamageAgainstPlayer(IceCrystalDamage), Accuracy);
             GameController.AudioManager.PlayAudio(iceCrystalSpawnSound);
         }
 
@@ -375,7 +375,7 @@ namespace MrX.Enemy
 
                 puddle.transform.position = position;
 
-                puddle.Launch(IcePuddleDamage);
+                puddle.LaunchFromEnemy(ScaleDamageAgainstPlayer(IcePuddleDamage), Accuracy);
 
                 puddle.onProjectileHidden += OnProjectileHidden;
                 projectiles.Add(puddle);
@@ -426,7 +426,7 @@ namespace MrX.Enemy
             shard.transform.forward = direction;
             shard.onProjectileHidden += OnProjectileHidden;
             projectiles.Add(shard);
-            shard.Launch(damage);
+            shard.LaunchFromEnemy(ScaleDamageAgainstPlayer(damage), Accuracy);
         }
 
         protected virtual void OnProjectileHidden(AbstractProjectile projectile)

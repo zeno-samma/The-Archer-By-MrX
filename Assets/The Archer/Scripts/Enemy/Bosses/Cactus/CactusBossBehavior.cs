@@ -258,7 +258,7 @@ namespace MrX.Enemy
                             spike.transform.position = GetRandomPositionInRadius(10, 2, true);
                         }
 
-                        spike.Launch(SpikesDamage);
+                        spike.LaunchFromEnemy(ScaleDamageAgainstPlayer(SpikesDamage), Accuracy);
                         spike.onProjectileHidden += OnSpikeHidden;
                         spawnedSpikes.Add(spike);
                     }
@@ -297,7 +297,7 @@ namespace MrX.Enemy
                 projectile.onProjectileHidden += OnFlexProjectileHidden;
                 spawnedflexProjectiles.Add(projectile);
 
-                projectile.Launch(FlexDamage);
+                projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(FlexDamage), Accuracy);
             }
 
             GameController.AudioManager.PlayAudio(flexAttackShootingSound);
@@ -347,7 +347,7 @@ namespace MrX.Enemy
                         projectile.onProjectileHidden += OnMachineGunProjectileHidden;
                         spawnedMachineGunProjectiles.Add(projectile);
 
-                        projectile.Launch(MachineGunDamage);
+                        projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(MachineGunDamage), Accuracy);
                     }
                 }
                 else

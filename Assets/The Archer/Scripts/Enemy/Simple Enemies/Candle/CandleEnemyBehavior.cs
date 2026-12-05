@@ -126,7 +126,7 @@ namespace MrX.Enemy
 
             projectile.transform.rotation = Quaternion.LookRotation((Target.transform.position - projectileSpawnPosition.position).SetY(0).normalized);
 
-            projectile.Launch(ProjectileDamage);
+            projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy);
 
             GameController.AudioManager.PlayAudio(shootingSound);
         }

@@ -69,7 +69,8 @@ namespace MrX
             var player = StageController.Player;
             if (player == null || !player.IsPlaying) return;
 
-            ShowResources(player.HP, player.MaxHP, player.Mana, player.Stamina, player.IsExhausted);
+            ShowResources(player.HP, player.MaxHP, player.Mana, player.MaxMana,
+                player.Stamina, player.MaxStamina, player.IsExhausted);
         }
 
         public void RefreshJourney()
@@ -102,21 +103,23 @@ namespace MrX
                 xpFill.fillAmount = progress.IsMaxLevel ? 1f : (float)progress.XpIntoLevel / xpToNext;
 
             var save = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
+            var stats = UI.ArmoryStatsSnapshot.Current().Total;
             float maxHealth = save.HasUnfinishedStageData && save.HeroMaxHP > 0f
-                ? save.HeroMaxHP : UI.ArmoryStatsSnapshot.Current().Total.MaxHPStat.Value;
+                ? save.HeroMaxHP : stats.MaxHPStat.Value;
             float currentHealth = save.HasUnfinishedStageData ? save.HP : maxHealth;
             var resources = save.HeroResources;
             bool useCheckpoint = save.HasUnfinishedStageData && resources.initialized;
 
-            ShowResources(currentHealth, maxHealth, useCheckpoint ? resources.mana : HeroRunResources.MaxMana,
-                useCheckpoint ? resources.stamina : HeroRunResources.MaxStamina, useCheckpoint && resources.exhausted);
+            ShowResources(currentHealth, maxHealth, useCheckpoint ? resources.mana : stats.MaxMana, stats.MaxMana,
+                useCheckpoint ? resources.stamina : stats.MaxStamina, stats.MaxStamina, useCheckpoint && resources.exhausted);
         }
 
-        private void ShowResources(float currentHealth, float maxHealth, float currentMana, float currentStamina, bool exhausted)
+        private void ShowResources(float currentHealth, float maxHealth, float currentMana, float maxMana,
+            float currentStamina, float maxStamina, bool exhausted)
         {
             health.Show(currentHealth, maxHealth);
-            mana.Show(currentMana, HeroRunResources.MaxMana);
-            stamina.Show(currentStamina, HeroRunResources.MaxStamina);
+            mana.Show(currentMana, maxMana);
+            stamina.Show(currentStamina, maxStamina);
             if (walkingIndicator != null && walkingIndicator.activeSelf != exhausted)
                 walkingIndicator.SetActive(exhausted);
         }

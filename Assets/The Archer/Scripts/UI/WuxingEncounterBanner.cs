@@ -23,8 +23,9 @@ namespace MrX.UI
             var active = WuxingEncounter.CombatElement;
             bossIcon.sprite = WuxingUiText.Icon(elementIcons, boss);
             title.text = $"Boss element: {WuxingUiText.Name(boss)}";
-            int activePercent = Mathf.RoundToInt(WuxingEncounter.GetDamageMultiplier(active, boss) * 100);
-            details.text = $"Damage · {WuxingUiText.Name(active)} {activePercent}%";
+            int dealtPercent = Mathf.RoundToInt(WuxingEncounter.GetDamageMultiplier(active, boss) * 100);
+            int takenPercent = Mathf.RoundToInt(WuxingEncounter.GetDamageMultiplier(boss, active) * 100);
+            details.text = $"{WuxingUiText.Name(active)} · Dealt {dealtPercent}% · Taken {takenPercent}%";
             EventSystem.current?.SetSelectedGameObject(fightButton.gameObject);
         }
 

@@ -1,0 +1,25 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a24d553f968a0143b9a3fd847b1b93c, type: 3}
+  m_Name: PC PvE Combat Profile
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.Combat.PcPveProfile
+  playerLevels: {fileID: 4900000, guid: 9527f2fec0be4d788c1e6de5c23f9000, type: 3}
+  playerRoutes: {fileID: 4900000, guid: a3ac3cdb52c24440a2790cc0b99a7f10, type: 3}
+  npcs: {fileID: 4900000, guid: bacb4f7ccb8908c499ee63f256075b6a, type: 3}
+  skills: {fileID: 4900000, guid: 5a5c0100644c46a7940ce27328598190, type: 3}
+  faction: 0
+  route: 0
+  heroSkillId: 9
+  npcId: 668
+  npcLevel: 10
+  npcSeries: 0
+  enemyPrefabType: 15

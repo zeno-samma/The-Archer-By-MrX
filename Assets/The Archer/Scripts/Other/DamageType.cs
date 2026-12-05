@@ -7,5 +7,6 @@ namespace MrX
         Freezing,
         Poison,
         Shock,
+        Magic,
     }
 }

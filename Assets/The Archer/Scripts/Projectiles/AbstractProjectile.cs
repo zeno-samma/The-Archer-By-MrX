@@ -10,6 +10,7 @@ namespace MrX.Projectile
     {
         public float Lifetime { get; set; }
         protected float Damage { get; set; }
+        protected int EnemyAccuracy { get; private set; }
 
         public bool IsPiercingEnabled { get; set; }
         public bool IgnoresObstacles { get; set; }
@@ -29,6 +30,27 @@ namespace MrX.Projectile
         protected abstract float GetDamageDistanceMultiplier();
 
         public abstract void Launch(float damage);
+
+        public void LaunchFromEnemy(float damage, int accuracy)
+        {
+            EnemyAccuracy = accuracy;
+            Launch(damage);
+        }
+
+        protected bool TryDamageTarget(IProjectileTarget target, float damage, DamageType damageType, bool isCrit = false)
+        {
+            return TryDamageTarget(target, damage, damageType, EnemyAccuracy, isCrit);
+        }
+
+        internal static bool TryDamageTarget(IProjectileTarget target, float damage, DamageType damageType,
+            int enemyAccuracy, bool isCrit = false)
+        {
+            if (enemyAccuracy > 0 && target is PlayerBehavior player)
+                return player.TakeEnemyDamage(damage, damageType, enemyAccuracy, isCrit);
+
+            target.TakeDamage(damage, damageType, isCrit);
+            return true;
+        }
 
         protected List<StatusEffect> appliedStatusEffects = new List<StatusEffect>();
         private RoomBehavior subscribedRoom;
@@ -68,6 +90,7 @@ namespace MrX.Projectile
         /// </summary>
         public virtual void Clear()
         {
+            EnemyAccuracy = 0;
             appliedStatusEffects.Clear();
         }
 
@@ -113,6 +136,7 @@ namespace MrX.Projectile
 
         protected virtual void OnDisable()
         {
+            EnemyAccuracy = 0;
             pendingHide?.Stop();
             pendingHide = null;
             if (subscribedRoom != null)

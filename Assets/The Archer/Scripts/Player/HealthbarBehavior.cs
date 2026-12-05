@@ -1,5 +1,6 @@
 using MrX.Easing;
 using MrX.Extensions;
+using MrX.UI;
 using TMPro;
 using UnityEngine;
 
@@ -25,6 +26,7 @@ namespace MrX
         [Space]
         [SerializeField] protected TMP_Text hpText;
         [SerializeField] private bool showMaxHP;
+        [SerializeField] private SpriteRenderer elementBadge;
 
         [Space]
         [SerializeField] protected float whiteMaskDuration = 0.3f;
@@ -32,6 +34,7 @@ namespace MrX
 
         public float MaxHP { get; protected set; }
         public float HP { get; protected set; }
+        public WuxingElement Element { get; private set; }
 
         // Dung de thong ke HP thuc te, khong phai gia tri HP lam tron de hien thi.
         public event System.Action<float> OnHPDamaged;
@@ -60,6 +63,18 @@ namespace MrX
             maskT = 1f;
 
             Redraw();
+        }
+
+        public void SetElement(WuxingElement element)
+        {
+            Element = element;
+            if (elementBadge == null) return;
+
+            bool visible = WuxingEncounter.IsElement(element);
+            var color = WuxingUiText.BadgeColor(element);
+            color.a = elementBadge.color.a;
+            elementBadge.color = color;
+            elementBadge.transform.parent.gameObject.SetActive(visible);
         }
 
         protected virtual void LateUpdate()

@@ -130,7 +130,7 @@ namespace MrX.UI
                     foreach (var stat in next.Stats)
                     {
                         if (stat == null || !stat.IsVisibleOnUI) continue;
-                        changes.Add($"{StatName(stat.StatType)}  {Number(stat.Value)}{Unit(stat.StatType)}  ({Number(stat.MinValue)}–{Number(stat.MaxValue)}{Unit(stat.StatType)})");
+                        changes.Add($"{StatName(stat.StatType)}  {FormatEquipmentStat(stat.StatType, stat.Value)}  ({FormatRange(stat)})");
                     }
                     if (changes.Count > 0) progressionLabel.text += "\n" + string.Join("\n", changes);
                 }
@@ -251,9 +251,9 @@ namespace MrX.UI
 
         private static string FormatPreview(float? current, float? next, bool preview)
         {
-            string amount = current.HasValue ? Number(current.Value) : "—";
+            string amount = current.HasValue ? FormatEquipmentStat(StatType.Damage, current.Value) : "—";
             if (!preview) return amount;
-            return $"{amount} → {(next.HasValue ? Number(next.Value) : "—")}";
+            return $"{amount} → {(next.HasValue ? FormatEquipmentStat(StatType.Damage, next.Value) : "—")}";
         }
 
         private IEnumerable<string> AbilityNames(ItemLevel level, ItemLevel previous = null)
@@ -406,6 +406,15 @@ namespace MrX.UI
         private static string Text(string value) => MenuLanguage.Text(value);
         private static string Number(float value) => value.ToString("0.###");
 
+        internal static string FormatEquipmentStat(StatType type, float value, bool signed = false)
+        {
+            float units = EquipmentStatData.WholeUnits(type, value);
+            return units.ToString(signed ? "+0;-0;0" : "0") + (EquipmentStatData.UsesPercentUnits(type) ? "%" : "");
+        }
+
+        private static string FormatRange(EquipmentStatData stat) =>
+            $"{EquipmentStatData.WholeUnits(stat.StatType, stat.MinValue):0}–{FormatEquipmentStat(stat.StatType, stat.MaxValue)}";
+
         [Serializable]
         private sealed class StatRow
         {
@@ -430,25 +439,20 @@ namespace MrX.UI
             {
                 root.SetActive(true);
                 name.text = baseStat && type == StatType.Accuracy ? Text("Hit Rating") : StatName(type);
-                string unit = Unit(type);
-                string currentValue = FormatStatValue(stat, unit);
+                string currentValue = FormatStatValue(stat);
                 value.text = preview
-                    ? $"<color=#9CB5CB>{currentValue} →</color> {FormatStatValue(next, unit)}"
+                    ? $"<color=#9CB5CB>{currentValue} →</color> {FormatStatValue(next)}"
                     : currentValue;
                 var rangeStat = preview ? next : stat;
-                range.text = rangeStat == null ? "—" : Number(rangeStat.MinValue) + "–" + Number(rangeStat.MaxValue) + unit;
+                range.text = rangeStat == null ? "—" : FormatRange(rangeStat);
                 if (change == null) return;
                 bool improved = type == StatType.DamageReduction ? delta < 0 : delta > 0;
-                change.text = Mathf.Abs(delta) < .0005f ? string.Empty : delta.ToString("+0.###;-0.###") + unit;
+                change.text = EquipmentStatData.WholeUnits(type, delta) == 0f ? string.Empty : FormatEquipmentStat(type, delta, signed: true);
                 change.color = improved ? Active : new Color32(255, 144, 132, 255);
             }
 
-            private static string FormatStatValue(EquipmentStatData stat, string unit)
-            {
-                if (stat == null) return "—";
-                string prefix = unit == "×" || stat.Value < 0f ? string.Empty : "+";
-                return prefix + Number(stat.Value) + unit;
-            }
+            private static string FormatStatValue(EquipmentStatData stat) => stat == null ? "—" :
+                FormatEquipmentStat(stat.StatType, stat.Value, signed: !ItemLevel.IsEnhancementMultiplier(stat.StatType));
         }
 
         [Serializable]

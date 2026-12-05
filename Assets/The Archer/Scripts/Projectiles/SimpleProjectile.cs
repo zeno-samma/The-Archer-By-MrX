@@ -55,6 +55,8 @@ namespace MrX.Projectile
         public int SplitCount { get; set; }
 
         public bool IsCriticalHit { get; set; }
+        internal bool IsBasicWeaponAttack { private get; set; }
+        internal DamageType WeaponDamageType { private get; set; }
 
         public bool IsLaunched { get; protected set; }
         protected virtual bool ShowExtraProjectileEffects => true;
@@ -155,6 +157,8 @@ namespace MrX.Projectile
             DamageWithDistanceMultiplier = null;
 
             IsCriticalHit = false;
+            IsBasicWeaponAttack = false;
+            WeaponDamageType = DamageType.Physical;
 
             IsLaunched = false;
             weaponSealElement = WuxingElement.None;
@@ -246,11 +250,19 @@ namespace MrX.Projectile
                 var element = weaponSealElement;
                 var sealEffect = weaponSealEffect;
                 var enemy = target as EnemyBehavior;
-                float elementMultiplier = element != WuxingElement.None && enemy != null
-                    ? WuxingEncounter.GetBossDamageMultiplier(element, enemy)
-                    : 1f;
+                if (IsBasicWeaponAttack && enemy != null && !enemy.CanReceiveWeaponHit())
+                {
+                    StageController.GameScreen.WorldSpaceTextManager.SpawnText(enemy.Position, "Miss", WorldSpaceTextType.Dodge);
+                    Hide();
+                    return;
+                }
 
-                target.TakeDamage(directDamage * elementMultiplier, GetDamageType(), IsCriticalHit);
+                if (!TryDamageTarget(target, directDamage, GetDamageType(), IsCriticalHit))
+                {
+                    Hide();
+                    return;
+                }
+
                 var hitDirection = transform.forward;
                 if (enemy != null && element == WuxingElement.Metal)
                 {
@@ -350,6 +362,9 @@ namespace MrX.Projectile
             return DamageWithDistanceMultiplier.Evaluate(distance);
         }
 
+        protected override DamageType GetDamageType() =>
+            appliedStatusEffects.Count == 0 ? WeaponDamageType : base.GetDamageType();
+
         protected virtual void CreateSplitShotProjectile(Vector3 position, Vector3 direction, IProjectileTarget targetToIgnore)
         {
             if (splitProjectilePrefab == null) return;
@@ -363,8 +378,9 @@ namespace MrX.Projectile
 
             projectile.IgnoresObstacles = IgnoresObstacles;
             projectile.TargetToIgnore = targetToIgnore;
+            projectile.WeaponDamageType = WeaponDamageType;
 
-            projectile.Launch(GetDamage() * SplitDamageMultiplier);
+            projectile.LaunchFromEnemy(GetDamage() * SplitDamageMultiplier, EnemyAccuracy);
         }
 
         protected virtual bool CheckLifetime()

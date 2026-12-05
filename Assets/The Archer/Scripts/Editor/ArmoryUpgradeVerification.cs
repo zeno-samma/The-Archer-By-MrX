@@ -128,9 +128,14 @@ namespace MrX.EditorTools
             check(damage >= baseStat.MinValue && damage <= baseStat.MaxValue && next >= upgradeStat.MinValue && next <= upgradeStat.MaxValue,
                 "New equipment and its next level are within their own configured ranges");
             if (upgradeStat.MinValue < upgradeStat.MaxValue)
-                check(Mathf.Abs(Mathf.InverseLerp(baseStat.MinValue, baseStat.MaxValue, damage) -
-                    Mathf.InverseLerp(upgradeStat.MinValue, upgradeStat.MaxValue, next)) < .0001f,
-                    "Upgrades retain the stat roll percentile without drawing again");
+            {
+                float roll = (float)new System.Random(123).NextDouble();
+                check(damage == RoundedRoll(0) && next == RoundedRoll(1),
+                    "Upgrades retain the seeded roll percentile before rounding each level to whole points");
+
+                float RoundedRoll(int level) => EquipmentStatData.WholeUnits(StatType.Damage,
+                    bow.ItemLevels[level].Stats.Find(stat => stat.StatType == StatType.Damage).GetRolledValue(roll));
+            }
 
             check(ReferenceEquals(seeded, add.Invoke(save, new object[] { bow, 456 })) && Damage(seeded, 0) == damage,
                 "Receiving a duplicate does not overwrite an owned item's stats");
@@ -318,9 +323,11 @@ namespace MrX.EditorTools
             var candidate = (ItemSaveData)add.Invoke(inventory, new object[] { bow, seed });
             var picked = Resolve(candidate, 0).Stats.Select(stat => stat.Value).ToArray();
             var random = new System.Random(seed);
-            check(picked.SequenceEqual(authored.Select(stat => stat.GetRolledValue((float)random.NextDouble()))) &&
+            var ranges = (List<EquipmentStatData>)typeof(WeaponBaseStats).GetMethod("CreateStats", fields).Invoke(bow.BaseStats, null);
+            check(picked.SequenceEqual(ranges.Select(stat => EquipmentStatData.WholeUnits(stat.StatType,
+                    stat.GetRolledValue((float)random.NextDouble())))) &&
                 picked.Zip(authored, (value, stat) => value >= stat.MinValue && value <= stat.MaxValue).All(valid => valid),
-                "Acquisition rolls each of the three stats independently inside its configured range");
+                "Acquisition rolls each of the three stats independently and resolves them to whole points");
             check(ReferenceEquals(candidate, add.Invoke(inventory, new object[] { bow, 501 })) &&
                 Resolve(candidate, cap).Stats.Select(stat => stat.Value).SequenceEqual(picked),
                 "Receiving a duplicate or reading another enhancement level leaves the base roll alone");
@@ -334,7 +341,8 @@ namespace MrX.EditorTools
             var legacy = JsonUtility.FromJson<ItemSaveData>(
                 $"{{\"id\":\"{bow.Id}\",\"level\":3,\"rolledLevels\":[{{\"stats\":[{{\"type\":0,\"value\":10.25}},{{\"type\":7,\"value\":21.5}}]}},{{\"stats\":[{{\"type\":0,\"value\":27}},{{\"type\":1,\"value\":4.1}}]}}]}}");
             float[] migrated = Resolve(legacy, legacy.Level).Stats.Select(stat => stat.Value).ToArray();
-            var expected = new[] { 10.25f, 21.5f, 4.1f }.Zip(authored, (value, stat) => Mathf.Clamp(value, stat.MinValue, stat.MaxValue));
+            var expected = new[] { 10.25f, 21.5f, 4.1f }.Zip(ranges, (value, stat) =>
+                EquipmentStatData.WholeUnits(stat.StatType, Mathf.Clamp(value, stat.MinValue, stat.MaxValue)));
             check(legacy.Level == 3 && migrated.SequenceEqual(expected) &&
                 JsonUtility.ToJson(legacy).Contains("\"value\":27"), "Old per-level rolls migrate by their first saved value and remain stored for future enhancement work");
 

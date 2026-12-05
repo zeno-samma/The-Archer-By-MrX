@@ -17,8 +17,12 @@ MonoBehaviour:
   itemType: 0
   itemName: Signature Bow
   icon: {fileID: 21300000, guid: bc2e79327de4511d9457c0fce5e96c55, type: 3}
-  isDefaultItem: 1
-  isUnlockedByDefault: 1
+  playerLevelThreshold: 0
+  equipmentSet: {fileID: 0}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  useInitialEquipmentStats: 0
+  initialEquipmentStats: []
   itemLevels:
   - cost: 0
     price:
@@ -33,7 +37,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 9
       maxValue: 11
+    enhancementStats: []
     attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 220
     price:
       currencyId: gold
@@ -47,7 +53,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 12.6
       maxValue: 15.4
+    enhancementStats: []
     attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 400
     price:
       currencyId: gold
@@ -61,7 +69,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 16.2
       maxValue: 19.8
+    enhancementStats: []
     attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 620
     price:
       currencyId: gold
@@ -75,7 +85,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 19.8
       maxValue: 24.2
+    enhancementStats: []
     attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 875
     price:
       currencyId: gold
@@ -89,7 +101,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 23.4
       maxValue: 28.6
+    enhancementStats: []
     attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 1200
     price:
       currencyId: gold
@@ -109,7 +123,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 1.009
       maxValue: 1.011
+    enhancementStats: []
     attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 1650
     price:
       currencyId: gold
@@ -129,7 +145,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 1.018
       maxValue: 1.022
+    enhancementStats: []
     attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 2250
     price:
       currencyId: gold
@@ -149,7 +167,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 1.036
       maxValue: 1.044
+    enhancementStats: []
     attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 3000
     price:
       currencyId: gold
@@ -169,7 +189,9 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 1.054
       maxValue: 1.066
+    enhancementStats: []
     attachedAbilities: 
+    attachedAbilityLevels: []
   crafting:
     enabled: 0
     requiredFragments: 30
@@ -182,3 +204,15 @@ MonoBehaviour:
       amount: 2
   weaponPrefab: {fileID: 1044178681556612849, guid: 63845f9746a5f2f4ea82f15f5cc8ebc7, type: 3}
   isRightHandWeapon: 0
+  baseStats:
+    enabled: 0
+    physicalAttack:
+      min: 0
+      max: 0
+    hitRating:
+      min: 0
+      max: 0
+    maximumLife:
+      min: 0
+      max: 0
+    additionalStats: []

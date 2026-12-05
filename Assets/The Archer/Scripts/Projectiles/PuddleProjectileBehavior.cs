@@ -60,9 +60,9 @@ namespace MrX.Projectile
             }
         }
 
-        protected virtual void DamageTarget(IProjectileTarget target)
+        protected virtual bool DamageTarget(IProjectileTarget target)
         {
-            target.TakeDamage(Damage, DamageType.Physical);
+            return TryDamageTarget(target, Damage, DamageType.Physical);
         }
 
         protected override void Update()

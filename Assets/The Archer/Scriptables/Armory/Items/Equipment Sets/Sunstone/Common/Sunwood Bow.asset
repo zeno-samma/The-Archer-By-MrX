@@ -17,7 +17,7 @@ MonoBehaviour:
   itemType: 0
   itemName: Sunwood Bow
   icon: {fileID: 21300000, guid: bc2e79327de4511d9457c0fce5e96c55, type: 3}
-  playerLevelThreshold: 49
+  playerLevelThreshold: 0
   equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -115,6 +115,40 @@ MonoBehaviour:
       hasRollRange: 1
       minValue: 3.6
       maxValue: 4.4
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 720
+    price:
+      currencyId: gold
+      amount: 720
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 24
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 21.6
+      maxValue: 26.4
+    - statType: 2
+      value: 1.024
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0216
+      maxValue: 1.0264
+    - statType: 7
+      value: 24.8
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 21.3
+      maxValue: 28.3
+    - statType: 1
+      value: 6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.4
+      maxValue: 6.6
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []

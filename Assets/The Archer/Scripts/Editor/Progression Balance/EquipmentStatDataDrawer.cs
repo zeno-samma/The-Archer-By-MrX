@@ -48,26 +48,44 @@ namespace MrX.EditorTools
             var legacy = property.FindPropertyRelative("value");
             var minProperty = property.FindPropertyRelative("minValue");
             var maxProperty = property.FindPropertyRelative("maxValue");
-            float min = configured.boolValue ? minProperty.floatValue : legacy.floatValue;
-            float max = configured.boolValue ? maxProperty.floatValue : legacy.floatValue;
+            var type = (StatType)property.FindPropertyRelative("statType").intValue;
+            float min = ReadWholeUnits(configured.boolValue ? minProperty : legacy, type);
+            float max = ReadWholeUnits(configured.boolValue ? maxProperty : legacy, type);
 
             EditorGUI.BeginChangeCheck();
-            min = EditorGUI.DelayedFloatField(minRect, minLabel, min);
+            int newMin = DrawWholeUnitField(minRect, minLabel, type, min);
             bool minChanged = EditorGUI.EndChangeCheck();
 
             EditorGUI.BeginChangeCheck();
-            max = EditorGUI.DelayedFloatField(maxRect, maxLabel, max);
+            int newMax = DrawWholeUnitField(maxRect, maxLabel, type, max);
             bool maxChanged = EditorGUI.EndChangeCheck();
 
-            if ((!minChanged && !maxChanged) || !float.IsFinite(min) || !float.IsFinite(max)) return;
+            if (!minChanged && !maxChanged) return;
+            if (minChanged) min = newMin;
+            if (maxChanged) max = newMax;
             if (minChanged) max = Mathf.Max(min, max);
             else min = Mathf.Min(min, max);
 
-            minProperty.floatValue = min;
-            maxProperty.floatValue = max;
+            minProperty.floatValue = EquipmentStatData.FromWholeUnits(type, min);
+            maxProperty.floatValue = EquipmentStatData.FromWholeUnits(type, max);
             if (updateFallback || (!configured.boolValue && legacy.floatValue == 0f))
-                legacy.floatValue = Mathf.Lerp(min, max, 0.5f);
+                legacy.floatValue = Mathf.Lerp(minProperty.floatValue, maxProperty.floatValue, 0.5f);
             configured.boolValue = true;
+        }
+
+        internal static float ReadWholeUnits(SerializedProperty property, StatType type) =>
+            float.IsFinite(property.floatValue) ? EquipmentStatData.WholeUnits(type, property.floatValue) : 0f;
+
+        internal static int DrawWholeUnitField(Rect rect, GUIContent label, StatType type, float units)
+        {
+            if (EquipmentStatData.UsesPercentUnits(type))
+            {
+                const float suffixWidth = 16f;
+                using (new EditorGUI.IndentLevelScope(-EditorGUI.indentLevel))
+                    EditorGUI.LabelField(new Rect(rect.xMax - suffixWidth + 2f, rect.y, suffixWidth, rect.height), "%");
+                rect.width -= suffixWidth;
+            }
+            return EditorGUI.DelayedIntField(rect, label, Mathf.RoundToInt(units));
         }
     }
 }

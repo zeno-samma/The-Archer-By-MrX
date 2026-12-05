@@ -71,8 +71,8 @@ namespace MrX.Projectile
 
             if (target != null)
             {
-                target.TakeDamage(Damage, GetDamageType());
-                target.ShowHitEffect(Vector3.zero, false);
+                if (TryDamageTarget(target, Damage, GetDamageType()))
+                    target.ShowHitEffect(Vector3.zero, false);
             }
         }
 

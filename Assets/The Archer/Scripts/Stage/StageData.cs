@@ -1,4 +1,5 @@
 using MrX.Audio;
+using MrX.Combat;
 using MrX.Currency;
 using System.Collections.Generic;
 using UnityEngine;
@@ -8,6 +9,8 @@ namespace MrX
 {
     public class StageData : ScriptableObject
     {
+        private const int DefaultEnemyPcLevel = 10;
+
         [SerializeField, HideInInspector] protected int dataVersion;
         public int DataVersion => dataVersion;
 
@@ -57,6 +60,9 @@ namespace MrX
         [SerializeField] protected bool showAbilitySelector;
         public bool ShowAbilitySelector => showAbilitySelector;
 
+        [SerializeField] private PcPveProfile pcCombatProfile;
+        public PcPveProfile PcCombatProfile => pcCombatProfile;
+
         [Space]
         [SerializeField] protected float enemyDamageMulitplier = 1f;
         [SerializeField] protected float enemyDamageMultiplierRoomStep = 0.1f;
@@ -70,6 +76,21 @@ namespace MrX
         [SerializeField] protected float enemyHPMulitplier = 1f;
         [SerializeField] protected float enemyHPMultiplierRoomStep = 0.1f;
         [SerializeField] protected float enemyHPMultiplierWaveStep = 0.02f;
+
+        [Header("Chỉ số quái và boss")]
+        [SerializeField, Range(1, 100), InspectorName("Cấp theo bảng PC")]
+        [Tooltip("Cấp dùng để tra hồ sơ PC của quái và boss. Cấp 10 dùng mức sinh lực và sát thương gốc của prefab trước khi áp hệ số màn.")]
+        private int enemyPcLevel = DefaultEnemyPcLevel;
+        [SerializeField, InspectorName("Điểm đánh trúng cộng thêm")]
+        [Tooltip("Cộng hoặc trừ điểm đánh trúng của quái thường và boss trong ải.")]
+        private int enemyAccuracyBonus;
+        [SerializeField, InspectorName("Điểm phòng thủ cộng thêm")]
+        [Tooltip("Cộng hoặc trừ điểm phòng thủ dùng khi quái và boss né đòn đánh thường.")]
+        private int enemyDefenceBonus;
+
+        public int EnemyPcLevel => enemyPcLevel > 0 ? Mathf.Min(enemyPcLevel, 100) : DefaultEnemyPcLevel;
+        public int EnemyAccuracyBonus => enemyAccuracyBonus;
+        public int EnemyDefenceBonus => enemyDefenceBonus;
 
         [Header("Difficulty")]
         [SerializeField, FormerlySerializedAs("enableDifficultyTrial")] private bool enableDifficulties;

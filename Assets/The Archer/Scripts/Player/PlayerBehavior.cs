@@ -26,8 +26,7 @@ namespace MrX
         [SerializeField] protected Collider trigger;
 
         [Header("Hero Resources")]
-        [SerializeField, Min(0f)] private float manaRecoveryPerSecond = 5f;
-        [SerializeField, Min(0f)] private float runningStaminaPerSecond = 12.5f;
+        [SerializeField, Min(0f)] private float manaRecoveryPerSecond = 2.5f;
         [SerializeField, Min(0f)] private float staminaRecoveryPerSecond = 20f;
         [SerializeField, Range(HeroRunResources.WalkBlend, 1f)] private float exhaustedWalkSpeed = 0.55f;
         private readonly HeroRunResources heroResources = new HeroRunResources();
@@ -57,15 +56,15 @@ namespace MrX
         public float MaxHP => healthbar.MaxHP;
         public float NormalizedHP => healthbar.HP / healthbar.MaxHP;
         public float Mana => heroResources.Mana;
-        public float MaxMana => HeroRunResources.MaxMana;
+        public float MaxMana => heroResources.MaxMana;
         public float Stamina => heroResources.Stamina;
-        public float MaxStamina => HeroRunResources.MaxStamina;
+        public float MaxStamina => heroResources.MaxStamina;
         public bool IsExhausted => heroResources.IsExhausted;
 
         public bool IsAlive => healthbar.HP > 0;
         public bool CanBeRevived => Stats.RevivesStat.Value > RevivedTimes;
 
-        protected virtual float DodgeChance => Stats.DodgeChanceStat.Value / 100f;
+        protected virtual float DodgeChance => Stats.DodgeChancePercent / 100f;
 
         protected int RevivedTimes { get => ContinuePlayingSave.RevivedTimes; set => ContinuePlayingSave.RevivedTimes = value; }
 
@@ -135,6 +134,14 @@ namespace MrX
             Stats.MovementSpeedStat.AddMultiplier(hurryMovementStatMultiplier);
 
             Stats.Init();
+            heroResources.Initialize(Stats.MaxMana, Stats.MaxStamina);
+            var pcCombat = StageController.PcCombat;
+            if (pcCombat != null)
+            {
+                Stats.MaxHPStat.ChangeInitialValue(pcCombat.HeroHealth);
+                Stats.AttackDamageStat.ChangeInitialValue(pcCombat.HeroPhysicalAttack);
+                Stats.CritDamageMultiplierStat.ChangeInitialValue(pcCombat.CritMultiplier);
+            }
             if (ContinuePlayingSave.HasUnfinishedStageData && ContinuePlayingSave.EvilChestMaxHpMultiplier < 1f)
             {
                 var maxHpStat = Stats.MaxHPStat;
@@ -164,6 +171,16 @@ namespace MrX
 
             ContinuePlayingSave.HeroResources = heroResources.Snapshot;
             return true;
+        }
+
+        public float DrainStamina(float amount)
+        {
+            if (!IsPlaying || !IsAlive || StageController.IsResultFinalized || WuxingEncounter.IsPreviewing)
+                return 0f;
+
+            float drained = heroResources.DrainStamina(amount);
+            if (drained > 0f) ContinuePlayingSave.HeroResources = heroResources.Snapshot;
+            return drained;
         }
 
         protected virtual void Start()
@@ -309,8 +326,7 @@ namespace MrX
             // Preventing player position change during navigation in pause menu
             if (Time.deltaTime > 0f && IsPlaying && !WuxingEncounter.IsPreviewing && !StageController.IsResultFinalized)
             {
-                heroResources.Advance(Time.deltaTime, joystickPower, manaRecoveryPerSecond,
-                    runningStaminaPerSecond, staminaRecoveryPerSecond);
+                heroResources.Advance(Time.deltaTime, manaRecoveryPerSecond, staminaRecoveryPerSecond);
                 ContinuePlayingSave.HeroResources = heroResources.Snapshot;
             }
 
@@ -402,21 +418,29 @@ namespace MrX
 
         public virtual void TakeDamage(float damage, DamageType damageType, bool isCrit = false, bool disableSound = false)
         {
-            if (HP <= 0) return;
-            if (StageController.Room.AliveEnemiesCount == 0) return;
+            ApplyDamage(damage, damageType, 0, disableSound);
+        }
+
+        internal bool TakeEnemyDamage(float damage, DamageType damageType, int accuracy, bool isCrit = false, bool disableSound = false) =>
+            ApplyDamage(damage, damageType, accuracy, disableSound);
+
+        private bool ApplyDamage(float damage, DamageType damageType, int accuracy, bool disableSound)
+        {
+            if (HP <= 0) return false;
+            if (StageController.Room.AliveEnemiesCount == 0) return false;
 
             onTakenDamage?.Invoke(IsInvincible ? 0 : damage);
 
-            if (IsInvincible) return;
+            if (IsInvincible) return false;
 
             Hero.PlayHitEffect(disableSound);
 
-            if (Random.value < DodgeChance)
+            float dodgeChance = DodgeChance * (100f / (100f + Mathf.Max(0, accuracy)));
+            if (Random.value < dodgeChance)
             {
-                var dodgeTextSpawnPosition = healthbar.transform.position;
                 StageController.GameScreen.WorldSpaceTextManager.SpawnText(healthbar.transform.position, "Dodge", WorldSpaceTextType.Dodge);
 
-                return;
+                return false;
             }
 
             damage *= Stats.DamageReduction.Value;
@@ -438,6 +462,8 @@ namespace MrX
 
                 onDefeated?.Invoke(this);
             }
+
+            return true;
         }
 
         public bool TryPayHealthCost(int cost)

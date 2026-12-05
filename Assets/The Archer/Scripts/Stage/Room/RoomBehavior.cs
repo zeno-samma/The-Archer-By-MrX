@@ -171,17 +171,16 @@ namespace MrX
             var secondaryBoss = StageController.NightmareSecondaryBoss;
             if (!skipEnemies && (CurrentWave.UseWuxingBoss || secondaryBoss.HasValue))
             {
-                foreach (var spawn in CurrentWave.EnemySpawns)
+                for (int i = 0; i < CurrentWave.EnemySpawns.Count; i++)
                 {
+                    var spawn = CurrentWave.EnemySpawns[i];
                     var enemy = StageController.EnemiesSpawner.EnemiesDatabase.GetEnemy(spawn.EnemyType);
                     if (enemy == null || !enemy.IsBoss) continue;
 
                     if (secondaryBoss.HasValue) PrepareNightmarePartner(spawn, secondaryBoss.Value);
                     bool showPreview = StageController.CurrentDifficulty == StageDifficulty.Hard;
-                    if (NightmarePartner != null)
-                        WuxingEncounter.BeginDuoEncounter(spawn.EnemyType, showPreview, NightmarePartner.EnemyType);
-                    else if (CurrentWave.UseWuxingBoss)
-                        WuxingEncounter.BeginEncounter(spawn.EnemyType, showPreview);
+                    if (NightmarePartner != null || CurrentWave.UseWuxingBoss)
+                        WuxingEncounter.BeginEncounter(spawn.EnemyType, i, showPreview, NightmarePartner?.EnemyType);
                     if (WuxingEncounter.IsPreviewing)
                     {
                         StartCoroutine(WaitForWuxingPreview());

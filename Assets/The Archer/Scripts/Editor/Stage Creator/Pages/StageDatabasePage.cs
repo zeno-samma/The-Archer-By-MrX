@@ -197,6 +197,7 @@ namespace MrX.StageCreator
             GUILayout.Space(10f);
 
             DrawMultipliers(stageSerializedObject);
+            DrawEnemyCombatStats(stageSerializedObject);
             DrawDifficultyPlaytest(stageSerializedObject, selectedStage.Index);
 
             GUILayout.Space(10f);
@@ -334,6 +335,19 @@ namespace MrX.StageCreator
             GUILayout.FlexibleSpace();
 
             EditorGUILayout.EndHorizontal();
+        }
+
+        private static void DrawEnemyCombatStats(SerializedObject stageObject)
+        {
+            using (new EditorGUILayout.VerticalScope(GUI.skin.box))
+            {
+                var level = stageObject.FindProperty("enemyPcLevel");
+                var accuracy = stageObject.FindProperty("enemyAccuracyBonus");
+                var defence = stageObject.FindProperty("enemyDefenceBonus");
+                EditorGUILayout.PropertyField(level, new GUIContent("Cấp theo bảng PC", level.tooltip));
+                EditorGUILayout.PropertyField(accuracy, new GUIContent("Điểm đánh trúng cộng thêm", accuracy.tooltip));
+                EditorGUILayout.PropertyField(defence, new GUIContent("Điểm phòng thủ cộng thêm", defence.tooltip));
+            }
         }
 
         protected void DrawStagesHierarchyGUI()

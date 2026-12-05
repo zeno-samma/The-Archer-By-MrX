@@ -1,4 +1,5 @@
 using MrX.Audio;
+using MrX.Combat;
 using MrX.Drop;
 using MrX.Easing;
 using MrX.Extensions;
@@ -65,6 +66,12 @@ namespace MrX.Enemy
         [SerializeField] protected AudioData deathSound;
 
         public EnemyData Data { get; protected set; }
+        public WuxingElement Element { get; private set; }
+        private PcEnemyCombatStats.Profile combatProfile;
+        private float recoveryTime;
+        public int Accuracy => combatProfile?.GetAccuracy(Data.StatBonuses.Accuracy) ?? 0;
+        public int Defence => combatProfile?.GetDefence(Data.StatBonuses.Defence) ?? 0;
+        private float PlayerElementDamageMultiplier => WuxingEncounter.GetDamageMultiplier(WuxingEncounter.CombatElement, Element);
         private bool ShowDetailedHitEffects => GraphicsEffectsSettings.IsHigh || Data?.IsBoss == true;
 
         public virtual Transform Transform => transform;
@@ -108,6 +115,7 @@ namespace MrX.Enemy
         private bool bossChestDropped;
         private Vector3 lootSpawnPosition;
         private int lootSpawnIndex = -1;
+        private int waveSpawnIndex = -1;
         public EnemyOverrideData OverrideData { get; protected set; }
 
         protected virtual void Awake()
@@ -136,6 +144,8 @@ namespace MrX.Enemy
         protected virtual void OnEnable()
         {
             OverrideData = null;
+            Element = WuxingElement.None;
+            if (healthbar != null) healthbar.SetElement(Element);
             graphicsObject.transform.localScale = cacheScale;
         }
 
@@ -168,8 +178,13 @@ namespace MrX.Enemy
         public virtual void Spawn(EnemySpawnData spawn)
         {
             OverrideData = spawn.OverrideData;
-            Spawn(spawn.TransformData.Position, spawn.TransformData.Rotation);
-            lootSpawnIndex = StageController.Room != null ? StageController.Room.CurrentWave.EnemySpawns.IndexOf(spawn) : -1;
+            waveSpawnIndex = StageController.Room != null ? StageController.Room.CurrentWave.EnemySpawns.IndexOf(spawn) : -1;
+            try
+            {
+                Spawn(spawn.TransformData.Position, spawn.TransformData.Rotation);
+                lootSpawnIndex = waveSpawnIndex;
+            }
+            finally { waveSpawnIndex = -1; }
         }
 
         internal void SpawnNightmarePartner(Vector3 position, Quaternion rotation)
@@ -183,6 +198,12 @@ namespace MrX.Enemy
         public virtual void Spawn(Vector3 position, Quaternion rotation, bool useDrop = true)
         {
             bossChestDropped = false; lootSpawnPosition = position; lootSpawnIndex = -1;
+            var pcCombat = StageController.PcCombat;
+            var pcNpc = pcCombat != null && pcCombat.AppliesTo(Data) ? pcCombat.Npc : null;
+            Element = pcNpc?.Series ?? WuxingEncounter.GetEnemyElement(Data, waveSpawnIndex);
+            combatProfile = StageController.EnemyCombatStats?.GetProfile(Data.IsBoss, Element);
+            recoveryTime = 0f;
+            healthbar.SetElement(Element);
             transform.position = position;
             transform.rotation = rotation;
 
@@ -195,15 +216,17 @@ namespace MrX.Enemy
             var stage = StageController.StageData;
             float damageMultiplier = StageController.EnemyDamageMultiplier * (Data.IsBoss ? stage.BossDamageFactor : 1f);
             float hpMultiplier = StageController.EnemyHPMultiplier * (Data.IsBoss ? stage.BossHpFactor : 1f);
-            Damage = baseDamage * damageMultiplier;
-            var hp = baseHealth * hpMultiplier;
+            var healthBeforeStage = combatProfile != null ? Data.StatBonuses.ApplyHealth(combatProfile.BaseHealth) : baseHealth;
+            var damageBeforeStage = combatProfile != null ? Data.StatBonuses.ApplyDamage(combatProfile.BaseDamage) : baseDamage;
+            Damage = pcNpc != null ? pcNpc.PhysicalDamageBase : damageBeforeStage * damageMultiplier;
+            float hp = pcNpc != null ? pcNpc.Life : healthBeforeStage * hpMultiplier;
 
             if (OverrideData != null)
             {
                 Damage = OverrideData.ApplyDamageOverride(Damage);
                 hp = OverrideData.ApplyHPOverride(hp);
             }
-            CollisionDamage = Damage * collisionDamageMultiplier;
+            CollisionDamage = pcNpc != null ? (float)Damage : Damage * collisionDamageMultiplier;
 
             healthbar.Init(hp);
 
@@ -253,7 +276,8 @@ namespace MrX.Enemy
             if (healthbar.HP <= 0) return;
             if (!StageController.Player.IsAlive && !StageController.Player.CanBeRevived) return;
 
-            var receivedDamage = damage * ReceivedDamageMultiplierStat * StageController.Player.Stats.GetDamageMultiplier(damageType);
+            var receivedDamage = damage * PlayerElementDamageMultiplier * GetResistanceMultiplier(damageType) *
+                ReceivedDamageMultiplierStat * StageController.Player.Stats.GetDamageMultiplier(damageType);
 
             if (Data.IsBoss) receivedDamage *= StageController.Player.Stats.DamageToBossesMultiplierStat;
 
@@ -378,6 +402,8 @@ namespace MrX.Enemy
         {
             if (!IsAlive) return;
 
+            UpdateLifeRecovery();
+
             if (animatorParameters.Contains(MOVEMENT_BLEND_FLOAT))
             {
                 animator.SetFloat(MOVEMENT_BLEND_FLOAT, navigationHandler.GetMovementMultiplier());
@@ -385,6 +411,36 @@ namespace MrX.Enemy
 
             LookAtPlayerUpdate();
         }
+
+        private void UpdateLifeRecovery()
+        {
+            if (combatProfile == null || WuxingEncounter.IsPreviewing) return;
+
+            float recovery = healthbar.MaxHP * combatProfile.RecoveryFraction + Data.StatBonuses.RecoveryPerTick;
+            if (healthbar.IsMax || recovery <= 0f)
+            {
+                recoveryTime = 0f;
+                return;
+            }
+
+            recoveryTime += Time.deltaTime;
+            if (recoveryTime < PcEnemyCombatStats.Profile.RecoveryInterval) return;
+
+            recoveryTime -= PcEnemyCombatStats.Profile.RecoveryInterval;
+            healthbar.AddHP(recovery);
+        }
+
+        internal bool CanReceiveWeaponHit()
+        {
+            var pcCombat = StageController.PcCombat;
+            if (pcCombat != null && pcCombat.AppliesTo(Data)) return pcCombat.HeroHits();
+
+            int defence = Defence;
+            return defence <= 0 || Random.value >= PcEnemyCombatStats.Profile.GetDodgingChance(StageController.Player.Stats.Accuracy, defence);
+        }
+
+        private float GetResistanceMultiplier(DamageType type) =>
+            combatProfile?.GetResistanceMultiplier(type, WuxingEncounter.CombatElement, Data.StatBonuses) ?? 1f;
 
         protected virtual void LookAtPlayerUpdate()
         {
@@ -451,7 +507,9 @@ namespace MrX.Enemy
 
         public virtual void Kill()
         {
-            TakeDamage(healthbar.HP + 1, DamageType.Physical);
+            // Scripted kills retain their original damage regardless of the matchup.
+            TakeDamage((healthbar.HP + 1) / (PlayerElementDamageMultiplier * GetResistanceMultiplier(DamageType.Physical)),
+                DamageType.Physical);
         }
 
         public virtual void SubscribeOnDefeat(UnityAction<IDefeatable> action)
@@ -700,11 +758,25 @@ namespace MrX.Enemy
             return validOverrides[0];
         }
 
+        // Apply once when striking the player or when launching an enemy-owned projectile.
+        protected float ScaleDamageAgainstPlayer(float damage) =>
+            damage * WuxingEncounter.GetDamageMultiplier(Element, WuxingEncounter.CombatElement);
+
+        protected bool DealDamageToPlayer(PlayerBehavior player, float damage, DamageType type) =>
+            player.TakeEnemyDamage(ScaleDamageAgainstPlayer(damage), type, Accuracy);
+
         protected virtual void OnTriggerEnter(Collider other)
         {
             if (other.TryGetComponent(out PlayerBehavior player))
             {
-                player.TakeDamage(CollisionDamage, DamageType.Physical);
+                var pcCombat = StageController.PcCombat;
+                if (pcCombat != null && pcCombat.AppliesTo(Data) && !pcCombat.NpcHits())
+                {
+                    StageController.GameScreen.WorldSpaceTextManager.SpawnText(player.Position, "Miss", WorldSpaceTextType.Dodge);
+                    return;
+                }
+
+                DealDamageToPlayer(player, CollisionDamage, DamageType.Physical);
             }
         }
 

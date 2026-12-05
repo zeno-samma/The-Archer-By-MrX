@@ -246,7 +246,7 @@ namespace MrX.Enemy
                 if (attackSound != null) GameController.AudioManager.PlayAudio(attackSound);
                 Vector3 targetPosition = target.Position;
                 if (IsWithinSwing(origin, direction, targetPosition, strike) && !Blocked(origin, targetPosition))
-                    target.TakeDamage((float)Damage * strike.DamageMultiplier, DamageType.Physical);
+                    DealDamageToPlayer(target, Damage * strike.DamageMultiplier, DamageType.Physical);
 
                 while (IsAlive && !swingInterrupted && elapsed < duration)
                 {

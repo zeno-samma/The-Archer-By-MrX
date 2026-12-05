@@ -1,3 +1,4 @@
+using MrX.Combat;
 using MrX.Enemy;
 using System.Collections.Generic;
 using UnityEditor;
@@ -5,11 +6,14 @@ using UnityEditor.SceneManagement;
 using UnityEditorInternal;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using EnemyDefinition = MrX.Enemy.EnemyData;
 
 namespace MrX.StageCreator
 {
     public class WaveEnemiesHandler
     {
+        private readonly SceneSettings sceneSettings;
+
         public bool IsWaveLoaded { get; protected set; }
         public EnemiesDatabase EnemiesDatabase { get; protected set; }
         public ChestsDatabase ChestsDatabase { get; protected set; }
@@ -24,6 +28,7 @@ namespace MrX.StageCreator
         {
             EnemiesDatabase = enemiesDatabase;
             ChestsDatabase = chestsDatabase;
+            sceneSettings = AssetDatabase.LoadAssetAtPath<SceneSettings>("Assets/The Archer/Scriptables/Scene Settings.asset");
         }
 
         #region Load
@@ -48,16 +53,20 @@ namespace MrX.StageCreator
                 var spawnProperty = enemySpawnsProperty.GetArrayElementAtIndex(i);
                 var spawn = new EnemySpawnData(spawnProperty);
 
-                var enemyPrefab = EnemiesDatabase.GetEnemy(spawn.EnemyType).Prefab;
-
-                var obj = (GameObject)PrefabUtility.InstantiatePrefab(enemyPrefab);
+                var definition = EnemiesDatabase.GetEnemy(spawn.EnemyType);
+                var obj = (GameObject)PrefabUtility.InstantiatePrefab(definition.Prefab);
 
                 var dropOverride = GetOrAddOverrides(obj, spawn.OverrideData);
 
                 obj.transform.Set(spawn.TransformData);
                 Undo.ClearUndo(obj);
 
-                Enemies.Add(new EnemyData { behavior = obj.GetComponent<EnemyBehavior>(), overrides = dropOverride });
+                Enemies.Add(new EnemyData
+                {
+                    behavior = obj.GetComponent<EnemyBehavior>(),
+                    definition = definition,
+                    overrides = dropOverride
+                });
             }
         }
 
@@ -182,7 +191,13 @@ namespace MrX.StageCreator
 
             var dropOverride = GetOrAddOverrides(obj);
 
-            Enemies.Add(new EnemyData { behavior = obj.GetComponent<EnemyBehavior>(), overrides = dropOverride });
+            var definition = EnemiesDatabase.GetEnemy(EnemiesDatabase.GetEnemyType(prefab));
+            Enemies.Add(new EnemyData
+            {
+                behavior = obj.GetComponent<EnemyBehavior>(),
+                definition = definition?.Prefab == prefab ? definition : null,
+                overrides = dropOverride
+            });
         }
 
         private static EnemyOverridesBehavior GetOrAddOverrides(GameObject enemy, EnemyOverrideData data = null)
@@ -235,8 +250,19 @@ namespace MrX.StageCreator
             }
 
 
-            var hpMultiplier = StageCreatorWindow.Instance.StagePage.CalculateHPMultiplier();
-            var damageMultiplier = StageCreatorWindow.Instance.StagePage.CalculateDamageMultiplier();
+            var stagePage = StageCreatorWindow.Instance.StagePage;
+            var stage = stagePage.StageSerializedObject.targetObject as StageData;
+            var hpMultiplier = stagePage.CalculateHPMultiplier();
+            var damageMultiplier = stagePage.CalculateDamageMultiplier();
+            var statCurves = stage != null && stage.PcCombatProfile == null && sceneSettings != null
+                ? sceneSettings.EnemyStatCurves : null;
+            PcEnemyStatsData.Baseline enemyBase = default;
+            PcEnemyStatsData.Baseline bossBase = default;
+            // Many spawns choose their element at runtime. Use the neutral baseline for the editor labels.
+            bool hasEnemyBase = statCurves != null &&
+                statCurves.TryGetUnityBase(false, stage.EnemyPcLevel, WuxingElement.None, out enemyBase);
+            bool hasBossBase = statCurves != null &&
+                statCurves.TryGetUnityBase(true, stage.EnemyPcLevel, WuxingElement.None, out bossBase);
 
             for (int i = 0; i < Enemies.Count; i++)
             {
@@ -251,7 +277,21 @@ namespace MrX.StageCreator
                 }
 
 
-                Float damage = data.overrides.OverrideDamage ? data.overrides.Damage : data.behavior.BaseDamage * damageMultiplier;
+                bool isBoss = data.definition?.IsBoss == true;
+                Float damage = data.behavior.BaseDamage;
+                Float hp = data.behavior.BaseHP;
+                if (data.definition != null && (isBoss ? hasBossBase : hasEnemyBase))
+                {
+                    var baseline = isBoss ? bossBase : enemyBase;
+                    var bonuses = data.definition.StatBonuses;
+                    damage = bonuses.ApplyDamage(baseline.Damage);
+                    hp = bonuses.ApplyHealth(baseline.Health);
+                }
+
+                var damageScale = damageMultiplier * (isBoss && stage != null ? stage.BossDamageFactor : 1f);
+                var hpScale = hpMultiplier * (isBoss && stage != null ? stage.BossHpFactor : 1f);
+                damage = data.overrides.OverrideDamage ? data.overrides.Damage : damage * damageScale;
+                hp = data.overrides.OverrideHP ? data.overrides.HP : hp * hpScale;
                 string damageText;
                 if (damage.Type == PropertyType.Constant)
                 {
@@ -262,7 +302,6 @@ namespace MrX.StageCreator
                     damageText = $"{damage.Min.ToString("F1")} - {damage.Max.ToString("F1")}";
                 }
 
-                Float hp = data.overrides.OverrideHP ? data.overrides.HP : data.behavior.BaseHP * hpMultiplier;
                 string hpText;
                 if (hp.Type == PropertyType.Constant)
                 {
@@ -297,6 +336,7 @@ namespace MrX.StageCreator
         protected class EnemyData
         {
             public EnemyBehavior behavior;
+            public EnemyDefinition definition;
             public EnemyOverridesBehavior overrides;
         }
     }

@@ -258,6 +258,8 @@ namespace MrX.Weapon
                 }
 
                 projectile.SetWeaponSeal(sealElement, hitEffect);
+                projectile.IsBasicWeaponAttack = true;
+                projectile.WeaponDamageType = player.Stats.UsesMagicAttack ? DamageType.Magic : DamageType.Physical;
                 projectile.Launch(projectileDamage);
 
                 projectile.Target = target;

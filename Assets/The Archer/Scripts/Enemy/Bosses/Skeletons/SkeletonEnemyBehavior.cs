@@ -145,7 +145,7 @@ namespace MrX.Enemy
                 if (offset.sqrMagnitude <= radius * radius &&
                     (offset.sqrMagnitude < 0.01f || Vector3.Angle(direction, offset) <= halfAngle) &&
                     !Blocked(origin, Target.Position))
-                    Target.TakeDamage(Damage * damageFactor, DamageType.Physical);
+                    DealDamageToPlayer(Target, Damage * damageFactor, DamageType.Physical);
             }, attackSound);
             sequence++;
             yield return new WaitForSeconds(role == Role.Minion ? 1f : IsEnraged ? 0.64f : 0.88f);
@@ -162,7 +162,7 @@ namespace MrX.Enemy
             if (forward >= 0f && forward <= length &&
                 (toTarget - direction * forward).sqrMagnitude <= halfWidth * halfWidth &&
                 !Blocked(origin, Target.Position))
-                Target.TakeDamage(Damage * 1.23f, DamageType.Physical);
+                DealDamageToPlayer(Target, Damage * 1.23f, DamageType.Physical);
 
             chargeMovement = StartCoroutine(ChargeMovement(end));
         }
@@ -246,7 +246,7 @@ namespace MrX.Enemy
                     foreach (var mark in marks)
                     {
                         if (Flat(Target.Position - mark).sqrMagnitude > radius * radius) continue;
-                        Target.TakeDamage(Damage * 1.18f, DamageType.Burning);
+                        DealDamageToPlayer(Target, Damage * 1.18f, DamageType.Burning);
                         break;
                     }
                 }, attackSound);
@@ -283,7 +283,7 @@ namespace MrX.Enemy
                     projectile.ResetOverrides();
                     projectile.transform.SetPositionAndRotation(origin, Quaternion.LookRotation(lane));
                     projectile.Lifetime = length / projectile.Speed;
-                    projectile.Launch(damage);
+                    projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(damage), Accuracy);
                 }
             }, sound);
         }

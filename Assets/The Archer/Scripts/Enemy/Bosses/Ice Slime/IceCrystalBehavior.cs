@@ -64,8 +64,9 @@ namespace MrX.Projectile
         {
             for(int i = 0; i < targets.Count; i++)
             {
-                targets[i].TakeDamage(Damage, GetDamageType());
-                targets[i].ShowHitEffect(Vector3.zero, false);
+                var target = targets[i];
+                if (TryDamageTarget(target, Damage, GetDamageType()))
+                    target.ShowHitEffect(Vector3.zero, false);
             }
 
             Hide();

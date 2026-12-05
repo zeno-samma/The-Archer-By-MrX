@@ -1,0 +1,176 @@
+using System;
+using UnityEngine;
+
+namespace MrX.Combat
+{
+    [CreateAssetMenu(menuName = "MrX Studio/Combat/PC Character Base Stats")]
+    public sealed class PcCharacterBaseStats : ScriptableObject
+    {
+        internal const float DefaultCounteringDamagePercent = 50f;
+        internal const float DefaultCounteredDamagePercent = -25f;
+
+        [SerializeField, Min(0f)] private float counteringDamagePercent = DefaultCounteringDamagePercent;
+        [SerializeField, Range(-100f, 0f)] private float counteredDamagePercent = DefaultCounteredDamagePercent;
+        [SerializeField] private LevelStats[] levels = Array.Empty<LevelStats>();
+
+        public float CounteringDamagePercent => counteringDamagePercent;
+        public float CounteredDamagePercent => counteredDamagePercent;
+        public int LevelCount => levels.Length;
+
+        public LevelStats GetLevel(int level)
+        {
+            if (level < 1 || level > LevelCount) throw new ArgumentOutOfRangeException(nameof(level));
+            return levels[level - 1];
+        }
+
+        internal LevelStats GetGameplayBase(int characterLevel)
+        {
+            var total = new LevelStats();
+            int count = Mathf.Clamp(characterLevel, 0, LevelCount);
+            for (int i = 0; i < count; i++)
+            {
+                // Starting values are on row 1. Later rows contribute only their level's increases.
+                var row = levels[i];
+                total.Strength += row.Strength;
+                total.Dexterity += row.Dexterity;
+                total.Vitality += row.Vitality;
+                total.Energy += row.Energy;
+                total.HitPoints += row.HitPoints;
+                total.Mana += row.Mana;
+                total.Stamina += row.Stamina;
+                total.Accuracy += row.Accuracy;
+                total.Defence += row.Defence;
+                total.PhysicalDamage += row.PhysicalDamage;
+                total.MagicDamage += row.MagicDamage;
+                total.MoveSpeedAddPercent += row.MoveSpeedAddPercent;
+            }
+
+            total.PhysicalDamage += total.Strength;
+            total.Accuracy += total.Dexterity * 2;
+            total.Defence += total.Dexterity;
+            total.HitPoints += total.Vitality * 5;
+            total.MagicDamage += total.Energy;
+            total.Mana += total.Energy;
+
+            return total;
+        }
+
+#if UNITY_EDITOR
+        public void ImportTable(string levelText)
+        {
+            var source = PcPlayerTables.ReadLevels(levelText);
+            var imported = new LevelStats[source.Count];
+            for (int i = 0; i < imported.Length; i++)
+            {
+                if (!source.TryGetValue(i + 1, out var row))
+                    throw new FormatException($"attrib_level.txt thiếu cấp {i + 1}.");
+
+                imported[i] = new LevelStats(row);
+            }
+
+            levels = imported;
+        }
+#endif
+
+        [Serializable]
+        public struct LevelStats
+        {
+            [HideInInspector] public int Level;
+
+            [Header("Thuộc tính và tài nguyên")]
+            [InspectorName("Sức")]
+            [Tooltip("Mỗi điểm cộng 1 Vật công ngoại, dùng cho hero đánh vật lý như Ranger.")]
+            public int Strength;
+            [InspectorName("Thân pháp")]
+            [Tooltip("Mỗi điểm cộng 2 điểm đánh trúng và 1 điểm né tránh.")]
+            public int Dexterity;
+            [InspectorName("Ngoại công")]
+            [Tooltip("Mỗi điểm cộng 5 sinh lực tối đa.")]
+            public int Vitality;
+            [InspectorName("Nội công")]
+            [Tooltip("Mỗi điểm cộng 1 Pháp công cho hero đánh phép như Mage và 1 nội lực tối đa.")]
+            public int Energy;
+            [InspectorName("Sinh lực")] public int HitPoints;
+            [InspectorName("Nội lực")] public int Mana;
+            [InspectorName("Thể lực")] public int Stamina;
+
+            [Header("Tiến trình")]
+            [InspectorName("XP theo bảng gốc")] public long ExperienceToNextLevel;
+            [InspectorName("Điểm tiềm năng")] public int PotentialPoints;
+            [InspectorName("Điểm kỹ năng")] public int SkillPoints;
+            [InspectorName("XP thưởng cơ sở")] public int BaseAwardExperience;
+
+            [Header("Chiến đấu và tốc độ")]
+            [InspectorName("Điểm đánh trúng")] public int Accuracy;
+            [InspectorName("Điểm né tránh (DEFENCE)")] public int Defence;
+            [InspectorName("Vật công")] public int PhysicalDamage;
+            [InspectorName("Pháp công")] public int MagicDamage;
+            [InspectorName("Tốc độ đánh")] public int AttackSpeed;
+            [InspectorName("Tốc độ thi triển")] public int CastSpeed;
+            [InspectorName("Tốc độ đi")] public int WalkSpeed;
+            [InspectorName("Tốc độ chạy")] public int RunSpeed;
+            [InspectorName("Tốc di chuyển cộng (%)")] public int MoveSpeedAddPercent;
+            [InspectorName("Sát thương cơ sở của chiêu Nộ khí")]
+            [Tooltip("BASE_ANGERATK là giá trị đầu vào liên quan đến sát thương chiêu Nộ khí của PC. Cấp 1 ghi 60. Lượng sinh lực thực tế bị trừ phụ thuộc công thức GameServer.")]
+            public int BaseAngerAttack;
+
+            [Header("Kháng Ngũ Hành")]
+            [InspectorName("Kháng Kim")] public int MetalResistance;
+            [InspectorName("Kháng Mộc")] public int WoodResistance;
+            [InspectorName("Kháng Thủy")] public int WaterResistance;
+            [InspectorName("Kháng Hỏa")] public int FireResistance;
+            [InspectorName("Kháng Thổ")] public int EarthResistance;
+            [HideInInspector] public float ResistConquer;
+            [HideInInspector] public float ResistBeConquer;
+
+            [Header("Chỉ số khác")]
+            [InspectorName("May mắn")] public int Luck;
+            [InspectorName("Thu thập")] public int Gather;
+            [InspectorName("Chế tạo")] public int Make;
+            [InspectorName("Năng suất")] public int Productivity;
+            [InspectorName("Tiền mang tối đa")] public long MaxCarryMoney;
+
+#if UNITY_EDITOR
+            internal LevelStats(PcPlayerTables.LevelRow row)
+            {
+                Level = row.Level;
+                Strength = row.Strength;
+                Dexterity = row.Dexterity;
+                Vitality = row.Vitality;
+                Energy = row.Energy;
+                HitPoints = row.HitPoints;
+                Mana = row.Mana;
+                Stamina = row.Stamina;
+                ExperienceToNextLevel = row.ExperienceToNextLevel;
+                PotentialPoints = row.PotentialPoints;
+                SkillPoints = row.SkillPoints;
+                Accuracy = row.Accuracy;
+                Defence = row.Defence;
+                PhysicalDamage = row.PhysicalDamage;
+                MagicDamage = row.MagicDamage;
+
+                var values = row.RawValues;
+                BaseAwardExperience = (int)values["BASE_AWARD_EXP"];
+                AttackSpeed = (int)values["ATTACK_SPEED"];
+                CastSpeed = (int)values["CAST_SPEED"];
+                WalkSpeed = (int)values["SPEED_WALK"];
+                RunSpeed = (int)values["SPEED_RUN"];
+                MoveSpeedAddPercent = (int)values["MOVESPEED_ADDP"];
+                BaseAngerAttack = (int)values["BASE_ANGERATK"];
+                MetalResistance = (int)values["RESIST_METAL"];
+                WoodResistance = (int)values["RESIST_WOOD"];
+                WaterResistance = (int)values["RESIST_WATER"];
+                FireResistance = (int)values["RESIST_FIRE"];
+                EarthResistance = (int)values["RESIST_EARTH"];
+                ResistConquer = (float)values["RESIST_CONQUER"];
+                ResistBeConquer = (float)values["RESIST_BE_CONQUER"];
+                Luck = (int)values["LUCK"];
+                Gather = (int)values["GATHER"];
+                Make = (int)values["MAKE"];
+                Productivity = (int)values["PRODUCTIVITY"];
+                MaxCarryMoney = (long)values["MAX_CARRY_MONEY"];
+            }
+#endif
+        }
+    }
+}
