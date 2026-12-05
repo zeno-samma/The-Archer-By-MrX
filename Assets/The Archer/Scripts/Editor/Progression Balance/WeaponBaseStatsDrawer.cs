@@ -8,15 +8,22 @@ namespace MrX.EditorTools
     [CustomPropertyDrawer(typeof(WeaponBaseStats))]
     internal sealed class WeaponBaseStatsDrawer : PropertyDrawer
     {
-        private static readonly GUIContent EnabledLabel = new("Dùng chỉ số cơ bản riêng");
-        private static readonly GUIContent AdditionalLabel = new("Chỉ số cơ bản bổ sung");
-        private static readonly GUIContent AttackPercentModeLabel = new("Vật công theo phần trăm",
+        private static readonly GUIContent EnabledLabel = EquipmentInspectorLabels.WithCode("Dùng chỉ số riêng", "enabled");
+        private static readonly GUIContent AdditionalLabel = EquipmentInspectorLabels.WithCode("Chỉ số cơ bản bổ sung", "additionalStats");
+        private static readonly GUIContent AttackPercentModeLabel = EquipmentInspectorLabels.WithCode("Vật công theo %", "physicalAttackIsPercent",
             "Nhân vật công vật lý với 1 + mức phần trăm. Ví dụ 21% nhân vật công với 1,21.");
-        private static readonly GUIContent PhysicalAttackLabel = new("Vật công");
-        private static readonly GUIContent PhysicalAttackPercentLabel = new("Vật công (%)",
-            "Min và Max là phần trăm tăng vật công vật lý. Ví dụ 21–30 là 21%–30%.");
-        private static readonly GUIContent AccuracyLabel = new("Điểm đánh trúng");
-        private static readonly GUIContent LifeLabel = new("Sinh lực tối đa");
+        private static readonly GUIContent PhysicalAttackLabel = EquipmentInspectorLabels.WithCode("Vật công", "physicalAttack",
+            "Chỉ số Vật công (Damage).");
+        private static readonly GUIContent PhysicalAttackPercentLabel = EquipmentInspectorLabels.WithCode("Vật công (%)", "physicalAttack",
+            "Chỉ số Vật công (%) (PhysicalAttackPercent). Ví dụ 21–30 là 21%–30%.");
+        private static readonly GUIContent AccuracyLabel = EquipmentInspectorLabels.WithCode("Điểm đánh trúng", "hitRating",
+            "Chỉ số Điểm đánh trúng (Accuracy).");
+        private static readonly GUIContent LifeLabel = EquipmentInspectorLabels.WithCode("Sinh lực tối đa", "maximumLife",
+            "Chỉ số Sinh lực tối đa (HP).");
+        private static readonly GUIContent MinLabel = EquipmentInspectorLabels.WithCode("Tối thiểu", "min",
+            "Giới hạn thấp của khoảng chỉ số.");
+        private static readonly GUIContent MaxLabel = EquipmentInspectorLabels.WithCode("Tối đa", "max",
+            "Giới hạn cao của khoảng chỉ số.");
 
         private static float Line => EditorGUIUtility.singleLineHeight;
         private static float Gap => EditorGUIUtility.standardVerticalSpacing;
@@ -36,17 +43,17 @@ namespace MrX.EditorTools
             EditorGUI.LabelField(row, label, EditorStyles.boldLabel);
             row.y += Line + Gap;
             var enabled = property.FindPropertyRelative("enabled");
-            EditorGUI.PropertyField(row, enabled, EnabledLabel);
+            DrawBoolean(row, enabled, EnabledLabel);
             if (enabled.boolValue)
             {
                 row.y += Line + Gap;
                 var isPercent = property.FindPropertyRelative("physicalAttackIsPercent");
-                EditorGUI.PropertyField(row, isPercent, AttackPercentModeLabel);
+                DrawBoolean(row, isPercent, AttackPercentModeLabel);
 
                 row.y += Line + Gap;
                 Split(row, out _, out var min, out var max);
-                EditorGUI.LabelField(min, "Min", EditorStyles.miniBoldLabel);
-                EditorGUI.LabelField(max, "Max", EditorStyles.miniBoldLabel);
+                EditorGUI.LabelField(min, MinLabel, EditorStyles.miniBoldLabel);
+                EditorGUI.LabelField(max, MaxLabel, EditorStyles.miniBoldLabel);
                 row.y += Line + Gap;
                 DrawRange(row, property.FindPropertyRelative("physicalAttack"),
                     isPercent.boolValue ? PhysicalAttackPercentLabel : PhysicalAttackLabel,
@@ -61,6 +68,21 @@ namespace MrX.EditorTools
                 EditorGUI.PropertyField(row, additional, AdditionalLabel, true);
             }
             EditorGUI.EndProperty();
+        }
+
+        private static void DrawBoolean(Rect row, SerializedProperty property, GUIContent label)
+        {
+            float previous = EditorGUIUtility.labelWidth;
+            try
+            {
+                float labelWidth = EditorStyles.label.CalcSize(label).x + 8f;
+                EditorGUIUtility.labelWidth = Mathf.Clamp(labelWidth, 0f, Mathf.Max(0f, row.width - 24f));
+                EditorGUI.PropertyField(row, property, label);
+            }
+            finally
+            {
+                EditorGUIUtility.labelWidth = previous;
+            }
         }
 
         private static void DrawRange(Rect row, SerializedProperty property, GUIContent label, StatType type)

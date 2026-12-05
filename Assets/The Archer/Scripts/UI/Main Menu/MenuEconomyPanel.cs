@@ -13,30 +13,11 @@ namespace MrX.UI
         [SerializeField] private Button energyPlus, goldPlus, buyButton, closeButton;
         [SerializeField] private GameObject modal;
         [SerializeField] private TMP_Text purchaseLimit;
-        [SerializeField] private RectTransform sharedCurrencyRows;
-        [Tooltip("Offset from the authored Journey position when another menu page is selected.")]
-        [SerializeField] private Vector2 otherPageCurrencyOffset;
-        private Vector2 journeyCurrencyPosition;
-        private bool currencyPositionCaptured;
         private MenuEconomyService service;
         private bool ownsDock;
         private GameObject previousSelection;
         private string offeredCurrency;
         private float nextTick;
-
-        internal void SetJourneyCurrencyLayout(bool onJourney)
-        {
-            if (sharedCurrencyRows == null) return;
-            if (!currencyPositionCaptured)
-            {
-                journeyCurrencyPosition = sharedCurrencyRows.anchoredPosition;
-                currencyPositionCaptured = true;
-            }
-
-            sharedCurrencyRows.anchoredPosition = onJourney
-                ? journeyCurrencyPosition
-                : journeyCurrencyPosition + otherPageCurrencyOffset;
-        }
 
         private void Start()
         {
@@ -73,7 +54,8 @@ namespace MrX.UI
         private void Refresh()
         {
             // energyAmount.text = service.Energy.Amount + " / " + service.Settings.maximumEnergy;
-            goldAmount.text = service.Gold.Amount.ToString("N0"); gemAmount.text = service.Gems.Amount.ToString("N0");
+            goldAmount.text = MenuWalletView.FormatAmount(service.Gold.Amount);
+            gemAmount.text = MenuWalletView.FormatAmount(service.Gems.Amount);
             RefreshTimer();
         }
 

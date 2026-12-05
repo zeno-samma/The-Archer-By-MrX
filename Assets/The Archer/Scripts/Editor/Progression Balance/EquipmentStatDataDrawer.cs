@@ -7,8 +7,13 @@ namespace MrX.EditorTools
     [CustomPropertyDrawer(typeof(EquipmentStatData))]
     internal sealed class EquipmentStatDataDrawer : PropertyDrawer
     {
-        private static readonly GUIContent MinLabel = new("Min", "Chỉ số cơ bản thấp nhất trước khi cộng cường hóa.");
-        private static readonly GUIContent MaxLabel = new("Max", "Chỉ số cơ bản cao nhất trước khi cộng cường hóa.");
+        private static readonly GUIContent StatTypeLabel = EquipmentInspectorLabels.WithCode("Loại chỉ số", "statType");
+        private static readonly GUIContent MinLabel = EquipmentInspectorLabels.WithCode("Tối thiểu", "minValue",
+            "Chỉ số cơ bản thấp nhất trước khi cộng cường hóa.");
+        private static readonly GUIContent MaxLabel = EquipmentInspectorLabels.WithCode("Tối đa", "maxValue",
+            "Chỉ số cơ bản cao nhất trước khi cộng cường hóa.");
+        private static readonly GUIContent VisibleLabel = EquipmentInspectorLabels.WithCode("Hiện UI", "isVisibleOnUI",
+            "Hiển thị chỉ số trong giao diện trang bị.");
 
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
         {
@@ -19,15 +24,17 @@ namespace MrX.EditorTools
 
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
-            label = EditorGUI.BeginProperty(position, label, property);
+            var type = property.FindPropertyRelative("statType");
+            var statLabel = new GUIContent(EquipmentStatLabels.WithCode((StatType)type.intValue), label.tooltip);
+            statLabel = EditorGUI.BeginProperty(position, statLabel, property);
             position.height = EditorGUIUtility.singleLineHeight;
-            property.isExpanded = EditorGUI.Foldout(position, property.isExpanded, label, true);
+            property.isExpanded = EditorGUI.Foldout(position, property.isExpanded, statLabel, true);
             if (property.isExpanded)
             {
                 EditorGUI.indentLevel++;
                 float lineStep = position.height + EditorGUIUtility.standardVerticalSpacing;
                 position.y += lineStep;
-                EditorGUI.PropertyField(position, property.FindPropertyRelative("statType"));
+                EquipmentStatLabels.DrawType(position, StatTypeLabel, type, fixedStat: true);
 
                 position.y += lineStep;
                 var min = position;
@@ -35,7 +42,7 @@ namespace MrX.EditorTools
                 DrawRange(property, min, position, MinLabel, MaxLabel);
 
                 position.y += lineStep;
-                EditorGUI.PropertyField(position, property.FindPropertyRelative("isVisibleOnUI"));
+                EditorGUI.PropertyField(position, property.FindPropertyRelative("isVisibleOnUI"), VisibleLabel);
                 EditorGUI.indentLevel--;
             }
             EditorGUI.EndProperty();

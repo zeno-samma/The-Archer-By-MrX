@@ -10,8 +10,33 @@ namespace MrX.UI
 {
     public sealed class ArmoryStatsSnapshot
     {
+        public readonly struct AttackRange
+        {
+            public float Min { get; }
+            public float Max { get; }
+            public float Value { get; }
+            public bool HasRange { get; }
+
+            private AttackRange(float min, float max, float value)
+            {
+                Min = min;
+                Max = max;
+                Value = value;
+                HasRange = true;
+            }
+
+            internal AttackRange Add(FixedEquipmentStat stat) => new(Min + stat.Min, Max + stat.Max, Value + stat.Value);
+        }
+
         public PlayerStatsHandler Total { get; private set; }
         public PlayerStatsHandler HeroOnly { get; private set; }
+        public PcCharacterBaseStats.LevelStats? CharacterBase { get; private set; }
+        public AttackRange PhysicalEquipmentAttack { get; private set; }
+        public AttackRange MagicEquipmentAttack { get; private set; }
+        public float MovementBonusPercent => baseMovementSpeed > 0f ? (Total.MovementSpeedStat.Value / baseMovementSpeed - 1f) * 100f : 0f;
+
+        private float baseMovementSpeed;
+
         public static ArmoryStatsSnapshot Calculate(HeroLevel hero, IReadOnlyList<ItemLevel> equipment, IUpgradesManager upgrades)
         {
             return Calculate(hero, equipment, upgrades, null, null);
@@ -20,9 +45,27 @@ namespace MrX.UI
         private static ArmoryStatsSnapshot Calculate(HeroLevel hero, IReadOnlyList<ItemLevel> equipment,
             IUpgradesManager upgrades, PcCharacterBaseStats.LevelStats? characterBase, HeroData heroData)
         {
-            var snapshot = new ArmoryStatsSnapshot { Total = new PlayerStatsHandler(), HeroOnly = new PlayerStatsHandler() };
+            var snapshot = new ArmoryStatsSnapshot
+            {
+                Total = new PlayerStatsHandler(),
+                HeroOnly = new PlayerStatsHandler(),
+                CharacterBase = characterBase,
+                baseMovementSpeed = hero.GetStatValue(StatType.MovementSpeed)
+            };
             snapshot.HeroOnly.Init(hero, Array.Empty<ItemLevel>(), characterBase, heroData);
             snapshot.Total.Init(hero, equipment, characterBase, heroData);
+            foreach (var level in equipment)
+            {
+                if (level == null) continue;
+                foreach (var stat in level.FixedStats)
+                {
+                    if (stat == null) continue;
+                    if (stat.StatType == StatType.BasePhysicalAttack)
+                        snapshot.PhysicalEquipmentAttack = snapshot.PhysicalEquipmentAttack.Add(stat);
+                    if (stat.StatType == StatType.BaseMagicAttack)
+                        snapshot.MagicEquipmentAttack = snapshot.MagicEquipmentAttack.Add(stat);
+                }
+            }
             if (upgrades != null)
                 foreach (UpgradeType type in Enum.GetValues(typeof(UpgradeType)))
                 {

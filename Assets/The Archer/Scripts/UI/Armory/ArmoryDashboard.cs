@@ -35,6 +35,7 @@ namespace MrX.UI
         private bool showingRunes;
         private RuneArmoryPopup runePopup;
         private InventoryWorkshopPopup workshopPopup;
+        private CharacterStatsPopup characterStats;
         private bool showCapacity, showExpand, showFilter;
         private IReadOnlyList<RuneData> visibleRunes = Array.Empty<RuneData>();
         private Cell hoveredCell;
@@ -481,7 +482,17 @@ namespace MrX.UI
             modal.Find("Panel/Scroll View").GetComponent<ScrollRect>().verticalNormalizedPosition = 1;
             if (EventSystem.current) EventSystem.current.SetSelectedGameObject(confirm.gameObject);
         }
-        private void ShowDetails() { CreateModal("PLAYER STATS"); modalText.text = ArmoryStatsSnapshot.Current().Details(); }
+        private void ShowDetails()
+        {
+            if (GameController.MainMenuScreenBehavior?.IsDockEnabled != true) return;
+            if (characterStats == null)
+            {
+                var prefab = Resources.Load<CharacterStatsPopup>(CharacterStatsPopup.ResourcePath);
+                if (prefab == null) return;
+                characterStats = Instantiate(prefab, transform, false);
+            }
+            characterStats.Open(details);
+        }
         private void ShowExpansion()
         {
             CreateModal("EXPAND EQUIPMENT BAG"); expansionModal = true; quotedCapacity = Armory.Bag.Save.BagCapacity;
@@ -503,6 +514,7 @@ namespace MrX.UI
         }
         public void CloseModal()
         {
+            if (characterStats != null) characterStats.Close();
             if (!modal || !modal.gameObject.activeSelf) return;
             GameController.InputManager.InputAsset.UI.Cancel.performed -= OnCancel;
             if (expansionModal) GameController.CurrenciesManager.GetCurrency(art.expansionPrice.CurrencyId, false).OnAmountChanged -= OnMoney;

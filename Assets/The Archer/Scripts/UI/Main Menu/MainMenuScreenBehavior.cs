@@ -62,7 +62,6 @@ namespace MrX.UI
 
             GameController.RegisterMainMenuScreenBehavior(this);
             foreach (var page in pages) page.PrepareInitialState(page == CurrentPage);
-            RefreshCurrencyLayout();
         }
 
         public virtual bool OpenPage(MainMenuPageType pageType)
@@ -121,12 +120,6 @@ namespace MrX.UI
             targetPage.MoveCenter();
 
             CurrentPage = targetPage;
-            RefreshCurrencyLayout();
-        }
-
-        private void RefreshCurrencyLayout()
-        {
-            GetSharedEconomyPanel()?.SetJourneyCurrencyLayout(CurrentPageType == MainMenuPageType.Stages);
         }
 
         public virtual void EnableDock()
