@@ -242,9 +242,15 @@ namespace MrX.UI
         }
         private static string StatName(StatType stat)
         {
-            switch (stat) { case StatType.Damage: return "ATK"; case StatType.HP: return "HP"; case StatType.CriticalChance: return "CRIT Rate";
+            switch (stat) { case StatType.Damage: return "ATK"; case StatType.PhysicalAttackPercent: return "Physical Attack Bonus";
+                case StatType.HP: return "HP"; case StatType.CriticalChance: return "CRIT Rate";
                 case StatType.AttackSpeed: return "ATK Speed"; case StatType.MovementSpeed: return "Move Speed"; case StatType.HPRecovery: return "HP Recovery";
-                case StatType.Accuracy: return "Accuracy"; case StatType.LifeRegeneration: return "HP Recovery per second"; default: return "Damage Taken"; }
+                case StatType.Accuracy: return "Accuracy"; case StatType.LifeRegeneration: return "HP Recovery per second";
+                case StatType.StaminaRecoveryPerFiveSeconds: return "Stamina Recovery every 5 seconds";
+                case StatType.DodgeRating: return "Dodge Rating"; case StatType.FireResistance: return "Fire Resistance";
+                case StatType.ColdResistance: return "Cold Resistance"; case StatType.PoisonResistance: return "Poison Resistance";
+                case StatType.LightningResistance: return "Lightning Resistance"; case StatType.PhysicalResistance: return "Physical Resistance";
+                default: return "Damage Taken"; }
         }
         private void Forge()
         {

@@ -23,6 +23,9 @@ namespace MrX.Armory
         [SerializeField, Min(0)]
         [Tooltip("Cấp tài khoản phải lớn hơn ngưỡng này mới được đeo. Ví dụ ngưỡng 10 cần cấp 11. Đặt 0 để mở từ cấp 1.")]
         private int playerLevelThreshold;
+        [SerializeField, InspectorName("Lớp hero được sử dụng")]
+        [Tooltip("Thêm các lớp được phép trang bị món này. Danh sách trống cho phép mọi lớp có animation tương thích với vũ khí.")]
+        private List<HeroClass> allowedHeroClasses = new();
         [SerializeField] private EquipmentSetData equipmentSet;
 
         [Space]
@@ -31,6 +34,9 @@ namespace MrX.Armory
 
         [SerializeField, HideInInspector] private bool useInitialEquipmentStats;
         [SerializeField, HideInInspector] private List<EquipmentStatData> initialEquipmentStats;
+        [SerializeField, HideInInspector] private bool usePerLevelEnhancementStats;
+        [SerializeField, HideInInspector] private List<EquipmentEnhancementStat> perLevelEnhancementStats;
+        [SerializeField, HideInInspector] private List<FixedEquipmentStat> fixedStats = new();
 
         [Space]
         [SerializeField] protected List<ItemLevel> itemLevels;
@@ -50,9 +56,17 @@ namespace MrX.Armory
 
         public bool MeetsPlayerLevelRequirement(int playerLevel) => playerLevel > PlayerLevelThreshold;
 
+        public bool HasHeroRestrictions => allowedHeroClasses is { Count: > 0 };
+
+        public bool AllowsHero(HeroData hero) => !HasHeroRestrictions ||
+            (hero != null && hero.Class != HeroClass.Unassigned && allowedHeroClasses.Contains(hero.Class));
+
         public bool IsDefaultItem => isDefaultItem;
         public bool IsUnlockedByDefault => isUnlockedByDefault;
         public bool UsesInitialEquipmentStats => useInitialEquipmentStats;
+        public bool UsesPerLevelEnhancementStats => usePerLevelEnhancementStats;
+        public virtual IReadOnlyList<FixedEquipmentStat> FixedStats =>
+            fixedStats == null ? Array.Empty<FixedEquipmentStat>() : fixedStats;
 
         public int ItemLevelCount => itemLevels?.Count ?? 0;
         public List<ItemLevel> ItemLevels => itemLevels;
@@ -63,7 +77,14 @@ namespace MrX.Armory
         {
             if (levelId < 0 || levelId >= ItemLevelCount) return null;
             var level = itemLevels[levelId];
-            if (!UsesInitialEquipmentStats || level == null) return level;
+            if (level == null) return null;
+
+            var fixedValues = FixedStats;
+            if (fixedValues.Count > 0) level = level.WithFixedStats(fixedValues);
+
+            if (UsesPerLevelEnhancementStats)
+                return level.WithStats(UsesInitialEquipmentStats ? initialEquipmentStats : itemLevels[0]?.Stats, false);
+            if (!UsesInitialEquipmentStats) return level;
 
             var baseStats = initialEquipmentStats ?? new List<EquipmentStatData>();
             if (levelId == 0 || level.Stats == null || level.Stats.Count == 0)
@@ -84,10 +105,17 @@ namespace MrX.Armory
             // Keep the stored roll intact. Bonuses use the same rounded base seen in the UI.
             itemLevel = WithWholeUnitStats(itemLevel, itemLevel.Stats);
             List<EquipmentStatData> resolved = null;
+            if (UsesPerLevelEnhancementStats && levelId > 0)
+                ApplyBonuses(perLevelEnhancementStats, levelId, true);
+
             for (int tier = 0; tier <= levelId; tier++)
+                ApplyBonuses(itemLevels[tier]?.EnhancementStats, 1);
+
+            return resolved == null ? itemLevel : WithWholeUnitStats(itemLevel, resolved);
+
+            void ApplyBonuses(IReadOnlyList<EquipmentEnhancementStat> bonuses, int levels, bool fromBase = false)
             {
-                var bonuses = itemLevels[tier]?.EnhancementStats;
-                if (bonuses == null) continue;
+                if (bonuses == null) return;
 
                 foreach (var bonus in bonuses)
                 {
@@ -97,12 +125,12 @@ namespace MrX.Armory
 
                     int index = resolved.FindIndex(stat => stat != null && stat.StatType == bonus.StatType);
                     var basis = index >= 0 ? resolved[index] : null;
-                    var enhanced = EquipmentStatData.ApplyEnhancement(basis, bonus);
+                    var original = fromBase ? itemLevel.Stats?.Find(stat => stat != null && stat.StatType == bonus.StatType) : basis;
+                    var enhanced = EquipmentStatData.ApplyEnhancement(basis, original, bonus, levels);
                     if (index < 0) resolved.Add(enhanced);
                     else resolved[index] = enhanced;
                 }
             }
-            return resolved == null ? itemLevel : WithWholeUnitStats(itemLevel, resolved);
         }
 
         private static ItemLevel WithWholeUnitStats(ItemLevel level, List<EquipmentStatData> stats)
@@ -156,7 +184,7 @@ namespace MrX.Armory
         internal bool HasExplicitEnhancement { get; private set; }
 
         public static bool UsesPercentUnits(StatType type) =>
-            type == StatType.CriticalChance || ItemLevel.IsEnhancementMultiplier(type);
+            type is StatType.CriticalChance or StatType.PhysicalAttackPercent || ItemLevel.IsEnhancementMultiplier(type);
 
         public static float WholeUnits(StatType type, float rawValue)
         {
@@ -226,31 +254,32 @@ namespace MrX.Armory
             return resolved;
         }
 
-        internal static EquipmentStatData ApplyEnhancement(EquipmentStatData basis, EquipmentEnhancementStat bonus)
+        internal static EquipmentStatData ApplyEnhancement(EquipmentStatData basis, EquipmentStatData original,
+            EquipmentEnhancementStat bonus, int levels)
         {
             bool multiplier = ItemLevel.IsEnhancementMultiplier(bonus.StatType);
             float neutral = multiplier ? 1f : 0f;
             float currentValue = basis?.Value ?? neutral;
-            float enhancedValue = Combine(currentValue);
+            float enhancedValue = Combine(currentValue, original?.Value ?? neutral);
             return new EquipmentStatData
             {
                 statType = bonus.StatType,
                 value = enhancedValue,
-                minValue = Combine(basis?.MinValue ?? neutral),
-                maxValue = Combine(basis?.MaxValue ?? neutral),
+                minValue = Combine(basis?.MinValue ?? neutral, original?.MinValue ?? neutral),
+                maxValue = Combine(basis?.MaxValue ?? neutral, original?.MaxValue ?? neutral),
                 hasRollRange = true,
                 isVisibleOnUI = bonus.IsVisibleOnUI || basis?.IsVisibleOnUI == true,
                 HasExplicitEnhancement = basis?.HasExplicitEnhancement == true ||
                     (bonus.Mode != EquipmentEnhancementMode.Legacy && enhancedValue != currentValue)
             };
 
-            float Combine(float original)
+            float Combine(float value, float percentBasis)
             {
                 double result = bonus.Mode switch
                 {
-                    EquipmentEnhancementMode.Percent => original * (1d + bonus.Value / 100d),
-                    EquipmentEnhancementMode.Legacy when multiplier => (double)original * bonus.Value,
-                    _ => (double)original + bonus.Value
+                    EquipmentEnhancementMode.Percent => value + percentBasis * Math.Max(-1d, bonus.Value * (double)levels / 100d),
+                    EquipmentEnhancementMode.Legacy when multiplier => value + percentBasis * (bonus.Value - 1d) * levels,
+                    _ => value + bonus.Value * (double)levels
                 };
                 return (float)Math.Min(float.MaxValue, Math.Max(multiplier ? 0f : -float.MaxValue, result));
             }
@@ -271,6 +300,56 @@ namespace MrX.Armory
         [SerializeField] private EquipmentEnhancementMode mode;
 
         public EquipmentEnhancementMode Mode => mode;
+    }
+
+    [Serializable]
+    public sealed class FixedEquipmentStat
+    {
+        [SerializeField] private StatType statType;
+        [SerializeField] private string rollId;
+        [SerializeField] private bool hasRollRange;
+        [SerializeField] private float value;
+        [SerializeField] private float min;
+        [SerializeField] private float max;
+        [SerializeField] private bool isVisibleOnUI = true;
+        [NonSerialized] private float? resolvedValue;
+
+        public StatType StatType => statType;
+        public float Value => resolvedValue ?? (HasRollRange ? GetRolledValue(0.5d) : Finite(value));
+        public float Min => RangeEndpoint(Mathf.Min(Finite(min), Finite(max)));
+        public float Max => RangeEndpoint(Mathf.Max(Finite(min), Finite(max)));
+        public bool HasRollRange => hasRollRange || IsAttackRange(statType);
+        public bool IsVisibleOnUI => isVisibleOnUI;
+        internal string RollId => rollId ?? string.Empty;
+
+        public static bool IsAttackRange(StatType type) => type is StatType.BasePhysicalAttack or StatType.BaseMagicAttack;
+
+        internal static FixedEquipmentStat AttackRange(StatType type, float minimum, float maximum) =>
+            new() { statType = type, min = minimum, max = maximum };
+
+        internal float GetRolledValue(double roll)
+        {
+            double low = EquipmentStatData.WholeUnits(statType, Min);
+            double high = EquipmentStatData.WholeUnits(statType, Max);
+            double units = Math.Min(high, low + Math.Floor(roll * (high - low + 1d)));
+            return EquipmentStatData.FromWholeUnits(statType, (float)units);
+        }
+
+        internal FixedEquipmentStat WithResolvedValue(float amount)
+        {
+            var resolved = (FixedEquipmentStat)MemberwiseClone();
+            resolved.resolvedValue = Mathf.Clamp(amount, Min, Max);
+            return resolved;
+        }
+
+        private float RangeEndpoint(float amount)
+        {
+            if (IsAttackRange(statType) || ItemLevel.IsEnhancementMultiplier(statType)) amount = Mathf.Max(0f, amount);
+            var units = EquipmentStatData.WholeUnits(statType, amount);
+            return float.IsFinite(units) ? EquipmentStatData.FromWholeUnits(statType, units) : 0f;
+        }
+
+        private static float Finite(float amount) => float.IsFinite(amount) ? amount : 0f;
     }
 
     [Serializable]
@@ -298,6 +377,7 @@ namespace MrX.Armory
         public IReadOnlyList<EquipmentEnhancementStat> EnhancementStats => enhancementStats;
         public List<AbilityType> AttachedAbilities => attachedAbilities;
         internal bool HasRolledStats { get; private set; }
+        internal IReadOnlyList<FixedEquipmentStat> FixedStats { get; private set; } = Array.Empty<FixedEquipmentStat>();
 
         public IReadOnlyList<EquipmentAttachedAbility> GetAttachedAbilityLevels()
         {
@@ -322,12 +402,19 @@ namespace MrX.Armory
             return resolved;
         }
 
+        internal ItemLevel WithFixedStats(IReadOnlyList<FixedEquipmentStat> fixedValues)
+        {
+            var resolved = (ItemLevel)MemberwiseClone();
+            resolved.FixedStats = fixedValues;
+            return resolved;
+        }
+
         public static bool IsEnhancementMultiplier(StatType type) =>
             type is StatType.AttackSpeed or StatType.MovementSpeed or StatType.DamageReduction;
 
         internal static bool IsValidEnhancementStat(EquipmentEnhancementStat stat)
         {
-            if (stat == null || float.IsNaN(stat.Value) || float.IsInfinity(stat.Value)) return false;
+            if (stat == null || !float.IsFinite(stat.Value) || FixedEquipmentStat.IsAttackRange(stat.StatType)) return false;
             return stat.Mode switch
             {
                 EquipmentEnhancementMode.Legacy => !IsEnhancementMultiplier(stat.StatType) || stat.Value >= 0f,
@@ -338,6 +425,20 @@ namespace MrX.Armory
         }
 
         public float GetStatValue(StatType statType) => GetStatValue(statType, out _);
+
+        internal float GetCombatStatValue(StatType type) => GetCombatStatValue(type, out _);
+
+        internal float GetCombatStatValue(StatType type, out bool usePreciseValue)
+        {
+            float value = GetStatValue(type, out usePreciseValue);
+            foreach (var stat in FixedStats)
+            {
+                if (stat == null || stat.StatType != type) continue;
+                value = IsEnhancementMultiplier(type) ? value * Mathf.Max(0f, stat.Value) : value + stat.Value;
+                usePreciseValue = true;
+            }
+            return value;
+        }
 
         internal float GetStatValue(StatType statType, out bool usePreciseValue)
         {

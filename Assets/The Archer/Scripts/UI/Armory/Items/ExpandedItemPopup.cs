@@ -27,14 +27,22 @@ namespace MrX.UI.Armory
         [SerializeField] private Button confirmDeleteButton;
         private EquipmentRuneSocketPanel sockets;
         private CraftingManager crafting;
+        private ArmoryManager equipmentArmory;
         private CurrencySave upgradeWallet;
 
-        private void OnEnable() => PlayerProgression.Changed += RefreshEquipmentButton;
+        private void OnEnable()
+        {
+            PlayerProgression.Changed += RefreshEquipmentButton;
+            MenuLanguage.Changed += RefreshEquipmentButton;
+        }
 
         private void OnDisable()
         {
             PlayerProgression.Changed -= RefreshEquipmentButton;
+            MenuLanguage.Changed -= RefreshEquipmentButton;
             MenuLanguage.Changed -= RefreshUpgradeAvailability;
+            if (equipmentArmory != null) equipmentArmory.OnSelectedHeroChanged -= RefreshEquipmentButton;
+            equipmentArmory = null;
             if (crafting != null) crafting.Changed -= RefreshUpgradeAvailability;
             crafting = null;
             WatchUpgradeWallet(null);
@@ -149,7 +157,10 @@ namespace MrX.UI.Armory
 
             Data = data;
             SaveData = saveData;
-            crafting = GameController.ArmoryManager.Crafting;
+            if (equipmentArmory != null) equipmentArmory.OnSelectedHeroChanged -= RefreshEquipmentButton;
+            equipmentArmory = GameController.ArmoryManager;
+            equipmentArmory.OnSelectedHeroChanged += RefreshEquipmentButton;
+            crafting = equipmentArmory.Crafting;
             if (crafting != null) crafting.Changed += RefreshUpgradeAvailability;
             MenuLanguage.Changed += RefreshUpgradeAvailability;
             if (deleteConfirmation != null) deleteConfirmation.SetActive(false);
@@ -218,7 +229,7 @@ namespace MrX.UI.Armory
             if (SaveData == null || Data == null || armory == null) return;
             bool equipped = SaveData.IsEquipped;
             string blockReason = equipped ? armory.GetItemUnequipBlockReason(Data.Id) : armory.GetItemEquipBlockReason(Data.Id);
-            selectButtonText.text = blockReason ?? (equipped ? "Unequip" : "Equip");
+            selectButtonText.text = MenuLanguage.Text(blockReason ?? (equipped ? "Unequip" : "Equip"));
             selectButton.interactable = blockReason == null;
             if (!useAuthoredPresentation)
                 selectButton.image.sprite = selectButton.interactable ? selectButtonSprite : disabledButtonSprite;

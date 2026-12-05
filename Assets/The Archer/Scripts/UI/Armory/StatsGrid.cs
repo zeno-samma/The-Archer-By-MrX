@@ -195,7 +195,12 @@ namespace MrX.UI.Armory
         protected virtual Sprite GetIcon(StatType statType)
         {
             if (statType == StatType.Accuracy) statType = StatType.CriticalChance;
-            if (statType == StatType.LifeRegeneration) statType = StatType.HPRecovery;
+            if (statType == StatType.PhysicalAttackPercent) statType = StatType.Damage;
+            if (statType is StatType.DodgeRating or StatType.FireResistance or StatType.ColdResistance or
+                StatType.PoisonResistance or StatType.LightningResistance or StatType.PhysicalResistance)
+                statType = StatType.DamageReduction;
+            if (statType is StatType.LifeRegeneration or StatType.StaminaRecoveryPerFiveSeconds)
+                statType = StatType.HPRecovery;
             for (int i = 0; i < statsIcons.Count; i++)
             {
                 if (statsIcons[i].StatType == statType)

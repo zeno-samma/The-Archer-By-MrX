@@ -18,16 +18,16 @@ namespace MrX.UI
         [SerializeField] private AbilitiesDatabase abilityDatabase;
         [SerializeField] private GameObject attackBlock, setSection, enhancementSection, progressionSection, abilitySection;
         [SerializeField] private Image icon;
-        [SerializeField] private TMP_Text title, enhancementLabel, classification, requirement, tier, attackMin, attackMax;
+        [SerializeField] private TMP_Text title, enhancementLabel, classification, requirement, tier;
         [SerializeField] private TMP_Text statsTitle, statValueHeading;
         [SerializeField] private TMP_Text setName, setCount, enhancementCount, progressionLabel, abilitiesLabel, itemRarity;
         [SerializeField] private GameObject setPieceCards, setPieceText;
         [SerializeField] private TMP_Text[] setPieceTextRows;
-        [SerializeField] private StatRow[] stats;
+        [SerializeField] private StatRow[] fixedStats, stats;
         [SerializeField] private PieceRow[] pieces;
         [SerializeField] private BonusRow[] setBonuses, enhancementBonuses;
 
-        private List<StatRow> statRows;
+        private List<StatRow> fixedStatRows, statRows;
         private List<BonusRow> setBonusRows, enhancementBonusRows;
         private readonly List<StatType> visibleStatTypes = new List<StatType>();
         private readonly List<EquipmentStatData> currentStatGroup = new List<EquipmentStatData>();
@@ -40,8 +40,9 @@ namespace MrX.UI
 
         private static readonly StatType[] StatOrder =
         {
-            StatType.Damage, StatType.Accuracy, StatType.HP, StatType.AttackSpeed, StatType.MovementSpeed,
-            StatType.HPRecovery, StatType.CriticalChance, StatType.DamageReduction, StatType.LifeRegeneration
+            StatType.PhysicalAttackPercent, StatType.Damage, StatType.Accuracy, StatType.HP, StatType.AttackSpeed, StatType.MovementSpeed,
+            StatType.HPRecovery, StatType.CriticalChance, StatType.DamageReduction, StatType.LifeRegeneration,
+            StatType.StaminaRecoveryPerFiveSeconds
         };
 
         internal bool Bind(ItemData item, ItemSaveData owned, ArmoryManager armory, ItemLevel comparedLevel = null,
@@ -66,7 +67,8 @@ namespace MrX.UI
             if (level == null) return false;
 
             var set = item.EquipmentSet;
-            bool usesBaseStats = item is WeaponData { UsesBaseStats: true };
+            var weapon = item as WeaponData;
+            bool usesBaseStats = weapon?.UsesBaseStats == true;
             bool previewNext = upgradePreview && next != null;
             int enhancementCap = Mathf.Max(0, item.ItemLevelCount - 1);
             int enhancement = Mathf.Clamp(owned.Level, 0, enhancementCap);
@@ -84,17 +86,9 @@ namespace MrX.UI
             tier.text = string.Format(Text("Level {0}"), set != null ? set.Tier : owned.Level + 1);
             requirement.color = item.MeetsPlayerLevelRequirement(PlayerProgression.Current.Level) ? Active : Gold;
 
-            var damage = FindStat(level, StatType.Damage, visibleOnly: false);
-            var nextDamage = previewNext ? FindStat(next, StatType.Damage, visibleOnly: false) : null;
-            bool showAttackRange = item.ItemType == ItemType.Weapon && (damage != null || nextDamage != null);
-            attackBlock.SetActive(showAttackRange);
-            if (showAttackRange)
-            {
-                attackMin.text = FormatPreview(damage?.MinValue, nextDamage?.MinValue, previewNext);
-                attackMax.text = FormatPreview(damage?.MaxValue, nextDamage?.MaxValue, previewNext);
-            }
-
-            statsTitle.text = Text(usesBaseStats || item.UsesInitialEquipmentStats || set == null ? "Base Stats" : "Bonus Stats");
+            bool showsBaseStats = BindFixedStats(level);
+            statsTitle.text = Text(showsBaseStats || weapon != null ? "Enhanceable Stats"
+                : item.UsesInitialEquipmentStats || set == null ? "Base Stats" : "Bonus Stats");
             if (statValueHeading != null)
                 statValueHeading.text = previewNext ? $"{Text("Current")} → {Text("Next")}" : Text("Rolled value");
             BindStats(level, previewNext ? next : comparedLevel, usesBaseStats, previewNext, showDeltas);
@@ -161,12 +155,6 @@ namespace MrX.UI
                 int entryCount = Mathf.Max(currentStatGroup.Count, otherStatGroup.Count);
                 for (int i = 0; i < entryCount; i++, rowIndex++)
                 {
-                    if (rowIndex == statRows.Count)
-                    {
-                        var template = stats[rowIndex % Mathf.Min(2, stats.Length)];
-                        statRows.Add(template.Clone(statRows[rowIndex - 1].root));
-                    }
-
                     var current = i < currentStatGroup.Count ? currentStatGroup[i] : null;
                     var compared = i < otherStatGroup.Count ? otherStatGroup[i] : null;
                     float delta = 0f;
@@ -175,7 +163,7 @@ namespace MrX.UI
                         if (i == 0) delta = level.GetStatValue(type) - other.GetStatValue(type);
                         else if (current != null && compared != null) delta = current.Value - compared.Value;
                     }
-                    statRows[rowIndex].Bind(type, current, baseStats, delta, previewNext, compared);
+                    GetStatRow(statRows, stats, rowIndex).Bind(type, current, baseStats, delta, previewNext, compared);
                 }
             }
             for (; rowIndex < statRows.Count; rowIndex++) statRows[rowIndex].root.SetActive(false);
@@ -246,14 +234,30 @@ namespace MrX.UI
             }
         }
 
-        private static EquipmentStatData FindStat(ItemLevel level, StatType type, bool visibleOnly = true) =>
-            level?.Stats?.Find(stat => stat != null && stat.StatType == type && (!visibleOnly || stat.IsVisibleOnUI));
-
-        private static string FormatPreview(float? current, float? next, bool preview)
+        private bool BindFixedStats(ItemLevel level)
         {
-            string amount = current.HasValue ? FormatEquipmentStat(StatType.Damage, current.Value) : "—";
-            if (!preview) return amount;
-            return $"{amount} → {(next.HasValue ? FormatEquipmentStat(StatType.Damage, next.Value) : "—")}";
+            fixedStatRows ??= new List<StatRow>(fixedStats);
+            int rowIndex = 0;
+            foreach (var stat in level.FixedStats)
+            {
+                if (stat is not { IsVisibleOnUI: true }) continue;
+                GetStatRow(fixedStatRows, fixedStats, rowIndex++).BindFixed(stat);
+            }
+
+            bool showSection = rowIndex > 0;
+            for (; rowIndex < fixedStatRows.Count; rowIndex++) fixedStatRows[rowIndex].root.SetActive(false);
+            attackBlock.SetActive(showSection);
+            return showSection;
+        }
+
+        private static StatRow GetStatRow(List<StatRow> rows, StatRow[] authored, int index)
+        {
+            if (index == rows.Count)
+            {
+                var template = authored[index % Mathf.Min(2, authored.Length)];
+                rows.Add(template.Clone(rows[index - 1].root));
+            }
+            return rows[index];
         }
 
         private IEnumerable<string> AbilityNames(ItemLevel level, ItemLevel previous = null)
@@ -290,10 +294,13 @@ namespace MrX.UI
 
         private static string ClassText(ItemData item, ArmoryManager armory)
         {
-            if (item.ItemType != ItemType.Weapon) return Text("All classes");
+            if (item.ItemType != ItemType.Weapon && !item.HasHeroRestrictions) return Text("All classes");
             var names = new List<string>();
-            foreach (var hero in armory.GetCompatibleWeaponHeroes(item))
-                names.Add(Text(hero.Name));
+            foreach (var hero in armory.GetCompatibleItemHeroes(item))
+            {
+                string name = Text(hero.Class == HeroClass.Unassigned ? hero.Name : hero.Class.ToString());
+                if (!string.IsNullOrWhiteSpace(name) && !names.Contains(name)) names.Add(name);
+            }
             return names.Count == 0 ? Text("Unavailable") : string.Join(", ", names);
         }
 
@@ -385,11 +392,21 @@ namespace MrX.UI
         private static string StatName(StatType type) => Text(type switch
         {
             StatType.Damage => "Physical Attack",
+            StatType.BasePhysicalAttack => "Base Physical Attack",
+            StatType.BaseMagicAttack => "Base Magic Attack",
+            StatType.PhysicalAttackPercent => "Physical Attack Bonus",
+            StatType.DodgeRating => "Dodge Rating",
+            StatType.PhysicalResistance => "Physical Resistance",
+            StatType.FireResistance => "Fire Resistance",
+            StatType.ColdResistance => "Cold Resistance",
+            StatType.PoisonResistance => "Poison Resistance",
+            StatType.LightningResistance => "Lightning Resistance",
             StatType.HP => "Maximum life",
             StatType.AttackSpeed => "Attack Speed",
             StatType.MovementSpeed => "Movement Speed",
             StatType.HPRecovery => "HP Recovery per wave",
             StatType.LifeRegeneration => "HP Recovery per second",
+            StatType.StaminaRecoveryPerFiveSeconds => "Stamina Recovery every 5 seconds",
             StatType.CriticalChance => "Critical Chance",
             StatType.DamageReduction => "Damage Taken",
             StatType.Accuracy => "Accuracy",
@@ -399,7 +416,7 @@ namespace MrX.UI
         private static string Unit(StatType type) => type switch
         {
             StatType.AttackSpeed or StatType.MovementSpeed or StatType.DamageReduction => "×",
-            StatType.CriticalChance => "%",
+            StatType.CriticalChance or StatType.PhysicalAttackPercent => "%",
             _ => string.Empty
         };
 
@@ -413,7 +430,10 @@ namespace MrX.UI
         }
 
         private static string FormatRange(EquipmentStatData stat) =>
-            $"{EquipmentStatData.WholeUnits(stat.StatType, stat.MinValue):0}–{FormatEquipmentStat(stat.StatType, stat.MaxValue)}";
+            FormatRange(stat.StatType, stat.MinValue, stat.MaxValue);
+
+        private static string FormatRange(StatType type, float min, float max) =>
+            $"{EquipmentStatData.WholeUnits(type, min):0}–{FormatEquipmentStat(type, max)}";
 
         [Serializable]
         private sealed class StatRow
@@ -449,6 +469,15 @@ namespace MrX.UI
                 bool improved = type == StatType.DamageReduction ? delta < 0 : delta > 0;
                 change.text = EquipmentStatData.WholeUnits(type, delta) == 0f ? string.Empty : FormatEquipmentStat(type, delta, signed: true);
                 change.color = improved ? Active : new Color32(255, 144, 132, 255);
+            }
+
+            public void BindFixed(FixedEquipmentStat stat)
+            {
+                root.SetActive(true);
+                name.text = StatName(stat.StatType);
+                value.text = FormatEquipmentStat(stat.StatType, stat.Value, signed: !ItemLevel.IsEnhancementMultiplier(stat.StatType));
+                range.text = stat.HasRollRange ? FormatRange(stat.StatType, stat.Min, stat.Max) : "—";
+                if (change != null) change.text = string.Empty;
             }
 
             private static string FormatStatValue(EquipmentStatData stat) => stat == null ? "—" :
@@ -509,7 +538,7 @@ namespace MrX.UI
             public void BindEnhancementStat(int tier, EquipmentEnhancementStat stat, bool reached)
             {
                 string unit = stat.Mode == EquipmentEnhancementMode.Percent ? "%" : Unit(stat.StatType);
-                if (stat.StatType == StatType.CriticalChance && stat.Mode == EquipmentEnhancementMode.Flat)
+                if ((stat.StatType is StatType.CriticalChance or StatType.PhysicalAttackPercent) && stat.Mode == EquipmentEnhancementMode.Flat)
                     unit = " " + Text("pp");
                 bool legacyFactor = stat.Mode == EquipmentEnhancementMode.Legacy && ItemLevel.IsEnhancementMultiplier(stat.StatType);
                 string prefix = legacyFactor || stat.Value < 0f ? string.Empty : "+";

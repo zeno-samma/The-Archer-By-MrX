@@ -12,6 +12,14 @@ using UnityEditor;
 
 namespace MrX.Armory
 {
+    public enum HeroClass
+    {
+        [InspectorName("Chưa gán")] Unassigned = 0,
+        [InspectorName("Cung thủ")] Ranger = 1,
+        [InspectorName("Pháp sư")] Mage = 2,
+        [InspectorName("Đạo tặc")] Thief = 3
+    }
+
     [CreateAssetMenu(fileName = "Hero Data 001", menuName = "MrX Studio/Armory/Hero Data")]
     public class HeroData: ScriptableObject
     {
@@ -23,6 +31,7 @@ namespace MrX.Armory
         [SerializeField, HideInInspector] protected string guid;
 
         [SerializeField] protected string heroName;
+        [SerializeField, InspectorName("Lớp hero")] private HeroClass heroClass;
         [SerializeField] protected Sprite icon;
         [SerializeField] protected HeroShardDefinition shard;
         [SerializeField] protected GameObject prefab;
@@ -50,6 +59,7 @@ namespace MrX.Armory
         public Sprite Icon => icon;
         public HeroShardDefinition Shard => shard;
         public string Name => heroName;
+        public HeroClass Class => heroClass;
         public GameObject Prefab => prefab;
         public MrX.Player.HeroSkillData ActiveSkill => activeSkill;
         public bool UsesMagicAttack => usesMagicAttack;

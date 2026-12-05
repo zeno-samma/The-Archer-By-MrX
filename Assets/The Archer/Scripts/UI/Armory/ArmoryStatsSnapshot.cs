@@ -59,6 +59,8 @@ namespace MrX.UI
             var text = new StringBuilder(1024);
             AppendHeading(text, "Combat");
             AppendNumber(text, Total.UsesMagicAttack ? "Magic Attack" : "Physical Attack", Total.AttackDamageStat.Value);
+            if (!Total.UsesMagicAttack && Total.PhysicalAttackPercent != 0f)
+                AppendNumber(text, "Physical Attack Bonus", Total.PhysicalAttackPercent, "%");
             AppendNumber(text, "Attack Speed", Total.AttackSpeedStat.Value, "×");
             AppendNumber(text, "Crit Chance", Total.CriticalChance, "%");
             if (Total.Accuracy > 0) AppendNumber(text, "Accuracy", Total.Accuracy);
@@ -75,6 +77,13 @@ namespace MrX.UI
             AppendNumber(text, "Damage Reduction", (1f - Total.DamageReduction.Value) * 100f, "%");
             AppendNumber(text, "HP Recovery", Total.HPRecovery);
             if (Total.LifeRegeneration > 0) AppendNumber(text, "HP Recovery per second", Total.LifeRegeneration);
+            if (Total.StaminaRecoveryPerFiveSeconds > 0)
+                AppendNumber(text, "Stamina Recovery every 5 seconds", Total.StaminaRecoveryPerFiveSeconds);
+            AppendResistance(text, "Physical Resistance", DamageType.Physical);
+            AppendResistance(text, "Fire Resistance", DamageType.Burning);
+            AppendResistance(text, "Cold Resistance", DamageType.Freezing);
+            AppendResistance(text, "Poison Resistance", DamageType.Poison);
+            AppendResistance(text, "Lightning Resistance", DamageType.Shock);
 
             text.AppendLine();
             AppendHeading(text, "Rune bonuses in combat");
@@ -87,6 +96,12 @@ namespace MrX.UI
         private static void AppendHeading(StringBuilder text, string title)
         {
             text.Append("<size=120%><b>").Append(title).AppendLine("</b></size>");
+        }
+
+        private void AppendResistance(StringBuilder text, string label, DamageType type)
+        {
+            float points = Total.GetResistancePoints(type);
+            if (points != 0f) AppendNumber(text, label, points);
         }
 
         private static void AppendNumber(StringBuilder text, string label, float value, string unit = "")

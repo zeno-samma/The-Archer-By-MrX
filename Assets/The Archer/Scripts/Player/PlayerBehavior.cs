@@ -326,7 +326,8 @@ namespace MrX
             // Preventing player position change during navigation in pause menu
             if (Time.deltaTime > 0f && IsPlaying && !WuxingEncounter.IsPreviewing && !StageController.IsResultFinalized)
             {
-                heroResources.Advance(Time.deltaTime, manaRecoveryPerSecond, staminaRecoveryPerSecond);
+                heroResources.Advance(Time.deltaTime, manaRecoveryPerSecond, staminaRecoveryPerSecond,
+                    Stats.StaminaRecoveryPerFiveSeconds);
                 ContinuePlayingSave.HeroResources = heroResources.Snapshot;
             }
 
@@ -443,7 +444,7 @@ namespace MrX
                 return false;
             }
 
-            damage *= Stats.DamageReduction.Value;
+            damage *= Stats.DamageReduction.Value * Stats.GetResistanceMultiplier(damageType);
 
             var subtractedHP = healthbar.Subtract(damage);
 

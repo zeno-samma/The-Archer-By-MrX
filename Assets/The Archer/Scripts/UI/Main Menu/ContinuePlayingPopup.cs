@@ -89,6 +89,11 @@ namespace MrX
         protected virtual void OnYesButtonClicked()
         {
             GameController.AudioManager.PlayButtonClick();
+            if (!GameController.ArmoryManager.HasEquippedWeapon)
+            {
+                Hide();
+                return;
+            }
 
             GameController.ResumeRun(stageDatabase);
             if (!ContinuePlayingSave.HasUnfinishedStageData) Hide();

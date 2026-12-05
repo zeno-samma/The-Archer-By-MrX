@@ -17,6 +17,7 @@ namespace MrX.Armory
         [SerializeField] private int openedRuneSocketCount;
         [SerializeField] private RolledLevel[] rolledLevels;
         [SerializeField] private RolledStat[] weaponBaseRolls;
+        [SerializeField] private FixedStatRoll[] fixedStatRolls;
 
         [Serializable]
         private sealed class RolledLevel
@@ -28,6 +29,15 @@ namespace MrX.Armory
         private struct RolledStat
         {
             public StatType type;
+            public float value;
+        }
+
+        [Serializable]
+        private struct FixedStatRoll
+        {
+            public StatType type;
+            public string rowId;
+            public int occurrence;
             public float value;
         }
 
@@ -93,9 +103,11 @@ namespace MrX.Armory
 
         internal void RollStats(ItemData item, int seed)
         {
+            if (seed == 0) seed = NewRollSeed();
+            ResolveFixedStats(item.FixedStats, seed);
             if (item is WeaponData { UsesBaseStats: true } weapon)
             {
-                var random = new System.Random(seed == 0 ? NewRollSeed() : seed);
+                var random = new System.Random(seed);
                 weaponBaseRolls = weapon.BaseStats.CreateStats().ConvertAll(stat => new RolledStat
                 {
                     type = stat.StatType,
@@ -110,7 +122,7 @@ namespace MrX.Armory
         {
             if (item is WeaponData { UsesBaseStats: true } weapon)
             {
-                EnsureWeaponBaseRolls(weapon.BaseStats.CreateStats());
+                EnsureWeaponBaseRolls(weapon.BaseStats.CreateStats(), weapon.BaseStats.PhysicalAttackIsPercent);
                 return;
             }
             if (rolledLevels == null || rolledLevels.Length == 0) return;
@@ -131,25 +143,39 @@ namespace MrX.Armory
             }
         }
 
-        private void EnsureWeaponBaseRolls(List<EquipmentStatData> configured)
+        private void EnsureWeaponBaseRolls(List<EquipmentStatData> configured, bool physicalAttackIsPercent)
         {
             if (weaponBaseRolls != null && weaponBaseRolls.Length == configured.Count &&
                 configured.TrueForAll(stat => FindRoll(weaponBaseRolls, stat.StatType).HasValue)) return;
 
             var prior = weaponBaseRolls;
+            bool migrateAttackUnit = physicalAttackIsPercent &&
+                !FindRoll(prior, StatType.PhysicalAttackPercent).HasValue;
+            var legacyAttack = FindRoll(prior, StatType.Damage);
             weaponBaseRolls = configured.ConvertAll(stat => new RolledStat
             {
                 type = stat.StatType,
-                value = FindRoll(prior, stat.StatType) ?? FindOldLevelRoll(stat) ?? stat.Value
+                value = ResolveBaseRoll(stat)
             }).ToArray();
+
+            float ResolveBaseRoll(EquipmentStatData stat)
+            {
+                if (migrateAttackUnit && stat.StatType == StatType.PhysicalAttackPercent)
+                {
+                    float? oldAttack = legacyAttack ?? FindOldLevelRoll(stat, StatType.Damage);
+                    return oldAttack.HasValue ? Mathf.Clamp(oldAttack.Value, stat.MinValue, stat.MaxValue) : stat.Value;
+                }
+                if (migrateAttackUnit && stat.StatType == StatType.Damage) return stat.Value;
+                return FindRoll(prior, stat.StatType) ?? FindOldLevelRoll(stat, stat.StatType) ?? stat.Value;
+            }
         }
 
-        private float? FindOldLevelRoll(EquipmentStatData stat)
+        private float? FindOldLevelRoll(EquipmentStatData stat, StatType savedType)
         {
             if (rolledLevels == null) return null;
             foreach (var oldLevel in rolledLevels)
             {
-                var existing = FindRoll(oldLevel?.stats, stat.StatType);
+                var existing = FindRoll(oldLevel?.stats, savedType);
                 if (existing.HasValue) return Mathf.Clamp(existing.Value, stat.MinValue, stat.MaxValue);
             }
             return null;
@@ -198,21 +224,94 @@ namespace MrX.Armory
             }
         }
 
-        internal ItemLevel ResolveLevel(ItemData item, int index) =>
-            item.WithEnhancementStats(ResolveUnenhancedLevel(item, index), index);
+        internal ItemLevel ResolveLevel(ItemData item, int index)
+        {
+            var authored = ResolveUnenhancedLevel(item, index);
+            if (authored?.FixedStats.Count > 0)
+            {
+                var resolved = ResolveFixedStats(authored.FixedStats);
+                if (resolved != authored.FixedStats) authored = authored.WithFixedStats(resolved);
+            }
+            return item.WithEnhancementStats(authored, index);
+        }
+
+        internal void InitializeFixedStatRolls(ItemData item) => ResolveFixedStats(item.FixedStats);
+
+        private IReadOnlyList<FixedEquipmentStat> ResolveFixedStats(IReadOnlyList<FixedEquipmentStat> authored, int seed = 0)
+        {
+            Dictionary<(StatType, string), int> occurrences = null;
+            List<FixedEquipmentStat> resolved = null;
+            List<FixedStatRoll> added = null;
+            for (int i = 0; i < authored.Count; i++)
+            {
+                var stat = authored[i];
+                if (stat is not { HasRollRange: true }) continue;
+
+                occurrences ??= new Dictionary<(StatType, string), int>();
+                var key = (stat.StatType, stat.RollId);
+                occurrences.TryGetValue(key, out int occurrence);
+                occurrences[key] = occurrence + 1;
+
+                int match = fixedStatRolls == null ? -1 : Array.FindIndex(fixedStatRolls, saved =>
+                    saved.type == stat.StatType && (saved.rowId ?? string.Empty) == stat.RollId &&
+                    saved.occurrence == occurrence && float.IsFinite(saved.value));
+                float amount;
+                if (match >= 0)
+                {
+                    amount = fixedStatRolls[match].value;
+                }
+                else
+                {
+                    if (seed == 0) seed = GetLegacyFixedRollSeed();
+                    amount = stat.GetRolledValue(FixedRollPercentile(seed, stat, occurrence));
+                    added ??= fixedStatRolls == null ? new List<FixedStatRoll>() : new List<FixedStatRoll>(fixedStatRolls);
+                    added.Add(new FixedStatRoll { type = stat.StatType, rowId = stat.RollId, occurrence = occurrence, value = amount });
+                }
+
+                resolved ??= new List<FixedEquipmentStat>(authored);
+                resolved[i] = stat.WithResolvedValue(amount);
+            }
+
+            if (added != null) fixedStatRolls = added.ToArray();
+            return resolved ?? authored;
+        }
+
+        private int GetLegacyFixedRollSeed()
+        {
+            // Old saves have no fixed rolls. Use persisted item data so initialization is repeatable.
+            int seed = Guid.TryParse(id, out var itemId) ? itemId.GetHashCode() : 17;
+            var existing = weaponBaseRolls ?? (rolledLevels is { Length: > 0 } ? rolledLevels[0]?.stats : null);
+            if (existing is { Length: > 0 }) seed ^= existing[0].value.GetHashCode();
+            return seed == 0 ? 1 : seed;
+        }
+
+        private static double FixedRollPercentile(int seed, FixedEquipmentStat stat, int occurrence)
+        {
+            // Separate this roll from the existing enhancement stat sequence.
+            unchecked
+            {
+                uint hash = ((uint)seed ^ 2166136261u) * 16777619u;
+                hash = (hash ^ (uint)stat.StatType) * 16777619u;
+                foreach (char letter in stat.RollId) hash = (hash ^ letter) * 16777619u;
+                hash = (hash ^ (uint)occurrence) * 16777619u;
+                return new System.Random((int)(hash & int.MaxValue)).NextDouble();
+            }
+        }
 
         private ItemLevel ResolveUnenhancedLevel(ItemData item, int index)
         {
             var authored = item.GetUnenhancedItemLevel(index);
-            if (authored != null && item is WeaponData { UsesBaseStats: true })
+            if (authored != null && item is WeaponData { UsesBaseStats: true } weapon)
             {
-                EnsureWeaponBaseRolls(authored.Stats);
+                EnsureWeaponBaseRolls(authored.Stats, weapon.BaseStats.PhysicalAttackIsPercent);
                 return authored.WithStats(authored.Stats.ConvertAll(stat =>
-                    stat.WithResolvedValue(FindRoll(weaponBaseRolls, stat.StatType) ?? stat.Value)), true);
+                    stat.WithResolvedValue(Mathf.Clamp(FindRoll(weaponBaseRolls, stat.StatType) ?? stat.Value,
+                        stat.MinValue, stat.MaxValue))), true);
             }
-            if (authored?.Stats == null || rolledLevels == null || index >= rolledLevels.Length) return authored;
+            int rollIndex = item.UsesPerLevelEnhancementStats ? 0 : index;
+            if (authored?.Stats == null || rolledLevels == null || rollIndex >= rolledLevels.Length) return authored;
 
-            var rolled = rolledLevels[index]?.stats;
+            var rolled = rolledLevels[rollIndex]?.stats;
             if (rolled == null || rolled.Length == 0) return authored;
 
             var stats = new List<EquipmentStatData>(authored.Stats.Count);

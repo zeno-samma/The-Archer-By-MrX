@@ -11,6 +11,7 @@ namespace MrX.Player
         public float stamina;
         public bool exhausted;
         public float staminaRecoveryDelay;
+        public float staminaEquipmentRecoveryElapsed;
     }
 
     internal sealed class HeroRunResources
@@ -21,6 +22,7 @@ namespace MrX.Player
 
         private const float StaminaRecoveryDelay = 0.75f;
         private const float StaminaToRunAgain = 30f;
+        private const float EquipmentRecoveryInterval = 5f;
 
         private HeroRunResourceSnapshot state = new HeroRunResourceSnapshot
         {
@@ -43,6 +45,7 @@ namespace MrX.Player
             MaxStamina = maxStamina;
             state.mana = maxMana;
             state.stamina = maxStamina;
+            state.staminaEquipmentRecoveryElapsed = 0f;
         }
 
         internal void Restore(HeroRunResourceSnapshot snapshot)
@@ -53,6 +56,8 @@ namespace MrX.Player
             state.mana = Mathf.Clamp(state.mana, 0f, MaxMana);
             state.stamina = Mathf.Clamp(state.stamina, 0f, MaxStamina);
             state.staminaRecoveryDelay = Mathf.Clamp(state.staminaRecoveryDelay, 0f, StaminaRecoveryDelay);
+            if (!(state.staminaEquipmentRecoveryElapsed >= 0f && state.staminaEquipmentRecoveryElapsed < EquipmentRecoveryInterval))
+                state.staminaEquipmentRecoveryElapsed = 0f;
             state.exhausted = state.stamina < StaminaResumeThreshold && (state.exhausted || state.stamina <= 0f);
         }
 
@@ -76,7 +81,7 @@ namespace MrX.Player
             return drained;
         }
 
-        internal void Advance(float deltaTime, float manaPerSecond, float staminaPerSecond)
+        internal void Advance(float deltaTime, float manaPerSecond, float staminaPerSecond, float equipmentRecovery = 0f)
         {
             if (deltaTime <= 0f) return;
 
@@ -84,6 +89,15 @@ namespace MrX.Player
 
             float recoveryTime = Mathf.Max(0f, deltaTime - state.staminaRecoveryDelay);
             state.staminaRecoveryDelay = Mathf.Max(0f, state.staminaRecoveryDelay - deltaTime);
+            if (equipmentRecovery > 0f)
+            {
+                state.staminaEquipmentRecoveryElapsed += deltaTime;
+                float ticks = Mathf.Floor(state.staminaEquipmentRecoveryElapsed / EquipmentRecoveryInterval);
+                state.staminaEquipmentRecoveryElapsed -= ticks * EquipmentRecoveryInterval;
+                state.stamina += ticks * equipmentRecovery;
+            }
+            else state.staminaEquipmentRecoveryElapsed = 0f;
+
             state.stamina = Mathf.Min(MaxStamina, state.stamina + staminaPerSecond * recoveryTime);
             if (state.stamina >= StaminaResumeThreshold) state.exhausted = false;
         }

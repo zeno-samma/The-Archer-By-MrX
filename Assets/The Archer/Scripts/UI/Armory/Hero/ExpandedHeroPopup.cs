@@ -1,6 +1,7 @@
 using MrX.Abilities;
 using MrX.Armory;
 using MrX.Extensions;
+using MrX.Localization;
 using MrX.Progression;
 using System.Collections;
 using System.Collections.Generic;
@@ -75,20 +76,11 @@ namespace MrX.UI.Armory
 
         protected virtual void InitButtonsMaxLevel()
         {
-            if (SaveData.IsEquipped)
-            {
-                selectButtonText.text = "Selected";
-
-                selectButton.enabled = false;
-                selectButton.image.sprite = disabledButtonSprite;
-            }
-            else
-            {
-                selectButtonText.text = "Select";
-
-                selectButton.enabled = true;
-                selectButton.image.sprite = selectButtonSprite;
-            }
+            bool equipped = SaveData.IsEquipped;
+            string blocked = equipped ? null : GameController.ArmoryManager.GetHeroSelectionBlockReason(Data.Id);
+            selectButton.enabled = !equipped && blocked == null;
+            selectButtonText.text = MenuLanguage.Text(equipped ? "Selected" : blocked ?? "Select");
+            selectButton.image.sprite = selectButton.enabled ? selectButtonSprite : disabledButtonSprite;
 
             upgradeButtonLabel.gameObject.SetActive(false);
             upgradeButtonText.gameObject.SetActive(false);
@@ -184,9 +176,20 @@ namespace MrX.UI.Armory
 
         protected override void OnSelectButtonClicked()
         {
-            GameController.AudioManager.PlayButtonClick();
+            if (SaveData?.IsUnlocked != true || Data == null || SaveData.IsEquipped) return;
+            if (GameController.ArmoryManager.GetHeroSelectionBlockReason(Data.Id) != null)
+            {
+                InitButtonsMaxLevel();
+                SelectButtonsGamepad();
+                return;
+            }
 
             SaveData.IsEquipped = true;
+            if (SaveData.IsEquipped)
+            {
+                GameController.AudioManager.PlayButtonClick();
+                GameController.SaveManager.Save(false);
+            }
 
             InitVisuals();
 

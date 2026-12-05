@@ -24,7 +24,8 @@ namespace MrX
 
         protected Dictionary<EquipmentSlot, ItemData> EquippedItems { get; set; }
         public HeroData EquippedHero { get; protected set; }
-        public bool HasEquippedWeapon => GetEquippedItemData(EquipmentSlot.Weapon) is WeaponData;
+        public bool HasEquippedWeapon => GetEquippedItemData(EquipmentSlot.Weapon) is WeaponData weapon &&
+            CanHeroUseItem(weapon, EquippedHero);
 
         public event UnityAction OnItemEquipmentChanged;
         public event UnityAction OnSelectedHeroChanged;
@@ -46,8 +47,8 @@ namespace MrX
                 save.Init();
             }
 
-            InitItems();
             InitHeroes();
+            InitItems();
             var dashboard = Resources.Load<UI.ArmoryDashboardDatabase>(UI.ArmoryDashboardDatabase.ResourcePath);
             Bag = new InventoryBagService(save, dashboard, GameController.CurrenciesManager, GameController.SaveManager, ClaimPendingEquipment);
             var craftingDatabase = Resources.Load<MrX.Crafting.CraftingDatabase>(MrX.Crafting.CraftingDatabase.ResourcePath);
@@ -80,12 +81,13 @@ namespace MrX
                 var data = database.GetItem(itemSave.Id);
                 if (data != null && (data.EquipmentSet != null || data is WeaponData { UsesBaseStats: true }))
                     itemSave.ExtendEquipmentSetRolls(data);
+                if (data != null) itemSave.InitializeFixedStatRolls(data);
                 if (data != null && itemSave.Level >= data.ItemLevelCount)
                 {
                     itemSave.Level = data.ItemLevelCount - 1;
                 }
 
-                if (itemSave.IsEquipped && data != null && !data.MeetsPlayerLevelRequirement(playerLevel))
+                if (itemSave.IsEquipped && data != null && !MeetsEquipmentRequirements(data, EquippedHero, playerLevel))
                 {
                     weaponWasLocked |= data is WeaponData;
                     itemSave.SetUnequippedWithoutEvent();
@@ -135,7 +137,8 @@ namespace MrX
                         itemSave.Level = 0;
 
                         var slot = itemData.RuneTargetSlot;
-                        if (itemData.IsDefaultItem && !EquippedItems.ContainsKey(slot) && itemData.MeetsPlayerLevelRequirement(playerLevel))
+                        if (itemData.IsDefaultItem && !EquippedItems.ContainsKey(slot) &&
+                            MeetsEquipmentRequirements(itemData, EquippedHero, playerLevel))
                         {
                             EquippedItems[slot] = itemData;
                             itemSave.IsEquipped = true;
@@ -151,42 +154,57 @@ namespace MrX
 
         private void RevalidateEquippedItems()
         {
-            int playerLevel = PlayerProgression.Current.Level;
-            var locked = new List<EquipmentSlot>();
-            foreach (var equipped in EquippedItems)
-                if (!equipped.Value.MeetsPlayerLevelRequirement(playerLevel)) locked.Add(equipped.Key);
-
-            if (locked.Count == 0) return;
-            foreach (var slot in locked)
-            {
-                GetEquippedItemSave(slot)?.SetUnequippedWithoutEvent();
-                EquippedItems.Remove(slot);
-            }
-            if (locked.Contains(EquipmentSlot.Weapon)) EquipEligibleFallbackWeapon(playerLevel);
+            if (!RemoveIneligibleEquipment(PlayerProgression.Current.Level)) return;
             save.SetBagCapacity(save.UsedSlots);
             GameController.SaveManager.Save(false);
             OnItemEquipmentChanged?.Invoke();
             OnInventoryChanged?.Invoke();
         }
 
-        private void EquipEligibleFallbackWeapon(int playerLevel)
+        private List<EquipmentSlot> GetIneligibleSlots(HeroData hero, int playerLevel)
         {
-            if (HasEquippedWeapon) return;
+            var slots = new List<EquipmentSlot>();
+            if (EquippedItems != null)
+                foreach (var equipped in EquippedItems)
+                    if (!MeetsEquipmentRequirements(equipped.Value, hero, playerLevel)) slots.Add(equipped.Key);
+            return slots;
+        }
+
+        private bool RemoveIneligibleEquipment(int playerLevel, bool equipFallback = false)
+        {
+            var slots = GetIneligibleSlots(EquippedHero, playerLevel);
+            foreach (var slot in slots)
+            {
+                GetEquippedItemSave(slot)?.SetUnequippedWithoutEvent();
+                EquippedItems.Remove(slot);
+            }
+            bool changed = slots.Count > 0;
+            if ((equipFallback || slots.Contains(EquipmentSlot.Weapon)) && EquipEligibleFallbackWeapon(playerLevel))
+                changed = true;
+            return changed;
+        }
+
+        private bool EquipEligibleFallbackWeapon(int playerLevel)
+        {
+            if (HasEquippedWeapon) return false;
+            var fallback = FindEligibleWeapon(EquippedHero, playerLevel);
+            if (fallback == null) return false;
+            save.GetItem(fallback.Id).SetEquippedWithoutEvent();
+            EquippedItems[EquipmentSlot.Weapon] = fallback;
+            return true;
+        }
+
+        private WeaponData FindEligibleWeapon(HeroData hero, int playerLevel)
+        {
             WeaponData fallback = null;
             foreach (var owned in save.GetItems())
             {
                 if (database.GetItem(owned.Id) is not WeaponData weapon || weapon.ItemLevelCount == 0 ||
-                    !weapon.MeetsPlayerLevelRequirement(playerLevel)) continue;
+                    !MeetsEquipmentRequirements(weapon, hero, playerLevel)) continue;
                 fallback ??= weapon;
-                if (weapon.IsDefaultItem)
-                {
-                    fallback = weapon;
-                    break;
-                }
+                if (weapon.IsDefaultItem) return weapon;
             }
-            if (fallback == null) return;
-            save.GetItem(fallback.Id).SetEquippedWithoutEvent();
-            EquippedItems[EquipmentSlot.Weapon] = fallback;
+            return fallback;
         }
 
         private void BindItemEquipment(ItemSaveData item)
@@ -203,6 +221,7 @@ namespace MrX
         {
             var data = database.GetItem(id);
             if (data == null || save.GetItem(id) == null) return "Item unavailable";
+            if (!CanHeroUseItem(data, EquippedHero)) return "This hero cannot equip this item";
             return data.MeetsPlayerLevelRequirement(PlayerProgression.Current.Level)
                 ? null : $"Account Lv. {(long)data.PlayerLevelThreshold + 1} required";
         }
@@ -350,11 +369,21 @@ namespace MrX
         }
 
         public IEnumerable<HeroData> GetCompatibleWeaponHeroes(ItemData weapon)
+            => weapon != null && weapon.ItemType == ItemType.Weapon
+                ? GetCompatibleItemHeroes(weapon) : System.Array.Empty<HeroData>();
+
+        public IEnumerable<HeroData> GetCompatibleItemHeroes(ItemData item)
         {
-            if (weapon == null || weapon.ItemType != ItemType.Weapon) yield break;
+            if (item == null) yield break;
             foreach (var hero in database.Heroes)
-                if (hero != null && database.HasWeaponAnimations(hero.Id, weapon.Id)) yield return hero;
+                if (hero != null && CanHeroUseItem(item, hero)) yield return hero;
         }
+
+        private bool CanHeroUseItem(ItemData item, HeroData hero) => item.AllowsHero(hero) &&
+            (item.ItemType != ItemType.Weapon || hero == null || database.HasWeaponAnimations(hero.Id, item.Id));
+
+        private bool MeetsEquipmentRequirements(ItemData item, HeroData hero, int playerLevel) =>
+            item.MeetsPlayerLevelRequirement(playerLevel) && CanHeroUseItem(item, hero);
 
         public IEnumerable<RuneData> GetEquippedRunes()
         {
@@ -411,24 +440,44 @@ namespace MrX
             }
         }
 
+        public string GetHeroSelectionBlockReason(string id)
+        {
+            var hero = database.GetHero(id);
+            if (hero == null || !save.GetHeroSave(id).IsUnlocked) return "Unavailable";
+            if (hero == EquippedHero) return null;
+
+            int playerLevel = PlayerProgression.Current.Level;
+            var slots = GetIneligibleSlots(hero, playerLevel);
+            if (slots.Count == 0) return null;
+            int returnedItems = slots.Count;
+            if ((!HasEquippedWeapon || slots.Contains(EquipmentSlot.Weapon)) && FindEligibleWeapon(hero, playerLevel) != null)
+                returnedItems--;
+            return save.UsedSlots + returnedItems > save.BagCapacity ? "Bag is full" : null;
+        }
+
         protected virtual void OnHeroSelectedEventFired(HeroSaveData selectedHero)
         {
-            if (selectedHero.IsEquipped)
+            if (!selectedHero.IsEquipped) return;
+            if (GetHeroSelectionBlockReason(selectedHero.Id) != null)
             {
-                EquippedHero = database.GetHero(selectedHero.Id);
+                selectedHero.IsEquipped = false;
+                return;
+            }
 
-                var saveHeroes = save.GetHeroes();
+            EquippedHero = database.GetHero(selectedHero.Id);
+            var heroSaves = save.GetHeroes();
+            for (int i = 0; i < heroSaves.Count; i++)
+            {
+                var hero = heroSaves[i];
+                if (selectedHero != hero && hero.IsEquipped) hero.IsEquipped = false;
+            }
 
-                for (int i = 0; i < saveHeroes.Count; i++)
-                {
-                    var hero = saveHeroes[i];
-                    if (selectedHero != hero && hero.IsEquipped)
-                    {
-                        hero.IsEquipped = false;
-                    }
-                }
-
-                OnSelectedHeroChanged?.Invoke();
+            bool equipmentChanged = RemoveIneligibleEquipment(PlayerProgression.Current.Level, equipFallback: true);
+            OnSelectedHeroChanged?.Invoke();
+            if (equipmentChanged)
+            {
+                OnItemEquipmentChanged?.Invoke();
+                OnInventoryChanged?.Invoke();
             }
         }
 

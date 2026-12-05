@@ -304,47 +304,86 @@ namespace MrX.EditorTools
             var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
             var bow = AssetDatabase.LoadAssetAtPath<WeaponData>(
                 "Assets/The Archer/Scriptables/Armory/Items/Equipment Sets/Sunstone/Common/Sunwood Bow.asset");
-            var types = new[] { StatType.Damage, StatType.Accuracy, StatType.HP };
+            var types = new[] { StatType.PhysicalAttackPercent, StatType.Accuracy, StatType.HP };
             check(bow != null && bow.UsesBaseStats && database.Items.OfType<WeaponData>().Where(item => item.UsesBaseStats).SequenceEqual(new[] { bow }),
                 "Only the Sunwood Bow in Sunstone Common uses the new base table");
+            check(bow.FixedStats.Select(stat => stat.StatType)
+                .SequenceEqual(new[] { StatType.BasePhysicalAttack, StatType.BaseMagicAttack }) &&
+                bow.FixedStats.All(stat => stat.Min == 5f && stat.Max == 10f),
+                "Physical and magic weapon attack are listed outside the enhancement table");
 
             int cap = bow.ItemLevelCount - 1;
             var authored = bow.GetItemLevel(0).Stats;
-            check(authored.Select(stat => stat.StatType).SequenceEqual(types) &&
-                Enumerable.Range(0, cap + 1).All(index => bow.GetItemLevel(index).Stats.Select(stat => stat.StatType).SequenceEqual(types)) &&
+            check(cap == 4 && bow.UsesPerLevelEnhancementStats && bow.BaseStats.PhysicalAttackIsPercent &&
+                Enumerable.Range(0, cap).All(index => bow.GetItemLevel(index).Stats.Select(stat => stat.StatType).SequenceEqual(types)) &&
+                bow.GetItemLevel(cap).Stats.Select(stat => stat.StatType).SequenceEqual(types.Append(StatType.StaminaRecoveryPerFiveSeconds)) &&
                 bow.GetItemLevel(cap).Price == bow.ItemLevels[cap].Price && bow.GetItemLevel(cap).AttachedAbilities == bow.ItemLevels[cap].AttachedAbilities,
-                "The three base stats use their own table while price, enhancement levels and abilities keep their authored data");
+                "Sunwood Bow keeps the base stat types and level metadata and unlocks stamina recovery at +4");
+
+            float[] ApplyGrowth(float[] original, int level) => new[]
+            {
+                original[0] + 10 * level,
+                original[1] + 51 * level,
+                original[2] + 10 * level
+            };
 
             var add = typeof(ArmorySave).GetMethod("AddItem", fields, null, new[] { typeof(ItemData), typeof(int) }, null);
             var resolve = typeof(ItemSaveData).GetMethod("ResolveLevel", fields);
+            var fixedStats = typeof(ItemLevel).GetProperty("FixedStats", fields);
             ItemLevel Resolve(ItemSaveData save, int level) => (ItemLevel)resolve.Invoke(save, new object[] { bow, level });
+            float[] FixedValues(ItemLevel level) => ((IReadOnlyList<FixedEquipmentStat>)fixedStats.GetValue(level))
+                .Select(stat => stat.Value).ToArray();
             var inventory = new ArmorySave(); inventory.Init();
             const int seed = 231;
             var candidate = (ItemSaveData)add.Invoke(inventory, new object[] { bow, seed });
             var picked = Resolve(candidate, 0).Stats.Select(stat => stat.Value).ToArray();
+            var fixedRolls = FixedValues(Resolve(candidate, 0));
+            check(fixedRolls.Length == 2 && fixedRolls.All(value => value >= 5 && value <= 10 && value == Mathf.Round(value)),
+                "Acquisition rolls whole physical and magic attack values within their fixed ranges");
             var random = new System.Random(seed);
             var ranges = (List<EquipmentStatData>)typeof(WeaponBaseStats).GetMethod("CreateStats", fields).Invoke(bow.BaseStats, null);
             check(picked.SequenceEqual(ranges.Select(stat => EquipmentStatData.WholeUnits(stat.StatType,
                     stat.GetRolledValue((float)random.NextDouble())))) &&
                 picked.Zip(authored, (value, stat) => value >= stat.MinValue && value <= stat.MaxValue).All(valid => valid),
-                "Acquisition rolls each of the three stats independently and resolves them to whole points");
+                "Acquisition independently rolls each enhanceable base stat");
             check(ReferenceEquals(candidate, add.Invoke(inventory, new object[] { bow, 501 })) &&
-                Resolve(candidate, cap).Stats.Select(stat => stat.Value).SequenceEqual(picked),
-                "Receiving a duplicate or reading another enhancement level leaves the base roll alone");
+                Resolve(candidate, 0).Stats.Select(stat => stat.Value).SequenceEqual(picked) &&
+                Enumerable.Range(1, cap).All(level => Resolve(candidate, level).Stats.Take(types.Length)
+                    .Select(stat => stat.Value).SequenceEqual(ApplyGrowth(picked, level))),
+                "Every enhancement level applies predictable growth to the same base roll");
+            check(Enumerable.Range(0, cap + 1).All(level => FixedValues(Resolve(candidate, level)).SequenceEqual(fixedRolls)),
+                "Duplicate grants and enhancement keep both fixed rolls");
 
             candidate.Level = cap;
             inventory.Flush();
             var reloaded = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(inventory)); reloaded.Init();
-            check(reloaded.GetItem(bow.Id).Level == cap && Resolve(reloaded.GetItem(bow.Id), cap).Stats.Select(stat => stat.Value).SequenceEqual(picked),
-                "Reloading preserves all three base values and the enhancement level");
+            var resolvedCap = Resolve(reloaded.GetItem(bow.Id), cap);
+            check(reloaded.GetItem(bow.Id).Level == cap && resolvedCap.Stats.Take(types.Length).Select(stat => stat.Value)
+                .SequenceEqual(ApplyGrowth(picked, cap)) && resolvedCap.GetStatValue(StatType.StaminaRecoveryPerFiveSeconds) == 50,
+                "Reloading preserves rolled percentage and flat values, level growth, and the +4 reward");
+            check(FixedValues(resolvedCap).SequenceEqual(fixedRolls), "Reloading preserves both fixed attack rolls");
 
             var legacy = JsonUtility.FromJson<ItemSaveData>(
                 $"{{\"id\":\"{bow.Id}\",\"level\":3,\"rolledLevels\":[{{\"stats\":[{{\"type\":0,\"value\":10.25}},{{\"type\":7,\"value\":21.5}}]}},{{\"stats\":[{{\"type\":0,\"value\":27}},{{\"type\":1,\"value\":4.1}}]}}]}}");
             float[] migrated = Resolve(legacy, legacy.Level).Stats.Select(stat => stat.Value).ToArray();
-            var expected = new[] { 10.25f, 21.5f, 4.1f }.Zip(ranges, (value, stat) =>
-                EquipmentStatData.WholeUnits(stat.StatType, Mathf.Clamp(value, stat.MinValue, stat.MaxValue)));
+            var legacyBase = new[] { 10.25f, 21.5f, 4.1f }.Zip(ranges, (value, stat) =>
+                EquipmentStatData.WholeUnits(stat.StatType, Mathf.Clamp(value, stat.MinValue, stat.MaxValue))).ToArray();
+            var expected = ApplyGrowth(legacyBase, legacy.Level);
             check(legacy.Level == 3 && migrated.SequenceEqual(expected) &&
                 JsonUtility.ToJson(legacy).Contains("\"value\":27"), "Old per-level rolls migrate by their first saved value and remain stored for future enhancement work");
+            var migratedFixed = FixedValues(Resolve(legacy, 0));
+            var reloadedLegacy = JsonUtility.FromJson<ItemSaveData>(JsonUtility.ToJson(legacy));
+            check(migratedFixed.All(value => value >= 5 && value <= 10) &&
+                FixedValues(Resolve(reloadedLegacy, cap)).SequenceEqual(migratedFixed),
+                "Old equipment receives stable fixed rolls when its save is migrated");
+
+            var previousWeaponSave = JsonUtility.FromJson<ItemSaveData>(
+                $"{{\"id\":\"{bow.Id}\",\"level\":1,\"weaponBaseRolls\":[{{\"type\":0,\"value\":29}},{{\"type\":7,\"value\":20}},{{\"type\":1,\"value\":4}}]}}");
+            var migratedWeapon = Resolve(previousWeaponSave, 1);
+            check(migratedWeapon.GetStatValue(StatType.PhysicalAttackPercent) == 39 &&
+                migratedWeapon.GetStatValue(StatType.Accuracy) == 102 && migratedWeapon.GetStatValue(StatType.HP) == 16 &&
+                !migratedWeapon.HasStat(StatType.Damage),
+                "A saved 29 attack becomes 39% at +1 and older rolls respect the current range");
 
             var materials = new CraftingInventorySave();
             var craftInventory = new ArmorySave(); craftInventory.Init();
@@ -354,15 +393,18 @@ namespace MrX.EditorTools
             foreach (var entry in bow.Crafting.materials)
                 materials.Add(CraftingInventorySave.MaterialKey(entry.material), entry.amount);
             check(crafting.GetQuote(bow.Id).output.Stats.Select(stat => stat.StatType).SequenceEqual(types) &&
-                crafting.TryCraft(bow.Id) == CraftResult.Success && Resolve(craftInventory.GetItem(bow.Id), 0).Stats.Count == 3,
-                "Crafting preview and actual crafting both use the same three-stat profile");
+                crafting.TryCraft(bow.Id) == CraftResult.Success && Resolve(craftInventory.GetItem(bow.Id), 0).Stats.Count == types.Length,
+                "Crafting preview and actual crafting both use the enhanceable base stat profile");
 
             var hero = database.GetDefaultHero().GetHeroLevel(0);
             var combat = ArmoryStatsSnapshot.Calculate(hero, new[] { Resolve(candidate, cap) }, null);
-            check(Mathf.Approximately(combat.Total.AttackDamageStat.Value, combat.HeroOnly.AttackDamageStat.Value + picked[0]) &&
-                combat.Total.Accuracy == picked[1] && Mathf.Approximately(combat.Total.MaxHPStat.Value, combat.HeroOnly.MaxHPStat.Value + picked[2]) &&
-                Mathf.Approximately(combat.Total.AttackSpeedStat.Value, combat.HeroOnly.AttackSpeedStat.Value),
-                "Combat uses the original base roll at every enhancement level and no longer gets a fourth base stat");
+            var enhanced = ApplyGrowth(picked, cap);
+            check(Mathf.Approximately(combat.Total.AttackDamageStat.Value,
+                    (combat.HeroOnly.AttackDamageStat.Value + fixedRolls[0]) * (1f + enhanced[0] / 100f)) &&
+                combat.Total.Accuracy == enhanced[1] && Mathf.Approximately(combat.Total.MaxHPStat.Value, combat.HeroOnly.MaxHPStat.Value + enhanced[2]) &&
+                Mathf.Approximately(combat.Total.AttackSpeedStat.Value, combat.HeroOnly.AttackSpeedStat.Value) &&
+                combat.Total.StaminaRecoveryPerFiveSeconds == 50,
+                "Combat resolves all three scaled stats and the recovery reward");
         }
 
         private static void VerifyHeroProgression(Action<bool, string> check)

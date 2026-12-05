@@ -103,18 +103,30 @@ namespace MrX.EditorTools
     [CustomEditor(typeof(ItemData), true)]
     internal sealed class ItemCostInspector : Editor
     {
-        private static readonly GUIContent InitialStatsLabel = new("Chỉ số cơ bản ban đầu");
+        private static readonly GUIContent AllowedHeroClassesLabel = new("Lớp hero được sử dụng",
+            "Thêm các lớp được phép trang bị. Để trống nếu món đồ dùng chung.");
+        private static readonly GUIContent InitialStatsLabel = new("Chỉ số cơ bản chịu cường hóa (+0)");
+        private static readonly GUIContent FixedStatsLabel = new("Chỉ số cơ bản",
+            "Các chỉ số ở đây giữ nguyên khi cường hóa. Đánh dấu Quay để trang bị nhận một giá trị từ Min–Max khi mở khóa.");
+        private static readonly GUIContent FixedStatRollLabel = new("Quay",
+            "Nhận một giá trị trong khoảng Min–Max khi nhận trang bị. Tấn công ngoại và nội luôn dùng khoảng.");
         private static readonly GUIContent TierStatGrowthLabel = new("Mức tăng theo cấp",
             "Mức thay đổi của hai đầu khoảng so với chỉ số ban đầu. Phần chỉ số cộng khi cường hóa bên dưới được tính thêm sau đó.");
         private static readonly GUIContent EnhancementStatsLabel = new("Chỉ số cộng khi cường hóa",
             "Cộng các dòng theo thứ tự từ cấp +0 đến cấp hiện tại. Cộng số thêm trực tiếp vào giá trị đang có. Cộng % tính trên giá trị đang có tại thời điểm áp dụng.");
+        private static readonly GUIContent MilestoneStatsLabel = new("Thưởng mốc cường hóa",
+            "Thưởng này bắt đầu có hiệu lực ở cấp đang mở và được giữ ở các cấp sau.");
+        private static readonly GUIContent PerLevelStatsLabel = new("Chỉ số tăng mỗi cấp",
+            "Mức cộng được nhân với cấp cường hóa. Ví dụ +10% mỗi cấp thành +40% của chỉ số gốc tại +4.");
         private static readonly GUIContent AttachedAbilitiesLabel = new("Attached Abilities",
             "Kỹ năng có hiệu lực khi đang đeo trang bị ở cấp cường hóa này. Đặt cấp kỹ năng từ 1 trở lên.");
         private static readonly GUIContent LegacyAbilitiesLabel = new("Attached Abilities (dữ liệu cũ)",
             "Kỹ năng đã nhập từ trước được tính là cấp 1. Có thể chuyển sang danh sách Attached Abilities ở trên để đặt cấp.");
 
-        private static readonly StatType[] EquipmentStatTypes = (StatType[])Enum.GetValues(typeof(StatType));
+        private ReorderableList fixedStatsList;
         private ReorderableList initialStatsList;
+        private int previewLevel = 1;
+        private bool showEnhancementPreview;
 
         public override void OnInspectorGUI()
         {
@@ -128,14 +140,182 @@ namespace MrX.EditorTools
                 if (item.ItemLevelCount > 0) EditorGUILayout.LabelField($"Cường hóa tối đa +{item.ItemLevelCount - 1}");
             }
 
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("allowedHeroClasses"), AllowedHeroClassesLabel, true);
+            DrawFixedEquipmentStats(serializedObject.FindProperty("fixedStats"));
             if (baseStats != null)
+            {
                 using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
                     EditorGUILayout.PropertyField(baseStats, InitialStatsLabel);
+            }
             else if (item.UsesInitialEquipmentStats)
                 DrawInitialEquipmentStats(serializedObject.FindProperty("initialEquipmentStats"));
 
-            DrawItemProperties(baseStats?.FindPropertyRelative("enabled").boolValue == true, item.UsesInitialEquipmentStats);
+            bool usePerLevelGrowth = DrawPerLevelGrowth();
+            DrawItemProperties(baseStats?.FindPropertyRelative("enabled").boolValue == true, item.UsesInitialEquipmentStats,
+                usePerLevelGrowth);
             if (serializedObject.ApplyModifiedProperties()) Repaint();
+            if (item.UsesPerLevelEnhancementStats && item.ItemLevelCount > 1) DrawEnhancementPreview(item);
+        }
+
+        private bool DrawPerLevelGrowth()
+        {
+            using var section = new EditorGUILayout.VerticalScope(EditorStyles.helpBox);
+            EditorGUILayout.LabelField("Tăng đều mỗi cấp", EditorStyles.boldLabel);
+            var enabled = serializedObject.FindProperty("usePerLevelEnhancementStats");
+            EditorGUILayout.PropertyField(enabled, new GUIContent("Dùng quy tắc tăng đều"));
+            if (enabled.boolValue)
+            {
+                EditorGUILayout.LabelField("Dùng chỉ số gốc +0. Phần tăng theo % tính từ chỉ số gốc. Thưởng riêng được đặt ở mốc tương ứng bên dưới.",
+                    EditorStyles.wordWrappedMiniLabel);
+                DrawEnhancementStats(serializedObject.FindProperty("perLevelEnhancementStats"), PerLevelStatsLabel);
+            }
+            return enabled.boolValue;
+        }
+
+        private void DrawEnhancementPreview(ItemData item)
+        {
+            using var section = new EditorGUILayout.VerticalScope(EditorStyles.helpBox);
+            showEnhancementPreview = EditorGUILayout.Foldout(showEnhancementPreview, "Xem trước chỉ số theo cấp", true);
+            if (!showEnhancementPreview) return;
+
+            previewLevel = EditorGUILayout.IntSlider("Cấp xem trước", Mathf.Clamp(previewLevel, 0, item.ItemLevelCount - 1),
+                0, item.ItemLevelCount - 1);
+            var stats = item.GetItemLevel(previewLevel)?.Stats;
+            if (stats == null) return;
+            foreach (var stat in stats)
+            {
+                if (stat == null || !stat.IsVisibleOnUI) continue;
+                float min = EquipmentStatData.WholeUnits(stat.StatType, stat.MinValue);
+                float max = EquipmentStatData.WholeUnits(stat.StatType, stat.MaxValue);
+                string unit = EquipmentStatData.UsesPercentUnits(stat.StatType) ? "%" : string.Empty;
+                EditorGUILayout.LabelField(EquipmentStatLabels.Name(stat.StatType),
+                    min == max ? $"{max:0}{unit}" : $"{min:0}{unit}–{max:0}{unit}");
+            }
+        }
+
+        private void DrawFixedEquipmentStats(SerializedProperty stats)
+        {
+            fixedStatsList ??= new ReorderableList(serializedObject, stats, true, true, true, true)
+            {
+                elementHeight = EditorGUIUtility.singleLineHeight + 4f,
+                drawHeaderCallback = row =>
+                {
+                    var columns = new StatRangeColumns(row, leftPadding: 16f, rightPadding: 5f, withRoll: true);
+                    EditorGUI.LabelField(columns.Type, "Chỉ số", EditorStyles.miniBoldLabel);
+                    EditorGUI.LabelField(columns.Roll, FixedStatRollLabel, EditorStyles.miniBoldLabel);
+                    EditorGUI.LabelField(columns.Min, "Giá trị / Min", EditorStyles.miniBoldLabel);
+                    EditorGUI.LabelField(columns.Max, "Max", EditorStyles.miniBoldLabel);
+                    EditorGUI.LabelField(columns.Visible, "UI", EditorStyles.miniBoldLabel);
+                },
+                drawElementCallback = (row, index, _, _) =>
+                {
+                    var stat = fixedStatsList.serializedProperty.GetArrayElementAtIndex(index);
+                    var columns = new StatRangeColumns(row, withRoll: true);
+                    var typeProperty = stat.FindPropertyRelative("statType");
+                    var type = (StatType)typeProperty.intValue;
+                    var selected = EquipmentStatLabels.DrawType(columns.Type, GUIContent.none, typeProperty, fixedStat: true);
+                    if (selected != type) SetFixedStatDefaults(stat, selected);
+
+                    var hasRollRange = stat.FindPropertyRelative("hasRollRange");
+                    bool isAttack = FixedEquipmentStat.IsAttackRange(selected);
+                    if (isAttack)
+                        using (new EditorGUI.DisabledScope(true))
+                            EditorGUI.Toggle(columns.Roll, true);
+                    else
+                    {
+                        EditorGUI.BeginChangeCheck();
+                        EditorGUI.PropertyField(columns.Roll, hasRollRange, GUIContent.none);
+                        if (EditorGUI.EndChangeCheck() && hasRollRange.boolValue)
+                        {
+                            float scalar = stat.FindPropertyRelative("value").floatValue;
+                            if (!float.IsFinite(scalar)) scalar = ItemLevel.IsEnhancementMultiplier(selected) ? 1f : 0f;
+                            if (ItemLevel.IsEnhancementMultiplier(selected)) scalar = Mathf.Max(0f, scalar);
+                            stat.FindPropertyRelative("min").floatValue = scalar;
+                            stat.FindPropertyRelative("max").floatValue = scalar;
+                        }
+                    }
+
+                    if (isAttack || hasRollRange.boolValue)
+                        DrawFixedStatRange(columns.Min, columns.Max, stat, selected);
+                    else
+                    {
+                        var value = stat.FindPropertyRelative("value");
+                        var valueRect = columns.Min;
+                        valueRect.xMax = columns.Max.xMax;
+                        float units = EquipmentStatDataDrawer.ReadWholeUnits(value, selected);
+                        EditorGUI.BeginChangeCheck();
+                        int modified = EquipmentStatDataDrawer.DrawWholeUnitField(valueRect, GUIContent.none, selected, units);
+                        if (EditorGUI.EndChangeCheck())
+                            value.floatValue = EquipmentStatData.FromWholeUnits(selected, modified);
+                    }
+                    EditorGUI.PropertyField(columns.Visible, stat.FindPropertyRelative("isVisibleOnUI"), GUIContent.none);
+                },
+                onCanAddCallback = list => GetUnusedStat(list.serializedProperty, EquipmentStatLabels.FixedTypes).HasValue,
+                onAddCallback = AddFixedStat
+            };
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                EditorGUILayout.LabelField(FixedStatsLabel, EditorStyles.boldLabel);
+                fixedStatsList.DoLayoutList();
+            }
+        }
+
+        private static void AddFixedStat(ReorderableList list)
+        {
+            var stats = list.serializedProperty;
+            var availableType = GetUnusedStat(stats, EquipmentStatLabels.FixedTypes);
+            if (!availableType.HasValue) return;
+            int index = stats.arraySize;
+            ReorderableList.defaultBehaviours.DoAddButton(list);
+            var stat = stats.GetArrayElementAtIndex(index);
+            stat.FindPropertyRelative("statType").intValue = (int)availableType.Value;
+            SetFixedStatDefaults(stat, availableType.Value);
+            stat.FindPropertyRelative("rollId").stringValue = Guid.NewGuid().ToString("N");
+            stat.FindPropertyRelative("isVisibleOnUI").boolValue = true;
+        }
+
+        private static void SetFixedStatDefaults(SerializedProperty stat, StatType type)
+        {
+            float initial = ItemLevel.IsEnhancementMultiplier(type) ? 1f : 0f;
+            stat.FindPropertyRelative("value").floatValue = initial;
+            stat.FindPropertyRelative("min").floatValue = initial;
+            stat.FindPropertyRelative("max").floatValue = initial;
+            stat.FindPropertyRelative("hasRollRange").boolValue = FixedEquipmentStat.IsAttackRange(type);
+        }
+
+        private static void DrawFixedStatRange(Rect minRect, Rect maxRect, SerializedProperty stat, StatType type)
+        {
+            if (FixedEquipmentStat.IsAttackRange(type) || ItemLevel.IsEnhancementMultiplier(type))
+            {
+                WeaponBaseStatsDrawer.DrawNonnegativeRange(minRect, maxRect, stat, type);
+                return;
+            }
+
+            var minProperty = stat.FindPropertyRelative("min");
+            var maxProperty = stat.FindPropertyRelative("max");
+            float min = EquipmentStatDataDrawer.ReadWholeUnits(minProperty, type);
+            float max = EquipmentStatDataDrawer.ReadWholeUnits(maxProperty, type);
+
+            EditorGUI.BeginChangeCheck();
+            int editedMin = EquipmentStatDataDrawer.DrawWholeUnitField(minRect, GUIContent.none, type, min);
+            bool minChanged = EditorGUI.EndChangeCheck();
+            EditorGUI.BeginChangeCheck();
+            int editedMax = EquipmentStatDataDrawer.DrawWholeUnitField(maxRect, GUIContent.none, type, max);
+            bool maxChanged = EditorGUI.EndChangeCheck();
+            if (!minChanged && !maxChanged) return;
+
+            if (minChanged)
+            {
+                min = editedMin;
+                max = Mathf.Max(min, maxChanged ? editedMax : max);
+            }
+            else
+            {
+                max = editedMax;
+                min = Mathf.Min(min, max);
+            }
+            minProperty.floatValue = EquipmentStatData.FromWholeUnits(type, min);
+            maxProperty.floatValue = EquipmentStatData.FromWholeUnits(type, max);
         }
 
         private void DrawInitialEquipmentStats(SerializedProperty stats)
@@ -155,12 +335,12 @@ namespace MrX.EditorTools
                 {
                     var stat = initialStatsList.serializedProperty.GetArrayElementAtIndex(index);
                     var columns = new StatRangeColumns(row);
-                    EditorGUI.PropertyField(columns.Type, stat.FindPropertyRelative("statType"), GUIContent.none);
+                    EquipmentStatLabels.DrawType(columns.Type, GUIContent.none, stat.FindPropertyRelative("statType"));
                     EquipmentStatDataDrawer.DrawRange(stat, columns.Min, columns.Max, GUIContent.none, GUIContent.none,
                         updateFallback: true);
                     EditorGUI.PropertyField(columns.Visible, stat.FindPropertyRelative("isVisibleOnUI"), GUIContent.none);
                 },
-                onCanAddCallback = list => GetUnusedStat(list.serializedProperty).HasValue,
+                onCanAddCallback = list => GetUnusedStat(list.serializedProperty, EquipmentStatLabels.EnhancementTypes).HasValue,
                 onAddCallback = AddInitialStat
             };
 
@@ -171,9 +351,9 @@ namespace MrX.EditorTools
             }
         }
 
-        private static StatType? GetUnusedStat(SerializedProperty stats)
+        private static StatType? GetUnusedStat(SerializedProperty stats, IReadOnlyList<StatType> availableTypes)
         {
-            foreach (StatType type in EquipmentStatTypes)
+            foreach (StatType type in availableTypes)
             {
                 bool used = false;
                 for (int i = 0; i < stats.arraySize && !used; i++)
@@ -186,7 +366,7 @@ namespace MrX.EditorTools
         private static void AddInitialStat(ReorderableList list)
         {
             var stats = list.serializedProperty;
-            var availableType = GetUnusedStat(stats);
+            var availableType = GetUnusedStat(stats, EquipmentStatLabels.EnhancementTypes);
             if (!availableType.HasValue) return;
             var type = availableType.Value;
             int index = stats.arraySize;
@@ -201,15 +381,17 @@ namespace MrX.EditorTools
             stat.FindPropertyRelative("isVisibleOnUI").boolValue = true;
         }
 
-        private void DrawItemProperties(bool useSeparateWeaponStats, bool useInitialEquipmentStats)
+        private void DrawItemProperties(bool useSeparateWeaponStats, bool useInitialEquipmentStats, bool usePerLevelGrowth)
         {
             var property = serializedObject.GetIterator();
             for (bool enterChildren = true; property.NextVisible(enterChildren); enterChildren = false)
             {
-                if (property.name == "baseStats") continue;
+                if (property.name is "allowedHeroClasses" or "baseStats" or "fixedStats" or "hasFixedAttackRange" or
+                    "fixedPhysicalAttack" or "fixedMagicAttack")
+                    continue;
                 if (property.name == "itemLevels")
                 {
-                    DrawEnhancementLevels(property, useSeparateWeaponStats, useInitialEquipmentStats);
+                    DrawEnhancementLevels(property, useSeparateWeaponStats, useInitialEquipmentStats, usePerLevelGrowth);
                     continue;
                 }
 
@@ -219,7 +401,7 @@ namespace MrX.EditorTools
         }
 
         private static void DrawEnhancementLevels(SerializedProperty levels, bool useSeparateWeaponStats,
-            bool useInitialEquipmentStats)
+            bool useInitialEquipmentStats, bool usePerLevelGrowth)
         {
             levels.isExpanded = EditorGUILayout.Foldout(levels.isExpanded, "Cấp cường hóa", true);
             if (!levels.isExpanded) return;
@@ -239,11 +421,13 @@ namespace MrX.EditorTools
                     {
                         EditorGUILayout.PropertyField(level.FindPropertyRelative("price"), true);
                         EditorGUILayout.PropertyField(level.FindPropertyRelative("itemRarity"));
-                        if (useInitialEquipmentStats && i > 0)
+                        if (!usePerLevelGrowth && useInitialEquipmentStats && i > 0)
                             DrawTierStatGrowth(level.FindPropertyRelative("stats"));
-                        else if (!useSeparateWeaponStats && !useInitialEquipmentStats)
-                            EditorGUILayout.PropertyField(level.FindPropertyRelative("stats"), true);
-                        DrawEnhancementStats(level.FindPropertyRelative("enhancementStats"));
+                        else if ((!usePerLevelGrowth || i == 0) && !useSeparateWeaponStats && !useInitialEquipmentStats)
+                            EditorGUILayout.PropertyField(level.FindPropertyRelative("stats"),
+                                usePerLevelGrowth ? InitialStatsLabel : new GUIContent("Stats"), true);
+                        DrawEnhancementStats(level.FindPropertyRelative("enhancementStats"),
+                            usePerLevelGrowth ? MilestoneStatsLabel : EnhancementStatsLabel);
                         EditorGUILayout.PropertyField(level.FindPropertyRelative("attachedAbilityLevels"), AttachedAbilitiesLabel, true);
                         var legacy = level.FindPropertyRelative("attachedAbilities");
                         if (legacy.arraySize > 0)
@@ -268,16 +452,18 @@ namespace MrX.EditorTools
                     var type = stat.FindPropertyRelative("statType");
                     float min = stat.FindPropertyRelative("minValue").floatValue;
                     float max = stat.FindPropertyRelative("maxValue").floatValue;
-                    EditorGUILayout.LabelField(type.enumDisplayNames[type.enumValueIndex],
-                        $"{min:+0.#####;-0.#####;0} / {max:+0.#####;-0.#####;0}");
+                    var statType = (StatType)type.intValue;
+                    string suffix = statType == StatType.PhysicalAttackPercent ? "%" : string.Empty;
+                    EditorGUILayout.LabelField(EquipmentStatLabels.Name(statType),
+                        $"{min:+0.#####;-0.#####;0}{suffix} / {max:+0.#####;-0.#####;0}{suffix}");
                 }
             }
         }
 
-        private static void DrawEnhancementStats(SerializedProperty stats)
+        private static void DrawEnhancementStats(SerializedProperty stats, GUIContent label)
         {
             int previousCount = stats.arraySize;
-            EditorGUILayout.PropertyField(stats, EnhancementStatsLabel, true);
+            EditorGUILayout.PropertyField(stats, label, true);
             for (int i = previousCount; i < stats.arraySize; i++)
             {
                 var stat = stats.GetArrayElementAtIndex(i);
@@ -289,9 +475,9 @@ namespace MrX.EditorTools
 
         private readonly struct StatRangeColumns
         {
-            internal readonly Rect Type, Min, Max, Visible;
+            internal readonly Rect Type, Roll, Min, Max, Visible;
 
-            internal StatRangeColumns(Rect row, float leftPadding = 0f, float rightPadding = 0f)
+            internal StatRangeColumns(Rect row, float leftPadding = 0f, float rightPadding = 0f, bool withRoll = false)
             {
                 const float gap = 5f;
                 const float toggleWidth = 22f;
@@ -300,12 +486,59 @@ namespace MrX.EditorTools
                 row.y += 2f;
                 row.height = EditorGUIUtility.singleLineHeight;
                 float typeWidth = row.width * 0.43f;
-                float numberWidth = (row.width - typeWidth - toggleWidth - 3f * gap) / 2f;
+                float rollWidth = withRoll ? 33f : 0f;
+                float numberWidth = (row.width - typeWidth - toggleWidth - rollWidth - (withRoll ? 4f : 3f) * gap) / 2f;
                 Type = new Rect(row.x, row.y, typeWidth, row.height);
-                Min = new Rect(Type.xMax + gap, row.y, numberWidth, row.height);
+                Roll = new Rect(Type.xMax + gap, row.y, rollWidth, row.height);
+                Min = new Rect(withRoll ? Roll.xMax + gap : Type.xMax + gap, row.y, numberWidth, row.height);
                 Max = new Rect(Min.xMax + gap, row.y, numberWidth, row.height);
                 Visible = new Rect(Max.xMax + gap, row.y, toggleWidth, row.height);
             }
+        }
+    }
+
+    internal static class EquipmentStatLabels
+    {
+        internal static readonly StatType[] FixedTypes = (StatType[])Enum.GetValues(typeof(StatType));
+        internal static readonly StatType[] EnhancementTypes = FixedTypes.Where(type => !FixedEquipmentStat.IsAttackRange(type)).ToArray();
+        private static readonly GUIContent[] FixedLabels = Array.ConvertAll(FixedTypes, type => new GUIContent(Name(type)));
+        private static readonly GUIContent[] EnhancementLabels = Array.ConvertAll(EnhancementTypes, type => new GUIContent(Name(type)));
+        private static readonly int[] FixedValues = Array.ConvertAll(FixedTypes, type => (int)type);
+        private static readonly int[] EnhancementValues = Array.ConvertAll(EnhancementTypes, type => (int)type);
+
+        internal static string Name(StatType type) => type switch
+        {
+            StatType.Damage => "Vật công",
+            StatType.HP => "Sinh lực tối đa",
+            StatType.AttackSpeed => "Tốc độ đánh",
+            StatType.MovementSpeed => "Tốc độ di chuyển",
+            StatType.HPRecovery => "Hồi sinh lực mỗi wave",
+            StatType.CriticalChance => "Tỷ lệ chí mạng",
+            StatType.DamageReduction => "Hệ số sát thương nhận",
+            StatType.Accuracy => "Điểm đánh trúng",
+            StatType.LifeRegeneration => "Hồi sinh lực mỗi giây",
+            StatType.StaminaRecoveryPerFiveSeconds => "Hồi thể lực mỗi 5 giây",
+            StatType.PhysicalAttackPercent => "Vật công (%)",
+            StatType.BasePhysicalAttack => "Tấn công ngoại",
+            StatType.BaseMagicAttack => "Tấn công nội",
+            StatType.DodgeRating => "Điểm né tránh",
+            StatType.FireResistance => "Kháng hỏa công",
+            StatType.ColdResistance => "Kháng băng công",
+            StatType.PoisonResistance => "Kháng độc công",
+            StatType.LightningResistance => "Kháng lôi công",
+            StatType.PhysicalResistance => "Kháng vật công",
+            _ => type.ToString()
+        };
+
+        internal static StatType DrawType(Rect row, GUIContent label, SerializedProperty property, bool fixedStat = false)
+        {
+            label = EditorGUI.BeginProperty(row, label, property);
+            EditorGUI.BeginChangeCheck();
+            int selected = EditorGUI.IntPopup(row, label, property.intValue,
+                fixedStat ? FixedLabels : EnhancementLabels, fixedStat ? FixedValues : EnhancementValues);
+            if (EditorGUI.EndChangeCheck()) property.intValue = selected;
+            EditorGUI.EndProperty();
+            return (StatType)property.intValue;
         }
     }
 
@@ -313,11 +546,18 @@ namespace MrX.EditorTools
     internal sealed class EquipmentEnhancementStatDrawer : PropertyDrawer
     {
         private static readonly GUIContent[] Modes = { new("Cộng số"), new("Cộng %") };
+        private static readonly GUIContent[] AttackPercentModes = { new("Cộng điểm %"), new("Cộng % tương đối") };
         private static readonly GUIContent ModeLabel = new("Cách cộng");
         private static readonly GUIContent FlatValueLabel = new("Giá trị",
             "Cộng trực tiếp. Ví dụ 5 tăng 5 điểm sinh lực. Với chỉ số dùng hệ số, 0.05 tăng thêm 0.05 vào hệ số.");
         private static readonly GUIContent PercentValueLabel = new("Giá trị (%)",
-            "Nhập 10 để tăng 10% của chỉ số hiện có. Nhập -10 để giảm 10%. Mức giảm tối đa là 100%.");
+            "Nhập 10 để tăng 10%. Tăng đều mỗi cấp tính từ chỉ số gốc. Thưởng mốc tính từ chỉ số tại lúc áp thưởng.");
+        private static readonly GUIContent AttackPercentFlatLabel = new("Giá trị (điểm %)",
+            "Nhập 10 để cộng 10 điểm phần trăm vào Vật công (%). Ví dụ từ 20% lên 30%.");
+        private static readonly GUIContent AttackPercentRelativeLabel = new("Giá trị (%)",
+            "Nhập 10 để tăng chỉ số Vật công (%) thêm 10% tương đối. Ví dụ từ 20% lên 22%.");
+        private static readonly GUIContent StatTypeLabel = new("Chỉ số");
+        private static readonly GUIContent VisibleLabel = new("Hiển thị trong game");
 
         private static float RowStep => EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
 
@@ -328,7 +568,8 @@ namespace MrX.EditorTools
         {
             EditorGUI.BeginProperty(position, label, property);
             position.height = EditorGUIUtility.singleLineHeight;
-            property.isExpanded = EditorGUI.Foldout(position, property.isExpanded, label, true);
+            var type = (StatType)property.FindPropertyRelative("statType").intValue;
+            property.isExpanded = EditorGUI.Foldout(position, property.isExpanded, EquipmentStatLabels.Name(type), true);
             if (property.isExpanded)
                 using (new EditorGUI.IndentLevelScope())
                     DrawFields(position, property);
@@ -346,20 +587,24 @@ namespace MrX.EditorTools
             float value = legacyMultiplier ? (amount.floatValue - 1f) * 100f : amount.floatValue;
 
             row.y += RowStep;
-            EditorGUI.BeginChangeCheck();
-            EditorGUI.PropertyField(row, type);
-            bool typeChanged = EditorGUI.EndChangeCheck();
+            var oldType = (StatType)type.intValue;
+            var selectedType = EquipmentStatLabels.DrawType(row, StatTypeLabel, type);
+            bool typeChanged = selectedType != oldType;
+            bool attackPercent = selectedType == StatType.PhysicalAttackPercent;
 
             row.y += RowStep;
             EditorGUI.BeginChangeCheck();
-            bool usePercent = EditorGUI.Popup(row, ModeLabel, percent ? 1 : 0, Modes) == 1;
+            bool usePercent = EditorGUI.Popup(row, ModeLabel, percent ? 1 : 0, attackPercent ? AttackPercentModes : Modes) == 1;
             bool modeChanged = EditorGUI.EndChangeCheck();
             if (modeChanged && legacyMultiplier && !usePercent)
                 value = amount.floatValue - 1f;
 
             row.y += RowStep;
             EditorGUI.BeginChangeCheck();
-            value = EditorGUI.DelayedFloatField(row, usePercent ? PercentValueLabel : FlatValueLabel, value);
+            var valueLabel = attackPercent
+                ? usePercent ? AttackPercentRelativeLabel : AttackPercentFlatLabel
+                : usePercent ? PercentValueLabel : FlatValueLabel;
+            value = EditorGUI.DelayedFloatField(row, valueLabel, value);
             bool valueChanged = EditorGUI.EndChangeCheck();
             if ((modeChanged || valueChanged || typeChanged && mode.intValue == (int)EquipmentEnhancementMode.Legacy) &&
                 float.IsFinite(value))
@@ -369,7 +614,7 @@ namespace MrX.EditorTools
             }
 
             row.y += RowStep;
-            EditorGUI.PropertyField(row, property.FindPropertyRelative("isVisibleOnUI"));
+            EditorGUI.PropertyField(row, property.FindPropertyRelative("isVisibleOnUI"), VisibleLabel);
         }
     }
 

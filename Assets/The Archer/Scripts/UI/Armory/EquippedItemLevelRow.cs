@@ -76,6 +76,7 @@ namespace MrX.UI
             string label = type switch
             {
                 StatType.Damage => "ATK",
+                StatType.PhysicalAttackPercent => "Physical Attack Bonus",
                 StatType.HP => "HP",
                 StatType.AttackSpeed => "ATK Speed",
                 StatType.MovementSpeed => "Move Speed",
@@ -84,6 +85,13 @@ namespace MrX.UI
                 StatType.DamageReduction => "Damage Taken",
                 StatType.Accuracy => "Accuracy",
                 StatType.LifeRegeneration => "HP Recovery per second",
+                StatType.StaminaRecoveryPerFiveSeconds => "Stamina Recovery every 5 seconds",
+                StatType.DodgeRating => "Dodge Rating",
+                StatType.FireResistance => "Fire Resistance",
+                StatType.ColdResistance => "Cold Resistance",
+                StatType.PoisonResistance => "Poison Resistance",
+                StatType.LightningResistance => "Lightning Resistance",
+                StatType.PhysicalResistance => "Physical Resistance",
                 _ => type.ToString()
             };
 

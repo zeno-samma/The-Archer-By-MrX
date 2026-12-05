@@ -89,7 +89,6 @@ namespace MrX.UI
             var save = Armory.GetHeroSave(hero.Id);
             int index = GetLevel(hero, save);
             var level = hero.GetHeroLevel(index);
-            bool unlocked = save?.IsUnlocked == true;
             var left = details.Find("Group_Left");
             SetText(left, "Text_Lv", (index + 1).ToString());
             BindShardProgress(left, "Text_Exp", hero, save, " cards");
@@ -105,12 +104,19 @@ namespace MrX.UI
             SetStat(stats.Find("MoveSpeed"), "Text_Value", "SPD", level.GetStatValue(StatType.MovementSpeed));
             RefreshAbilities(hero, index, level);
 
-            bool equipped = Armory.EquippedHero == hero;
-            selectButton.interactable = unlocked && !equipped;
-            SetText(selectButton.transform, "Text_Select", equipped ? "Selected" : unlocked ? "Select" : "Locked");
+            RefreshSelectButton(hero, save);
             details.gameObject.SetActive(true);
             details.SetAsLastSibling();
             GameController.MainMenuScreenBehavior.DisableDock();
+        }
+
+        private void RefreshSelectButton(HeroData hero, HeroSaveData save)
+        {
+            bool equipped = Armory.EquippedHero == hero;
+            bool unlocked = save?.IsUnlocked == true;
+            string blocked = unlocked && !equipped ? Armory.GetHeroSelectionBlockReason(hero.Id) : null;
+            selectButton.interactable = unlocked && !equipped && blocked == null;
+            SetText(selectButton.transform, "Text_Select", equipped ? "Selected" : unlocked ? blocked ?? "Select" : "Locked");
         }
 
         private void RefreshAbilities(HeroData hero, int index, HeroLevel level)
@@ -283,8 +289,13 @@ namespace MrX.UI
             if (selected == null) return;
             var save = Armory.GetHeroSave(selected.Id);
             if (save?.IsUnlocked != true || Armory.EquippedHero == selected) return;
+            if (Armory.GetHeroSelectionBlockReason(selected.Id) != null)
+            {
+                RefreshSelectButton(selected, save);
+                return;
+            }
             save.IsEquipped = true;
-            GameController.SaveManager.Save(false);
+            if (save.IsEquipped) GameController.SaveManager.Save(false);
             Show(selected);
         }
 

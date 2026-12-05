@@ -675,11 +675,14 @@ namespace MrX.UI
 
         public virtual void OnContinuePlayingPopupClosed()
         {
-            GameController.MainMenuScreenBehavior.ContinuePlayingPopup.onPopupClosed -= OnContinuePlayingPopupClosed;
+            var screen = GameController.MainMenuScreenBehavior;
+            screen.ContinuePlayingPopup.onPopupClosed -= OnContinuePlayingPopupClosed;
             stageCharacterHud?.RefreshJourney();
             SubscribeToInputEvents();
 
-            GameController.MainMenuScreenBehavior.EnableDock();
+            screen.EnableDock();
+            if (ContinuePlayingSave.HasUnfinishedStageData && !GameController.ArmoryManager.HasEquippedWeapon &&
+                screen.OpenPage(MainMenuPageType.Armory)) return;
 
             SelectPlayButton();
         }
@@ -715,12 +718,18 @@ namespace MrX.UI
             var screen = GameController.MainMenuScreenBehavior;
             if (!screen.IsDockEnabled || screen.CurrentPage != this) return;
             GameController.AudioManager.PlayButtonClick();
+            bool resume = ContinuePlayingSave.HasUnfinishedStageData;
             var stage = StageDatabase.GetStageData(StageSave.SelectedStageId);
-            if (!StageSave.CanPlayDifficulty(stage, selectedDifficulty)) return;
+            if (!resume && !StageSave.CanPlayDifficulty(stage, selectedDifficulty)) return;
             if (!GameController.ArmoryManager.HasEquippedWeapon)
             {
                 screen.InfoPopup.Show("Equip a weapon before starting.");
                 ListenForInfoPopupClose();
+                return;
+            }
+            if (resume)
+            {
+                GameController.ResumeRun(stageDatabase);
                 return;
             }
             if (!GameController.TryStartNewRun(stage, selectedDifficulty) &&

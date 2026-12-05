@@ -57,6 +57,7 @@ namespace MrX.UI
             cancel = GameController.InputManager?.InputAsset.UI.Cancel;
             if (cancel != null) cancel.performed += Cancel;
             armory.OnItemEquipmentChanged += Refresh;
+            armory.OnSelectedHeroChanged += Refresh;
             armory.OnInventoryChanged += CheckOwnership;
             owned.OnItemLevelChanged += OnLevelChanged;
             PlayerProgression.Changed += Refresh;
@@ -81,6 +82,7 @@ namespace MrX.UI
             if (armory != null)
             {
                 armory.OnItemEquipmentChanged -= Refresh;
+                armory.OnSelectedHeroChanged -= Refresh;
                 armory.OnInventoryChanged -= CheckOwnership;
             }
             if (owned != null) owned.OnItemLevelChanged -= OnLevelChanged;

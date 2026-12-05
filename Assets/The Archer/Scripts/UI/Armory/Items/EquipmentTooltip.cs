@@ -117,6 +117,7 @@ namespace MrX.UI
             equippedActions.SetActive(mode == Mode.Equipped);
             scroll.vertical = !hover;
             armory.OnItemEquipmentChanged += Refresh;
+            armory.OnSelectedHeroChanged += Refresh;
             armory.OnInventoryChanged += CheckOwnership;
             owned.OnItemLevelChanged += ItemLevelChanged;
             MenuLanguage.Changed += Refresh;
@@ -185,6 +186,11 @@ namespace MrX.UI
                 Close();
                 return;
             }
+            if (armory.GetItemEquipBlockReason(item.Id) != null)
+            {
+                Refresh();
+                return;
+            }
             if (armory.GetEquippedItemSave(item.RuneTargetSlot) != null)
             {
                 ContinueToNext();
@@ -244,6 +250,7 @@ namespace MrX.UI
             if (armory != null)
             {
                 armory.OnItemEquipmentChanged -= Refresh;
+                armory.OnSelectedHeroChanged -= Refresh;
                 armory.OnInventoryChanged -= CheckOwnership;
             }
             if (owned != null) owned.OnItemLevelChanged -= ItemLevelChanged;

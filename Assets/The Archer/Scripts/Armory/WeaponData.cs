@@ -15,6 +15,24 @@ namespace MrX.Weapon
         [SerializeField] protected bool isRightHandWeapon = true;
         public bool IsRightHandWeapon => isRightHandWeapon;
 
+        [SerializeField, HideInInspector] private bool hasFixedAttackRange;
+        [SerializeField, HideInInspector] private WeaponStatRange fixedPhysicalAttack;
+        [SerializeField, HideInInspector] private WeaponStatRange fixedMagicAttack;
+
+        public override IReadOnlyList<FixedEquipmentStat> FixedStats
+        {
+            get
+            {
+                var configured = base.FixedStats;
+                if (!hasFixedAttackRange || configured.Count > 0) return configured;
+                return new[]
+                {
+                    FixedEquipmentStat.AttackRange(StatType.BasePhysicalAttack, fixedPhysicalAttack.Min, fixedPhysicalAttack.Max),
+                    FixedEquipmentStat.AttackRange(StatType.BaseMagicAttack, fixedMagicAttack.Min, fixedMagicAttack.Max)
+                };
+            }
+        }
+
         [SerializeField] private WeaponBaseStats baseStats = new WeaponBaseStats();
         public WeaponBaseStats BaseStats => baseStats;
         public bool UsesBaseStats => baseStats?.Enabled == true;
@@ -37,18 +55,20 @@ namespace MrX.Weapon
     public sealed class WeaponBaseStats
     {
         [SerializeField] private bool enabled;
+        [SerializeField] private bool physicalAttackIsPercent;
         [SerializeField] private WeaponStatRange physicalAttack;
         [SerializeField] private WeaponStatRange hitRating;
         [SerializeField] private WeaponStatRange maximumLife;
         [SerializeField] private List<EquipmentStatData> additionalStats = new List<EquipmentStatData>();
 
         public bool Enabled => enabled;
+        public bool PhysicalAttackIsPercent => physicalAttackIsPercent;
 
         internal List<EquipmentStatData> CreateStats()
         {
             var stats = new List<EquipmentStatData>(3 + (additionalStats?.Count ?? 0))
             {
-                physicalAttack.CreateStat(StatType.Damage),
+                physicalAttack.CreateStat(PhysicalAttackIsPercent ? StatType.PhysicalAttackPercent : StatType.Damage),
                 hitRating.CreateStat(StatType.Accuracy),
                 maximumLife.CreateStat(StatType.HP)
             };
@@ -70,12 +90,10 @@ namespace MrX.Weapon
         [SerializeField, Min(0)] private float min;
         [SerializeField, Min(0)] private float max;
 
-        internal EquipmentStatData CreateStat(StatType type)
-        {
-            float first = NonNegative(min);
-            float second = NonNegative(max);
-            return EquipmentStatData.CreateRange(type, Mathf.Min(first, second), Mathf.Max(first, second));
-        }
+        public float Min => Mathf.Min(NonNegative(min), NonNegative(max));
+        public float Max => Mathf.Max(NonNegative(min), NonNegative(max));
+
+        internal EquipmentStatData CreateStat(StatType type) => EquipmentStatData.CreateRange(type, Min, Max);
 
         private static float NonNegative(float value) => float.IsInfinity(value) || float.IsNaN(value) ? 0 : Mathf.Max(0, value);
     }
