@@ -356,7 +356,13 @@ namespace MrX
             {
                 var set = piece.EquipmentSet;
                 var owned = save.GetItem(piece.Id);
-                if (set == null || owned == null) continue;
+                if (owned == null) continue;
+
+                if (IsElementActivationActive(piece))
+                    foreach (var bonus in owned.ResolveElementActivationBonuses(piece))
+                        yield return new EquipmentBonusMilestone(bonus.StatType, bonus.Value, bonus.RecoveryIntervalSeconds);
+
+                if (set == null) continue;
 
                 foreach (var bonus in set.EnhancementBonuses)
                     if (bonus.IsActive(owned.Level)) yield return bonus;
@@ -366,6 +372,39 @@ namespace MrX
                 foreach (var bonus in set.SetBonuses)
                     if (bonus.IsActive(equippedCount)) yield return bonus;
             }
+        }
+
+        internal (WuxingElement First, WuxingElement Second, WuxingElement Seal, bool IsActive) GetElementActivationState(ItemData item)
+        {
+            var activation = item?.ElementActivation;
+            if (activation == null) return default;
+
+            var slot = item.RuneTargetSlot;
+            var first = GetSourceElement(activation.FirstSlot);
+            var second = GetSourceElement(activation.SecondSlot);
+
+            var playerElement = WuxingEncounter.CombatElement;
+            if (!WuxingEncounter.IsElement(playerElement) && GameController.SaveManager != null)
+                playerElement = WuxingLoadoutSave.Load().Element;
+
+            var required = activation.RequiredElement;
+            bool firstMatches = first == required;
+            bool secondMatches = second == required;
+            bool sealMatches = playerElement == required;
+            bool hasTwoSources = (firstMatches && secondMatches) || ((firstMatches || secondMatches) && sealMatches);
+            bool isActive = hasTwoSources && GetEquippedItemData(slot) == item &&
+                slot != activation.FirstSlot && slot != activation.SecondSlot;
+            return (first, second, playerElement, isActive);
+
+            WuxingElement GetSourceElement(EquipmentSlot source) => source != slot
+                ? GetEquippedItemData(source)?.EquipmentElement ?? WuxingElement.None : WuxingElement.None;
+        }
+
+        internal bool IsElementActivationActive(ItemData item) => GetElementActivationState(item).IsActive;
+
+        internal void OnWuxingSealChanged()
+        {
+            if (EquippedItems != null) OnItemEquipmentChanged?.Invoke();
         }
 
         public IEnumerable<HeroData> GetCompatibleWeaponHeroes(ItemData weapon)

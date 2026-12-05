@@ -6,6 +6,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 using UnityEngine.UI;
 
 namespace MrX.UI
@@ -27,23 +28,27 @@ namespace MrX.UI
         [Header("Stage Data")]
         [SerializeField] protected MainMenuStageSelector stageSelector;
         [SerializeField] private GameObject difficultySelector;
+        [SerializeField] private Button difficultyPicker;
+        [SerializeField] private TMP_Text difficultyPickerLabel;
+        [SerializeField] private GameObject difficultyOptions;
         [SerializeField] private Button[] difficultyButtons;
         [SerializeField] private TMP_Text[] difficultyLabels;
+        [SerializeField] private GameObject nightmareRecord;
         [SerializeField] private TMP_Text nightmareRecordLabel;
         [SerializeField] private TMP_Text nightmareRecordKillsLabel;
         [SerializeField] private GameObject stageLockNotice;
         [SerializeField] private TMP_Text stageLockText;
         private StageDifficulty selectedDifficulty;
-        [SerializeField] private Sprite selectedDifficultySprite;
-        [SerializeField] private Sprite lockedDifficultySprite;
-        [SerializeField] private Color selectedDifficultyLabelColor = new Color(0.04f, 0.12f, 0.24f);
-
-        private const int StarRewardTiers = 3;
+        [SerializeField] private Color selectedDifficultyColor = new Color(0.19f, 0.35f, 0.49f);
+        [SerializeField] private Color difficultyOptionColor = new Color(0.09f, 0.18f, 0.28f);
+        [FormerlySerializedAs("lockedChestColor")]
+        [SerializeField] private Color lockedDifficultyLabelColor = new Color(0.46f, 0.50f, 0.58f);
 
         [Header("Stage Reward Chests")]
-        [SerializeField] private Button[] starRewardButtons;
+        [SerializeField] private Button starRewardButton;
+        [SerializeField] private Image starRewardIcon;
+        [SerializeField] private GameObject starRewardReadyIndicator;
         [SerializeField] private RewardChestIcons[] starRewardChestIcons;
-        [SerializeField] private Color lockedChestColor = new Color(0.46f, 0.50f, 0.58f);
         [SerializeField] private GameObject starRewardPopup;
         [SerializeField] private TMP_Text starRewardTitle;
         [SerializeField] private TMP_Text starRewardRequirement;
@@ -53,7 +58,6 @@ namespace MrX.UI
         [SerializeField] private Button starRewardClaim;
         [SerializeField] private TMP_Text starRewardClaimLabel;
         [SerializeField] private Button starRewardClose;
-        private Button openStarButton;
         private StageDifficulty openStarDifficulty;
         private int openStarNumber;
 
@@ -120,6 +124,11 @@ namespace MrX.UI
         {
             StageSave = GameController.SaveManager.GetSave<StageSave>("Stage");
             ContinuePlayingSave = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
+            if (ContinuePlayingSave.IsTowerRun)
+            {
+                if (ContinuePlayingSave.HasUnfinishedStageData) GameController.DiscardUnfinishedRun(ContinuePlayingSave);
+                else ContinuePlayingSave.Disable();
+            }
             // Migrate legacy runs before resetting the menu selection.
             if (string.IsNullOrEmpty(ContinuePlayingSave.StageContentId) &&
                 StageDatabase.TryGetResumeLayout(ContinuePlayingSave, out int stageIndex, out _, StageSave.SelectedStageId))
@@ -131,14 +140,12 @@ namespace MrX.UI
         {
             settingsButton.onClick.AddListener(OnSettingsButtonClicked);
             playButton.onClick.AddListener(OnPlayerButtonClicked);
+            if (difficultyPicker != null)
+                difficultyPicker.onClick.AddListener(ToggleDifficultyOptions);
 
-            if (starRewardPopup != null)
+            if (starRewardPopup != null && starRewardButton != null)
             {
-                for (int index = 0; index < starRewardButtons.Length; index++)
-                {
-                    int starIndex = index;
-                    starRewardButtons[index].onClick.AddListener(() => OpenStarReward(starIndex));
-                }
+                starRewardButton.onClick.AddListener(OpenStarReward);
                 starRewardClaim.onClick.AddListener(ClaimStarReward);
                 starRewardClose.onClick.AddListener(CloseStarReward);
             }
@@ -260,6 +267,7 @@ namespace MrX.UI
 
         protected virtual void InitStage(int stageId)
         {
+            CloseDifficultyOptions();
             CloseStarReward();
             var stageData = stageDatabase.GetStageData(stageId);
             if (stageData == null)
@@ -329,8 +337,38 @@ namespace MrX.UI
             if (!StageSave.CanPlayDifficulty(stage, difficulty)) return;
 
             selectedDifficulty = difficulty;
+            CloseDifficultyOptions(restoreFocus: true);
             GameController.AudioManager.PlayButtonClick();
             RefreshDifficultySelector(stage);
+        }
+
+        private void ToggleDifficultyOptions()
+        {
+            var screen = GameController.MainMenuScreenBehavior;
+            if (!screen.IsDockEnabled || screen.CurrentPage != this || difficultyOptions == null) return;
+
+            GameController.AudioManager.PlayButtonClick();
+            if (difficultyOptions.activeSelf)
+            {
+                CloseDifficultyOptions(restoreFocus: true);
+                return;
+            }
+
+            difficultyOptions.SetActive(true);
+            GameController.InputManager.InputAsset.UI.Cancel.performed += OnDifficultyCancel;
+            EventSystem.current?.SetSelectedGameObject(difficultyButtons[(int)selectedDifficulty].gameObject);
+        }
+
+        private void OnDifficultyCancel(InputAction.CallbackContext _) => CloseDifficultyOptions(restoreFocus: true);
+
+        private void CloseDifficultyOptions(bool restoreFocus = false)
+        {
+            if (difficultyOptions == null || !difficultyOptions.activeSelf) return;
+            difficultyOptions.SetActive(false);
+            var cancel = GameController.InputManager?.InputAsset.UI.Cancel;
+            if (cancel != null) cancel.performed -= OnDifficultyCancel;
+            if (restoreFocus && difficultyPicker != null && difficultyPicker.isActiveAndEnabled)
+                EventSystem.current?.SetSelectedGameObject(difficultyPicker.gameObject);
         }
 
         private void ApplyNightmareSelection()
@@ -353,8 +391,11 @@ namespace MrX.UI
         {
             if (difficultySelector == null) return;
             bool showDifficulties = stage.UsesDifficulties && StageSave.IsStageUnlocked(stage);
+            if (!showDifficulties) CloseDifficultyOptions();
             difficultySelector.SetActive(showDifficulties);
             if (!showDifficulties) return;
+            if (difficultyPickerLabel != null)
+                difficultyPickerLabel.text = selectedDifficulty.ToString();
 
             for (int i = 0; i < difficultyButtons.Length; i++)
             {
@@ -368,8 +409,8 @@ namespace MrX.UI
 
                 button.interactable = available;
                 bool selected = available && selectedDifficulty == difficulty;
-                button.image.overrideSprite = selected ? selectedDifficultySprite : available ? null : lockedDifficultySprite;
-                difficultyLabels[i].color = selected ? selectedDifficultyLabelColor : Color.white;
+                button.image.color = selected ? selectedDifficultyColor : difficultyOptionColor;
+                difficultyLabels[i].color = available ? Color.white : lockedDifficultyLabelColor;
                 string label = difficulty.ToString();
                 if (!available)
                     label += "\nLocked";
@@ -389,40 +430,37 @@ namespace MrX.UI
                         nightmareRecordKillsLabel.text = recordKills?.ToString("N0") ?? "—";
                 }
             }
-            RefreshStarRewards(stage);
+            if (nightmareRecord != null)
+                nightmareRecord.SetActive(selectedDifficulty == StageDifficulty.Nightmare);
+            RefreshStarReward(stage);
         }
 
-        private void RefreshStarRewards(StageData stage)
+        private void RefreshStarReward(StageData stage)
         {
-            if (starRewardButtons == null || starRewardChestIcons == null ||
-                starRewardChestIcons.Length < StarRewardTiers) return;
+            if (starRewardButton == null || starRewardIcon == null) return;
+            bool supported = StageStarRewards.Supports(selectedDifficulty);
+            starRewardButton.gameObject.SetActive(supported);
+            if (!supported) return;
 
-            for (int index = 0; index < starRewardButtons.Length; index++)
-            {
-                var difficulty = (StageDifficulty)(index / StarRewardTiers);
-                int tier = index % StarRewardTiers;
-                int star = tier + 1;
-                var image = starRewardButtons[index].image;
-                bool claimed = StageSave.IsStarRewardClaimed(stage, difficulty, star);
-                bool claimable = !claimed && StageSave.GetBestStars(stage, difficulty) >= star &&
-                    stage.GetStarReward(difficulty, star)?.HasRewards == true;
-
-                var chestIcons = starRewardChestIcons[tier];
-                image.sprite = claimed ? chestIcons.opened : chestIcons.closed;
-                image.color = claimed || claimable ? Color.white : lockedChestColor;
-                if (image.TryGetComponent<Outline>(out var outline))
-                    outline.enabled = claimable;
-            }
+            int tier = (int)selectedDifficulty;
+            int star = tier + 1;
+            bool claimed = StageSave.IsStarRewardClaimed(stage, selectedDifficulty, star);
+            bool claimable = !claimed && StageSave.GetBestStars(stage, selectedDifficulty) >= star &&
+                stage.GetStarReward(selectedDifficulty, star)?.HasRewards == true;
+            var icons = starRewardChestIcons[tier];
+            starRewardIcon.sprite = claimed ? icons.opened : icons.closed;
+            if (starRewardReadyIndicator != null)
+                starRewardReadyIndicator.SetActive(claimable);
         }
 
-        private void OpenStarReward(int index)
+        private void OpenStarReward()
         {
             var screen = GameController.MainMenuScreenBehavior;
-            if (!screen.IsDockEnabled || screen.CurrentPage != this) return;
+            if (!screen.IsDockEnabled || screen.CurrentPage != this || !StageStarRewards.Supports(selectedDifficulty)) return;
 
-            openStarDifficulty = (StageDifficulty)(index / StarRewardTiers);
-            openStarNumber = index % StarRewardTiers + 1;
-            openStarButton = starRewardButtons[index];
+            CloseDifficultyOptions();
+            openStarDifficulty = selectedDifficulty;
+            openStarNumber = (int)selectedDifficulty + 1;
             GameController.AudioManager.PlayButtonClick();
             UnsubscribeFromInputEvents();
             screen.DisableDock();
@@ -480,7 +518,7 @@ namespace MrX.UI
             }
 
             GameController.AudioManager.PlayButtonClick();
-            RefreshStarRewards(stage);
+            RefreshStarReward(stage);
             CloseStarReward();
         }
 
@@ -490,7 +528,7 @@ namespace MrX.UI
 
         private void CloseStarReward(bool restoreFocus)
         {
-            if (openStarButton == null) return;
+            if (starRewardPopup == null || !starRewardPopup.activeSelf) return;
             starRewardPopup.SetActive(false);
             var cancel = GameController.InputManager?.InputAsset.UI.Cancel;
             if (cancel != null) cancel.performed -= OnStarRewardCancel;
@@ -499,9 +537,8 @@ namespace MrX.UI
             if (restoreFocus && screen != null && screen.CurrentPage == this)
             {
                 SubscribeToInputEvents();
-                EventSystem.current?.SetSelectedGameObject(openStarButton.gameObject);
+                EventSystem.current?.SetSelectedGameObject(starRewardButton.gameObject);
             }
-            openStarButton = null;
         }
 
         protected virtual void InitAttemptsText(StageData stageData)
@@ -622,6 +659,7 @@ namespace MrX.UI
 
         public override void OnMoveFinished()
         {
+            CloseDifficultyOptions();
             CloseStarReward();
             // Debug.Log("[STAGE] Clear Hero Panel");
             heroPanel.Clear();
@@ -700,7 +738,11 @@ namespace MrX.UI
 
         public void SetLanguageModalInput(bool blocked)
         {
-            if (blocked) UnsubscribeFromInputEvents();
+            if (blocked)
+            {
+                CloseDifficultyOptions();
+                UnsubscribeFromInputEvents();
+            }
             else if (GameController.MainMenuScreenBehavior.CurrentPage == this) SubscribeToInputEvents();
         }
 
@@ -717,6 +759,7 @@ namespace MrX.UI
         {
             var screen = GameController.MainMenuScreenBehavior;
             if (!screen.IsDockEnabled || screen.CurrentPage != this) return;
+            CloseDifficultyOptions();
             GameController.AudioManager.PlayButtonClick();
             bool resume = ContinuePlayingSave.HasUnfinishedStageData;
             var stage = StageDatabase.GetStageData(StageSave.SelectedStageId);
@@ -764,6 +807,7 @@ namespace MrX.UI
 
         protected virtual void OnSettingsButtonClicked()
         {
+            CloseDifficultyOptions();
             GameController.AudioManager.PlayButtonClick();
 
             GameController.MainMenuScreenBehavior.SettingsPopup.Show();
@@ -781,6 +825,7 @@ namespace MrX.UI
 
         protected virtual void OnInfoButtonClicked()
         {
+            CloseDifficultyOptions();
             GameController.AudioManager.PlayButtonClick();
 
             GameController.MainMenuScreenBehavior.InfoPopup.Show();
@@ -813,6 +858,7 @@ namespace MrX.UI
 
         protected virtual void OnDisable()
         {
+            CloseDifficultyOptions();
             CloseStarReward(false);
             UnsubscribeFromInputEvents();
 

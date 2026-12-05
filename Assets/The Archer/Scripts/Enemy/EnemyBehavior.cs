@@ -281,9 +281,23 @@ namespace MrX.Enemy
 
             if (Data.IsBoss) receivedDamage *= StageController.Player.Stats.DamageToBossesMultiplierStat;
 
+            ApplyReceivedDamage(receivedDamage, damageType, isCrit, disableSound);
+        }
+
+        internal void TakeReflectedDamage(float receivedDamage)
+        {
+            if (!IsAlive || !isActiveAndEnabled || StageController.IsResultFinalized ||
+                receivedDamage <= 0f || !float.IsFinite(receivedDamage)) return;
+
+            ApplyReceivedDamage(receivedDamage, DamageType.Physical, false, false);
+        }
+
+        private void ApplyReceivedDamage(float damage, DamageType damageType, bool isCrit, bool disableSound)
+        {
             float hpBeforeHit = healthbar.HP;
-            var displayedDamage = healthbar.Subtract(receivedDamage);
-            StageController.RecordDamageDealt(hpBeforeHit - healthbar.HP);
+            var displayedDamage = healthbar.Subtract(damage);
+            float hpLost = hpBeforeHit - healthbar.HP;
+            StageController.RecordDamageDealt(hpLost);
 
             var textSpawnPosition = healthbar.transform.position;
             var text = displayedDamage.ToString();
@@ -316,7 +330,11 @@ namespace MrX.Enemy
             {
                 GameController.AudioManager.PlayAudio(getHitSound);
             }
+
+            if (IsAlive && hpLost > 0f) OnDamagedWhileAlive();
         }
+
+        protected virtual void OnDamagedWhileAlive() { }
 
         public virtual void ShowHitEffect(Vector3 direction, bool useKnockBack)
         {
@@ -762,12 +780,12 @@ namespace MrX.Enemy
         protected float ScaleDamageAgainstPlayer(float damage) =>
             damage * WuxingEncounter.GetDamageMultiplier(Element, WuxingEncounter.CombatElement);
 
-        protected bool DealDamageToPlayer(PlayerBehavior player, float damage, DamageType type) =>
-            player.TakeEnemyDamage(ScaleDamageAgainstPlayer(damage), type, Accuracy);
+        protected bool DealDamageToPlayer(PlayerBehavior player, float damage, DamageType type, bool isMelee = false) =>
+            player.TakeEnemyDamage(ScaleDamageAgainstPlayer(damage), type, Accuracy, meleeSource: isMelee ? this : null);
 
         protected virtual void OnTriggerEnter(Collider other)
         {
-            if (other.TryGetComponent(out PlayerBehavior player))
+            if (IsAlive && other.TryGetComponent(out PlayerBehavior player))
             {
                 var pcCombat = StageController.PcCombat;
                 if (pcCombat != null && pcCombat.AppliesTo(Data) && !pcCombat.NpcHits())
@@ -776,7 +794,7 @@ namespace MrX.Enemy
                     return;
                 }
 
-                DealDamageToPlayer(player, CollisionDamage, DamageType.Physical);
+                DealDamageToPlayer(player, CollisionDamage, DamageType.Physical, isMelee: true);
             }
         }
 

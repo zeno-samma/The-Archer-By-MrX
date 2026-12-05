@@ -9,6 +9,8 @@ namespace MrX.Armory
     [System.Serializable]
     public class ItemSaveData
     {
+        private const string SuntrailBootsId = "14a21a3e9148591191fc72f6e6c1cfec";
+
         [SerializeField] protected string id;
         [SerializeField] protected bool isEquipped;
         [SerializeField] private bool isSecondRingSlot;
@@ -105,6 +107,7 @@ namespace MrX.Armory
         {
             if (seed == 0) seed = NewRollSeed();
             ResolveFixedStats(item.FixedStats, seed);
+            ResolveElementActivationBonuses(item, seed);
             if (item is WeaponData { UsesBaseStats: true } weapon)
             {
                 var random = new System.Random(seed);
@@ -149,7 +152,7 @@ namespace MrX.Armory
                 configured.TrueForAll(stat => FindRoll(weaponBaseRolls, stat.StatType).HasValue)) return;
 
             var prior = weaponBaseRolls;
-            bool migrateAttackUnit = physicalAttackIsPercent &&
+            bool migrateAttackUnit = physicalAttackIsPercent && !configured.Exists(stat => stat.StatType == StatType.Damage) &&
                 !FindRoll(prior, StatType.PhysicalAttackPercent).HasValue;
             var legacyAttack = FindRoll(prior, StatType.Damage);
             weaponBaseRolls = configured.ConvertAll(stat => new RolledStat
@@ -165,7 +168,6 @@ namespace MrX.Armory
                     float? oldAttack = legacyAttack ?? FindOldLevelRoll(stat, StatType.Damage);
                     return oldAttack.HasValue ? Mathf.Clamp(oldAttack.Value, stat.MinValue, stat.MaxValue) : stat.Value;
                 }
-                if (migrateAttackUnit && stat.StatType == StatType.Damage) return stat.Value;
                 return FindRoll(prior, stat.StatType) ?? FindOldLevelRoll(stat, stat.StatType) ?? stat.Value;
             }
         }
@@ -235,7 +237,17 @@ namespace MrX.Armory
             return item.WithEnhancementStats(authored, index);
         }
 
-        internal void InitializeFixedStatRolls(ItemData item) => ResolveFixedStats(item.FixedStats);
+        internal void InitializeFixedStatRolls(ItemData item)
+        {
+            ResolveFixedStats(item.FixedStats);
+            ResolveElementActivationBonuses(item);
+        }
+
+        internal IReadOnlyList<FixedEquipmentStat> ResolveElementActivationBonuses(ItemData item, int seed = 0)
+        {
+            var bonuses = item.ElementActivation?.CreateBonuses();
+            return bonuses == null ? Array.Empty<FixedEquipmentStat>() : ResolveFixedStats(bonuses, seed);
+        }
 
         private IReadOnlyList<FixedEquipmentStat> ResolveFixedStats(IReadOnlyList<FixedEquipmentStat> authored, int seed = 0)
         {
@@ -321,7 +333,20 @@ namespace MrX.Armory
                 if (stat == null) continue;
                 int match = statIndex < rolled.Length && rolled[statIndex].type == stat.StatType
                     ? statIndex : Array.FindIndex(rolled, value => value.type == stat.StatType);
-                stats.Add(match < 0 ? stat : stat.WithResolvedValue(rolled[match].value));
+                if (match < 0 || !float.IsFinite(rolled[match].value))
+                {
+                    stats.Add(stat);
+                    continue;
+                }
+
+                float value = rolled[match].value;
+                // Recover Suntrail rolls saved when its 10–12% bonus was stored as a 0.10–0.12 multiplier.
+                if (item.Id == SuntrailBootsId && stat.StatType == StatType.MovementSpeed && value is >= 0.1f and <= 0.12f)
+                    value += 1f;
+                // Linear enhancement starts from the authored +0 range, including previously saved rolls.
+                if (item.UsesPerLevelEnhancementStats)
+                    value = Mathf.Clamp(value, stat.MinValue, stat.MaxValue);
+                stats.Add(stat.WithResolvedValue(value));
             }
             return authored.WithStats(stats, true);
         }

@@ -19,6 +19,7 @@ namespace MrX.StageCreator
         public static WaveEnemiesHandler WaveEnemiesHandler { get; protected set; }
 
         public int StageIndex { get; protected set; }
+        internal bool IsTower => StageIndex == -1;
         public int RoomIndex => RoomsListContainer.RoomsListView.SelectedIndex;
         public int WaveIndex => WavesListContainer.WavesListView.SelectedIndex;
 
@@ -32,6 +33,7 @@ namespace MrX.StageCreator
 
         public virtual void ApplyTestingData()
         {
+            if (IsTower) return;
             var saveDatabase = SerializationHelper.DeserializePersistent<SaveDatabase>(SaveManager.SAVE_FILE_NAME, useLogs: false);
             saveDatabase.Init();
             var save = saveDatabase.GetSave<StageSave>("Stage");

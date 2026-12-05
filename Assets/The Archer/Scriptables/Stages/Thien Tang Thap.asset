@@ -1,0 +1,264 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: aeafde8d26bd5bd40955f29d8b654d41, type: 3}
+  m_Name: Thien Tang Thap
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  stageId: 01b196d1-8ce6-4b21-af53-016b03d114f0
+  layoutRevision: 0
+  previousRunLayout: {fileID: 0}
+  stageImage: {fileID: 21300000, guid: 835fd53e229f40f4abdeb6fac765d85d, type: 3}
+  journeyMap: {fileID: 0}
+  journeyBossPrefab: {fileID: 0}
+  stageName: Heavenly Tower
+  energyCost: 0
+  showStageObjective: 1
+  stageObjective: Defeat all bosses to clear the tower.
+  stageMusic: {fileID: 11400000, guid: b1ff3aeba1a032048b384624765ff9df, type: 2}
+  showAbilitySelector: 1
+  pcCombatProfile: {fileID: 0}
+  enemyDamageMulitplier: 1
+  enemyDamageMultiplierRoomStep: 0
+  enemyDamageMultiplierWaveStep: 0
+  enemyHPMulitplier: 1
+  enemyHPMultiplierRoomStep: 0
+  enemyHPMultiplierWaveStep: 0
+  enemyPcLevel: 10
+  enemyAccuracyBonus: 0
+  enemyDefenceBonus: 0
+  enableDifficulties: 0
+  intermediateDamageFactor: 1.22
+  intermediateHpFactor: 1.28
+  hardDamageFactor: 1.5
+  hardHpFactor: 1.64
+  nightmareEndless: 0
+  nightmareCycleHpStep: 0.15
+  nightmareCycleDamageStep: 0.08
+  basicStarRewards:
+    oneStar:
+      heroCards: 0
+      gold: 0
+      gems: 0
+      hammers: 0
+      silverKeys: 0
+      goldKeys: 0
+    twoStars:
+      heroCards: 0
+      gold: 0
+      gems: 0
+      hammers: 0
+      silverKeys: 0
+      goldKeys: 0
+    threeStars:
+      heroCards: 0
+      gold: 0
+      gems: 0
+      hammers: 0
+      silverKeys: 0
+      goldKeys: 0
+  intermediateStarRewards:
+    oneStar:
+      heroCards: 0
+      gold: 0
+      gems: 0
+      hammers: 0
+      silverKeys: 0
+      goldKeys: 0
+    twoStars:
+      heroCards: 0
+      gold: 0
+      gems: 0
+      hammers: 0
+      silverKeys: 0
+      goldKeys: 0
+    threeStars:
+      heroCards: 0
+      gold: 0
+      gems: 0
+      hammers: 0
+      silverKeys: 0
+      goldKeys: 0
+  hardStarRewards:
+    oneStar:
+      heroCards: 0
+      gold: 0
+      gems: 0
+      hammers: 0
+      silverKeys: 0
+      goldKeys: 0
+    twoStars:
+      heroCards: 0
+      gold: 0
+      gems: 0
+      hammers: 0
+      silverKeys: 0
+      goldKeys: 0
+    threeStars:
+      heroCards: 0
+      gold: 0
+      gems: 0
+      hammers: 0
+      silverKeys: 0
+      goldKeys: 0
+  bossHpFactor: 1
+  bossDamageFactor: 1
+  waveRecoveryFactor: 0
+  evilChestCurrentHpCost: 0
+  useChallengeBossPatterns: 0
+  showLowHealthWarning: 0
+  unlockDescription: 
+  unlockConditions: []
+  abilityRerollPrice:
+    currencyId: gold
+    amount: 75
+  nextAbilityRerollMultiplier: 2
+  rooms:
+  - prefabs:
+    - prefab: {fileID: 2596426511983513740, guid: 335ab63f22ef26b439ac8f2043da5ca4, type: 3}
+      transformData:
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        localScale: {x: 1, y: 1, z: 1}
+    waves:
+    - enemySpawns:
+      - enemyType: 100
+        transformData:
+          position: {x: 0, y: 0, z: 4.19}
+          rotation: {x: 0, y: 1, z: 0, w: 0}
+          localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 
+          overrideHP: 1
+          hp:
+            value: 180
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 1
+          damage:
+            value: 15
+            min: 0
+            max: 1
+            propertyType: 0
+      chestSpawns: []
+      groupId: 0
+      waveDropExpericence: 0
+      waveDropGold: 0
+      rewards:
+      - currencyId: gold
+        amount: 25
+      customWaveEndDelay: 1
+      icon: {fileID: 21300000, guid: 58996b765bd63c6408fa88c9b9db2418, type: 3}
+      waveMusic: {fileID: 0}
+      useWuxingBoss: 0
+      replacesEvilChestEncounter: 0
+    - enemySpawns:
+      - enemyType: 102
+        transformData:
+          position: {x: 0, y: 0, z: 7.23}
+          rotation: {x: 0, y: 1, z: 0, w: 0}
+          localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 
+          overrideHP: 1
+          hp:
+            value: 290
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 1
+          damage:
+            value: 20
+            min: 0
+            max: 1
+            propertyType: 0
+      chestSpawns: []
+      groupId: 0
+      waveDropExpericence: 0
+      waveDropGold: 0
+      rewards:
+      - currencyId: gold
+        amount: 40
+      customWaveEndDelay: 1
+      icon: {fileID: 0}
+      waveMusic: {fileID: 0}
+      useWuxingBoss: 0
+      replacesEvilChestEncounter: 0
+    - enemySpawns:
+      - enemyType: 105
+        transformData:
+          position: {x: 0, y: 0, z: 3.81}
+          rotation: {x: 0, y: 1, z: 0, w: 0}
+          localScale: {x: 1, y: 1, z: 1}
+        overrideData:
+          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 0}
+            basicAmount: 0
+            intermediateAmount: 0
+            hardAmount: 0
+          additionalDrop: []
+          dropOverrides: []
+          removeDrop: 
+          overrideHP: 1
+          hp:
+            value: 420
+            min: 0
+            max: 1
+            propertyType: 0
+          overrideDamage: 1
+          damage:
+            value: 26
+            min: 0
+            max: 1
+            propertyType: 0
+      chestSpawns: []
+      groupId: 0
+      waveDropExpericence: 0
+      waveDropGold: 0
+      rewards:
+      - currencyId: gold
+        amount: 60
+      customWaveEndDelay: 1
+      icon: {fileID: 0}
+      waveMusic: {fileID: 0}
+      useWuxingBoss: 0
+      replacesEvilChestEncounter: 0
+    playerSpawnPoint: {x: 0, y: 0, z: 0}
+    groupId: 0
+    roomMusic: {fileID: 0}
+    firstWaveStartDelay: 0
+    delayBetweenWaves: 0.75
+    delayBeforeExitSpawn: 0
+    cameraMovementType: 2
+    cameraConfinementPolygon:
+    - {x: -0.0022212565, y: -5.4985514}
+    - {x: -0.0012296215, y: 6.2380495}
+  references:
+    version: 2
+    RefIds: []

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace MrX.Player
@@ -12,6 +13,7 @@ namespace MrX.Player
         public bool exhausted;
         public float staminaRecoveryDelay;
         public float staminaEquipmentRecoveryElapsed;
+        public double equipmentRecoveryElapsed;
     }
 
     internal sealed class HeroRunResources
@@ -46,6 +48,7 @@ namespace MrX.Player
             state.mana = maxMana;
             state.stamina = maxStamina;
             state.staminaEquipmentRecoveryElapsed = 0f;
+            state.equipmentRecoveryElapsed = 0d;
         }
 
         internal void Restore(HeroRunResourceSnapshot snapshot)
@@ -58,6 +61,8 @@ namespace MrX.Player
             state.staminaRecoveryDelay = Mathf.Clamp(state.staminaRecoveryDelay, 0f, StaminaRecoveryDelay);
             if (!(state.staminaEquipmentRecoveryElapsed >= 0f && state.staminaEquipmentRecoveryElapsed < EquipmentRecoveryInterval))
                 state.staminaEquipmentRecoveryElapsed = 0f;
+            if (!double.IsFinite(state.equipmentRecoveryElapsed) || state.equipmentRecoveryElapsed < 0d)
+                state.equipmentRecoveryElapsed = 0d;
             state.exhausted = state.stamina < StaminaResumeThreshold && (state.exhausted || state.stamina <= 0f);
         }
 
@@ -100,6 +105,34 @@ namespace MrX.Player
 
             state.stamina = Mathf.Min(MaxStamina, state.stamina + staminaPerSecond * recoveryTime);
             if (state.stamina >= StaminaResumeThreshold) state.exhausted = false;
+        }
+
+        internal float AdvanceEquipmentRecovery(float deltaTime, IReadOnlyList<EquipmentRecovery> recoveries)
+        {
+            if (deltaTime <= 0f || recoveries.Count == 0) return 0f;
+
+            double previousTime = state.equipmentRecoveryElapsed;
+            double currentTime = previousTime + deltaTime;
+            state.equipmentRecoveryElapsed = currentTime;
+
+            double life = 0d;
+            double mana = 0d;
+            for (int i = 0; i < recoveries.Count; i++)
+            {
+                var recovery = recoveries[i];
+                if (recovery.Amount <= 0f) continue;
+
+                double interval = recovery.IntervalSeconds;
+                double ticks = Math.Floor(currentTime / interval) - Math.Floor(previousTime / interval);
+                if (ticks < 1d) continue;
+
+                double restored = ticks * recovery.Amount;
+                if (recovery.StatType == StatType.LifeRecoveryPerInterval) life += restored;
+                else mana += restored;
+            }
+
+            state.mana = (float)Math.Min(MaxMana, state.mana + mana);
+            return (float)Math.Min(float.MaxValue, life);
         }
     }
 }

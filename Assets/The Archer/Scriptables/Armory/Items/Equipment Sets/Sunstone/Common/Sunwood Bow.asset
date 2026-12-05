@@ -229,13 +229,26 @@ MonoBehaviour:
   baseStats:
     enabled: 1
     physicalAttackIsPercent: 1
-    physicalAttack:
-      min: 21
-      max: 30
-    hitRating:
-      min: 51
-      max: 100
-    maximumLife:
-      min: 6
-      max: 15
-    additionalStats: []
+    useStatList: 1
+    stats:
+    - statType: 10
+      value: 25.5
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 21
+      maxValue: 30
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 75.5
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 51
+      maxValue: 100
+      recoveryIntervalSeconds: 0
+    - statType: 1
+      value: 10.5
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 6
+      maxValue: 15
+      recoveryIntervalSeconds: 0

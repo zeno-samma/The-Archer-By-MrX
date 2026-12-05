@@ -385,9 +385,9 @@ namespace MrX.EditorTools
             Attack(body, props, font);
             Stats(body, props, font, compact, upgradePreview);
             Set(body, props, font, compact, includeSetText);
+            Notes(body, props, font, "Abilities", "abilitySection", "abilitiesLabel");
             Enhancement(body, props, font);
             Notes(body, props, font, "Upgrade", "progressionSection", "progressionLabel");
-            Notes(body, props, font, "Abilities", "abilitySection", "abilitiesLabel");
             if (compact)
             {
                 var width = body.gameObject.AddComponent<LayoutElement>();

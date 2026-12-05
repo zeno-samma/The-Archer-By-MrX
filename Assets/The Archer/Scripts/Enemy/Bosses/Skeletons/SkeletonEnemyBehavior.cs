@@ -145,7 +145,7 @@ namespace MrX.Enemy
                 if (offset.sqrMagnitude <= radius * radius &&
                     (offset.sqrMagnitude < 0.01f || Vector3.Angle(direction, offset) <= halfAngle) &&
                     !Blocked(origin, Target.Position))
-                    DealDamageToPlayer(Target, Damage * damageFactor, DamageType.Physical);
+                    DealDamageToPlayer(Target, Damage * damageFactor, DamageType.Physical, isMelee: true);
             }, attackSound);
             sequence++;
             yield return new WaitForSeconds(role == Role.Minion ? 1f : IsEnraged ? 0.64f : 0.88f);
@@ -162,9 +162,9 @@ namespace MrX.Enemy
             if (forward >= 0f && forward <= length &&
                 (toTarget - direction * forward).sqrMagnitude <= halfWidth * halfWidth &&
                 !Blocked(origin, Target.Position))
-                DealDamageToPlayer(Target, Damage * 1.23f, DamageType.Physical);
+                DealDamageToPlayer(Target, Damage * 1.23f, DamageType.Physical, isMelee: true);
 
-            chargeMovement = StartCoroutine(ChargeMovement(end));
+            if (IsAlive) chargeMovement = StartCoroutine(ChargeMovement(end));
         }
 
         private IEnumerator ChargeMovement(Vector3 end)

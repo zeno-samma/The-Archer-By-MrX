@@ -7,6 +7,20 @@ using UnityEngine;
 
 namespace MrX.Player
 {
+    public readonly struct EquipmentRecovery
+    {
+        public StatType StatType { get; }
+        public float Amount { get; }
+        public int IntervalSeconds { get; }
+
+        internal EquipmentRecovery(StatType statType, float amount, int intervalSeconds)
+        {
+            StatType = statType;
+            Amount = amount;
+            IntervalSeconds = intervalSeconds;
+        }
+    }
+
     public class PlayerStatsHandler
     {
         internal const float DodgeRatingPerPercent = 10f;
@@ -75,12 +89,28 @@ namespace MrX.Player
 
         public MultiplicativeStat AttackDamageStat { get; protected set; } = 1;
         public bool UsesMagicAttack { get; private set; }
-        private readonly StatMultiplier equipmentPhysicalAttackMultiplier = 1f;
+        private readonly StatMultiplier equipmentAttackMultiplier = 1f;
         public float PhysicalAttackPercent { get; private set; }
+        public float MagicAttackPercent { get; private set; }
+        public float PhysicalAttackPoints { get; private set; }
+        public float MagicAttackPoints { get; private set; }
+        public float BasePhysicalAttackMin { get; private set; }
+        public float BasePhysicalAttackMax => Mathf.Max(BasePhysicalAttackMin, basePhysicalAttackMax);
+        public float BaseMagicAttackMin { get; private set; }
+        public float BaseMagicAttackMax => Mathf.Max(BaseMagicAttackMin, baseMagicAttackMax);
+        public float MeleeReflectPercent { get; private set; }
+        private float basePhysicalAttackMax;
+        private float baseMagicAttackMax;
+        private float maxMana = HeroRunResources.DefaultMaxMana;
+        private float maxStamina = HeroRunResources.DefaultMaxStamina;
         private readonly float[] resistancePoints = new float[(int)DamageType.Magic + 1];
-        public float MaxMana { get; private set; } = HeroRunResources.DefaultMaxMana;
-        public float MaxStamina { get; private set; } = HeroRunResources.DefaultMaxStamina;
+        private readonly float[] durationReductionPoints =
+            new float[(int)StatType.StunDurationReduction - (int)StatType.BurnDurationReduction + 1];
+        public float MaxMana => Mathf.Max(0f, maxMana);
+        public float MaxStamina => Mathf.Max(0f, maxStamina);
         public MultiplicativeStat AttackSpeedStat { get; protected set; } = 1;
+        public float PhysicalAttackSpeedRating { get; private set; }
+        private readonly StatMultiplier physicalAttackSpeedMultiplier = 1f;
         public MultiplicativeStat DamageReduction { get; protected set; } = 1;
 
         public MultiplicativeStat DamageToBossesMultiplierStat { get; protected set; } = 1;
@@ -99,11 +129,20 @@ namespace MrX.Player
         public float DodgeChancePercent => Mathf.Clamp(DodgeChanceStat.Value + DodgeRating / DodgeRatingPerPercent, 0f, 100f);
         public float LifeRegeneration { get; private set; }
         public float StaminaRecoveryPerFiveSeconds { get; private set; }
+        private readonly List<EquipmentRecovery> equipmentRecoveries = new();
+        public IReadOnlyList<EquipmentRecovery> EquipmentRecoveries => equipmentRecoveries;
 
         public float GetResistancePoints(DamageType type) => resistancePoints[(int)type];
 
         internal float GetResistanceMultiplier(DamageType type) =>
             1f - Mathf.Clamp(GetResistancePoints(type) / 1000f, -0.85f, 0.85f);
+
+        internal float GetDurationMultiplier(StatType reductionType)
+        {
+            int index = (int)reductionType - (int)StatType.BurnDurationReduction;
+            return (uint)index < durationReductionPoints.Length
+                ? 1f - Mathf.Clamp01(durationReductionPoints[index] / 100f) : 1f;
+        }
         public float AccuracySpreadFactor => 100f / (100f + Mathf.Max(0, Accuracy));
 
         public MultiplicativeStat CritDamageMultiplierStat { get; protected set; } = 1.75f;
@@ -160,27 +199,52 @@ namespace MrX.Player
 
         internal void ApplyEquipmentBonuses(IEnumerable<EquipmentBonusMilestone> bonuses)
         {
+            float baseDamage = AttackDamageStat.InitialValue - EquipmentAttackDamage;
             foreach (var bonus in bonuses)
             {
                 switch (bonus.StatType)
                 {
                     case StatType.HP: MaxHPStat.ChangeInitialValue(MaxHPStat.InitialValue + bonus.Amount); break;
-                    case StatType.Damage: AttackDamageStat.ChangeInitialValue(AttackDamageStat.InitialValue + bonus.Amount); break;
+                    case StatType.Damage: baseDamage += bonus.Amount; break;
+                    case StatType.MaxMana: maxMana += bonus.Amount; break;
+                    case StatType.MaxStamina: maxStamina += bonus.Amount; break;
+                    case StatType.PhysicalAttack: PhysicalAttackPoints += bonus.Amount; break;
+                    case StatType.MagicAttack: MagicAttackPoints += bonus.Amount; break;
                     case StatType.PhysicalAttackPercent: PhysicalAttackPercent += bonus.Amount; break;
+                    case StatType.MagicAttackPercent: MagicAttackPercent += bonus.Amount; break;
+                    case StatType.PhysicalAttackSpeedRating: PhysicalAttackSpeedRating += bonus.Amount; break;
+                    case StatType.BasePhysicalAttackMin: BasePhysicalAttackMin += bonus.Amount; break;
+                    case StatType.BasePhysicalAttackMax: basePhysicalAttackMax += bonus.Amount; break;
+                    case StatType.BaseMagicAttackMin: BaseMagicAttackMin += bonus.Amount; break;
+                    case StatType.BaseMagicAttackMax: baseMagicAttackMax += bonus.Amount; break;
+                    case StatType.MeleeReflectPercent: MeleeReflectPercent += bonus.Amount; break;
                     case StatType.CriticalChance: rolledCriticalChance += bonus.Amount; break;
                     case StatType.HPRecovery: rolledHPRecovery += bonus.Amount; break;
                     case StatType.Accuracy: Accuracy += bonus.Amount; break;
                     case StatType.LifeRegeneration: LifeRegeneration += bonus.Amount; break;
                     case StatType.StaminaRecoveryPerFiveSeconds: StaminaRecoveryPerFiveSeconds += bonus.Amount; break;
+                    case StatType.LifeRecoveryPerInterval:
+                    case StatType.ManaRecoveryPerInterval:
+                        AddEquipmentRecovery(bonus.StatType, bonus.Amount, bonus.RecoveryIntervalSeconds);
+                        break;
                     case StatType.DodgeRating: DodgeRating = Mathf.Max(0, DodgeRating + Mathf.RoundToInt(bonus.Amount)); break;
                     case StatType.PhysicalResistance: resistancePoints[(int)DamageType.Physical] += bonus.Amount; break;
                     case StatType.FireResistance: resistancePoints[(int)DamageType.Burning] += bonus.Amount; break;
                     case StatType.ColdResistance: resistancePoints[(int)DamageType.Freezing] += bonus.Amount; break;
                     case StatType.PoisonResistance: resistancePoints[(int)DamageType.Poison] += bonus.Amount; break;
                     case StatType.LightningResistance: resistancePoints[(int)DamageType.Shock] += bonus.Amount; break;
+                    case StatType.BurnDurationReduction:
+                    case StatType.WeakenDurationReduction:
+                    case StatType.SlowDurationReduction:
+                    case StatType.HurtDurationReduction:
+                    case StatType.StunDurationReduction:
+                        durationReductionPoints[(int)bonus.StatType - (int)StatType.BurnDurationReduction] += bonus.Amount;
+                        break;
                 }
             }
-            UpdateEquipmentPhysicalAttackMultiplier();
+            AttackDamageStat.ChangeInitialValue(baseDamage + EquipmentAttackDamage);
+            UpdateEquipmentAttackMultiplier();
+            UpdatePhysicalAttackSpeedMultiplier();
         }
 
         internal void ApplyEquipmentRunes(IEnumerable<RuneData> runes)
@@ -216,8 +280,8 @@ namespace MrX.Player
         {
             var pc = characterBase.GetValueOrDefault();
             UsesMagicAttack = hero != null && hero.UsesMagicAttack;
-            MaxMana = characterBase.HasValue ? Mathf.Max(0f, pc.Mana + (hero?.MaxManaBonus ?? 0f)) : HeroRunResources.DefaultMaxMana;
-            MaxStamina = characterBase.HasValue ? Mathf.Max(0f, pc.Stamina + (hero?.MaxStaminaBonus ?? 0f)) : HeroRunResources.DefaultMaxStamina;
+            maxMana = characterBase.HasValue ? pc.Mana + (hero?.MaxManaBonus ?? 0f) : HeroRunResources.DefaultMaxMana;
+            maxStamina = characterBase.HasValue ? pc.Stamina + (hero?.MaxStaminaBonus ?? 0f) : HeroRunResources.DefaultMaxStamina;
 
             var maxHP = pc.HitPoints + heroLevel.GetStatValue(StatType.HP);
             float baseAttack = UsesMagicAttack ? pc.MagicDamage : pc.PhysicalDamage;
@@ -235,9 +299,14 @@ namespace MrX.Player
             float dodgeRating = pc.Defence;
             LifeRegeneration = 0;
             StaminaRecoveryPerFiveSeconds = 0;
-            PhysicalAttackPercent = 0;
+            PhysicalAttackPercent = MagicAttackPercent = 0;
+            PhysicalAttackPoints = MagicAttackPoints = 0;
+            PhysicalAttackSpeedRating = 0f;
+            BasePhysicalAttackMin = basePhysicalAttackMax = BaseMagicAttackMin = baseMagicAttackMax = 0;
+            MeleeReflectPercent = 0;
+            equipmentRecoveries.Clear();
             System.Array.Clear(resistancePoints, 0, resistancePoints.Length);
-            var equipmentAttackType = UsesMagicAttack ? StatType.BaseMagicAttack : StatType.BasePhysicalAttack;
+            System.Array.Clear(durationReductionPoints, 0, durationReductionPoints.Length);
 
             for (int i = 0; i < itemLevels.Count; i++)
             {
@@ -246,21 +315,45 @@ namespace MrX.Player
                 if (itemLevel == null) continue;
 
                 maxHP += itemLevel.GetCombatStatValue(StatType.HP);
-                damage += itemLevel.GetCombatStatValue(StatType.Damage) + itemLevel.GetCombatStatValue(equipmentAttackType);
+                maxMana += itemLevel.GetCombatStatValue(StatType.MaxMana);
+                maxStamina += itemLevel.GetCombatStatValue(StatType.MaxStamina);
+                damage += itemLevel.GetCombatStatValue(StatType.Damage);
+                PhysicalAttackPoints += itemLevel.GetCombatStatValue(StatType.PhysicalAttack);
+                MagicAttackPoints += itemLevel.GetCombatStatValue(StatType.MagicAttack);
                 PhysicalAttackPercent += itemLevel.GetCombatStatValue(StatType.PhysicalAttackPercent);
+                MagicAttackPercent += itemLevel.GetCombatStatValue(StatType.MagicAttackPercent);
+                MeleeReflectPercent += itemLevel.GetCombatStatValue(StatType.MeleeReflectPercent);
+
+                // Existing fixed gear rolls contribute the same amount to both ends of the attack range.
+                float physicalRoll = itemLevel.GetCombatStatValue(StatType.BasePhysicalAttack);
+                float magicRoll = itemLevel.GetCombatStatValue(StatType.BaseMagicAttack);
+                BasePhysicalAttackMin += physicalRoll + itemLevel.GetCombatStatValue(StatType.BasePhysicalAttackMin);
+                basePhysicalAttackMax += physicalRoll + itemLevel.GetCombatStatValue(StatType.BasePhysicalAttackMax);
+                BaseMagicAttackMin += magicRoll + itemLevel.GetCombatStatValue(StatType.BaseMagicAttackMin);
+                baseMagicAttackMax += magicRoll + itemLevel.GetCombatStatValue(StatType.BaseMagicAttackMax);
 
                 movementSpeed *= itemLevel.GetCombatStatValue(StatType.MovementSpeed);
                 attackSpeed *= itemLevel.GetCombatStatValue(StatType.AttackSpeed);
+                PhysicalAttackSpeedRating += itemLevel.GetCombatStatValue(StatType.PhysicalAttackSpeedRating);
                 damageReduction *= itemLevel.GetCombatStatValue(StatType.DamageReduction);
                 Accuracy += itemLevel.GetCombatStatValue(StatType.Accuracy);
                 dodgeRating += itemLevel.GetCombatStatValue(StatType.DodgeRating);
                 LifeRegeneration += itemLevel.GetCombatStatValue(StatType.LifeRegeneration);
                 StaminaRecoveryPerFiveSeconds += itemLevel.GetCombatStatValue(StatType.StaminaRecoveryPerFiveSeconds);
+                if (itemLevel.Stats != null)
+                    foreach (var stat in itemLevel.Stats)
+                        if (stat != null && EquipmentStatData.IsPeriodicRecovery(stat.StatType))
+                            AddEquipmentRecovery(stat.StatType, stat.Value, stat.RecoveryIntervalSeconds);
+                foreach (var stat in itemLevel.FixedStats)
+                    if (stat != null && EquipmentStatData.IsPeriodicRecovery(stat.StatType))
+                        AddEquipmentRecovery(stat.StatType, stat.Value, stat.RecoveryIntervalSeconds);
                 resistancePoints[(int)DamageType.Physical] += itemLevel.GetCombatStatValue(StatType.PhysicalResistance);
                 resistancePoints[(int)DamageType.Burning] += itemLevel.GetCombatStatValue(StatType.FireResistance);
                 resistancePoints[(int)DamageType.Freezing] += itemLevel.GetCombatStatValue(StatType.ColdResistance);
                 resistancePoints[(int)DamageType.Poison] += itemLevel.GetCombatStatValue(StatType.PoisonResistance);
                 resistancePoints[(int)DamageType.Shock] += itemLevel.GetCombatStatValue(StatType.LightningResistance);
+                for (int j = 0; j < durationReductionPoints.Length; j++)
+                    durationReductionPoints[j] += itemLevel.GetCombatStatValue((StatType)((int)StatType.BurnDurationReduction + j));
 
                 float itemCriticalChance = itemLevel.GetCombatStatValue(StatType.CriticalChance, out bool preciseCriticalChance);
                 if (preciseCriticalChance) rolledCriticalChance += itemCriticalChance;
@@ -273,12 +366,14 @@ namespace MrX.Player
 
             DodgeRating = Mathf.Max(0, Mathf.RoundToInt(dodgeRating));
             MaxHPStat.ChangeInitialValue(maxHP);
-            AttackDamageStat.ChangeInitialValue(damage);
-            UpdateEquipmentPhysicalAttackMultiplier();
-            AttackDamageStat.AddMultiplier(equipmentPhysicalAttackMultiplier);
+            AttackDamageStat.ChangeInitialValue(damage + EquipmentAttackDamage);
+            UpdateEquipmentAttackMultiplier();
+            AttackDamageStat.AddMultiplier(equipmentAttackMultiplier);
 
             MovementSpeedStat.ChangeInitialValue(movementSpeed);
             AttackSpeedStat.ChangeInitialValue(attackSpeed);
+            UpdatePhysicalAttackSpeedMultiplier();
+            AttackSpeedStat.AddMultiplier(physicalAttackSpeedMultiplier);
             DamageReduction.ChangeInitialValue(damageReduction);
 
             CritChanceStat.AddAdder((int)criticalChance);
@@ -291,7 +386,41 @@ namespace MrX.Player
             MovementSpeedStat.AddMultiplier(SlowDownMultiplier);
         }
 
-        private void UpdateEquipmentPhysicalAttackMultiplier() =>
-            equipmentPhysicalAttackMultiplier.Value = UsesMagicAttack ? 1f : Mathf.Max(0f, 1f + PhysicalAttackPercent / 100f);
+        private float EquipmentAttackMin => UsesMagicAttack ? BaseMagicAttackMin : BasePhysicalAttackMin;
+        private float EquipmentAttackMax => UsesMagicAttack ? BaseMagicAttackMax : BasePhysicalAttackMax;
+        private float EquipmentAttackDamage => (UsesMagicAttack ? MagicAttackPoints : PhysicalAttackPoints) +
+            (EquipmentAttackMin + EquipmentAttackMax) * .5f;
+
+        private void AddEquipmentRecovery(StatType type, float amount, int interval)
+        {
+            if (!float.IsFinite(amount) || amount == 0f) return;
+
+            for (int i = 0; i < equipmentRecoveries.Count; i++)
+            {
+                var existing = equipmentRecoveries[i];
+                if (existing.StatType != type || existing.IntervalSeconds != interval) continue;
+
+                equipmentRecoveries[i] = new EquipmentRecovery(type, existing.Amount + amount, interval);
+                return;
+            }
+
+            equipmentRecoveries.Add(new EquipmentRecovery(type, amount, interval));
+        }
+
+        internal float RollWeaponAttack()
+        {
+            float halfRange = (EquipmentAttackMax - EquipmentAttackMin) * .5f;
+            if (halfRange <= 0f) return AttackDamageStat.Value;
+
+            float rolledBase = Mathf.Max(0f, AttackDamageStat.InitialValue + Random.Range(-halfRange, halfRange));
+            return AttackDamageStat.GetValueWithBase(rolledBase);
+        }
+
+        private void UpdateEquipmentAttackMultiplier() => equipmentAttackMultiplier.Value =
+            Mathf.Max(0f, 1f + (UsesMagicAttack ? MagicAttackPercent : PhysicalAttackPercent) / 100f);
+
+        // Unity converts each point of the PC physical attack speed rating to 1% of attack rate.
+        private void UpdatePhysicalAttackSpeedMultiplier() => physicalAttackSpeedMultiplier.Value = UsesMagicAttack
+            ? 1f : Mathf.Max(0.01f, 1f + PhysicalAttackSpeedRating / 100f);
     }
 }

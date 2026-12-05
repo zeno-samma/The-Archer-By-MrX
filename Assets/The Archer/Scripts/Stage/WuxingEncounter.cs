@@ -8,11 +8,17 @@ namespace MrX
 {
     public enum WuxingElement
     {
+        [InspectorName("Không hệ (None)")]
         None = 0,
+        [InspectorName("Kim (Metal)")]
         Metal = 1,
+        [InspectorName("Mộc (Wood)")]
         Wood = 2,
+        [InspectorName("Thổ (Earth)")]
         Earth = 3,
+        [InspectorName("Thủy (Water)")]
         Water = 4,
+        [InspectorName("Hỏa (Fire)")]
         Fire = 5
     }
 
@@ -31,6 +37,7 @@ namespace MrX
 
             main = element;
             GameController.SaveManager.Save();
+            GameController.ArmoryManager?.OnWuxingSealChanged();
             return true;
         }
 

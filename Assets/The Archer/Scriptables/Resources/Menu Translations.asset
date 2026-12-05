@@ -1247,6 +1247,11 @@ MonoBehaviour:
     spanish: "Supera {0} en Dif\u00edcil para desbloquear."
     portuguese: "Ven\u00e7a {0} no Dif\u00edcil para desbloquear."
     french: "Terminez {0} en Difficile pour d\u00e9bloquer."
+  - english: "Difficulty"
+    vietnamese: "Độ khó"
+    spanish: "Dificultad"
+    portuguese: "Dificuldade"
+    french: "Difficulté"
   - english: "Basic"
     vietnamese: "C\u01a1 b\u1ea3n"
     spanish:
@@ -1777,6 +1782,11 @@ MonoBehaviour:
     spanish:
     portuguese:
     french:
+  - english: "Physical Attack Speed Rating"
+    vietnamese: "Tốc độ xuất chiêu hệ ngoại công"
+    spanish: "Velocidad de ataque físico"
+    portuguese: "Velocidade de ataque físico"
+    french: "Vitesse d'attaque physique"
   - english: "Damage"
     vietnamese: "S\u00e1t th\u01b0\u01a1ng"
     spanish:
@@ -4007,12 +4017,37 @@ MonoBehaviour:
     spanish: 'Elige un sello'
     portuguese: 'Escolha um selo'
     french: 'Choisir un sceau'
+  - english: 'Elemental activation ({0}/{1})'
+    vietnamese: 'Kích hoạt Ngũ Hành ({0}/{1})'
+    spanish: 'Activación elemental ({0}/{1})'
+    portuguese: 'Ativação elemental ({0}/{1})'
+    french: 'Activation élémentaire ({0}/{1})'
+  - english: 'Equipment effects'
+    vietnamese: 'Hiệu ứng trang bị'
+    spanish: 'Efectos del equipo'
+    portuguese: 'Efeitos do equipamento'
+    french: 'Effets de l’équipement'
+  - english: 'Burn duration'
+    vietnamese: 'Thời gian bị bỏng'
+  - english: 'Weaken duration'
+    vietnamese: 'Thời gian bị suy yếu'
+  - english: 'Slow duration'
+    vietnamese: 'Thời gian bị làm chậm'
+  - english: 'Hurt duration'
+    vietnamese: 'Thời gian bị thương'
+  - english: 'Stun duration'
+    vietnamese: 'Thời gian bị choáng'
+  - english: 'Character seal'
+    vietnamese: 'Ấn Ngũ Hành'
+    spanish: 'Sello del personaje'
+    portuguese: 'Selo do personagem'
+    french: 'Sceau du personnage'
   - english: 'Metal'
     vietnamese: 'Kim'
     spanish: 'Metal'
     portuguese: 'Metal'
     french: 'Métal'
-  - english: 'Wood'
+  - english: 'Wood element'
     vietnamese: 'Mộc'
     spanish: 'Madera'
     portuguese: 'Madeira'
@@ -7558,27 +7593,27 @@ MonoBehaviour:
     portuguese: "Ataque mágico base"
     french: "Attaque magique de base"
   - english: "Physical Resistance"
-    vietnamese: "Kháng vật lý"
+    vietnamese: "Kháng vật công"
     spanish: "Resistencia física"
     portuguese: "Resistência física"
     french: "Résistance physique"
   - english: "Fire Resistance"
-    vietnamese: "Kháng hỏa"
+    vietnamese: "Kháng hỏa công"
     spanish: "Resistencia al fuego"
     portuguese: "Resistência ao fogo"
     french: "Résistance au feu"
   - english: "Cold Resistance"
-    vietnamese: "Kháng băng"
+    vietnamese: "Kháng băng công"
     spanish: "Resistencia al frío"
     portuguese: "Resistência ao frio"
     french: "Résistance au froid"
   - english: "Poison Resistance"
-    vietnamese: "Kháng độc"
+    vietnamese: "Kháng độc công"
     spanish: "Resistencia al veneno"
     portuguese: "Resistência ao veneno"
     french: "Résistance au poison"
   - english: "Lightning Resistance"
-    vietnamese: "Kháng lôi"
+    vietnamese: "Kháng lôi công"
     spanish: "Resistencia al rayo"
     portuguese: "Resistência a raios"
     french: "Résistance à la foudre"
@@ -7623,7 +7658,7 @@ MonoBehaviour:
     portuguese: "Ataque f\u00edsico"
     french: "Attaque physique"
   - english: "Physical Attack Bonus"
-    vietnamese: "V\u1eadt c\u00f4ng (%)"
+    vietnamese: "Vật công ngoại (%)"
     spanish: "Bono de ataque f\u00edsico"
     portuguese: "B\u00f4nus de ataque f\u00edsico"
     french: Bonus d'attaque physique
@@ -7647,6 +7682,31 @@ MonoBehaviour:
     spanish: "Recuperaci\u00f3n de vigor cada 5 segundos"
     portuguese: "Recupera\u00e7\u00e3o de vigor a cada 5 segundos"
     french: "R\u00e9cup\u00e9ration de vigueur toutes les 5 secondes"
+  - english: "Periodic HP Recovery"
+    vietnamese: "Hồi sinh lực"
+    spanish: "Recuperación de PV"
+    portuguese: "Recuperação de PV"
+    french: "Récupération de PV"
+  - english: "Periodic Mana Recovery"
+    vietnamese: "Hồi nội lực"
+    spanish: "Recuperación de maná"
+    portuguese: "Recuperação de mana"
+    french: "Récupération de mana"
+  - english: "{0} every {1} s"
+    vietnamese: "{0} mỗi {1} giây"
+    spanish: "{0} cada {1} s"
+    portuguese: "{0} a cada {1} s"
+    french: "{0} toutes les {1} s"
+  - english: "{0} ({1} → {2} s)"
+    vietnamese: "{0} ({1} → {2} giây)"
+    spanish: "{0} ({1} → {2} s)"
+    portuguese: "{0} ({1} → {2} s)"
+    french: "{0} ({1} → {2} s)"
+  - english: "{0} / {1} s"
+    vietnamese: "{0} / {1} giây"
+    spanish: "{0} / {1} s"
+    portuguese: "{0} / {1} s"
+    french: "{0} / {1} s"
   - english: "HP Recovery per second"
     vietnamese: "H\u1ed3i sinh l\u1ef1c m\u1ed7i gi\u00e2y"
     spanish: "Recuperaci\u00f3n de PV por segundo"
@@ -7662,6 +7722,41 @@ MonoBehaviour:
     spanish: "{0} piezas"
     portuguese: "{0} pe\u00e7as"
     french: "{0} pi\u00e8ces"
+  - english: "Sunstone Rare Set"
+    vietnamese: "Bộ Nhật Thạch (Hiếm)"
+  - english: "Sunfacet Belt"
+    vietnamese: "Thắt Lưng Giác Nắng"
+  - english: "Sunfacet Bracers"
+    vietnamese: "Giáp Tay Giác Nắng"
+  - english: "Sunfacet Talisman"
+    vietnamese: "Phù Giác Nắng"
+  - english: "Sunfacet Waist Charm"
+    vietnamese: "Bội Giác Nắng"
+  - english: "Sunstone Uncommon Set"
+    vietnamese: "Bộ Nhật Thạch (Tốt)"
+    spanish: "Conjunto de Piedra Solar (Poco común)"
+    portuguese: "Conjunto de Pedra Solar (Incomum)"
+    french: "Ensemble de Pierre solaire (Peu commun)"
+  - english: "Jadebud Belt"
+    vietnamese: "Thắt Lưng Mầm Ngọc"
+    spanish: "Cinturón de Brote de Jade"
+    portuguese: "Cinto do Broto de Jade"
+    french: "Ceinture du bourgeon de jade"
+  - english: "Jadebud Bracers"
+    vietnamese: "Giáp Tay Mầm Ngọc"
+    spanish: "Brazales de Brote de Jade"
+    portuguese: "Braçadeiras do Broto de Jade"
+    french: "Brassards du bourgeon de jade"
+  - english: "Jadebud Talisman"
+    vietnamese: "Phù Mầm Ngọc"
+    spanish: "Talismán de Brote de Jade"
+    portuguese: "Talismã do Broto de Jade"
+    french: "Talisman du bourgeon de jade"
+  - english: "Jadebud Waist Charm"
+    vietnamese: "Bội Mầm Ngọc"
+    spanish: "Amuleto de Cintura de Brote de Jade"
+    portuguese: "Pingente de Cintura do Broto de Jade"
+    french: "Ornement de ceinture du bourgeon de jade"
   - english: "Sunstone Set"
     vietnamese: "B\u1ed9 Nh\u1eadt Th\u1ea1ch"
     spanish: "Conjunto de Piedra Solar"
@@ -7833,37 +7928,37 @@ MonoBehaviour:
     portuguese: "Ataque mágico total"
     french: "Attaque magique totale"
   - english: "Physical Attack Roll Min"
-    vietnamese: "Ngoại công trang bị tối thiểu"
+    vietnamese: "Tấn công ngoại tối thiểu"
     spanish: "Ataque físico mín. del equipo"
     portuguese: "Ataque físico mín. do equipamento"
     french: "Attaque physique min. de l’équipement"
   - english: "Physical Attack Roll Max"
-    vietnamese: "Ngoại công trang bị tối đa"
+    vietnamese: "Tấn công ngoại tối đa"
     spanish: "Ataque físico máx. del equipo"
     portuguese: "Ataque físico máx. do equipamento"
     french: "Attaque physique max. de l’équipement"
   - english: "Equipment Physical Attack"
-    vietnamese: "Ngoại công từ trang bị"
+    vietnamese: "Vật công ngoại"
     spanish: "Ataque físico del equipo"
     portuguese: "Ataque físico do equipamento"
     french: "Attaque physique de l’équipement"
   - english: "Magic Attack Roll Min"
-    vietnamese: "Nội công trang bị tối thiểu"
+    vietnamese: "Tấn công nội tối thiểu"
     spanish: "Ataque mágico mín. del equipo"
     portuguese: "Ataque mágico mín. do equipamento"
     french: "Attaque magique min. de l’équipement"
   - english: "Magic Attack Roll Max"
-    vietnamese: "Nội công trang bị tối đa"
+    vietnamese: "Tấn công nội tối đa"
     spanish: "Ataque mágico máx. del equipo"
     portuguese: "Ataque mágico máx. do equipamento"
     french: "Attaque magique max. de l’équipement"
   - english: "Equipment Magic Attack"
-    vietnamese: "Nội công từ trang bị"
+    vietnamese: "Vật công nội"
     spanish: "Ataque mágico del equipo"
     portuguese: "Ataque mágico do equipamento"
     french: "Attaque magique de l’équipement"
   - english: "Magic Attack Bonus"
-    vietnamese: "Pháp công (%)"
+    vietnamese: "Vật công nội (%)"
     spanish: "Bono de ataque mágico"
     portuguese: "Bônus de ataque mágico"
     french: "Bonus d’attaque magique"
@@ -7917,3 +8012,22 @@ MonoBehaviour:
     spanish: "Energía"
     portuguese: "Energia"
     french: "Énergie"
+  - english: "Vendor sale price · {0} {1}"
+    vietnamese: "Giá bán cửa hàng · {0} {1}"
+    spanish: "Precio de venta · {0} {1}"
+    portuguese: "Preço de venda · {0} {1}"
+    french: "Prix de vente · {0} {1}"
+  - english: "Heavenly Tower"
+    vietnamese: "Thiên Tầng Tháp"
+  - english: "Defeat all bosses to clear the tower."
+    vietnamese: "Đánh bại toàn bộ boss để vượt tháp."
+  - english: "1/1 entry · 00:00 UTC reset"
+    vietnamese: "1/1 lượt · Đặt lại lúc 00:00 UTC"
+  - english: "0/1 entries · next in {0}"
+    vietnamese: "0/1 lượt · Mở lại sau {0}"
+  - english: "Finish your current run first"
+    vietnamese: "Hãy kết thúc lượt đang chơi"
+  - english: "Equip a weapon to enter"
+    vietnamese: "Trang bị vũ khí để vào tháp"
+  - english: "Tower unavailable"
+    vietnamese: "Chưa thể vào tháp"

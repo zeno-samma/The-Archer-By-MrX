@@ -10,15 +10,78 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Jadeclasp Vest"
-  m_EditorClassIdentifier:
+  m_Name: Jadeclasp Vest
+  m_EditorClassIdentifier: 
   dataVersion: 1
   guid: e86b0119144f50689f5148d25256f11c
   itemType: 1
-  itemName: "Jadeclasp Vest"
+  itemName: Jadeclasp Vest
   icon: {fileID: 21300000, guid: 9f4626a6bb665615a4407dcf713e50e4, type: 3}
+  vendorSellPrice: 250
+  playerLevelThreshold: 16
+  allowedHeroClasses: 
+  equipmentSet: {fileID: 11400000, guid: c69d548c391e43ca9e8c5dd8ca0d3a70, type: 2}
+  equipmentElement: 3
+  elementActivation:
+    enabled: 1
+    requiredElement: 5
+    firstSlot: 3
+    secondSlot: 10
+    bonusStatType: 15
+    bonusMin: 2
+    bonusMax: 5
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
+  useInitialEquipmentStats: 1
+  initialEquipmentStats:
+  - statType: 1
+    value: 20.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 16
+    maxValue: 25
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 20.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 16
+    maxValue: 25
+    recoveryIntervalSeconds: 0
+  - statType: 27
+    value: 3
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 3
+    maxValue: 3
+    recoveryIntervalSeconds: 0
+  usePerLevelEnhancementStats: 1
+  perLevelEnhancementStats:
+  - statType: 1
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 27
+    value: 1
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 15
+    rollId: 8deb75f5ff445a0abf8ac7a55afcee6c
+    hasRollRange: 0
+    value: 7
+    min: 6
+    max: 10
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
   itemLevels:
   - cost: 0
     price:
@@ -26,100 +89,55 @@ MonoBehaviour:
       amount: 0
     runeSocketsUnlocked: 1
     itemRarity: 1
-    stats:
-    - statType: 1
-      value: 18
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 16.2
-      maxValue: 19.8
-    - statType: 6
-      value: 0.972
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.9692
-      maxValue: 0.9748
-    attachedAbilities: []
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 230
     price:
       currencyId: gold
       amount: 230
     runeSocketsUnlocked: 1
     itemRarity: 1
-    stats:
-    - statType: 1
-      value: 24
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 21.6
-      maxValue: 26.4
-    - statType: 6
-      value: 0.96
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.956
-      maxValue: 0.964
-    attachedAbilities: []
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 440
     price:
       currencyId: gold
       amount: 440
     runeSocketsUnlocked: 1
     itemRarity: 1
-    stats:
-    - statType: 1
-      value: 28
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 25.2
-      maxValue: 30.8
-    - statType: 6
-      value: 0.948
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.9428
-      maxValue: 0.9532
-    attachedAbilities: []
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 715
     price:
       currencyId: gold
       amount: 715
     runeSocketsUnlocked: 1
     itemRarity: 1
-    stats:
-    - statType: 1
-      value: 34
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 30.6
-      maxValue: 37.4
-    - statType: 6
-      value: 0.936
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.9296
-      maxValue: 0.9424
-    attachedAbilities: []
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 1155
     price:
       currencyId: gold
       amount: 1155
     runeSocketsUnlocked: 1
     itemRarity: 1
-    stats:
-    - statType: 1
-      value: 38
+    stats: []
+    enhancementStats:
+    - statType: 28
+      value: 20
       isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 34.2
-      maxValue: 41.8
-    - statType: 6
-      value: 0.924
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.9164
-      maxValue: 0.9316
-    attachedAbilities: []
+      mode: 1
+      recoveryIntervalSeconds: 5
+    attachedAbilities: 
+    attachedAbilityLevels: []
   crafting:
     enabled: 1
     requiredFragments: 0

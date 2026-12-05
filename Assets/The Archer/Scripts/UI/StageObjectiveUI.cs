@@ -38,7 +38,8 @@ namespace MrX.UI
         {
             gameObject.SetActive(true);
 
-            stageIdText.text = string.Format(stageIdFormat, stageId + 1);
+            stageIdText.text = StageController.IsTowerRun
+                ? Localization.MenuLanguage.Text(stageData.StageName) : string.Format(stageIdFormat, stageId + 1);
             stageIdText.ForceMeshUpdate();
 
             var halfWidth = stageIdText.preferredWidth / 2f;
@@ -46,7 +47,7 @@ namespace MrX.UI
             rightDecorImage.rectTransform.SetAnchoredPositionX(halfWidth + rightOffset);
 
             objectiveText.text = StageController.IsEndlessRun
-                ? "Nightmare" : stageData.StageObjective;
+                ? "Nightmare" : Localization.MenuLanguage.Text(stageData.StageObjective);
 
             canvasGroup.alpha = 0;
             canvasGroup.DoAlpha(1, fadeInDuration);

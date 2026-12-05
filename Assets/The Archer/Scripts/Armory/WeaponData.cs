@@ -55,33 +55,41 @@ namespace MrX.Weapon
     public sealed class WeaponBaseStats
     {
         [SerializeField] private bool enabled;
+        [SerializeField] private bool useStatList;
         [SerializeField] private bool physicalAttackIsPercent;
         [SerializeField] private WeaponStatRange physicalAttack;
         [SerializeField] private WeaponStatRange hitRating;
         [SerializeField] private WeaponStatRange maximumLife;
-        [SerializeField] private List<EquipmentStatData> additionalStats = new List<EquipmentStatData>();
+        [SerializeField, HideInInspector] private List<EquipmentStatData> additionalStats;
+        [SerializeField] private List<EquipmentStatData> stats = new List<EquipmentStatData>();
 
         public bool Enabled => enabled;
         public bool PhysicalAttackIsPercent => physicalAttackIsPercent;
 
         internal List<EquipmentStatData> CreateStats()
         {
-            var stats = new List<EquipmentStatData>(3 + (additionalStats?.Count ?? 0))
+            var configured = useStatList ? stats : additionalStats;
+            var resolved = new List<EquipmentStatData>(3 + (configured?.Count ?? 0));
+            if (!useStatList)
             {
-                physicalAttack.CreateStat(PhysicalAttackIsPercent ? StatType.PhysicalAttackPercent : StatType.Damage),
-                hitRating.CreateStat(StatType.Accuracy),
-                maximumLife.CreateStat(StatType.HP)
-            };
-            if (additionalStats == null) return stats;
+                resolved.Add(physicalAttack.CreateStat(PhysicalAttackIsPercent ? StatType.PhysicalAttackPercent : StatType.Damage));
+                resolved.Add(hitRating.CreateStat(StatType.Accuracy));
+                resolved.Add(maximumLife.CreateStat(StatType.HP));
+            }
+            if (configured == null) return resolved;
 
-            foreach (var stat in additionalStats)
+            foreach (var stat in configured)
             {
-                if (stat == null || stats.Exists(entry => entry.StatType == stat.StatType)) continue;
-                stats.Add(stat.WithResolvedValue(Mathf.Clamp(stat.Value, stat.MinValue, stat.MaxValue)));
+                if (stat == null || resolved.Exists(entry => entry.StatType == stat.StatType)) continue;
+                resolved.Add(stat.WithResolvedValue(Mathf.Clamp(stat.Value, stat.MinValue, stat.MaxValue)));
             }
 
-            return stats;
+            return resolved;
         }
+
+#if UNITY_EDITOR
+        public List<EquipmentStatData> GetStatsForAuthoring() => CreateStats();
+#endif
     }
 
     [Serializable]

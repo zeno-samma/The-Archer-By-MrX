@@ -230,27 +230,27 @@ namespace MrX.UI
                     StatType.Damage => "Physical Attack",
                     StatType.Accuracy => "Hit Rating",
                     StatType.HP => "Maximum life",
-                    _ => StatName(type)
-                } : StatName(type);
+                    _ => StatName(type, stat?.RecoveryIntervalSeconds ?? 0)
+                } : StatName(type, stat?.RecoveryIntervalSeconds ?? 0);
                 row.before.text = "";
                 row.after.text = quote.result != CraftResult.AlreadyOwned && stat != null && stat.MinValue != stat.MaxValue
-                    ? $"{EquipmentDetailBody.FormatEquipmentStat(type, stat.MinValue)}–{EquipmentDetailBody.FormatEquipmentStat(type, stat.MaxValue)}"
+                    ? EquipmentDetailBody.FormatRange(type, stat.MinValue, stat.MaxValue)
                     : EquipmentDetailBody.FormatEquipmentStat(type,
                         quote.result != CraftResult.AlreadyOwned && stat != null ? stat.MinValue : quote.output.GetStatValue(type));
                 row.after.color = Ink; row.arrow.text = "";
             }
         }
-        private static string StatName(StatType stat)
+        private static string StatName(StatType stat, int recoveryIntervalSeconds)
         {
             switch (stat) { case StatType.Damage: return "ATK"; case StatType.PhysicalAttackPercent: return "Physical Attack Bonus";
                 case StatType.HP: return "HP"; case StatType.CriticalChance: return "CRIT Rate";
-                case StatType.AttackSpeed: return "ATK Speed"; case StatType.MovementSpeed: return "Move Speed"; case StatType.HPRecovery: return "HP Recovery";
+                case StatType.AttackSpeed: return "ATK Speed"; case StatType.HPRecovery: return "HP Recovery";
                 case StatType.Accuracy: return "Accuracy"; case StatType.LifeRegeneration: return "HP Recovery per second";
                 case StatType.StaminaRecoveryPerFiveSeconds: return "Stamina Recovery every 5 seconds";
                 case StatType.DodgeRating: return "Dodge Rating"; case StatType.FireResistance: return "Fire Resistance";
                 case StatType.ColdResistance: return "Cold Resistance"; case StatType.PoisonResistance: return "Poison Resistance";
                 case StatType.LightningResistance: return "Lightning Resistance"; case StatType.PhysicalResistance: return "Physical Resistance";
-                default: return "Damage Taken"; }
+                default: return EquipmentDetailBody.StatName(stat, recoveryIntervalSeconds); }
         }
         private void Forge()
         {

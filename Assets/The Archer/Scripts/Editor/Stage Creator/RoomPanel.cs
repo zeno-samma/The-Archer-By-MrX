@@ -58,8 +58,10 @@ namespace MrX.StageCreator
             DrawRoomMusicProperty(roomProperty);
 
             bool challenge = StageCreatorWindow.Instance.IsChallengeAuthoring;
-            GUI.enabled = DefaultSceneLoaderActions.Enabled && !challenge;
-            var tooltip = challenge ? "Launch this stage from Challenge Playtest." : GUI.enabled ?
+            bool tower = StageCreatorWindow.Instance.StagePage.IsTower;
+            GUI.enabled = DefaultSceneLoaderActions.Enabled && !challenge && !tower;
+            var tooltip = tower ? "Dùng nút Chơi thử ở mục Thiên Tầng Tháp." :
+                challenge ? "Launch this stage from Challenge Playtest." : GUI.enabled ?
                 "Start playmode with and automatically enter selected room" :
                 "Default Scene Loader is disabled. Starting play mode will not load necessary systems and will break the game. \n" +
                 "To enable Default Scene Loader, use 'Tools -> MrX Studio -> Default Scene Loader Enabled'";

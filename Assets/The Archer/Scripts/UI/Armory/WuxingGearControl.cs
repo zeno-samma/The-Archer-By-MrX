@@ -1,3 +1,4 @@
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -79,7 +80,7 @@ namespace MrX.UI
         public static string Name(WuxingElement element) => element switch
         {
             WuxingElement.Metal => "Metal",
-            WuxingElement.Wood => "Wood",
+            WuxingElement.Wood => MenuLanguage.Code == "en" ? "Wood" : MenuLanguage.Text("Wood element"),
             WuxingElement.Earth => "Earth",
             WuxingElement.Water => "Water",
             WuxingElement.Fire => "Fire",

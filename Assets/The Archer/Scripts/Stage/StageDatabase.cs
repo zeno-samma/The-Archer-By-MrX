@@ -7,6 +7,27 @@ namespace MrX
     public class StageDatabase : ScriptableObject
     {
         [SerializeField] protected StageData[] stages;
+        [SerializeField] private StageData towerStage;
+        public StageData TowerStage => towerStage;
+
+        public static bool IsValidTowerLayout(StageData stage)
+        {
+            if (stage == null || stage.RoomsCount != 1 || stage.UsesDifficulties) return false;
+            var room = stage.GetRoom(0);
+            if (room?.Prefabs == null || room.Prefabs.Length == 0 || room.Waves == null || room.Waves.Length == 0)
+                return false;
+
+            var types = new HashSet<Enemy.EnemyType>();
+            foreach (var wave in room.Waves)
+            {
+                if (wave?.EnemySpawns == null || wave.EnemySpawns.Count != 1 ||
+                    wave.ChestSpawns?.Count > 0 || wave.GroupId != 0) return false;
+                var spawn = wave.EnemySpawns[0];
+                if (spawn == null || (int)spawn.EnemyType < 100 ||
+                    !System.Enum.IsDefined(typeof(Enemy.EnemyType), spawn.EnemyType) || !types.Add(spawn.EnemyType)) return false;
+            }
+            return true;
+        }
         [SerializeField] private bool mixNightmareRooms;
         [SerializeField] private bool nightmareAssault;
         internal bool MixNightmareRooms => mixNightmareRooms;

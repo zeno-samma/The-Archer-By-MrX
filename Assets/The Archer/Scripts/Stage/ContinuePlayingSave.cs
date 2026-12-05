@@ -24,6 +24,8 @@ namespace MrX
         [SerializeField] private int nightmareKills;
         [SerializeField] private bool developerStageTest;
         internal bool IsDeveloperStageTest { get => developerStageTest; set => developerStageTest = value; }
+        [SerializeField] private bool towerRun;
+        internal bool IsTowerRun { get => towerRun; set => towerRun = value; }
         [SerializeField] private bool alphaProgressRun;
         internal bool IsAlphaProgressRun { get => alphaProgressRun; set => alphaProgressRun = value; }
         [SerializeField] private bool hasNightmareRooms;
@@ -249,6 +251,7 @@ namespace MrX
             endlessWavesCleared = 0;
             nightmareKills = 0;
             developerStageTest = false;
+            towerRun = false;
             alphaProgressRun = false;
             NightmareRooms = null;
             nightmareAssault = false;

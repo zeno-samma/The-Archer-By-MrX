@@ -155,7 +155,7 @@ namespace MrX.Enemy
                 if (withinArc && horizontal.sqrMagnitude <= radius * radius && Mathf.Abs(offset.y) <= MaxVerticalReach &&
                     !Blocked(origin, player.Position))
                     DealDamageToPlayer(player, Damage * (shockwave ? pulseDamageMultiplier : clawDamageMultiplier),
-                        DamageType.Physical);
+                        DamageType.Physical, isMelee: !shockwave);
 
                 while (IsAlive && elapsed < duration)
                 {
@@ -205,11 +205,9 @@ namespace MrX.Enemy
                 spriteAnimator.SetMovement(agent.isOnNavMesh && !agent.isStopped ? agent.velocity : Vector3.zero);
         }
 
-        public override void TakeDamage(float damage, DamageType damageType, bool isCrit = false, bool disableSound = false)
+        protected override void OnDamagedWhileAlive()
         {
-            float healthBefore = healthbar.HP;
-            base.TakeDamage(damage, damageType, isCrit, disableSound);
-            if (!IsAlive || attacking || healthbar.HP >= healthBefore || Time.time < nextHurtTime ||
+            if (attacking || Time.time < nextHurtTime ||
                 spriteAnimator.CurrentState == DirectionalSpriteAnimator.ActionState.Hit) return;
 
             nextHurtTime = Time.time + hitDuration + hitReactionCooldown;

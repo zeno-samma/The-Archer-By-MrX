@@ -17,30 +17,71 @@ MonoBehaviour:
   itemType: 7
   itemName: Sunhide Bracers
   icon: {fileID: 21300000, guid: 7f93bd1ce24a445f86fd3d8688ab9a94, type: 3}
+  vendorSellPrice: 100
   playerLevelThreshold: 0
+  allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
+  equipmentElement: 0
+  elementActivation:
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
-  - statType: 0
-    value: 2
+  - statType: 1
+    value: 20.5
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 1.8
-    maxValue: 2.2
-  - statType: 2
-    value: 1.008
+    minValue: 16
+    maxValue: 25
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 10.5
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 1.0072
-    maxValue: 1.0088
-  - statType: 7
-    value: 20
+    minValue: 6
+    maxValue: 15
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 15.5
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 18
-    maxValue: 22
+    minValue: 11
+    maxValue: 20
+    recoveryIntervalSeconds: 0
+  usePerLevelEnhancementStats: 1
+  perLevelEnhancementStats:
+  - statType: 1
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 17
+    rollId: 2d1283d53fdf53309e79c9e984107827
+    hasRollRange: 0
+    value: 5
+    min: 5
+    max: 5
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
   itemLevels:
   - cost: 0
     price:
@@ -58,25 +99,7 @@ MonoBehaviour:
       amount: 340
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 1
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.9
-      maxValue: 1.1
-    - statType: 2
-      value: 0.004
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.0036
-      maxValue: 0.0044
-    - statType: 7
-      value: 0.65
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.65
-      maxValue: 0.65
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -86,25 +109,7 @@ MonoBehaviour:
       amount: 590
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 2
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.8
-      maxValue: 2.2
-    - statType: 2
-      value: 0.008
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.0072
-      maxValue: 0.0088
-    - statType: 7
-      value: 1.3
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.3
-      maxValue: 1.3
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -114,25 +119,7 @@ MonoBehaviour:
       amount: 880
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 3
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 2.7
-      maxValue: 3.3
-    - statType: 2
-      value: 0.012
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.0108
-      maxValue: 0.0132
-    - statType: 7
-      value: 1.95
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.95
-      maxValue: 1.95
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -142,26 +129,13 @@ MonoBehaviour:
       amount: 880
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 3
+    stats: []
+    enhancementStats:
+    - statType: 28
+      value: 20
       isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 2.7
-      maxValue: 3.3
-    - statType: 2
-      value: 0.012
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.0108
-      maxValue: 0.0132
-    - statType: 7
-      value: 1.95
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.95
-      maxValue: 1.95
-    enhancementStats: []
+      mode: 1
+      recoveryIntervalSeconds: 5
     attachedAbilities: 
     attachedAbilityLevels: []
   crafting:

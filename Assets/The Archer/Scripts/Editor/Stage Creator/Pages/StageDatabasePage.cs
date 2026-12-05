@@ -43,6 +43,8 @@ namespace MrX.StageCreator
 
         public SerializedObject GetStageObject(int index)
         {
+            if (index == -1 && StageDatabaseSerializedObject.targetObject is StageDatabase database && database.TowerStage != null)
+                return new SerializedObject(database.TowerStage);
             return StagesListView[index].StageObject;
         }
 
@@ -394,7 +396,36 @@ namespace MrX.StageCreator
             }
             GUI.enabled = true;
 
+            DrawTower();
             EditorGUILayout.EndVertical();
+        }
+
+        private void DrawTower()
+        {
+            GUILayout.Space(12f);
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                EditorGUILayout.LabelField("Thiên Tầng Tháp", EditorStyles.boldLabel);
+                var property = StageDatabaseSerializedObject.FindProperty("towerStage");
+                EditorGUILayout.PropertyField(property, new GUIContent("Màn sinh tồn"));
+                StageDatabaseSerializedObject.ApplyModifiedProperties();
+                var stage = property.objectReferenceValue as StageData;
+                if (stage == null) return;
+
+                bool valid = StageDatabase.IsValidTowerLayout(stage);
+                EditorGUILayout.HelpBox(valid
+                    ? $"{stage.GetRoom(0).Waves.Length} wave boss · 1 lượt/ngày · đặt lại 00:00 UTC."
+                    : "Cần một phòng. Mỗi wave cần một boss khác nhau, nhóm 0 và không có rương.", valid ? MessageType.Info : MessageType.Warning);
+                if (GUILayout.Button("Sửa phòng và wave"))
+                {
+                    DoubleClickedStageObject = new SerializedObject(stage);
+                    DoubleClickedStageIndex = -1;
+                    StageCreatorWindow.Instance.OpenPage(StageCreatorWindow.PageType.Stage);
+                    return;
+                }
+                using (new EditorGUI.DisabledScope(!valid || !StageDifficultyPlaytest.CanStart))
+                    if (GUILayout.Button("Chơi thử với hồ sơ riêng")) StageDifficultyPlaytest.StartTower();
+            }
         }
 
         public void DuplicateStageAsset(SerializedObject copyFrom)

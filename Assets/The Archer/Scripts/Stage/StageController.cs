@@ -32,6 +32,7 @@ namespace MrX
         [SerializeField] protected GameObject playerPrefab;
 
         public static bool IsLoaded => instance != null;
+        public static bool IsTowerRun { get; private set; }
         public static bool IsResultFinalized { get; private set; }
         private static bool settlingResult;
         internal static bool CanUseHeroSkillInput => instance != null && !instance.roomTransitionPending &&
@@ -198,6 +199,7 @@ namespace MrX
 
             StageSave = null;
             ContinuePlayingSave = null;
+            IsTowerRun = false;
 
             EnemyDamageMultiplier = 1f;
             EnemyHPMultiplier = 1f;
@@ -221,7 +223,14 @@ namespace MrX
             ContinuePlayingSave = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
             TestingData = StageSave.GetTestingData();
 
-            if (TestingData != null)
+            IsTowerRun = GameController.IsEnteringTower(stageDatabase.TowerStage);
+            if (IsTowerRun)
+            {
+                TestingData = null;
+                StageIndex = StageSave.SelectedStageId;
+                StageData = stageDatabase.TowerStage;
+            }
+            else if (TestingData != null)
             {
                 StageIndex = TestingData.StageId;
                 StageData = stageDatabase.GetStageData(StageIndex);
@@ -258,14 +267,15 @@ namespace MrX
             ResetResultStatistics();
 
             // The active layout may be a snapshot. Progression still uses the registered stage.
-            var registeredStage = stageDatabase.GetStageData(StageIndex);
+            var registeredStage = IsTowerRun ? StageData : stageDatabase.GetStageData(StageIndex);
             // Gameplay consumers (including DropManager) still read the selected index.
-            StageSave.SetSelectedStageId(StageIndex);
-            CurrentDifficulty = TestingData == null && (ContinuePlayingSave.HasUnfinishedStageData ||
+            if (!IsTowerRun) StageSave.SetSelectedStageId(StageIndex);
+            CurrentDifficulty = !IsTowerRun && TestingData == null && (ContinuePlayingSave.HasUnfinishedStageData ||
                 StageSave.CanPlayDifficulty(registeredStage, ContinuePlayingSave.Difficulty))
                 ? ContinuePlayingSave.Difficulty
                 : StageDifficulty.Basic;
             ContinuePlayingSave.RememberRun(registeredStage, CurrentDifficulty, StageData.LayoutRevision);
+            ContinuePlayingSave.IsTowerRun = IsTowerRun;
             bool isTestRun = TestingData != null || StageDifficultyTrial.IsActive || ContinuePlayingSave.IsDeveloperStageTest;
             if (isTestRun) MarkDailyAchievementTrial();
             WuxingEncounter.BeginRun(ContinuePlayingSave, GameController.CharacterBaseStats);
@@ -284,7 +294,11 @@ namespace MrX
 
         private void OnDestroy()
         {
-            if (instance == this) WuxingEncounter.EndRun();
+            if (instance == this)
+            {
+                WuxingEncounter.EndRun();
+                IsTowerRun = false;
+            }
         }
 
         private bool CanStartMixedNightmare => stageDatabase.MixNightmareRooms && IsEndlessRun &&
@@ -419,6 +433,19 @@ namespace MrX
             }
 
             CameraManager.Init(Room.RoomData);
+            if (IsTowerRun)
+            {
+                var entry = GameController.SaveManager.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey);
+                if (!entry.TryEnter(System.DateTime.UtcNow))
+                {
+                    FinalizeRunRewards("Loss");
+                    // Finish the loading transition before the return request.
+                    StartCoroutine(ReturnFromRejectedTowerEntry());
+                    return;
+                }
+                if (GameController.SaveManager is Save.SaveManager saves) saves.SaveGameplayCheckpoint();
+                else GameController.SaveManager.Save(false);
+            }
             EasingManager.DoNextFrame(() =>
             {
                 if (IsResultFinalized || settlingResult) return;
@@ -546,7 +573,7 @@ namespace MrX
             if (CurrentRoomIndex >= ActiveRoomCount)
             {
                 var registeredStage = instance.stageDatabase.GetStageData(StageIndex);
-                if (!ContinuePlayingSave.IsDeveloperStageTest)
+                if (!IsTowerRun && !ContinuePlayingSave.IsDeveloperStageTest)
                 {
                     if (!registeredStage.UsesDifficulties)
                     {
@@ -650,7 +677,7 @@ namespace MrX
         public static void OnHeroDied()// người chơi đã chết
         {
             if (IsResultFinalized || settlingResult) return;
-            if (!Player.TryToRevive())
+            if (IsTowerRun || !Player.TryToRevive())
             {
                 if (hasDeployedPet)
                 {
@@ -663,7 +690,8 @@ namespace MrX
                 // float recordedTime = ConsoleTimer.Instance.GetElapsedTime("Wave_1");
                 // Debug.Log("Thời gian hoàn thành Wave 1: " + recordedTime.ToString("F2") + "s");
                 FinalizeRunRewards("Loss", completedNaturally: true);
-                instance.gameScreen.StageFailedScreen.Show();
+                if (IsTowerRun) ReturnToMainMenu();
+                else instance.gameScreen.StageFailedScreen.Show();
                 // ConsoleTimer.Instance.LogAllResults();==> Phát event chết và cho biết chết ở phòng nào
                 // ConsoleTimer.Instance.ReportSessionResult("Die");
             }
@@ -675,7 +703,14 @@ namespace MrX
             onDefeat?.Invoke();
 
             FinalizeRunRewards("Loss");
-            instance.gameScreen.StageFailedScreen.Show();
+            if (IsTowerRun) ReturnToMainMenu();
+            else instance.gameScreen.StageFailedScreen.Show();
+        }
+
+        private System.Collections.IEnumerator ReturnFromRejectedTowerEntry()
+        {
+            yield return new WaitUntil(() => !GameController.IsChangingScene);
+            ReturnToMainMenu();
         }
 
         public static void FinalizeRunRewards() => FinalizeRunRewards("Result");
@@ -683,7 +718,7 @@ namespace MrX
         private static void FinalizeRunRewards(string outcome, bool completedNaturally = false)
         {
             if (IsResultFinalized || settlingResult) return;
-            bool recordBasicRun = completedNaturally && CurrentDifficulty == StageDifficulty.Basic && CanRecordDailyStageProgress;
+            bool recordBasicRun = !IsTowerRun && completedNaturally && CurrentDifficulty == StageDifficulty.Basic && CanRecordDailyStageProgress;
             settlingResult = true;
             double endTime = pausedAt < 0 ? Time.timeAsDouble : pausedAt;
             double elapsed = endTime - statisticsStartedAt - pausedDuration;
@@ -709,7 +744,7 @@ namespace MrX
                 }
                 DropManager.GrantPickedUpItems();
                 GameController.CurrenciesManager.ApplyGameplayAmounts();
-                if (outcome == "Win" && !ResultWasEndless && instance.TestingData == null &&
+                if (outcome == "Win" && !IsTowerRun && !ResultWasEndless && instance.TestingData == null &&
                     !StageDifficultyTrial.IsActive && !ContinuePlayingSave.IsDeveloperStageTest)
                     DropManager.GrantClearReward(instance.stageDatabase.GetClearReward(CurrentDifficulty));
                 ContinuePlayingSave.Disable();

@@ -89,23 +89,28 @@ namespace MrX
         protected virtual void RecalculateValue()
         {
             var prevValue = Value;
-
-            Value = initialValue;
-
-            for (int i = 0; i < multipliers.Count; i++)
-            {
-                Value *= multipliers[i];
-            }
-
-            for (int i = 0; i < childrenStats.Count; i++)
-            {
-                Value *= childrenStats[i];
-            }
+            Value = GetValueWithBase(initialValue);
 
             if (prevValue != Value)
             {
                 onStatChanged?.Invoke(this);
             }
+        }
+
+        internal float GetValueWithBase(float baseValue, MultiplicativeStat childOverride = null, float childValue = 0f)
+        {
+            for (int i = 0; i < multipliers.Count; i++)
+            {
+                baseValue *= multipliers[i];
+            }
+
+            for (int i = 0; i < childrenStats.Count; i++)
+            {
+                var child = childrenStats[i];
+                baseValue *= child == childOverride ? childValue : child.Value;
+            }
+
+            return baseValue;
         }
     }
 }

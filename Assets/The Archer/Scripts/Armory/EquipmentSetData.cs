@@ -26,10 +26,22 @@ namespace MrX.Armory
         [SerializeField, Min(1)] private int requiredCount;
         [SerializeField] private StatType statType;
         [SerializeField] private float amount;
+        [SerializeField, Min(0)] private int recoveryIntervalSeconds;
 
         public int RequiredCount => requiredCount;
         public StatType StatType => statType;
-        public float Amount => amount;
+        public float Amount => EquipmentStatData.IsPeriodicRecovery(statType)
+            ? EquipmentStatData.WholeUnits(statType, amount) : amount;
+        public int RecoveryIntervalSeconds => EquipmentStatData.RecoveryIntervalOrDefault(recoveryIntervalSeconds);
+
+        internal EquipmentBonusMilestone(StatType statType, float amount, int recoveryIntervalSeconds = 0)
+        {
+            requiredCount = 1;
+            this.statType = statType;
+            this.amount = amount;
+            this.recoveryIntervalSeconds = recoveryIntervalSeconds;
+        }
+
         internal bool IsActive(int count) => requiredCount > 0 && count >= requiredCount &&
             !float.IsNaN(amount) && !float.IsInfinity(amount);
     }

@@ -102,8 +102,12 @@ namespace MrX.UI
             var text = new StringBuilder(1024);
             AppendHeading(text, "Combat");
             AppendNumber(text, Total.UsesMagicAttack ? "Magic Attack" : "Physical Attack", Total.AttackDamageStat.Value);
-            if (!Total.UsesMagicAttack && Total.PhysicalAttackPercent != 0f)
+            if (Total.PhysicalAttackPercent != 0f)
                 AppendNumber(text, "Physical Attack Bonus", Total.PhysicalAttackPercent, "%");
+            if (Total.MagicAttackPercent != 0f)
+                AppendNumber(text, "Magic Attack Bonus", Total.MagicAttackPercent, "%");
+            if (Total.MeleeReflectPercent != 0f)
+                AppendNumber(text, "Melee Reflection", Total.MeleeReflectPercent, "%");
             AppendNumber(text, "Attack Speed", Total.AttackSpeedStat.Value, "×");
             AppendNumber(text, "Crit Chance", Total.CriticalChance, "%");
             if (Total.Accuracy > 0) AppendNumber(text, "Accuracy", Total.Accuracy);
@@ -114,12 +118,16 @@ namespace MrX.UI
             AppendHeading(text, "Survival");
             AppendNumber(text, "Max HP", Total.MaxHPStat.Value);
             AppendNumber(text, "Max Mana", Total.MaxMana);
+            AppendNumber(text, "Max Stamina", Total.MaxStamina);
             AppendNumber(text, "Movement Speed", Total.MovementSpeedStat.Value);
             if (Total.DodgeRating > 0) AppendNumber(text, "Dodge Rating", Total.DodgeRating);
             AppendNumber(text, "Dodge Chance", Total.DodgeChancePercent, "%");
             AppendNumber(text, "Damage Reduction", (1f - Total.DamageReduction.Value) * 100f, "%");
             AppendNumber(text, "HP Recovery", Total.HPRecovery);
             if (Total.LifeRegeneration > 0) AppendNumber(text, "HP Recovery per second", Total.LifeRegeneration);
+            foreach (var recovery in Total.EquipmentRecoveries)
+                if (recovery.Amount > 0f)
+                    AppendNumber(text, EquipmentDetailBody.StatName(recovery.StatType, recovery.IntervalSeconds), recovery.Amount);
             if (Total.StaminaRecoveryPerFiveSeconds > 0)
                 AppendNumber(text, "Stamina Recovery every 5 seconds", Total.StaminaRecoveryPerFiveSeconds);
             AppendResistance(text, "Physical Resistance", DamageType.Physical);

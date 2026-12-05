@@ -24,6 +24,7 @@ namespace MrX
         public static ICurrenciesManager CurrenciesManager { get; protected set; }
         public static MenuEconomyService MenuEconomy { get; private set; }
         private static bool changingScene;
+        private static StageData pendingTower;
         public static IVibrationManager VibrationManager { get; protected set; }
         public static IAudioManager AudioManager { get; protected set; }
         public static IInputManager InputManager { get; protected set; }
@@ -55,6 +56,7 @@ namespace MrX
             CurrenciesManager = null;
             MenuEconomy = null;
             changingScene = false;
+            pendingTower = null;
             VibrationManager = null;
             AudioManager = null;
             InputManager = null;
@@ -219,6 +221,35 @@ namespace MrX
 
         public static bool TryStartNewRun(StageData stage) => TryStartNewRun(stage, StageDifficulty.Basic);
 
+        public static System.TimeSpan TowerResetsIn => TowerEntrySave.TimeUntilReset(System.DateTime.UtcNow);
+
+        public static TowerEntryStatus GetTowerEntryStatus(StageData stage)
+        {
+            if (instance == null || SaveManager == null || !StageDatabase.IsValidTowerLayout(stage))
+                return TowerEntryStatus.Unavailable;
+            if (SaveManager.GetSave<ContinuePlayingSave>("Continue Playing").HasUnfinishedStageData)
+                return TowerEntryStatus.UnfinishedRun;
+            if (!SaveManager.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey).CanEnter(System.DateTime.UtcNow))
+                return TowerEntryStatus.DailyLimitReached;
+            return ArmoryManager?.HasEquippedWeapon == true ? TowerEntryStatus.Available : TowerEntryStatus.NoWeapon;
+        }
+
+        public static bool TryStartTower(StageData stage)
+        {
+            if (GetTowerEntryStatus(stage) != TowerEntryStatus.Available ||
+                !CanChangeScene(SceneSettings.GameScene.SceneName)) return false;
+
+            changingScene = true;
+            pendingTower = stage;
+            SaveManager.GetSave<ContinuePlayingSave>("Continue Playing").Disable();
+            CurrenciesManager.ApplyGameplayAmounts();
+            instance.StartCoroutine(ChangeScene(SceneSettings.MainMenuScene.SceneName, SceneSettings.GameScene.SceneName));
+            return true;
+        }
+
+        internal static bool IsEnteringTower(StageData stage) => stage != null && pendingTower == stage;
+        internal static bool IsChangingScene => changingScene;
+
         public static bool TryStartNewRun(StageData stage, StageDifficulty difficulty)
         {
             if (instance == null || stage == null || MenuEconomy == null || ArmoryManager?.HasEquippedWeapon != true ||
@@ -380,6 +411,7 @@ namespace MrX
             }
             finally
             {
+                pendingTower = null;
                 if (progressView != null) Destroy(progressView.gameObject);
                 changingScene = false;
             }

@@ -127,6 +127,7 @@ namespace MrX
             Hero.PlaceWeapon(Weapon, animationsSet);
 
             healthbar.Init(1);
+            healthbar.SetElement(WuxingEncounter.CombatElement);
 
             Stats.MaxHPStat.onStatChanged += OnMaxHPStatChanged;
             Stats.MovementSpeedStat.onStatChanged += OnMovementSpeedStatChanged;
@@ -288,7 +289,8 @@ namespace MrX
             Stats.SlowDownMultiplier.Value = multiplier;
 
             slowDownEasingCoroutine.StopIfExists();
-            slowDownEasingCoroutine = EasingManager.DoAfter(1f, () => Stats.SlowDownMultiplier.Value = 1);
+            float duration = Stats.GetDurationMultiplier(StatType.SlowDurationReduction);
+            slowDownEasingCoroutine = EasingManager.DoAfter(duration, () => Stats.SlowDownMultiplier.Value = 1);
         }
 
         public virtual void ShowPerfectStance()
@@ -307,6 +309,7 @@ namespace MrX
         {
             if (healthbar.IsZero) return;
             UpdateEquipmentLifeRegeneration();
+            UpdateHeroResources();
 
             if (EnemiesDetector != null)
             {
@@ -322,14 +325,6 @@ namespace MrX
 
             var input = WuxingEncounter.IsPreviewing ? Vector3.zero : GameController.InputManager.MovementValue.X0Y();
             var joystickPower = input.magnitude;
-
-            // Preventing player position change during navigation in pause menu
-            if (Time.deltaTime > 0f && IsPlaying && !WuxingEncounter.IsPreviewing && !StageController.IsResultFinalized)
-            {
-                heroResources.Advance(Time.deltaTime, manaRecoveryPerSecond, staminaRecoveryPerSecond,
-                    Stats.StaminaRecoveryPerFiveSeconds);
-                ContinuePlayingSave.HeroResources = heroResources.Snapshot;
-            }
 
             float movementBlend = IsExhausted ? Mathf.Min(joystickPower, HeroRunResources.WalkBlend) : joystickPower;
             if (Time.timeScale > 0.1f) Hero.SetMovementBlend(movementBlend);
@@ -372,6 +367,24 @@ namespace MrX
                     }
                 }
             }
+        }
+
+        private void UpdateHeroResources()
+        {
+            float deltaTime = Time.deltaTime;
+            if (deltaTime <= 0f || !IsPlaying || WuxingEncounter.IsPreviewing || StageController.IsResultFinalized) return;
+
+            var recoveries = Stats.EquipmentRecoveries;
+            bool hasEquipmentRecovery = StageController.Room != null && recoveries.Count > 0;
+            if (!IsMovingAlowed && !hasEquipmentRecovery) return;
+
+            if (IsMovingAlowed)
+                heroResources.Advance(deltaTime, manaRecoveryPerSecond, staminaRecoveryPerSecond,
+                    Stats.StaminaRecoveryPerFiveSeconds);
+
+            float lifeRecovered = hasEquipmentRecovery ? heroResources.AdvanceEquipmentRecovery(deltaTime, recoveries) : 0f;
+            ContinuePlayingSave.HeroResources = heroResources.Snapshot;
+            if (lifeRecovered > 0f && HP < MaxHP) AddHP(lifeRecovered, withSound: false);
         }
 
         private void UpdateEquipmentLifeRegeneration()
@@ -422,10 +435,12 @@ namespace MrX
             ApplyDamage(damage, damageType, 0, disableSound);
         }
 
-        internal bool TakeEnemyDamage(float damage, DamageType damageType, int accuracy, bool isCrit = false, bool disableSound = false) =>
-            ApplyDamage(damage, damageType, accuracy, disableSound);
+        internal bool TakeEnemyDamage(float damage, DamageType damageType, int accuracy, bool isCrit = false,
+            bool disableSound = false, EnemyBehavior meleeSource = null) =>
+            ApplyDamage(damage, damageType, accuracy, disableSound, meleeSource);
 
-        private bool ApplyDamage(float damage, DamageType damageType, int accuracy, bool disableSound)
+        private bool ApplyDamage(float damage, DamageType damageType, int accuracy, bool disableSound,
+            EnemyBehavior meleeSource = null)
         {
             if (HP <= 0) return false;
             if (StageController.Room.AliveEnemiesCount == 0) return false;
@@ -446,7 +461,9 @@ namespace MrX
 
             damage *= Stats.DamageReduction.Value * Stats.GetResistanceMultiplier(damageType);
 
+            float hpBeforeHit = healthbar.HP;
             var subtractedHP = healthbar.Subtract(damage);
+            float hpLost = hpBeforeHit - healthbar.HP;
 
             onHPChanged?.Invoke();
 
@@ -462,6 +479,10 @@ namespace MrX
                 trigger.enabled = false;
 
                 onDefeated?.Invoke(this);
+            }
+            else if (meleeSource != null && hpLost > 0f && Stats.MeleeReflectPercent > 0f)
+            {
+                meleeSource.TakeReflectedDamage(hpLost * (Stats.MeleeReflectPercent / 100f));
             }
 
             return true;
@@ -555,7 +576,13 @@ namespace MrX
 
         public virtual float GetStatusEffectDurationMultiplier(StatusEffectType statusEffect)
         {
-            return Hero.GetStatusEffectDurationMultiplier(statusEffect);
+            float equipmentMultiplier = statusEffect switch
+            {
+                StatusEffectType.Ignite => Stats.GetDurationMultiplier(StatType.BurnDurationReduction),
+                StatusEffectType.Freeze => Stats.GetDurationMultiplier(StatType.SlowDurationReduction),
+                _ => 1f
+            };
+            return Hero.GetStatusEffectDurationMultiplier(statusEffect) * equipmentMultiplier;
         }
 
         public virtual InvincibilityData MakeInvincible(float duration, bool explode)

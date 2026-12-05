@@ -31,5 +31,41 @@ namespace MrX
         LightningResistance = 17,
         [UnityEngine.InspectorName("Kháng vật lý")]
         PhysicalResistance = 18,
+        [UnityEngine.InspectorName("Nội lực tối đa (MaxMana)")]
+        MaxMana = 19,
+        [UnityEngine.InspectorName("Tấn công ngoại tối thiểu (BasePhysicalAttackMin)")]
+        BasePhysicalAttackMin = 20,
+        [UnityEngine.InspectorName("Tấn công ngoại tối đa (BasePhysicalAttackMax)")]
+        BasePhysicalAttackMax = 21,
+        [UnityEngine.InspectorName("Tấn công nội tối thiểu (BaseMagicAttackMin)")]
+        BaseMagicAttackMin = 22,
+        [UnityEngine.InspectorName("Tấn công nội tối đa (BaseMagicAttackMax)")]
+        BaseMagicAttackMax = 23,
+        [UnityEngine.InspectorName("Vật công ngoại (PhysicalAttack)")]
+        PhysicalAttack = 24,
+        [UnityEngine.InspectorName("Vật công nội (MagicAttack)")]
+        MagicAttack = 25,
+        [UnityEngine.InspectorName("Vật công nội (%) (MagicAttackPercent)")]
+        MagicAttackPercent = 26,
+        [UnityEngine.InspectorName("Phản đòn cận chiến (%) (MeleeReflectPercent)")]
+        MeleeReflectPercent = 27,
+        [UnityEngine.InspectorName("Hồi sinh lực theo chu kỳ (LifeRecoveryPerInterval)")]
+        LifeRecoveryPerInterval = 28,
+        [UnityEngine.InspectorName("Hồi nội lực theo chu kỳ (ManaRecoveryPerInterval)")]
+        ManaRecoveryPerInterval = 29,
+        [UnityEngine.InspectorName("Thể lực tối đa (MaxStamina)")]
+        MaxStamina = 30,
+        [UnityEngine.InspectorName("Tốc độ xuất chiêu hệ ngoại công (PhysicalAttackSpeedRating)")]
+        PhysicalAttackSpeedRating = 31,
+        [UnityEngine.InspectorName("Giảm thời gian bị bỏng (BurnDurationReduction)")]
+        BurnDurationReduction = 32,
+        [UnityEngine.InspectorName("Giảm thời gian bị suy yếu (WeakenDurationReduction)")]
+        WeakenDurationReduction = 33,
+        [UnityEngine.InspectorName("Giảm thời gian bị làm chậm (SlowDurationReduction)")]
+        SlowDurationReduction = 34,
+        [UnityEngine.InspectorName("Giảm thời gian bị thương (HurtDurationReduction)")]
+        HurtDurationReduction = 35,
+        [UnityEngine.InspectorName("Giảm thời gian bị choáng (StunDurationReduction)")]
+        StunDurationReduction = 36,
     }
 }

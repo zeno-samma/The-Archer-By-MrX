@@ -246,7 +246,7 @@ namespace MrX.Enemy
                 if (attackSound != null) GameController.AudioManager.PlayAudio(attackSound);
                 Vector3 targetPosition = target.Position;
                 if (IsWithinSwing(origin, direction, targetPosition, strike) && !Blocked(origin, targetPosition))
-                    DealDamageToPlayer(target, Damage * strike.DamageMultiplier, DamageType.Physical);
+                    DealDamageToPlayer(target, Damage * strike.DamageMultiplier, DamageType.Physical, isMelee: true);
 
                 while (IsAlive && !swingInterrupted && elapsed < duration)
                 {
@@ -305,12 +305,8 @@ namespace MrX.Enemy
                 spriteAnimator.SetMovement(agent.isOnNavMesh && !agent.isStopped ? agent.velocity : Vector3.zero, running);
         }
 
-        public override void TakeDamage(float damage, DamageType damageType, bool isCrit = false, bool disableSound = false)
+        protected override void OnDamagedWhileAlive()
         {
-            float before = healthbar.HP;
-            base.TakeDamage(damage, damageType, isCrit, disableSound);
-            if (!IsAlive || healthbar.HP >= before) return;
-
             var player = StageController.Player;
             if (player != null && player.IsAlive) Alert(player);
             if (Time.time < nextHitReactionTime || spriteAnimator.CurrentState == DirectionalSpriteAnimator.ActionState.Hit) return;

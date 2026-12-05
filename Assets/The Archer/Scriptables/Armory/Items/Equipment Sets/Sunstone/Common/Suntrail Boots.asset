@@ -17,18 +17,71 @@ MonoBehaviour:
   itemType: 5
   itemName: Suntrail Boots
   icon: {fileID: 21300000, guid: 84b10adb40cb584980c618704a8261b3, type: 3}
+  vendorSellPrice: 100
   playerLevelThreshold: 0
+  allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
+  equipmentElement: 0
+  elementActivation:
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 3
-    value: 1.01
+    value: 1.11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 1.009
-    maxValue: 1.011
+    minValue: 1.1
+    maxValue: 1.12
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 15.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 11
+    maxValue: 20
+    recoveryIntervalSeconds: 0
+  - statType: 9
+    value: 3.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 3
+    maxValue: 4
+    recoveryIntervalSeconds: 0
+  usePerLevelEnhancementStats: 1
+  perLevelEnhancementStats:
+  - statType: 3
+    value: 0.01
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 9
+    value: 2
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 14
+    rollId: 8db67d1dcaca5de58be605ba3846862f
+    hasRollRange: 0
+    value: 3
+    min: 3
+    max: 3
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
   itemLevels:
   - cost: 0
     price:
@@ -46,13 +99,7 @@ MonoBehaviour:
       amount: 450
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 3
-      value: 0.005
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.0045
-      maxValue: 0.0055
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -62,13 +109,7 @@ MonoBehaviour:
       amount: 750
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 3
-      value: 0.01
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.009
-      maxValue: 0.011
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -78,13 +119,7 @@ MonoBehaviour:
       amount: 1100
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 3
-      value: 0.015
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.0135
-      maxValue: 0.0165
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -94,14 +129,13 @@ MonoBehaviour:
       amount: 1100
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 3
-      value: 0.015
+    stats: []
+    enhancementStats:
+    - statType: 28
+      value: 20
       isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.0135
-      maxValue: 0.0165
-    enhancementStats: []
+      mode: 1
+      recoveryIntervalSeconds: 5
     attachedAbilities: 
     attachedAbilityLevels: []
   crafting:

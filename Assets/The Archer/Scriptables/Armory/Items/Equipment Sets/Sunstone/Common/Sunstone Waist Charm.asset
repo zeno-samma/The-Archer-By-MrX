@@ -17,24 +17,71 @@ MonoBehaviour:
   itemType: 8
   itemName: Sunstone Waist Charm
   icon: {fileID: 21300000, guid: 8eb55541a4f74483aed3e89ed976d0ae, type: 3}
+  vendorSellPrice: 100
   playerLevelThreshold: 0
+  allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
+  equipmentElement: 0
+  elementActivation:
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
-  - statType: 0
-    value: 2
+  - statType: 1
+    value: 20.5
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 1.8
-    maxValue: 2.2
-  - statType: 5
-    value: 0.5
+    minValue: 16
+    maxValue: 25
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 10.5
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 0.45
-    maxValue: 0.55
+    minValue: 6
+    maxValue: 15
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 15.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 11
+    maxValue: 20
+    recoveryIntervalSeconds: 0
+  usePerLevelEnhancementStats: 1
+  perLevelEnhancementStats:
+  - statType: 1
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 13
+    rollId: a97c73a009af5b5e99415cb711209d5d
+    hasRollRange: 0
+    value: 4
+    min: 4
+    max: 4
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
   itemLevels:
   - cost: 0
     price:
@@ -52,19 +99,7 @@ MonoBehaviour:
       amount: 340
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 1
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.9
-      maxValue: 1.1
-    - statType: 5
-      value: 0.25
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.225
-      maxValue: 0.275
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -74,19 +109,7 @@ MonoBehaviour:
       amount: 590
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 2
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.8
-      maxValue: 2.2
-    - statType: 5
-      value: 0.5
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.45
-      maxValue: 0.55
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -96,19 +119,7 @@ MonoBehaviour:
       amount: 880
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 3
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 2.7
-      maxValue: 3.3
-    - statType: 5
-      value: 0.75
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.675
-      maxValue: 0.825
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
@@ -118,20 +129,13 @@ MonoBehaviour:
       amount: 880
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 3
+    stats: []
+    enhancementStats:
+    - statType: 29
+      value: 15
       isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 2.7
-      maxValue: 3.3
-    - statType: 5
-      value: 0.75
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 0.675
-      maxValue: 0.825
-    enhancementStats: []
+      mode: 1
+      recoveryIntervalSeconds: 5
     attachedAbilities: 
     attachedAbilityLevels: []
   crafting:

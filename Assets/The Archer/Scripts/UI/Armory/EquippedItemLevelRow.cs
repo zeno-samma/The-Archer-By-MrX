@@ -60,18 +60,20 @@ namespace MrX.UI
             var lines = new List<string>(StatTypes.Length);
             foreach (var type in StatTypes)
             {
-                if (!HasVisibleStat(data, type) && !HasVisibleStat(previous, type)) continue;
+                var stat = GetVisibleStat(data, type);
+                var earlier = GetVisibleStat(previous, type);
+                if (stat == null && earlier == null) continue;
                 float amount = data.GetStatValue(type);
                 float? delta = previous == null ? null : amount - previous.GetStatValue(type);
-                lines.Add(FormatStat(type, amount, delta));
+                lines.Add(FormatStat(type, amount, delta, stat, earlier));
             }
             return lines.Count == 0 ? "No listed stats" : string.Join("\n", lines);
         }
 
-        private static bool HasVisibleStat(ItemLevel level, StatType type) =>
-            level?.Stats?.Exists(stat => stat != null && stat.StatType == type && stat.IsVisibleOnUI) == true;
+        private static EquipmentStatData GetVisibleStat(ItemLevel level, StatType type) =>
+            level?.Stats?.Find(stat => stat != null && stat.StatType == type && stat.IsVisibleOnUI);
 
-        private static string FormatStat(StatType type, float amount, float? delta)
+        private static string FormatStat(StatType type, float amount, float? delta, EquipmentStatData stat, EquipmentStatData previous)
         {
             string label = type switch
             {
@@ -79,7 +81,7 @@ namespace MrX.UI
                 StatType.PhysicalAttackPercent => "Physical Attack Bonus",
                 StatType.HP => "HP",
                 StatType.AttackSpeed => "ATK Speed",
-                StatType.MovementSpeed => "Move Speed",
+                StatType.MovementSpeed => EquipmentDetailBody.StatName(type),
                 StatType.HPRecovery => "HP Recovery",
                 StatType.CriticalChance => "CRIT Rate",
                 StatType.DamageReduction => "Damage Taken",
@@ -92,12 +94,15 @@ namespace MrX.UI
                 StatType.PoisonResistance => "Poison Resistance",
                 StatType.LightningResistance => "Lightning Resistance",
                 StatType.PhysicalResistance => "Physical Resistance",
-                _ => type.ToString()
+                _ => EquipmentDetailBody.StatName(type, previous?.RecoveryIntervalSeconds ?? stat?.RecoveryIntervalSeconds ?? 0,
+                    stat?.RecoveryIntervalSeconds ?? 0)
             };
 
             string total = $"{label} {EquipmentDetailBody.FormatEquipmentStat(type, amount)}";
-            return delta.HasValue && EquipmentStatData.WholeUnits(type, delta.Value) != 0f
-                ? $"{total} ({EquipmentDetailBody.FormatEquipmentStat(type, delta.Value, signed: true)})"
+            bool differentPeriods = EquipmentStatData.IsPeriodicRecovery(type) && stat != null && previous != null &&
+                stat.RecoveryIntervalSeconds != previous.RecoveryIntervalSeconds;
+            return !differentPeriods && delta.HasValue && EquipmentStatData.WholeUnits(type, delta.Value) != 0f
+                ? $"{total} ({EquipmentDetailBody.FormatEquipmentStat(type, delta.Value, signed: true, isDelta: true)})"
                 : total;
         }
 

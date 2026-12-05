@@ -250,6 +250,9 @@ Quy tắc kinh tế:
 
 - **Quy tắc UI từ 19/10/2026:** mọi giao diện mới phải được vẽ/lưu bằng uGUI/TMP trong scene hoặc prefab có thể sửa trực tiếp trong Editor. Không dựng GameObject, thêm component UI hay tạo cây giao diện bằng code runtime. Danh sách động chỉ tái sử dụng view đã vẽ hoặc instance từ prefab. Bố cục/font/sprite trong prefab là nguồn chỉnh sửa chính; script chỉ binding dữ liệu, tương tác và tiến độ.
 
+- **Inspector là nguồn cấu hình hiển thị trong cả Edit Mode và Play Mode.** Các thiết lập như bố cục, kích thước, màu, alpha, sprite, font, Outline và hiệu ứng nút phải phản ánh ngay giá trị đang chỉnh trên đối tượng. Giữ các override của scene và prefab instance. Script không được gán đè các giá trị này khi khởi tạo, bật lại UI, làm mới dữ liệu, đổi trạng thái hoặc chạy `OnValidate`.
+- Khi giao diện đổi theo dữ liệu hoặc trạng thái, cấu hình sẵn từng biến thể trong prefab. Ví dụ, đặt hình rương đóng và rương mở qua tham chiếu trong Inspector, rồi để script chọn hình tương ứng và bật dấu báo nhận thưởng. Màu và hiệu ứng của từng thành phần do Inspector quyết định. Khi sửa UI, kiểm tra bằng cách đổi một giá trị trực tiếp trong Inspector ở cả hai chế độ và kích hoạt các lần làm mới liên quan.
+
 - Khi yêu cầu ghi **popup mặc định**, dùng **Language Modal** trong [Popup_Container.prefab](Assets/The%20Archer/Prefabs/UI/Menu%20Pages/Popup_Container.prefab) làm mẫu cho khung, lớp nền, thanh tiêu đề và nút đóng. Bố trí nội dung và gắn xử lý tương tác phù hợp với từng popup.
 
 - Theo convention C# hiện có: namespace `MrX` phù hợp hệ thống, PascalCase cho type/member công khai, field serialized theo mẫu file lân cận. Giữ API `virtual`/kế thừa khi nó là điểm mở rộng đang dùng.

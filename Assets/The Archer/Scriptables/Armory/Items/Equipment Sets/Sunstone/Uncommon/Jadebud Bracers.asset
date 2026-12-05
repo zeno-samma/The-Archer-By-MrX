@@ -11,16 +11,77 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
   m_Name: Jadebud Bracers
-  m_EditorClassIdentifier:
+  m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 71f6d4af11ec5e47b54f0f378958083a
   itemType: 7
   itemName: Jadebud Bracers
   icon: {fileID: 21300000, guid: 7f93bd1ce24a445f86fd3d8688ab9a94, type: 3}
-  playerLevelThreshold: 0
-  equipmentSet: {fileID: 0}
+  vendorSellPrice: 250
+  playerLevelThreshold: 12
+  allowedHeroClasses: 
+  equipmentSet: {fileID: 11400000, guid: c69d548c391e43ca9e8c5dd8ca0d3a70, type: 2}
+  equipmentElement: 2
+  elementActivation:
+    enabled: 1
+    requiredElement: 4
+    firstSlot: 6
+    secondSlot: 7
+    bonusStatType: 17
+    bonusMin: 2
+    bonusMax: 5
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
+  useInitialEquipmentStats: 1
+  initialEquipmentStats:
+  - statType: 1
+    value: 20.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 16
+    maxValue: 25
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 20.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 16
+    maxValue: 25
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 25.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 21
+    maxValue: 30
+    recoveryIntervalSeconds: 0
+  usePerLevelEnhancementStats: 1
+  perLevelEnhancementStats:
+  - statType: 1
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 17
+    rollId: 983a6c1437a3576d9699d5a9363400ae
+    hasRollRange: 0
+    value: 10
+    min: 6
+    max: 10
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
   itemLevels:
   - cost: 0
     price:
@@ -28,130 +89,55 @@ MonoBehaviour:
       amount: 0
     runeSocketsUnlocked: 1
     itemRarity: 1
-    stats:
-    - statType: 0
-      value: 2.4
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 2.16
-      maxValue: 2.64
-    - statType: 2
-      value: 1.012
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.0108
-      maxValue: 1.0132
-    - statType: 7
-      value: 22
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 19.8
-      maxValue: 24.2
-    attachedAbilities: []
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 210
     price:
       currencyId: gold
       amount: 210
     runeSocketsUnlocked: 1
     itemRarity: 1
-    stats:
-    - statType: 0
-      value: 3.4
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 3.06
-      maxValue: 3.74
-    - statType: 2
-      value: 1.016
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.0144
-      maxValue: 1.0176
-    - statType: 7
-      value: 22.65
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 20.385
-      maxValue: 24.915
-    attachedAbilities: []
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 385
     price:
       currencyId: gold
       amount: 385
     runeSocketsUnlocked: 1
     itemRarity: 1
-    stats:
-    - statType: 0
-      value: 4.4
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 3.96
-      maxValue: 4.84
-    - statType: 2
-      value: 1.02
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.018
-      maxValue: 1.022
-    - statType: 7
-      value: 23.3
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 20.97
-      maxValue: 25.63
-    attachedAbilities: []
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 625
     price:
       currencyId: gold
       amount: 625
     runeSocketsUnlocked: 1
     itemRarity: 1
-    stats:
-    - statType: 0
-      value: 5.2
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 4.68
-      maxValue: 5.72
-    - statType: 2
-      value: 1.024
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.0216
-      maxValue: 1.0264
-    - statType: 7
-      value: 23.95
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 21.555
-      maxValue: 26.345
-    attachedAbilities: []
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
   - cost: 990
     price:
       currencyId: gold
       amount: 990
     runeSocketsUnlocked: 1
     itemRarity: 1
-    stats:
-    - statType: 0
-      value: 6.2
+    stats: []
+    enhancementStats:
+    - statType: 28
+      value: 20
       isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 5.58
-      maxValue: 6.82
-    - statType: 2
-      value: 1.028
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.0252
-      maxValue: 1.0308
-    - statType: 7
-      value: 24.6
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 22.14
-      maxValue: 27.06
-    attachedAbilities: []
+      mode: 1
+      recoveryIntervalSeconds: 5
+    attachedAbilities: 
+    attachedAbilityLevels: []
   crafting:
     enabled: 1
     requiredFragments: 0

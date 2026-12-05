@@ -1,5 +1,9 @@
+using System.Linq;
+using MrX.Armory;
 using MrX.EditorTools;
 using MrX.Enemy;
+using MrX.Progression;
+using MrX.Weapon;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -12,6 +16,7 @@ namespace MrX.StageCreator
     {
         private const string MainMenuPath = "Assets/The Archer/Scenes/Main Menu.unity";
         private const string OriginalStartSceneKey = "MrX.StageDifficultyTrial.OriginalStartScene";
+        private const string TowerTrialKey = "MrX.StageDifficultyTrial.HeavenlyTower";
         private const string WuxingTrialMenu = "Tools/MrX Studio/Play Ngũ Hành Trial";
         private const string WuxingTrialStageId = "0f095cd5-1575-441e-85d1-e6caad5bd666";
 
@@ -41,6 +46,19 @@ namespace MrX.StageCreator
             if (balanceDatabase != null)
                 SessionState.SetString(StageDifficultyTrial.BalanceDatabaseKey, AssetDatabase.GetAssetPath(balanceDatabase));
             SessionState.EraseBool(StageDifficultyTrial.SeededKey);
+            EditorSceneManager.playModeStartScene = menu;
+            EditorApplication.EnterPlaymode();
+        }
+
+        internal static void StartTower()
+        {
+            if (!CanStart) return;
+            var menu = AssetDatabase.LoadAssetAtPath<SceneAsset>(MainMenuPath);
+            if (menu == null) return;
+
+            Debug.Log(VerificationSession.Begin());
+            SessionState.SetString(OriginalStartSceneKey, AssetDatabase.GetAssetPath(EditorSceneManager.playModeStartScene));
+            SessionState.SetBool(TowerTrialKey, true);
             EditorSceneManager.playModeStartScene = menu;
             EditorApplication.EnterPlaymode();
         }
@@ -80,13 +98,20 @@ namespace MrX.StageCreator
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)
         {
+            if (state == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool(TowerTrialKey, false))
+                EditorApplication.update += EquipTowerTrialWeapon;
+            if (state == PlayModeStateChange.ExitingPlayMode)
+                EditorApplication.update -= EquipTowerTrialWeapon;
+
             if (state != PlayModeStateChange.EnteredEditMode ||
-                string.IsNullOrEmpty(SessionState.GetString(StageDifficultyTrial.StageKey, ""))) return;
+                (!SessionState.GetBool(TowerTrialKey, false) &&
+                 string.IsNullOrEmpty(SessionState.GetString(StageDifficultyTrial.StageKey, "")))) return;
 
             string previousScene = SessionState.GetString(OriginalStartSceneKey, "");
             EditorSceneManager.playModeStartScene = string.IsNullOrEmpty(previousScene)
                 ? null : AssetDatabase.LoadAssetAtPath<SceneAsset>(previousScene);
             SessionState.EraseString(OriginalStartSceneKey);
+            SessionState.EraseBool(TowerTrialKey);
             SessionState.EraseString(StageDifficultyTrial.StageKey);
             SessionState.EraseInt(StageDifficultyTrial.EntryDifficultyKey);
             SessionState.EraseInt(StageDifficultyTrial.StartingRoomKey);
@@ -94,6 +119,27 @@ namespace MrX.StageCreator
             SessionState.EraseBool(StageDifficultyTrial.SeededKey);
             SessionState.EraseString(StageDifficultyTrial.BalanceDatabaseKey);
             Debug.Log(VerificationSession.End());
+        }
+
+        private static void EquipTowerTrialWeapon()
+        {
+            var armory = GameController.ArmoryManager;
+            if (armory == null || armory.Bag == null) return;
+            EditorApplication.update -= EquipTowerTrialWeapon;
+            if (armory.HasEquippedWeapon) return;
+
+            var database = (ArmoryDatabase)new SerializedObject(armory).FindProperty("database").objectReferenceValue;
+            int level = PlayerProgression.Current.Level;
+            var eligible = database.Items.OfType<WeaponData>().Where(weapon =>
+                weapon.ItemLevelCount > 0 && weapon.MeetsPlayerLevelRequirement(level) &&
+                armory.GetCompatibleWeaponHeroes(weapon).Contains(armory.EquippedHero));
+            var starter = eligible.FirstOrDefault(weapon => armory.IsItemUnlocked(weapon)) ?? eligible.FirstOrDefault();
+            if (starter != null)
+            {
+                if (!armory.IsItemUnlocked(starter)) armory.UnlockItem(starter);
+                if (armory.TrySetItemEquipped(starter.Id, true)) return;
+            }
+            Debug.LogWarning("Thiên Tầng Tháp: hãy trang bị vũ khí cho hero trong hồ sơ chơi thử.");
         }
     }
 }

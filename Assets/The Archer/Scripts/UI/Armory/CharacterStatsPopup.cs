@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -11,7 +12,6 @@ namespace MrX.UI
     {
         internal const string ResourcePath = "Equipment/Character Stats";
         private const string Unavailable = "—";
-        private const string NotApplied = "Stat Not Implemented";
 
         [Serializable]
         private struct StatRow
@@ -19,6 +19,7 @@ namespace MrX.UI
             public string key;
             public TMP_Text label;
             public TMP_Text value;
+            public LayoutElement recoveryLayout;
         }
 
         [SerializeField] private Button closeButton;
@@ -94,26 +95,32 @@ namespace MrX.UI
         internal void Bind(ArmoryStatsSnapshot snapshot)
         {
             var stats = snapshot.Total;
-            var physical = snapshot.PhysicalEquipmentAttack;
-            var magic = snapshot.MagicEquipmentAttack;
             var attributes = snapshot.CharacterBase;
 
             foreach (var row in rows)
             {
+                if (row.key == "periodicLifeRecovery" || row.key == "periodicManaRecovery")
+                {
+                    BindPeriodicRecovery(row, stats, row.key == "periodicLifeRecovery"
+                        ? StatType.LifeRecoveryPerInterval : StatType.ManaRecoveryPerInterval);
+                    continue;
+                }
+
                 if (row.key == "attack")
                     row.label.text = stats.UsesMagicAttack ? "Total Magic Attack" : "Total Physical Attack";
 
                 row.value.text = row.key switch
                 {
                     "attack" => Points(stats.AttackDamageStat.Value),
-                    "physicalMin" => physical.HasRange ? Points(physical.Min) : Unavailable,
-                    "physicalMax" => physical.HasRange ? Points(physical.Max) : Unavailable,
-                    "physicalPoints" => Points(physical.Value),
-                    "physicalPercent" => stats.UsesMagicAttack ? Unavailable : Percent(stats.PhysicalAttackPercent),
-                    "magicMin" => magic.HasRange ? Points(magic.Min) : Unavailable,
-                    "magicMax" => magic.HasRange ? Points(magic.Max) : Unavailable,
-                    "magicPoints" => Points(magic.Value),
-                    "magicPercent" or "meleeReflect" => NotApplied,
+                    "physicalMin" => Points(stats.BasePhysicalAttackMin),
+                    "physicalMax" => Points(stats.BasePhysicalAttackMax),
+                    "physicalPoints" => Points(stats.PhysicalAttackPoints),
+                    "physicalPercent" => Percent(stats.PhysicalAttackPercent),
+                    "magicMin" => Points(stats.BaseMagicAttackMin),
+                    "magicMax" => Points(stats.BaseMagicAttackMax),
+                    "magicPoints" => Points(stats.MagicAttackPoints),
+                    "magicPercent" => Percent(stats.MagicAttackPercent),
+                    "meleeReflect" => Percent(stats.MeleeReflectPercent),
                     "accuracy" => Points(stats.Accuracy),
                     "attackSpeed" => Factor(stats.AttackSpeedStat.Value),
                     "critChance" => Percent(stats.CriticalChance),
@@ -145,6 +152,23 @@ namespace MrX.UI
                     _ => Unavailable
                 };
             }
+        }
+
+        private static void BindPeriodicRecovery(StatRow row, Player.PlayerStatsHandler stats, StatType type)
+        {
+            if (row.recoveryLayout == null) return;
+
+            var values = new List<string>();
+            foreach (var recovery in stats.EquipmentRecoveries)
+                if (recovery.StatType == type && recovery.Amount > 0f)
+                    values.Add(EquipmentDetailBody.FormatRecovery(recovery.Amount, recovery.IntervalSeconds));
+            row.recoveryLayout.gameObject.SetActive(values.Count > 0);
+            if (values.Count == 0) return;
+
+            row.label.text = EquipmentDetailBody.StatName(type);
+            row.value.text = string.Join("\n", values);
+            float textHeight = row.value.GetPreferredValues(row.value.text, float.PositiveInfinity, float.PositiveInfinity).y;
+            row.recoveryLayout.preferredHeight = Mathf.Max(row.recoveryLayout.minHeight, textHeight + 12f);
         }
 
         private static string Resistance(Player.PlayerStatsHandler stats, DamageType type) =>

@@ -169,21 +169,25 @@ namespace MrX.Weapon
 
         public override void Shoot(Transform target, Vector3 direction)
         {
-            var player = StageController.Player;
-            Shoot(target, projectileSpawn.position, direction.NormalizeXZ(), player.Stats.FrontArrowsCountStat, frontArrowSpacing, player.Stats.FrontArrowDamageStat);
+            var stats = StageController.Player.Stats;
+            float attackDamage = StageController.PcCombat != null ? stats.AttackDamageStat.Value : stats.RollWeaponAttack();
+            Shoot(target, projectileSpawn.position, direction.NormalizeXZ(), stats.FrontArrowsCountStat, frontArrowSpacing, RowDamage(stats.FrontArrowDamageStat));
 
-            if (player.Stats.RearArrowsCountStat > 0)
+            if (stats.RearArrowsCountStat > 0)
             {
-                Shoot(target, projectileSpawn.position, -direction.NormalizeXZ(), player.Stats.RearArrowsCountStat, frontArrowSpacing, player.Stats.RearArrowDamageStat);
+                Shoot(target, projectileSpawn.position, -direction.NormalizeXZ(), stats.RearArrowsCountStat, frontArrowSpacing, RowDamage(stats.RearArrowDamageStat));
             }
 
-            if(player.Stats.DiagonalArrowsCountStat > 0)
+            if (stats.DiagonalArrowsCountStat > 0)
             {
-                Shoot(target, projectileSpawn.position, Quaternion.Euler(0, -45, 0) * direction.NormalizeXZ(), player.Stats.DiagonalArrowsCountStat, frontArrowSpacing, player.Stats.DiagonalArrowDamageStat);
-                Shoot(target, projectileSpawn.position, Quaternion.Euler(0, 45, 0) * direction.NormalizeXZ(), player.Stats.DiagonalArrowsCountStat, frontArrowSpacing, player.Stats.DiagonalArrowDamageStat);
+                float diagonalDamage = RowDamage(stats.DiagonalArrowDamageStat);
+                Shoot(target, projectileSpawn.position, Quaternion.Euler(0, -45, 0) * direction.NormalizeXZ(), stats.DiagonalArrowsCountStat, frontArrowSpacing, diagonalDamage);
+                Shoot(target, projectileSpawn.position, Quaternion.Euler(0, 45, 0) * direction.NormalizeXZ(), stats.DiagonalArrowsCountStat, frontArrowSpacing, diagonalDamage);
             }
 
             if(shootingSound != null) GameController.AudioManager.PlayAudio(shootingSound);
+
+            float RowDamage(MultiplicativeStat row) => row.GetValueWithBase(row.InitialValue, stats.AttackDamageStat, attackDamage);
         }
 
         protected virtual void Shoot(Transform target, Vector3 spawnPosition, Vector3 direction, int arrowsCount, float spacing, float damage)

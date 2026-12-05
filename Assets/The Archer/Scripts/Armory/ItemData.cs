@@ -19,6 +19,7 @@ namespace MrX.Armory
         [SerializeField] protected ItemType itemType;
         [SerializeField] protected string itemName;
         [SerializeField] protected Sprite icon;
+        [SerializeField, Min(0), InspectorName("Giá bán cửa hàng (vendorSellPrice)")] private int vendorSellPrice;
 
         [SerializeField, Min(0)]
         [Tooltip("Cấp tài khoản phải lớn hơn ngưỡng này mới được đeo. Ví dụ ngưỡng 10 cần cấp 11. Đặt 0 để mở từ cấp 1.")]
@@ -27,6 +28,10 @@ namespace MrX.Armory
         [Tooltip("Thêm các lớp được phép trang bị món này. Danh sách trống cho phép mọi lớp có animation tương thích với vũ khí.")]
         private List<HeroClass> allowedHeroClasses = new();
         [SerializeField] private EquipmentSetData equipmentSet;
+        [SerializeField, InspectorName("Ngũ Hành trang bị")]
+        private WuxingElement equipmentElement;
+        [SerializeField, InspectorName("Kích hoạt Ngũ Hành")]
+        private EquipmentElementActivation elementActivation;
 
         [Space]
         [SerializeField] protected bool isDefaultItem;
@@ -51,8 +56,11 @@ namespace MrX.Armory
         public EquipmentSlot RuneTargetSlot => itemType.ToEquipmentSlot();
         public string ItemName => itemName;
         public Sprite Icon => icon;
+        public int VendorSellPrice => Mathf.Max(0, vendorSellPrice);
         public int PlayerLevelThreshold => Mathf.Max(0, playerLevelThreshold);
         public EquipmentSetData EquipmentSet => equipmentSet;
+        public WuxingElement EquipmentElement => equipmentElement;
+        public EquipmentElementActivation ElementActivation => elementActivation is { Enabled: true } ? elementActivation : null;
 
         public bool MeetsPlayerLevelRequirement(int playerLevel) => playerLevel > PlayerLevelThreshold;
 
@@ -172,19 +180,29 @@ namespace MrX.Armory
     [Serializable]
     public class EquipmentStatData : StatData
     {
+        public const int DefaultRecoveryIntervalSeconds = 5;
+
         [SerializeField] private bool hasRollRange;
         [SerializeField] private float minValue;
         [SerializeField] private float maxValue;
+        [SerializeField, Min(0)] private int recoveryIntervalSeconds;
 
         private bool HasValidRange => hasRollRange && !float.IsNaN(minValue) && !float.IsInfinity(minValue) &&
             !float.IsNaN(maxValue) && !float.IsInfinity(maxValue);
 
         public float MinValue => HasValidRange ? Mathf.Min(minValue, maxValue) : Value;
         public float MaxValue => HasValidRange ? Mathf.Max(minValue, maxValue) : Value;
+        public int RecoveryIntervalSeconds => RecoveryIntervalOrDefault(recoveryIntervalSeconds);
         internal bool HasExplicitEnhancement { get; private set; }
 
+        public static bool IsPeriodicRecovery(StatType type) =>
+            type is StatType.LifeRecoveryPerInterval or StatType.ManaRecoveryPerInterval;
+
+        internal static int RecoveryIntervalOrDefault(int seconds) => seconds > 0 ? seconds : DefaultRecoveryIntervalSeconds;
+
         public static bool UsesPercentUnits(StatType type) =>
-            type is StatType.CriticalChance or StatType.PhysicalAttackPercent || ItemLevel.IsEnhancementMultiplier(type);
+            type is StatType.CriticalChance or StatType.PhysicalAttackPercent or StatType.MagicAttackPercent or StatType.MeleeReflectPercent ||
+            ItemLevel.IsEnhancementMultiplier(type);
 
         public static float WholeUnits(StatType type, float rawValue)
         {
@@ -194,6 +212,12 @@ namespace MrX.Armory
 
         public static float FromWholeUnits(StatType type, float units) =>
             ItemLevel.IsEnhancementMultiplier(type) ? units / 100f : units;
+
+        public static float ToDisplayUnits(StatType type, float value) =>
+            WholeUnits(type, type == StatType.MovementSpeed ? value - 1f : value);
+
+        public static float FromDisplayUnits(StatType type, float units) => type == StatType.MovementSpeed
+            ? 1f + FromWholeUnits(type, Mathf.Max(-100f, units)) : FromWholeUnits(type, units);
 
         internal EquipmentStatData WithWholeUnits()
         {
@@ -267,6 +291,8 @@ namespace MrX.Armory
                 value = enhancedValue,
                 minValue = Combine(basis?.MinValue ?? neutral, original?.MinValue ?? neutral),
                 maxValue = Combine(basis?.MaxValue ?? neutral, original?.MaxValue ?? neutral),
+                recoveryIntervalSeconds = bonus.RecoveryIntervalOverrideSeconds > 0
+                    ? bonus.RecoveryIntervalOverrideSeconds : basis?.recoveryIntervalSeconds ?? 0,
                 hasRollRange = true,
                 isVisibleOnUI = bonus.IsVisibleOnUI || basis?.IsVisibleOnUI == true,
                 HasExplicitEnhancement = basis?.HasExplicitEnhancement == true ||
@@ -298,8 +324,63 @@ namespace MrX.Armory
     public sealed class EquipmentEnhancementStat : StatData
     {
         [SerializeField] private EquipmentEnhancementMode mode;
+        [SerializeField, Min(0)] private int recoveryIntervalSeconds;
 
         public EquipmentEnhancementMode Mode => mode;
+        public int RecoveryIntervalOverrideSeconds => Mathf.Max(0, recoveryIntervalSeconds);
+    }
+
+    [Serializable]
+    public sealed class EquipmentElementActivation
+    {
+        [SerializeField, InspectorName("Dùng kích hoạt (enabled)")]
+        private bool enabled;
+        [SerializeField, InspectorName("Hệ yêu cầu (requiredElement)")]
+        [Tooltip("Cần hai trong ba nguồn cùng hệ: hai vị trí bên dưới và Ấn Ngũ Hành của nhân vật.")]
+        private WuxingElement requiredElement;
+        [SerializeField, InspectorName("Vị trí thứ nhất (firstSlot)")]
+        private EquipmentSlot firstSlot;
+        [SerializeField, InspectorName("Vị trí thứ hai (secondSlot)")]
+        private EquipmentSlot secondSlot;
+        [SerializeField, InspectorName("Chỉ số thưởng (bonusStatType)")]
+        private StatType bonusStatType;
+        [SerializeField, InspectorName("Điểm tối thiểu (bonusMin)")]
+        private int bonusMin;
+        [SerializeField, InspectorName("Điểm tối đa (bonusMax)")]
+        private int bonusMax;
+        [SerializeField, InspectorName("Chỉ số thưởng bổ sung (additionalBonuses)")]
+        private List<EquipmentElementActivationBonus> additionalBonuses = new();
+
+        public bool Enabled => enabled && WuxingEncounter.IsElement(requiredElement) && firstSlot != secondSlot;
+        public WuxingElement RequiredElement => requiredElement;
+        public EquipmentSlot FirstSlot => firstSlot;
+        public EquipmentSlot SecondSlot => secondSlot;
+
+        internal IReadOnlyList<FixedEquipmentStat> CreateBonuses()
+        {
+            var bonuses = new List<FixedEquipmentStat>(1 + (additionalBonuses?.Count ?? 0))
+            {
+                FixedEquipmentStat.RollRange(bonusStatType, bonusMin, bonusMax, "elementActivation")
+            };
+            if (additionalBonuses != null)
+                foreach (var bonus in additionalBonuses)
+                    bonuses.Add(bonus.CreateBonus());
+            return bonuses;
+        }
+    }
+
+    [Serializable]
+    public struct EquipmentElementActivationBonus
+    {
+        [SerializeField, InspectorName("Chỉ số thưởng (statType)")]
+        private StatType statType;
+        [SerializeField, InspectorName("Điểm tối thiểu (min)")]
+        private int min;
+        [SerializeField, InspectorName("Điểm tối đa (max)")]
+        private int max;
+
+        internal FixedEquipmentStat CreateBonus() =>
+            FixedEquipmentStat.RollRange(statType, min, max, "additionalElementActivation");
     }
 
     [Serializable]
@@ -311,13 +392,15 @@ namespace MrX.Armory
         [SerializeField] private float value;
         [SerializeField] private float min;
         [SerializeField] private float max;
+        [SerializeField, Min(0)] private int recoveryIntervalSeconds;
         [SerializeField] private bool isVisibleOnUI = true;
         [NonSerialized] private float? resolvedValue;
 
         public StatType StatType => statType;
-        public float Value => resolvedValue ?? (HasRollRange ? GetRolledValue(0.5d) : Finite(value));
+        public float Value => resolvedValue ?? (HasRollRange ? GetRolledValue(0.5d) : FixedValue());
         public float Min => RangeEndpoint(Mathf.Min(Finite(min), Finite(max)));
         public float Max => RangeEndpoint(Mathf.Max(Finite(min), Finite(max)));
+        public int RecoveryIntervalSeconds => EquipmentStatData.RecoveryIntervalOrDefault(recoveryIntervalSeconds);
         public bool HasRollRange => hasRollRange || IsAttackRange(statType);
         public bool IsVisibleOnUI => isVisibleOnUI;
         internal string RollId => rollId ?? string.Empty;
@@ -326,6 +409,9 @@ namespace MrX.Armory
 
         internal static FixedEquipmentStat AttackRange(StatType type, float minimum, float maximum) =>
             new() { statType = type, min = minimum, max = maximum };
+
+        internal static FixedEquipmentStat RollRange(StatType type, float minimum, float maximum, string id) =>
+            new() { statType = type, min = minimum, max = maximum, hasRollRange = true, rollId = id };
 
         internal float GetRolledValue(double roll)
         {
@@ -341,6 +427,8 @@ namespace MrX.Armory
             resolved.resolvedValue = Mathf.Clamp(amount, Min, Max);
             return resolved;
         }
+
+        private float FixedValue() => EquipmentStatData.IsPeriodicRecovery(statType) ? RangeEndpoint(value) : Finite(value);
 
         private float RangeEndpoint(float amount)
         {
