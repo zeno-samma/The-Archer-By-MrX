@@ -287,18 +287,18 @@ namespace MrX.Drop
             if (!StageController.IsLoaded || StageController.Player == null) return;
             var armory = GameController.ArmoryManager;
             bool isHeroShard = grant.kind == LuckyRewardKind.HeroShard;
-            var item = isHeroShard ? null : armory.GetItemData(grant.itemId);
-            var shardIcon = isHeroShard && !string.IsNullOrEmpty(grant.heroId)
-                ? armory.GetHeroData(grant.heroId)?.Shard?.Icon
-                : null;
-            if (item == null && shardIcon == null) return;
+            var item = string.IsNullOrEmpty(grant.itemId) ? null : armory.GetItemData(grant.itemId);
+            var rewardIcon = grant.kind == LuckyRewardKind.Material
+                ? armory.Crafting?.Database.Material(grant.material)?.icon
+                : isHeroShard && !string.IsNullOrEmpty(grant.heroId) ? armory.GetHeroData(grant.heroId)?.Shard?.Icon : null;
+            if (item == null && rewardIcon == null) return;
 
             var label = MenuLanguage.Text(grant.DisplayTitle) + " x" + grant.amount;
             var indicator = StageController.GameScreen.WorldSpaceTextManager.SpawnText(StageController.Player.transform, Vector2.zero, label, WorldSpaceTextType.ItemPickUp);
             if (indicator is ItemTextIndicatorBehavior view)
             {
-                if (isHeroShard) view.SetReward(shardIcon, label);
-                else view.SetReward(item, label);
+                if (item != null) view.SetReward(item, label);
+                else view.SetReward(rewardIcon, label);
 
                 aliveItemIndicators.Add(view);
                 view.onIndicatorHidden += OnItemTextIndicatorHidden;

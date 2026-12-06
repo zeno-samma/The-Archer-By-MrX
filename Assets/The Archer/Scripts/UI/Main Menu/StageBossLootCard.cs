@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using MrX.Armory;
+using MrX.Crafting;
 using MrX.Currency;
 using MrX.Localization;
 using MrX.Rewards;
@@ -34,6 +35,14 @@ namespace MrX.UI
                         ? prize.minimumAmount.ToString(culture) : $"{prize.minimumAmount}–{prize.maximumAmount}")
                     : Format("Account Lv. {0}", prize.item.PlayerLevelThreshold + 1);
                 BindRow(rowIndex++, prize.item.Icon, name, detail, encounter.GetChancePercent(prize), culture);
+            }
+
+            if (encounter.Table.enhancementStoneDropChance > 0f)
+            {
+                var database = Resources.Load<CraftingDatabase>(CraftingDatabase.ResourcePath);
+                var stone = database?.Material(CraftingMaterial.RefinementEssence);
+                BindRow(rowIndex++, stone?.icon, Format("Huyen Tinh {0}", 1), Quantity(1, culture),
+                    encounter.Table.enhancementStoneDropChance, culture);
             }
 
             string waveReward = MenuLanguage.Text("Wave reward");

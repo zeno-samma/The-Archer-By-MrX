@@ -10,6 +10,8 @@ namespace MrX.Rewards
     public sealed class BossChestRewards : ScriptableObject
     {
         [Range(0, 100)] public float dropChance = 100;
+        [Range(0, 100), Tooltip("Absolute chance to receive one grade-1 Enhancement Stone from the same roll as equipment.")]
+        public float enhancementStoneDropChance;
         [Tooltip("Use this table instead of item drops inherited from the stage or enemy.")]
         public bool overrideLegacyItemDrops;
         [Min(0), Tooltip("Socket Hammers bundled with the chest.")]
@@ -66,7 +68,8 @@ namespace MrX.Rewards
         {
             var pool = GetPrizes(difficulty);
             total = 0; var ids = new HashSet<string>(StringComparer.Ordinal);
-            if (pool == null || !(dropChance >= 0 && dropChance <= 100) || bonusHammers < 0 ||
+            if (pool == null || !(dropChance >= 0 && enhancementStoneDropChance >= 0 &&
+                (double)dropChance + enhancementStoneDropChance <= 100) || bonusHammers < 0 ||
                 (!randomBonusRuneByDifficulty && bonusRune != null && RuneInventory.Find(bonusRune.Id) != bonusRune)) return false;
             foreach (var p in pool)
             {

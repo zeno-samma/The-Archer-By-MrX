@@ -117,10 +117,78 @@ namespace MrX.EditorTools
                 foreach(var guid in AssetDatabase.FindAssets("t:BossChestRewards"))check(AssetDatabase.LoadAssetAtPath<BossChestRewards>(AssetDatabase.GUIDToAssetPath(guid)).IsValid(out _),"Fallback table valid");
                 VerifyHeroShards(check, item);
                 VerifyPendingBossDrops(check, table);
+                VerifyEnhancementStoneRoll(check, item);
                 VerifyStageClearRewards(check);
                 return "Run settlement: "+n+" isolated selection, no-save pickup, stage-rate, migration, hero cards, resume and settlement checks passed.";
             }
             finally { UnityEngine.Object.DestroyImmediate(table); }
+        }
+
+        private static void VerifyEnhancementStoneRoll(Action<bool, string> check, ItemData item)
+        {
+            var table = ScriptableObject.CreateInstance<BossChestRewards>();
+            var root = new GameObject("Isolated boss Enhancement Stone delivery");
+            root.SetActive(false);
+            var previousRandom = UnityEngine.Random.state;
+            try
+            {
+                table.dropChance = 1;
+                table.enhancementStoneDropChance = 18;
+                table.bonusHammers = 1;
+                table.randomBonusRuneByDifficulty = true;
+                table.useDifficultyPools = true;
+                var prize = new LuckyPrize { id = "equipment", kind = LuckyRewardKind.Equipment, item = item, weight = 1 };
+                table.basicPrizes.Add(prize);
+
+                var saves = new Saves();
+                var armory = root.AddComponent<ArmoryManager>();
+                var armoryDatabase = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
+                typeof(ArmoryManager).GetField("database", BindingFlags.Instance | BindingFlags.NonPublic).SetValue(armory, armoryDatabase);
+                var inventory = new ArmorySave();
+                inventory.Init();
+                var wallets = new ClearRewardWallets();
+                typeof(ArmoryManager).GetProperty(nameof(ArmoryManager.Bag)).SetValue(armory, new InventoryBagService(inventory, null, wallets, null));
+                var craftingManager = root.AddComponent<CraftingManager>();
+                var craftingDatabase = Resources.Load<CraftingDatabase>(CraftingDatabase.ResourcePath);
+                craftingManager.Initialize(craftingDatabase, armoryDatabase, inventory, saves, null);
+                typeof(ArmoryManager).GetProperty(nameof(ArmoryManager.Crafting)).SetValue(armory, craftingManager);
+                var delivery = new LuckyRewardDelivery(armory, wallets);
+                var service = new BossChestService(armory, delivery, saves);
+
+                var equipment = service.Prepare("stone-test", "equipment", table, .009999, 0);
+                var stone = service.Prepare("stone-test", "stone", table, .01, 0);
+                var lastStone = service.Prepare("stone-test", "last-stone", table, .189999, 0);
+                var supplies = service.Prepare("stone-test", "supplies", table, .19, 0);
+                check(equipment?.grant.kind == LuckyRewardKind.Equipment && stone?.grant.kind == LuckyRewardKind.Material &&
+                    lastStone?.grant.kind == LuckyRewardKind.Material && supplies?.grant.currencyId == EquipmentRuneSockets.HammerCurrencyId,
+                    "A shared roll gives 1% equipment, 18% stone and 81% supplies-only");
+                check(stone.grant.material == CraftingMaterial.RefinementEssence && stone.grant.amount == 1 &&
+                    stone.bonuses.Any(bonus => bonus.grant.currencyId == EquipmentRuneSockets.HammerCurrencyId) &&
+                    stone.bonuses.Any(bonus => bonus.grant.kind == LuckyRewardKind.Rune) && delivery.Icon(stone.grant) != null,
+                    "The grade-1 stone uses its crafting icon and retains guaranteed hammer and rune");
+                check(service.Claim(stone), "The stone is collected through the boss chest receipt");
+                var stored = saves.GetSave<BossChestSave>("Boss Chests");
+                saves.entries["Boss Chests"] = JsonUtility.FromJson<BossChestSave>(JsonUtility.ToJson(stored));
+                var restored = new BossChestService(armory, delivery, saves);
+                check(restored.Prepare("stone-test", "stone", table, 0, 0)?.grant.kind == LuckyRewardKind.Material,
+                    "A collected stone keeps its result after reload");
+                restored.CommitRun("stone-test");
+                restored.CommitRun("stone-test");
+                var materialInventory = craftingManager.Service.Inventory;
+                check(materialInventory.Count(CraftingInventorySave.MaterialKey(CraftingMaterial.RefinementEssence)) == 1 &&
+                    materialInventory.Count(CraftingInventorySave.MaterialKey(CraftingMaterial.Iron)) == 0 &&
+                    wallets.Hammers.Amount == 1 &&
+                    inventory.AvailableRuneAmount(stone.bonuses.Find(bonus => bonus.grant.kind == LuckyRewardKind.Rune).grant.runeId) == 1,
+                    "Settlement deposits the stone, hammer and rune exactly once");
+                table.dropChance = 90;
+                check(!table.IsValid(StageDifficulty.Basic, out _), "Total equipment and stone chances over 100% are invalid");
+            }
+            finally
+            {
+                UnityEngine.Random.state = previousRandom;
+                UnityEngine.Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(table);
+            }
         }
 
         private static void VerifyHeroShards(Action<bool, string> check, ItemData item)

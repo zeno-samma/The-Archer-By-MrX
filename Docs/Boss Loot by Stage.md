@@ -30,7 +30,7 @@ Tất cả trang bị ải 1 yêu cầu cấp tài khoản 1.
 | 2 · Sát Thủ Xương | Phù Giác Nắng (cấp 22) · 1% | Thắt Lưng Giác Nắng (cấp 25) · 1% | Dây Chuyền Tia Ngọc (cấp 28) · 1% |
 | 3 · Pháp Sư Xương | Giáp Tay Giác Nắng (cấp 23) · 1% | Nhẫn Giác Nắng (cấp 26) · 1% | Mũ Bậc Thềm Nắng (cấp 29) · 0,5%<br>Cung Chạm Ngọc (cấp 30) · 0,5% |
 
-Mỗi boss có **1%** nhận đúng một món trang bị và **99%** hụt trang bị. Ở boss 3 mức Khó, hai món dùng chung lượt quay.
+Mỗi boss có **1%** nhận một món trang bị, **18%** nhận một Huyền Tinh cấp 1 và **81%** nhận riêng phần thưởng bảo đảm. Ba kết quả dùng chung một lượt quay. Ở boss 3 mức Khó, hai món trang bị chia đều 1%.
 
 ## Thưởng chắc chắn
 
@@ -61,7 +61,7 @@ Phòng và đợt được đánh số từ 1 theo thứ tự trong asset nguồ
 ## Chỉnh bảng trong Unity
 
 1. Trong **Stage Creator**, mở ải, phòng và đợt tương ứng. Chọn boss rồi mở **Enemy Overrides Behavior → Boss Chest Rewards**.
-2. Trong asset **Boss Chest Rewards**, đặt **Drop Chance** cho toàn bộ lượt quay trang bị. Mỗi món nhận phần tỷ lệ tương ứng với trọng số của nó chia cho tổng trọng số của độ khó.
+2. Trong asset **Boss Chest Rewards**, đặt **Tỷ lệ rơi trang bị (%)** và **Tỷ lệ rơi Huyền Tinh cấp 1 (%)**. Mỗi món nhận phần tỷ lệ trang bị theo trọng số của nó trong độ khó đang xét.
 3. Dùng **Quay rune theo bậc độ khó** để chọn rune ngẫu nhiên. Dùng **Bonus Hammers** và cấu hình rơi thẻ của boss để chỉnh búa và thẻ. Sửa XP và vàng trong cấu hình đợt quái. Nút **!** hiển thị các phần thưởng này.
 
 - [Dữ liệu ải 1](../Assets/The%20Archer/Scriptables/Stages/Stage%20Data%20003.asset)

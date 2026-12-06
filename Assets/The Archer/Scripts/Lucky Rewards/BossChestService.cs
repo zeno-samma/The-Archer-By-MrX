@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using MrX.Armory;
+using MrX.Crafting;
 using MrX.Development;
 using MrX.Save;
 using UnityEngine;
@@ -56,30 +57,49 @@ namespace MrX.Rewards
             if (!CanPrepare(runToken, key, roll, quantity)) return null;
             var previous = FindReceipt(runToken, key);
             if (previous != null) return previous.missedDrop ? null : previous;
-            if (table == null || (table.dropChance == 0 && !table.useDifficultyPools) ||
+            if (table == null || (table.dropChance == 0 && table.enhancementStoneDropChance == 0 && !table.useDifficultyPools) ||
                 !table.IsValid(difficulty, out _)) return null;
 
             double chestChance = table.dropChance / 100d;
-            if (chestChance < 1 && roll >= chestChance)
+            if (chestChance == 1 || roll < chestChance)
+                return PreparePrize(runToken, key, table.Pick(roll / chestChance, difficulty), quantity,
+                    includeBonuses ? table : null, difficulty);
+
+            double stoneLimit = ((double)table.dropChance + table.enhancementStoneDropChance) / 100d;
+            if (table.enhancementStoneDropChance > 0 && (stoneLimit == 1 || roll < stoneLimit))
             {
-                if (includeBonuses && table.useDifficultyPools)
+                var receipt = new BossChestReceipt
                 {
-                    var bonuses = CreateBonuses(table, difficulty);
-                    if (bonuses != null)
+                    key = key,
+                    runToken = runToken,
+                    grant = new LuckyGrant
                     {
-                        // A supplies chest preserves the equipment miss under the same boss key.
-                        var supplies = new BossChestReceipt { key = key, runToken = runToken, grant = bonuses[0].grant };
-                        bonuses.RemoveAt(0);
-                        if (bonuses.Count > 0) supplies.bonuses = bonuses;
-                        AddReceipt(supplies);
-                        return supplies;
-                    }
-                }
-                RecordMiss(runToken, key);
-                return null;
+                        kind = LuckyRewardKind.Material,
+                        material = CraftingMaterial.RefinementEssence,
+                        title = "Enhancement Stone",
+                        amount = 1
+                    },
+                    bonuses = CreateBonuses(includeBonuses ? table : null, difficulty)
+                };
+                AddReceipt(receipt);
+                return receipt;
             }
-            return PreparePrize(runToken, key, table.Pick(roll / chestChance, difficulty), quantity,
-                includeBonuses ? table : null, difficulty);
+
+            if (includeBonuses && table.useDifficultyPools)
+            {
+                var bonuses = CreateBonuses(table, difficulty);
+                if (bonuses != null)
+                {
+                    // Supplies-only chests preserve the result under the same boss key.
+                    var supplies = new BossChestReceipt { key = key, runToken = runToken, grant = bonuses[0].grant };
+                    bonuses.RemoveAt(0);
+                    if (bonuses.Count > 0) supplies.bonuses = bonuses;
+                    AddReceipt(supplies);
+                    return supplies;
+                }
+            }
+            RecordMiss(runToken, key);
+            return null;
         }
 
         // Stage Creator Chance is an absolute percentage until the total reaches 100.
@@ -363,6 +383,7 @@ namespace MrX.Rewards
             var prize = new LuckyPrize
             {
                 kind = grant.kind,
+                material = grant.material,
                 currencyId = grant.currencyId ?? "gold",
                 item = !string.IsNullOrEmpty(grant.itemId) ? armory?.GetItemData(grant.itemId) : null,
                 heroShard = grant.kind == LuckyRewardKind.HeroShard && !string.IsNullOrEmpty(grant.heroId)

@@ -55,8 +55,11 @@ namespace MrX.Rewards
                     }
                     break;
                 case LuckyRewardKind.Material:
-                    if (!Enum.IsDefined(typeof(CraftingMaterial), prize.material) || armory.Crafting == null || armory.Crafting.Database.Material(prize.material) == null || armory.Crafting.Service.Inventory.Count(CraftingInventorySave.MaterialKey(prize.material)) > long.MaxValue - amount) return false;
-                    output.title = prize.material.ToString(); break;
+                    if (!Enum.IsDefined(typeof(CraftingMaterial), prize.material) || armory?.Crafting == null) return false;
+                    var material = armory.Crafting.Database.Material(prize.material);
+                    if (material == null || armory.Crafting.Service.Inventory.Count(CraftingInventorySave.MaterialKey(prize.material)) > long.MaxValue - amount) return false;
+                    output.title = string.IsNullOrEmpty(material.title) ? prize.material.ToString() : material.title;
+                    break;
                 case LuckyRewardKind.HeroShard:
                     return ResolveHeroShard(prize.heroShard, amount, out grant);
                 case LuckyRewardKind.RandomHeroShard:
@@ -157,8 +160,7 @@ namespace MrX.Rewards
                 return hero?.Shard?.Icon ?? hero?.Icon;
             }
             if (grant.kind == LuckyRewardKind.Rune) return RuneInventory.Find(grant.runeId)?.Icon;
-            if (armory.Crafting != null)
-                foreach (var material in armory.Crafting.Database.materials) if (material.material == grant.material) return material.icon;
+            if (grant.kind == LuckyRewardKind.Material) return armory?.Crafting?.Database.Material(grant.material)?.icon;
             return null;
         }
     }

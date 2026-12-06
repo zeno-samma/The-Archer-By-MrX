@@ -14,6 +14,7 @@ namespace MrX.EditorTools
         {
             serializedObject.Update();
             DrawField("dropChance", "Tỷ lệ rơi trang bị (%)");
+            DrawField("enhancementStoneDropChance", "Tỷ lệ rơi Huyền Tinh cấp 1 (%)");
             DrawField("overrideLegacyItemDrops", "Ưu tiên bảng thưởng boss");
             DrawField("bonusHammers", "Số búa đục lỗ");
             DrawField("randomBonusRuneByDifficulty", "Quay rune theo bậc độ khó");
@@ -33,7 +34,7 @@ namespace MrX.EditorTools
             var table = (BossChestRewards)target;
             if (!table.IsValid(out _))
             {
-                EditorGUILayout.HelpBox("Mỗi bảng cần ít nhất một dòng có trọng số dương, mã riêng và số lượng hợp lệ. Rune thưởng cần được đăng ký.", MessageType.Error);
+                EditorGUILayout.HelpBox("Tổng tỷ lệ trang bị và Huyền Tinh phải trong khoảng 0–100%. Mỗi bảng cần ít nhất một dòng trang bị có trọng số dương, mã riêng và số lượng hợp lệ. Rune thưởng cần được đăng ký.", MessageType.Error);
                 return;
             }
 
@@ -64,7 +65,10 @@ namespace MrX.EditorTools
             foreach (var prize in table.GetPrizes(difficulty))
                 if (prize != null && prize.enabled && prize.weight > 0)
                     EditorGUILayout.LabelField(prize.item.ItemName, (prize.weight / total * table.dropChance).ToString("0.###") + "%");
-            EditorGUILayout.LabelField("Không rơi trang bị", (100 - table.dropChance).ToString("0.###") + "%");
+            if (table.enhancementStoneDropChance > 0)
+                EditorGUILayout.LabelField("Huyền Tinh cấp 1 ×1", table.enhancementStoneDropChance.ToString("0.###") + "%");
+            EditorGUILayout.LabelField("Không trúng trang bị hay Huyền Tinh",
+                (100d - table.dropChance - table.enhancementStoneDropChance).ToString("0.###") + "%");
             if (table.GetRandomBonusRuneQuality(difficulty) is RuneQuality quality)
             {
                 int count = BossChestRewards.GetRandomBonusRunes(quality).Count();
