@@ -8,7 +8,7 @@ namespace MrX.Rewards
 {
     public sealed class RewardedAdSession : IDisposable
     {
-        private const string AndroidSampleUnit = "ca-app-pub-3940256099942544/5224354917";
+        internal const string AndroidSampleUnit = "ca-app-pub-3940256099942544/5224354917";
         private const float InitialRetryDelay = 2f;
         private const float MaxRetryDelay = 30f;
         private const int RewardCallbackGraceMilliseconds = 1500;
@@ -16,6 +16,7 @@ namespace MrX.Rewards
         private static bool sdkReady;
         private static bool sdkInitializing;
         private readonly string unitId;
+        private readonly bool useEditorPreview;
         private RewardedAd readyAd;
         private RewardedAd showingAd;
         private bool loading;
@@ -24,13 +25,16 @@ namespace MrX.Rewards
         private float retryDelay = InitialRetryDelay;
 
         public event Action Changed;
-        public bool Supported => !disposed && Application.platform == RuntimePlatform.Android && !string.IsNullOrEmpty(unitId);
+        public bool Supported => !disposed && !string.IsNullOrEmpty(unitId) &&
+            (Application.platform == RuntimePlatform.Android || useEditorPreview);
         public bool Ready => Supported && !Showing && readyAd != null && readyAd.CanShowAd();
         public bool Showing => showingAd != null;
+        internal bool HasFailed { get; private set; }
 
-        public RewardedAdSession(string androidUnitId)
+        public RewardedAdSession(string androidUnitId, bool allowEditorPreview = false)
         {
-            unitId = androidUnitId?.Trim();
+            useEditorPreview = allowEditorPreview && Application.isEditor;
+            unitId = useEditorPreview ? AndroidSampleUnit : androidUnitId?.Trim();
             if (string.IsNullOrEmpty(unitId) && Debug.isDebugBuild)
                 unitId = AndroidSampleUnit;
         }
@@ -63,7 +67,11 @@ namespace MrX.Rewards
                     sdkReady = status != null;
                     if (disposed) return;
                     if (sdkReady) Prepare();
-                    else Retry();
+                    else
+                    {
+                        Debug.LogWarning("[ArcBorn] Google Mobile Ads did not return an initialization status.");
+                        Retry();
+                    }
                 }));
             }
             catch (Exception error)
@@ -91,10 +99,12 @@ namespace MrX.Rewards
                         if (error != null || ad == null || !ad.CanShowAd())
                         {
                             ad?.Destroy();
+                            Debug.LogWarning($"[ArcBorn] Could not load a rewarded ad: {error?.ToString() ?? "No playable ad returned."}");
                             Retry();
                             return;
                         }
                         readyAd = ad;
+                        HasFailed = false;
                         retryDelay = InitialRetryDelay;
                         nextAttempt = 0f;
                         Changed?.Invoke();
@@ -169,7 +179,6 @@ namespace MrX.Rewards
                 Debug.LogWarning($"[ArcBorn] Could not show a rewarded ad: {error.Message}");
                 Retry();
                 Finish();
-                return false;
             }
             return true;
         }
@@ -177,6 +186,7 @@ namespace MrX.Rewards
         private void Retry()
         {
             if (disposed) return;
+            HasFailed = true;
             nextAttempt = Time.unscaledTime + retryDelay;
             retryDelay = Mathf.Min(retryDelay * 2f, MaxRetryDelay);
             Changed?.Invoke();

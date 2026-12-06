@@ -432,7 +432,7 @@ namespace MrX
 
             internal bool TryMarkStarRewardClaimed(StageDifficulty difficulty, int star)
             {
-                if (GetBestStars(difficulty) < star || IsStarRewardClaimed(difficulty, star)) return false;
+                if (!IsDifficultyCompleted(difficulty) || IsStarRewardClaimed(difficulty, star)) return false;
                 claimedStarRewards |= StarClaimBit(difficulty, star);
                 return true;
             }

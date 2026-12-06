@@ -457,12 +457,11 @@ namespace MrX.UI
             starRewardButton.gameObject.SetActive(supported);
             if (!supported) return;
 
-            int tier = (int)selectedDifficulty;
-            int star = tier + 1;
+            int star = StageStarRewards.GetClearChestTier(selectedDifficulty);
             bool claimed = StageSave.IsStarRewardClaimed(stage, selectedDifficulty, star);
-            bool claimable = !claimed && StageSave.GetBestStars(stage, selectedDifficulty) >= star &&
+            bool claimable = !claimed && StageSave.IsDifficultyCompleted(stage, selectedDifficulty) &&
                 stage.GetStarReward(selectedDifficulty, star)?.HasRewards == true;
-            var icons = starRewardChestIcons[tier];
+            var icons = starRewardChestIcons[star - 1];
             starRewardIcon.sprite = claimed ? icons.opened : icons.closed;
             if (starRewardReadyIndicator != null)
                 starRewardReadyIndicator.SetActive(claimable);
@@ -475,7 +474,7 @@ namespace MrX.UI
 
             CloseDifficultyOptions();
             openStarDifficulty = selectedDifficulty;
-            openStarNumber = (int)selectedDifficulty + 1;
+            openStarNumber = StageStarRewards.GetClearChestTier(openStarDifficulty);
             GameController.AudioManager.PlayButtonClick();
             UnsubscribeFromInputEvents();
             screen.DisableDock();
@@ -489,18 +488,13 @@ namespace MrX.UI
         {
             var stage = stageDatabase.GetStageData(StageSave.SelectedStageId);
             var reward = stage.GetStarReward(openStarDifficulty, openStarNumber);
-            bool achieved = StageSave.GetBestStars(stage, openStarDifficulty) >= openStarNumber;
+            bool achieved = StageSave.IsDifficultyCompleted(stage, openStarDifficulty);
             bool claimed = StageSave.IsStarRewardClaimed(stage, openStarDifficulty, openStarNumber);
             bool hasRewards = reward != null && reward.HasRewards;
 
             starRewardTitle.text = string.Format(MenuLanguage.Text("{0} · Chest {1}"),
                 MenuLanguage.Text(openStarDifficulty.ToString()), openStarNumber);
-            starRewardRequirement.text = MenuLanguage.Text(openStarNumber switch
-            {
-                1 => "Clear this stage.",
-                2 => "Clear this stage with at least 50% HP.",
-                _ => "Clear this stage with full HP."
-            });
+            starRewardRequirement.text = MenuLanguage.Text("Clear this stage.");
             SetStarRewardAmount(starRewardAmounts[0], reward?.HeroCards ?? 0);
             SetStarRewardAmount(starRewardAmounts[1], reward?.Gold ?? 0);
             SetStarRewardAmount(starRewardAmounts[2], reward?.Gems ?? 0);

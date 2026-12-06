@@ -15,12 +15,13 @@ namespace MrX.UI
     [RequireComponent(typeof(StageCompleteScreen))]
     public sealed class StageGoldRewardAd : MonoBehaviour
     {
-        private const string AndroidTestRewardedId = "ca-app-pub-3940256099942544/5224354917";
         private const string DailyUsageSaveKey = "Stage Reward Ad Daily Usage";
         private const int DefaultResetUtcOffsetHours = 7;
 
         [SerializeField] private Button watchAdButton;
+        [SerializeField] private TMP_Text watchAdLabel;
         [SerializeField] private Button claimButton;
+        [SerializeField] private string androidRewardedAdUnitId = RewardedAdSession.AndroidSampleUnit;
         [SerializeField] private GameObject dailyAdQuota;
         [SerializeField] private TMP_Text dailyAdsRemaining;
         [SerializeField, Min(1)] private int dailyAdLimit = 5;
@@ -28,6 +29,10 @@ namespace MrX.UI
         private StageCompleteScreen resultScreen;
         private RewardedAdSession rewardedAd;
         private bool rewardGranted;
+        private bool bonusCredited;
+        private bool adEndedWithoutReward;
+        private string readyCaption;
+        private string adCaption;
         private StageRewardAdDailySave dailyUsage;
         private float nextDailyCheck;
 
@@ -38,13 +43,23 @@ namespace MrX.UI
             StageDifficulty.Basic or StageDifficulty.Intermediate or StageDifficulty.Hard;
         private bool CanOfferAd => AllowsRewardAd && isActiveAndEnabled && resultScreen.IsOpen && !rewardGranted
             && dailyUsage != null && dailyUsage.Remaining(DailyLimit) > 0 && HasRewards();
+        private bool HasAdButtons => watchAdButton != null && claimButton != null && claimButton != watchAdButton;
+
+        internal IDisposable Preload()
+        {
+            if (!AllowsRewardAd || !HasAdButtons) return null;
+            rewardedAd ??= new RewardedAdSession(androidRewardedAdUnitId, allowEditorPreview: true);
+            rewardedAd.Prepare();
+            return rewardedAd;
+        }
 
         private void Awake()
         {
             resultScreen = GetComponent<StageCompleteScreen>();
-            if (watchAdButton == null || claimButton == null || claimButton == watchAdButton) return;
+            if (!HasAdButtons) return;
 
-            rewardedAd = new RewardedAdSession(AndroidTestRewardedId);
+            if (watchAdLabel != null) readyCaption = watchAdLabel.text;
+            rewardedAd ??= new RewardedAdSession(androidRewardedAdUnitId, allowEditorPreview: true);
             rewardedAd.Changed += RefreshAdButton;
             watchAdButton.interactable = false;
             watchAdButton.onClick.AddListener(ShowAd);
@@ -111,27 +126,47 @@ namespace MrX.UI
 
         private void RefreshAdButton()
         {
-            watchAdButton.interactable = rewardedAd.Ready && CanOfferAd;
+            bool canOffer = CanOfferAd;
+            bool ready = canOffer && rewardedAd.Ready;
+            watchAdButton.interactable = ready && claimButton.isActiveAndEnabled && claimButton.interactable;
+            if (watchAdLabel == null) return;
+            // LocalizedMenuScope translates the authored TMP label for the current language.
+            string caption = bonusCredited ? "Reward received"
+                : rewardedAd.Showing ? "Opening ad..."
+                : ready ? (adEndedWithoutReward ? "Watch ad again" : readyCaption)
+                : adEndedWithoutReward ? "Ad not completed"
+                : !canOffer || !rewardedAd.Supported || rewardedAd.HasFailed ? "Ad unavailable"
+                : "Loading ad...";
+            if (adCaption == caption) return;
+            watchAdLabel.text = adCaption = caption;
         }
 
         private void ShowAd()
         {
             if (!AllowsRewardAd || dailyUsage == null) return;
             RefreshDailyUsage();
-            if (!CanOfferAd || !rewardedAd.Ready)
+            if (!CanOfferAd || !rewardedAd.Ready || !claimButton.isActiveAndEnabled || !claimButton.interactable)
             {
                 PrepareAd();
                 return;
             }
 
-            bool claimWasInteractable = claimButton.interactable;
+            adEndedWithoutReward = false;
+#if UNITY_EDITOR
+            float resultTimeScale = Time.timeScale;
+#endif
             claimButton.interactable = false;
             if (!rewardedAd.TryShow(OnRewardEarned, FinishAd)) FinishAd();
 
             void FinishAd()
             {
                 if (this == null) return;
-                claimButton.interactable = claimWasInteractable;
+#if UNITY_EDITOR
+                // The SDK's Editor preview resumes time even when it opened over a paused result.
+                Time.timeScale = resultTimeScale;
+#endif
+                adEndedWithoutReward = !rewardGranted && !rewardedAd.HasFailed;
+                claimButton.interactable = true;
                 PrepareAd();
             }
         }
@@ -186,7 +221,8 @@ namespace MrX.UI
                 }
 
                 awardedXp = PlayerProgression.AwardResultBonusXp(StageController.ResultProfileXp);
-                if (awardedXp > 0 || currencyAwarded.Count > 0 || lootAwarded.Count > 0)
+                bonusCredited = awardedXp > 0 || currencyAwarded.Count > 0 || lootAwarded.Count > 0;
+                if (bonusCredited)
                     dailyUsage.TryRecordReward(DailyLimit);
                 if (runesChanged) armory.NotifyRuneInventoryChanged();
                 GameController.AchievementsManager?.RecordDaily(Achievements.DailyAchievementType.RewardedAds);
@@ -202,6 +238,7 @@ namespace MrX.UI
             UpdateDailyUsageDisplay();
             resultScreen.ShowDoubledRewards(awardedXp, currencyAwarded, lootAwarded);
             PlayerProgression.NotifyRunSettled(awardedXp);
+            RefreshAdButton();
         }
 
         private static int AddCurrencyBonus(CurrencySave wallet, int amount, IDictionary<CurrencySave, int> deposits)

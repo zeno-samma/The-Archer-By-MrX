@@ -11,6 +11,7 @@ namespace MrX.UI
     public class GameScreenBehavior : MonoBehaviour
     {
         protected Canvas canvas;
+        private System.IDisposable stageRewardPreload;
 
         [SerializeField] protected BossfightProgressbarBehavior bossProgressbar;
         [SerializeField] protected WorldSpaceTextManager worldSpaceTextManager;
@@ -131,7 +132,10 @@ namespace MrX.UI
             StageController.Room.onBossfightStarted += OnBossfightStarted;
 
             abilitySelector.Init();
+            stageRewardPreload = stageComleteScreen?.GetComponent<StageGoldRewardAd>()?.Preload();
         }
+
+        private void OnDestroy() => stageRewardPreload?.Dispose();
 
         protected virtual void OnBossfightStarted(EnemyData bossData)
         {

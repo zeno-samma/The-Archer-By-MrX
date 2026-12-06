@@ -25,7 +25,7 @@ Màn chiến thắng ở **Cơ bản, Trung bình và Khó** cho phép xem quả
 ## Sao hoàn thành ải
 
 - Basic, Intermediate và Hard lưu kỷ lục sao riêng. Vượt ải được 1 sao, kết thúc với ít nhất 50% HP được 2 sao và đầy HP được 3 sao. Kỷ lục sao cao nhất được giữ khi chơi lại. Nightmare tiếp tục dùng kỷ lục wave và số quái.
-- Bấm từng rương trên trang chọn ải để xem điều kiện và nhận phần thưởng một lần. Mỗi thẻ hero được quay riêng trong danh sách hero đã mở khóa. Chỉnh từng mốc trong Inspector của asset `StageData`.
+- Trang chọn ải hiển thị rương 1 cho Cơ bản, rương 2 cho Trung bình và rương 3 cho Khó. Mỗi rương mở sau khi thắng đúng độ khó, kể cả với lượt thắng đã lưu từ trước, và chỉ được nhận một lần. Mỗi thẻ hero được quay riêng trong danh sách hero đã mở khóa. Chỉnh phần thưởng trong Inspector của asset `StageData`.
 - Ba ải đang dùng đều có mốc thưởng. Lấy mốc Cơ bản của Secrets Pyramid làm gốc, Ancient Temple tăng khoảng 15% và Haunted House tăng khoảng 30%. Mốc Trung bình và Khó tăng lần lượt khoảng 25% và 60% so với Cơ bản của cùng ải, sau khi làm tròn. Ở Khó, rương 1 và 2 mỗi rương thêm một chìa bạc cho Rương Chiến Binh. Rương 3 thêm một chìa vàng cho Rương Vinh Quang.
 - Búa nhận từ phần thưởng sao được lưu trong ví lâu dài. Trong Armory, bấm lỗ khóa kế tiếp ở ô trang bị của hero để xem số búa cần và xác nhận mở lỗ.
 

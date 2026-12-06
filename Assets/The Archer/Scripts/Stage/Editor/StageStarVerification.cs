@@ -68,7 +68,7 @@ namespace MrX.EditorTools
                 record.Invoke(save, new object[] { stage, StageDifficulty.Basic, 50f, 100f });
                 Check(save.GetBestStars(stage, StageDifficulty.Basic) == 2, "Exactly half HP must award the second star.");
                 record.Invoke(save, new object[] { stage, StageDifficulty.Basic, 99.99f, 100f });
-                Check(!StageStarRewards.TryClaim(stage, StageDifficulty.Basic, 3), "Rounded full HP must not award a perfect clear.");
+                Check(save.GetBestStars(stage, StageDifficulty.Basic) == 2, "Rounded full HP must not award a perfect clear.");
                 record.Invoke(save, new object[] { stage, StageDifficulty.Basic, 100f, 100f });
                 record.Invoke(save, new object[] { stage, StageDifficulty.Basic, 10f, 100f });
                 Check(save.GetBestStars(stage, StageDifficulty.Basic) == 3, "Perfect clear must persist after a weaker clear.");
@@ -127,21 +127,41 @@ namespace MrX.EditorTools
                 {
                     save.UnlockStage(registeredStage);
                     save.CompleteDifficulty(registeredStage, StageDifficulty.Basic);
+                    Check(!StageStarRewards.TryClaim(registeredStage, StageDifficulty.Intermediate, 2) &&
+                        !StageStarRewards.TryClaim(registeredStage, StageDifficulty.Hard, 3),
+                        "Each clear chest must stay locked until its own difficulty is cleared.");
+
                     save.CompleteDifficulty(registeredStage, StageDifficulty.Intermediate);
+                    record.Invoke(save, new object[] { registeredStage, StageDifficulty.Intermediate, 20f, 100f });
                     save.CompleteDifficulty(registeredStage, StageDifficulty.Hard);
-                    record.Invoke(save, new object[] { registeredStage, StageDifficulty.Hard, 100f, 100f });
-                    for (int tier = 1; tier <= 3; tier++)
+                    Check(save.GetBestStars(registeredStage, StageDifficulty.Intermediate) == 1 &&
+                        save.GetBestStars(registeredStage, StageDifficulty.Hard) == 1,
+                        "A low-HP win and a save with only a clear flag must still report one star.");
+
+                    var mediumReward = registeredStage.GetStarReward(StageDifficulty.Intermediate, 2);
+                    int mediumGold = Gold() + mediumReward.Gold;
+                    int mediumSaves = saves.SaveCount;
+                    Check(StageStarRewards.TryClaim(registeredStage, StageDifficulty.Intermediate, 2) && Gold() == mediumGold &&
+                        saves.SaveCount == mediumSaves + 1 && !StageStarRewards.TryClaim(registeredStage, StageDifficulty.Intermediate, 2),
+                        "A low-HP Intermediate win must grant chest 2 once.");
+
+                    var goldKeyWallet = wallets.GetCurrency("gold_chest_key", false);
+                    int hardKeys = goldKeyWallet.Amount + 1;
+                    int hardSaves = saves.SaveCount;
+                    Check(StageStarRewards.TryClaim(registeredStage, StageDifficulty.Hard, 3) && goldKeyWallet.Amount == hardKeys &&
+                        saves.SaveCount == hardSaves + 1 && !StageStarRewards.TryClaim(registeredStage, StageDifficulty.Hard, 3),
+                        "An existing Hard clear must grant chest 3 and its gold key once.");
+
+                    for (int tier = 1; tier <= 2; tier++)
                     {
                         var silver = wallets.GetCurrency("silver_chest_key", false);
-                        var goldKey = wallets.GetCurrency("gold_chest_key", false);
-                        int expectedSilver = silver.Amount + (tier < 3 ? 1 : 0);
-                        int expectedGold = goldKey.Amount + (tier == 3 ? 1 : 0);
+                        int expectedSilver = silver.Amount + 1;
                         int savesBefore = saves.SaveCount;
                         Check(StageStarRewards.TryClaim(registeredStage, StageDifficulty.Hard, tier) &&
-                            silver.Amount == expectedSilver && goldKey.Amount == expectedGold && saves.SaveCount == savesBefore + 1,
+                            silver.Amount == expectedSilver && goldKeyWallet.Amount == hardKeys && saves.SaveCount == savesBefore + 1,
                             $"{registeredStage.StageName} Hard chest {tier} must deliver its one key and save the claim.");
                         Check(!StageStarRewards.TryClaim(registeredStage, StageDifficulty.Hard, tier) &&
-                            silver.Amount == expectedSilver && goldKey.Amount == expectedGold && saves.SaveCount == savesBefore + 1,
+                            silver.Amount == expectedSilver && goldKeyWallet.Amount == hardKeys && saves.SaveCount == savesBefore + 1,
                             $"{registeredStage.StageName} Hard chest {tier} cannot award its key again.");
                     }
                 }

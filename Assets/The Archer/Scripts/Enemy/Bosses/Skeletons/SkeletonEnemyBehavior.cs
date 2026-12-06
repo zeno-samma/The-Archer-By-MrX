@@ -137,7 +137,7 @@ namespace MrX.Enemy
             StopMovement();
             var origin = Position;
             var direction = Face(Target.Position);
-            warning.ShowSector(origin, direction, radius, halfAngle);
+            warning.ShowSector(origin, direction, radius, halfAngle, origin.y);
             yield return Attack(StrikeState, () =>
             {
                 var offset = Flat(Target.Position - origin);

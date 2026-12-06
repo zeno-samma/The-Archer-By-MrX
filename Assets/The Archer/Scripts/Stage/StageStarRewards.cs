@@ -51,6 +51,8 @@ namespace MrX
         public static bool Supports(StageDifficulty difficulty) =>
             difficulty >= StageDifficulty.Basic && difficulty <= StageDifficulty.Hard;
 
+        internal static int GetClearChestTier(StageDifficulty difficulty) => (int)difficulty + 1;
+
         internal static int CountStars(float hp, float maxHP)
         {
             if (maxHP <= 0f || float.IsNaN(maxHP) || float.IsInfinity(maxHP) ||
@@ -70,7 +72,7 @@ namespace MrX
                 (persistence as Save.SaveManager)?.IsGameplayWriteDeferred == true) return false;
 
             var progress = persistence.GetSave<StageSave>("Stage");
-            if (progress == null || progress.GetBestStars(stage, difficulty) < star ||
+            if (progress == null || !progress.IsDifficultyCompleted(stage, difficulty) ||
                 progress.IsStarRewardClaimed(stage, difficulty, star)) return false;
 
             var deposits = new Dictionary<CurrencySave, int>();
