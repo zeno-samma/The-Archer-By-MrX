@@ -18,6 +18,8 @@ namespace MrX.UI
         [SerializeField] private Image selectorPlate;
 
         [Header("Fighter Placement")]
+        [SerializeField, InspectorName("Hiện boss trong Phiêu Lưu")]
+        private bool showBossPreview;
         [Tooltip("Position relative to the Journey preview rig.")]
         [SerializeField] private Vector3 bossPosition = new Vector3(-0.164856f, -13.721878f, 28.008347f);
         [SerializeField, Min(0.01f)] private float bossScale = 1.91f;
@@ -52,7 +54,7 @@ namespace MrX.UI
 
         private void LateUpdate()
         {
-            bool active = selectedStage && selectedStage.JourneyMap && selectedStage.JourneyBossPrefab &&
+            bool active = selectedStage && selectedStage.JourneyMap &&
                 GameController.MainMenuScreenBehavior?.CurrentPage == page;
             if (active != showing) SetShowing(active);
             if (!active) return;
@@ -60,7 +62,7 @@ namespace MrX.UI
             if (mapImage.texture != selectedStage.JourneyMap)
                 mapImage.texture = selectedStage.JourneyMap;
 
-            var nextBossPrefab = selectedStage.JourneyBossPrefab;
+            var nextBossPrefab = showBossPreview ? selectedStage.JourneyBossPrefab : null;
             if (displayedBossPrefab != nextBossPrefab)
             {
                 if (boss)
@@ -68,7 +70,9 @@ namespace MrX.UI
                     boss.SetActive(false);
                     Destroy(boss);
                 }
-                boss = CreateVisual(nextBossPrefab, bossPosition, Quaternion.Euler(0, 180, 0), bossScale);
+                boss = nextBossPrefab
+                    ? CreateVisual(nextBossPrefab, bossPosition, Quaternion.Euler(0, 180, 0), bossScale)
+                    : null;
                 displayedBossPrefab = nextBossPrefab;
             }
 

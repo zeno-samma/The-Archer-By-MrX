@@ -74,19 +74,20 @@ namespace MrX.EditorTools
                 : null;
             var catalogue = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath);
             var defaultHero = catalogue && catalogue.armory ? catalogue.armory.GetDefaultHero() : null;
-            if (!image || !image.isActiveAndEnabled || !stage || !stage.JourneyBossPrefab || !defaultHero || !defaultHero.Prefab)
+            if (!image || !image.isActiveAndEnabled || !stage || !stage.JourneyMap || !defaultHero || !defaultHero.Prefab)
             {
                 ReleasePreview();
                 return;
             }
 
-            if (!previewCamera || fightersImage != image || bossPrefab != stage.JourneyBossPrefab || heroPrefab != defaultHero.Prefab)
+            var nextBoss = serializedObject.FindProperty("showBossPreview").boolValue ? stage.JourneyBossPrefab : null;
+            if (!previewCamera || fightersImage != image || bossPrefab != nextBoss || heroPrefab != defaultHero.Prefab)
             {
                 ReleasePreview();
-                BuildPreview(image, stage.JourneyBossPrefab, defaultHero.Prefab);
+                BuildPreview(image, nextBoss, defaultHero.Prefab);
             }
 
-            ApplyPlacement(boss, "bossPosition", "bossScale");
+            if (boss) ApplyPlacement(boss, "bossPosition", "bossScale");
             ApplyPlacement(hero, "heroPosition", "heroScale");
             previewCamera.Render();
             Canvas.ForceUpdateCanvases();
@@ -120,7 +121,7 @@ namespace MrX.EditorTools
             previewTexture.hideFlags = HideFlags.HideAndDontSave;
             previewCamera.targetTexture = previewTexture;
 
-            boss = CreateModel(bossPrefab, rig.transform, Quaternion.Euler(0, 180, 0));
+            boss = bossPrefab ? CreateModel(bossPrefab, rig.transform, Quaternion.Euler(0, 180, 0)) : null;
             hero = CreateModel(heroPrefab, rig.transform, Quaternion.identity);
             rig.SetActive(true);
             Canvas.willRenderCanvases += ShowPreview;
