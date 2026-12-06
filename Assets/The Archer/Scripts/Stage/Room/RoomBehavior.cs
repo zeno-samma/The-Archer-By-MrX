@@ -708,6 +708,9 @@ namespace MrX
                     deferredBossDrop.Drop(CurrentWave.WaveDropExperience / CurrentWave.EnemySpawns.Count);
                     deferredBossDrop = null;
                 }
+                if (NightmarePartner != null)
+                    StageController.DropManager.DropNightmarePartnerStone(NightmarePartner.EnemyType, nightmarePartnerPosition);
+
                 onAllEnemiesDefeated?.Invoke();
 
                 ContinuePlayingSave.KilledAllEnemies = true;

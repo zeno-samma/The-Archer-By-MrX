@@ -71,7 +71,9 @@ namespace MrX.UI
             title.text = MenuLanguage.Text("Boss loot");
             stageLabel.text = $"{string.Format(MenuLanguage.Text("Stage {0}"), stageNumber)} · {MenuLanguage.Text(stage.StageName)}";
             if (difficulty == StageDifficulty.Nightmare) stageLabel.text += $" · {MenuLanguage.Text("Nightmare")}";
-            note.text = MenuLanguage.Text("Equipment chance is per boss defeat. Collect the chest to receive loot.");
+            note.text = MenuLanguage.Text(difficulty == StageDifficulty.Nightmare
+                ? "Stone rewards follow the selected stage. Collect the chest to receive loot."
+                : "Equipment chance is per boss defeat. Collect the chest to receive loot.");
             for (int i = 0; i < difficultyButtons.Length; i++)
             {
                 var option = (StageDifficulty)i;
@@ -80,18 +82,22 @@ namespace MrX.UI
             }
 
             var encounters = StageBossLootInfo.GetBosses(stage, difficulty, enemies);
-            emptyState.gameObject.SetActive(encounters.Count == 0);
+            var nightmareStone = stage.NightmareBossStoneReward;
+            bool showNightmareStone = difficulty == StageDifficulty.Nightmare && nightmareStone.ChancePercent > 0f;
+            int cardCount = showNightmareStone ? 1 : encounters.Count;
+            emptyState.gameObject.SetActive(cardCount == 0);
             emptyState.text = MenuLanguage.Text(difficulty == StageDifficulty.Nightmare
                 ? "Nightmare encounters vary by run. Select another difficulty to see its boss loot."
                 : "No boss loot preview is configured for this stage and difficulty.");
-            note.gameObject.SetActive(encounters.Count > 0);
-            for (int i = 0; i < encounters.Count; i++)
+            note.gameObject.SetActive(cardCount > 0);
+            for (int i = 0; i < cardCount; i++)
             {
                 if (i == cards.Count) cards.Add(Instantiate(cardTemplate, scroll.content));
-                cards[i].Bind(i + 1, encounters[i], difficulty, culture);
+                if (showNightmareStone) cards[i].BindNightmare(nightmareStone, culture);
+                else cards[i].Bind(i + 1, encounters[i], difficulty, culture);
                 cards[i].gameObject.SetActive(true);
             }
-            for (int i = encounters.Count; i < cards.Count; i++) cards[i].gameObject.SetActive(false);
+            for (int i = cardCount; i < cards.Count; i++) cards[i].gameObject.SetActive(false);
             LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
             scroll.verticalNormalizedPosition = 1f;
         }

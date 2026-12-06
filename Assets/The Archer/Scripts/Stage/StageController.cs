@@ -144,6 +144,8 @@ namespace MrX
         internal static int NightmareFormationSeed => ContinuePlayingSave.NightmareRooms.Seed;
         internal static StageData CurrentRoomStage => HasMixedNightmareRoom
             ? instance.nightmareEncounters[CurrentRoomIndex].SourceStage : StageData;
+        internal static MrX.Rewards.BossStoneReward NightmareBossStoneReward => CurrentDifficulty == StageDifficulty.Nightmare
+            ? instance.stageDatabase.GetStageData(StageIndex).NightmareBossStoneReward : default;
         internal static EnemyType? NightmareSecondaryBoss => CurrentDifficulty == StageDifficulty.Nightmare && HasMixedNightmareRoom
             ? instance.nightmareEncounters[CurrentRoomIndex].SecondaryBoss : null;
 

@@ -1,6 +1,6 @@
 # Tỷ lệ thưởng boss theo ải
 
-Trong **Phiêu lưu**, nút **!** mở bảng của ải và độ khó đang chọn. Ba tab trong bảng cho phép xem trước cả độ khó chưa mở. Tỷ lệ dưới đây tính trên mỗi lần hạ boss có quyền rơi đồ. Nhặt rương trong trận để ghi nhận vật phẩm.
+Trong **Phiêu lưu**, nút **!** mở bảng của ải và độ khó đang chọn. Bốn tab trong bảng cho phép xem trước cả độ khó chưa mở. Tỷ lệ dưới đây tính trên mỗi lần hạ boss có quyền rơi đồ. Nhặt rương trong trận để ghi nhận vật phẩm.
 
 ## Trang bị theo độ khó
 
@@ -30,7 +30,19 @@ Tất cả trang bị ải 1 yêu cầu cấp tài khoản 1.
 | 2 · Sát Thủ Xương | Phù Giác Nắng (cấp 22) · 1% | Thắt Lưng Giác Nắng (cấp 25) · 1% | Dây Chuyền Tia Ngọc (cấp 28) · 1% |
 | 3 · Pháp Sư Xương | Giáp Tay Giác Nắng (cấp 23) · 1% | Nhẫn Giác Nắng (cấp 26) · 1% | Mũ Bậc Thềm Nắng (cấp 29) · 0,5%<br>Cung Chạm Ngọc (cấp 30) · 0,5% |
 
-Mỗi boss có **1%** nhận một món trang bị, **18%** nhận một Huyền Tinh cấp 1 và **81%** nhận riêng phần thưởng bảo đảm. Ba kết quả dùng chung một lượt quay. Ở boss 3 mức Khó, hai món trang bị chia đều 1%.
+Ở Cơ bản, Trung bình và Khó, mỗi boss có **1%** nhận một món trang bị, **18%** nhận Huyền Tinh cấp 1 và **81%** chỉ nhận phần thưởng bảo đảm. Ba kết quả dùng chung một lượt quay. Ở boss 3 mức Khó, hai món trang bị chia đều 1%.
+
+## Số lượng Huyền Tinh cấp 1
+
+Khi trúng Huyền Tinh, số lượng được quay đều từ mức tối thiểu đến tối đa, tính cả hai đầu. Nút **!** hiển thị khoảng số lượng ngay trên dòng Huyền Tinh.
+
+| Ải | Cơ bản | Trung bình | Khó | Ác Mộng |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 1–2 | 1–3 | 1–4 | 1–2 |
+| 2 | 2–3 | 2–4 | 2–5 | 2–3 |
+| 3 | 3–4 | 4–5 | 5–6 | 3–4 |
+
+Ở Ác Mộng, mỗi boss có cơ hội **18%** theo ải đã chọn khi vào lượt chơi. Nếu bảng trang bị của boss vượt 82%, tỷ lệ từng món giảm theo cùng tỷ lệ để chừa 18% cho Huyền Tinh. Trong phòng hai boss, lượt quay Huyền Tinh của boss phụ được tính riêng sau khi dọn phòng.
 
 ## Thưởng chắc chắn
 
@@ -61,8 +73,9 @@ Phòng và đợt được đánh số từ 1 theo thứ tự trong asset nguồ
 ## Chỉnh bảng trong Unity
 
 1. Trong **Stage Creator**, mở ải, phòng và đợt tương ứng. Chọn boss rồi mở **Enemy Overrides Behavior → Boss Chest Rewards**.
-2. Trong asset **Boss Chest Rewards**, đặt **Tỷ lệ rơi trang bị (%)** và **Tỷ lệ rơi Huyền Tinh cấp 1 (%)**. Mỗi món nhận phần tỷ lệ trang bị theo trọng số của nó trong độ khó đang xét.
+2. Trong asset **Boss Chest Rewards**, đặt **Tỷ lệ rơi trang bị (%)**, **Tỷ lệ rơi Huyền Tinh cấp 1 (%)** và **Số lượng Huyền Tinh cấp 1** trong mỗi độ khó. Mỗi món nhận phần tỷ lệ trang bị theo trọng số của nó trong độ khó đang xét.
 3. Dùng **Quay rune theo bậc độ khó** để chọn rune ngẫu nhiên. Dùng **Bonus Hammers** và cấu hình rơi thẻ của boss để chỉnh búa và thẻ. Sửa XP và vàng trong cấu hình đợt quái. Nút **!** hiển thị các phần thưởng này.
+4. Với Ác Mộng, chỉnh **Huyền Tinh mỗi boss Ác Mộng** trong phần thiết lập Ác Mộng của ải ở Stage Creator.
 
 - [Dữ liệu ải 1](../Assets/The%20Archer/Scriptables/Stages/Stage%20Data%20003.asset)
 - [Dữ liệu ải 2](../Assets/The%20Archer/Scriptables/Stages/Stage%20Data%20002.asset)

@@ -274,6 +274,7 @@ namespace MrX.StageCreator
                 "Added at Nightmare start and after each full cycle. 0.15 adds 15% of Hard HP per step, up to 2.5× Hard HP."));
             EditorGUILayout.PropertyField(stageObject.FindProperty("nightmareCycleDamageStep"), new GUIContent("Enemy Damage Step",
                 "Added at Nightmare start and after each full cycle. 0.08 adds 8% of Hard damage per step, up to 1.5× Hard damage."));
+            EditorGUILayout.PropertyField(stageObject.FindProperty("nightmareBossStoneReward"), true);
         }
 
         protected virtual void DrawAbilitiesRerollSettings(SerializedObject serializedObject)

@@ -14,6 +14,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MrX.Rewards.BossChestRewards
   dropChance: 1
   enhancementStoneDropChance: 18
+  basicStoneQuantity:
+    minimum: 3
+    maximum: 4
+  intermediateStoneQuantity:
+    minimum: 4
+    maximum: 5
+  hardStoneQuantity:
+    minimum: 5
+    maximum: 6
   overrideLegacyItemDrops: 1
   bonusHammers: 1
   randomBonusRuneByDifficulty: 1

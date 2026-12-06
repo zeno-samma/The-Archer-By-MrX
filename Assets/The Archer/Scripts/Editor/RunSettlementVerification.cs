@@ -180,6 +180,19 @@ namespace MrX.EditorTools
                     wallets.Hammers.Amount == 1 &&
                     inventory.AvailableRuneAmount(stone.bonuses.Find(bonus => bonus.grant.kind == LuckyRewardKind.Rune).grant.runeId) == 1,
                     "Settlement deposits the stone, hammer and rune exactly once");
+
+                var nightmareStone = new BossStoneReward(18, new BossStoneQuantity(3, 4));
+                var legacy = new List<EnemyDropData> { Drop(item, 100) };
+                check(service.PrepareFromDrops("nightmare", "equipment", legacy, 1, .819999, 0, nightmareStone)?.grant.kind == LuckyRewardKind.Equipment &&
+                    service.PrepareFromDrops("nightmare", "stone-min", legacy, 1, .82, 0, nightmareStone)?.grant.amount == 3 &&
+                    service.PrepareFromDrops("nightmare", "stone-max", legacy, 1, 1, 1, nightmareStone)?.grant.amount == 4,
+                    "Nightmare reserves its stone chance in a full legacy pool and includes both quantity endpoints");
+                var partner = service.PrepareFromDrops("nightmare", "partner", null, 0, 0, 1, nightmareStone);
+                check(partner?.grant.kind == LuckyRewardKind.Material && partner.grant.amount == 4 &&
+                    service.PrepareFromDrops("nightmare", "partner-miss", null, 0, .18, 0, nightmareStone) == null &&
+                    service.PrepareFromDrops("nightmare", "partner-miss", null, 0, 0, 0, nightmareStone) == null,
+                    "A Nightmare partner has one stable stone-only result with the same drop chance");
+
                 table.dropChance = 90;
                 check(!table.IsValid(StageDifficulty.Basic, out _), "Total equipment and stone chances over 100% are invalid");
             }

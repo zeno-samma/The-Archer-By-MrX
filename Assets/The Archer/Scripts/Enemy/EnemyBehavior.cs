@@ -650,17 +650,19 @@ namespace MrX.Enemy
                     stageTable = null;
                 var table = stageTable ?? Data.BossChestRewards ?? config?.defaultBossRewards;
                 var run = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
-                string key = run.RunToken + ":" + StageController.StageIndex + ":" + run.ActiveRoomId + ":" + run.ActiveWaveId + ":" + Data.EnemyType + ":" + lootSpawnIndex + ":" + Mathf.RoundToInt(lootSpawnPosition.x * 1000) + ":" + Mathf.RoundToInt(lootSpawnPosition.y * 1000) + ":" + Mathf.RoundToInt(lootSpawnPosition.z * 1000);
-                if (run.IsEndlessRun) key += ":endless:" + run.EndlessCycle;
+                string key = DropManager.GetBossLootKey(run, Data.EnemyType, lootSpawnIndex, lootSpawnPosition);
                 var legacyDrops = OverrideData != null && OverrideData.DropOverrides.Exists(d => d.DropType == DropType.Item)
                     ? OverrideData.DropOverrides : Data.Drops;
                 bool useLegacyItemPool = stageTable?.overrideLegacyItemDrops != true &&
                     legacyDrops.Exists(d => d.DropType == DropType.Item);
                 var bossChests = GameController.ArmoryManager.BossChests;
+                var nightmareStone = StageController.NightmareBossStoneReward;
                 var receipt = useLegacyItemPool
-                    ? bossChests.PrepareFromDrops(run.RunToken, key, legacyDrops, StageController.Player.NormalizedHP, Random.value, Random.value)
+                    ? bossChests.PrepareFromDrops(run.RunToken, key, legacyDrops, StageController.Player.NormalizedHP,
+                        Random.value, Random.value, nightmareStone)
                     : bossChests.Prepare(run.RunToken, key, table, Random.value, Random.value,
-                        includeBonuses: !run.IsEndlessRun, difficulty: difficulty);
+                        includeBonuses: !run.IsEndlessRun, difficulty: difficulty,
+                        stoneOverride: difficulty == StageDifficulty.Nightmare ? nightmareStone : null);
                 StageController.DropManager.DropBossChest(receipt, transform.position);
 
                 var shardDrop = OverrideData?.HeroShardDrop;

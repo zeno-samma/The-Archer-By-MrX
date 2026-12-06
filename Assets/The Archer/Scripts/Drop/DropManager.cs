@@ -1,4 +1,5 @@
 using MrX.Armory;
+using MrX.Enemy;
 using MrX.Extensions;
 using MrX.Localization;
 using MrX.Pool;
@@ -344,6 +345,24 @@ namespace MrX.Drop
             {
                 DropBossChest(pending.Receipt, pending.Position);
             }
+        }
+
+        internal static string GetBossLootKey(ContinuePlayingSave run, EnemyType enemyType, int spawnIndex, Vector3 position)
+        {
+            string key = $"{run.RunToken}:{StageController.StageIndex}:{run.ActiveRoomId}:{run.ActiveWaveId}:{enemyType}:{spawnIndex}:" +
+                $"{Mathf.RoundToInt(position.x * 1000)}:{Mathf.RoundToInt(position.y * 1000)}:{Mathf.RoundToInt(position.z * 1000)}";
+            return run.IsEndlessRun ? $"{key}:endless:{run.EndlessCycle}" : key;
+        }
+
+        internal void DropNightmarePartnerStone(EnemyType enemyType, Vector3 position)
+        {
+            var stone = StageController.NightmareBossStoneReward;
+            if (stone.ChancePercent <= 0) return;
+
+            var key = GetBossLootKey(ContinuePlayingSave, enemyType, -1, position);
+            var receipt = GameController.ArmoryManager.BossChests.PrepareFromDrops(ContinuePlayingSave.RunToken,
+                key, null, 0, Random.value, Random.value, stone);
+            DropBossChest(receipt, position);
         }
 
         public BossChestDropBehavior DropBossChest(BossChestReceipt receipt, Vector3 position)

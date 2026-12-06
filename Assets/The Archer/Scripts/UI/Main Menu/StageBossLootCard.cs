@@ -37,13 +37,8 @@ namespace MrX.UI
                 BindRow(rowIndex++, prize.item.Icon, name, detail, encounter.GetChancePercent(prize), culture);
             }
 
-            if (encounter.Table.enhancementStoneDropChance > 0f)
-            {
-                var database = Resources.Load<CraftingDatabase>(CraftingDatabase.ResourcePath);
-                var stone = database?.Material(CraftingMaterial.RefinementEssence);
-                BindRow(rowIndex++, stone?.icon, Format("Huyen Tinh {0}", 1), Quantity(1, culture),
-                    encounter.Table.enhancementStoneDropChance, culture);
-            }
+            var stone = encounter.Table.GetStoneReward(difficulty);
+            if (stone.ChancePercent > 0f) BindStoneRow(rowIndex++, stone, culture);
 
             string waveReward = MenuLanguage.Text("Wave reward");
             if (encounter.Wave.WaveDropExperience > 0)
@@ -78,7 +73,29 @@ namespace MrX.UI
                 BindRow(rowIndex++, rune.Icon, MenuLanguage.Text(rune.Name),
                     $"×1 · {MenuLanguage.Text(rune.TargetSlot.ToString())}", 100, culture);
 
-            for (int i = rowIndex; i < rows.Count; i++)
+            HideUnusedRows(rowIndex);
+        }
+
+        internal void BindNightmare(BossStoneReward stone, CultureInfo culture)
+        {
+            bossName.text = MenuLanguage.Text("Each Nightmare Boss");
+            BindStoneRow(0, stone, culture);
+            HideUnusedRows(1);
+        }
+
+        private void BindStoneRow(int index, BossStoneReward stone, CultureInfo culture)
+        {
+            var database = Resources.Load<CraftingDatabase>(CraftingDatabase.ResourcePath);
+            var material = database?.Material(CraftingMaterial.RefinementEssence);
+            int min = stone.Quantity.Min;
+            int max = stone.Quantity.Max;
+            string detail = min == max ? Quantity(min, culture) : $"{Quantity(min, culture)}–{max.ToString("#,0", culture)}";
+            BindRow(index, material?.icon, Format("Huyen Tinh {0}", 1), detail, stone.ChancePercent, culture);
+        }
+
+        private void HideUnusedRows(int firstUnusedRow)
+        {
+            for (int i = firstUnusedRow; i < rows.Count; i++)
                 rows[i].gameObject.SetActive(false);
         }
 

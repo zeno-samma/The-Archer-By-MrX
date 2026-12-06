@@ -25,10 +25,17 @@ namespace MrX.EditorTools
             if (byDifficulty.boolValue)
             {
                 DrawField("basicPrizes", "Trang bị Cơ bản");
+                DrawField("basicStoneQuantity", "Số lượng Huyền Tinh Cơ bản");
                 DrawField("intermediatePrizes", "Trang bị Trung bình");
+                DrawField("intermediateStoneQuantity", "Số lượng Huyền Tinh Trung bình");
                 DrawField("hardPrizes", "Trang bị Khó");
+                DrawField("hardStoneQuantity", "Số lượng Huyền Tinh Khó");
             }
-            else DrawField("prizes", "Trang bị và mảnh");
+            else
+            {
+                DrawField("prizes", "Trang bị và mảnh");
+                DrawField("enhancementStoneQuantity", "Số lượng Huyền Tinh");
+            }
             serializedObject.ApplyModifiedProperties();
 
             var table = (BossChestRewards)target;
@@ -65,8 +72,14 @@ namespace MrX.EditorTools
             foreach (var prize in table.GetPrizes(difficulty))
                 if (prize != null && prize.enabled && prize.weight > 0)
                     EditorGUILayout.LabelField(prize.item.ItemName, (prize.weight / total * table.dropChance).ToString("0.###") + "%");
-            if (table.enhancementStoneDropChance > 0)
-                EditorGUILayout.LabelField("Huyền Tinh cấp 1 ×1", table.enhancementStoneDropChance.ToString("0.###") + "%");
+            var stone = table.GetStoneReward(difficulty);
+            if (stone.ChancePercent > 0)
+            {
+                int min = stone.Quantity.Min;
+                int max = stone.Quantity.Max;
+                string quantity = min == max ? $"×{min}" : $"×{min}–{max}";
+                EditorGUILayout.LabelField($"Huyền Tinh cấp 1 {quantity}", stone.ChancePercent.ToString("0.###") + "%");
+            }
             EditorGUILayout.LabelField("Không trúng trang bị hay Huyền Tinh",
                 (100d - table.dropChance - table.enhancementStoneDropChance).ToString("0.###") + "%");
             if (table.GetRandomBonusRuneQuality(difficulty) is RuneQuality quality)

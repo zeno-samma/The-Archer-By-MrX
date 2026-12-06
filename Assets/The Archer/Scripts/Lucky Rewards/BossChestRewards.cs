@@ -6,12 +6,50 @@ using UnityEngine;
 
 namespace MrX.Rewards
 {
+    [Serializable]
+    public struct BossStoneQuantity
+    {
+        [SerializeField, Min(1), InspectorName("Tối thiểu")] private int minimum;
+        [SerializeField, Min(1), InspectorName("Tối đa")] private int maximum;
+
+        public int Min => Mathf.Clamp(minimum, 1, 1000000);
+        public int Max => Mathf.Clamp(maximum, Min, 1000000);
+
+        public BossStoneQuantity(int minimum, int maximum)
+        {
+            this.minimum = minimum;
+            this.maximum = maximum;
+        }
+
+        internal int Roll(double roll) => Min + Math.Min(Max - Min, (int)(roll * (Max - Min + 1)));
+    }
+
+    [Serializable]
+    public struct BossStoneReward
+    {
+        [SerializeField, Range(0, 100), InspectorName("Tỷ lệ rơi (%)")] private float chance;
+        [SerializeField, InspectorName("Số lượng Huyền Tinh cấp 1")] private BossStoneQuantity quantity;
+
+        public float ChancePercent => chance >= 0f ? Mathf.Min(chance, 100f) : 0f;
+        public BossStoneQuantity Quantity => quantity;
+
+        public BossStoneReward(float chance, BossStoneQuantity quantity)
+        {
+            this.chance = chance;
+            this.quantity = quantity;
+        }
+    }
+
     [CreateAssetMenu(menuName = "MrX Studio/Loot/Boss Chest Rewards")]
     public sealed class BossChestRewards : ScriptableObject
     {
         [Range(0, 100)] public float dropChance = 100;
-        [Range(0, 100), Tooltip("Absolute chance to receive one grade-1 Enhancement Stone from the same roll as equipment.")]
+        [Range(0, 100), Tooltip("Absolute chance to receive grade-1 Enhancement Stones from the same roll as equipment.")]
         public float enhancementStoneDropChance;
+        [SerializeField] private BossStoneQuantity enhancementStoneQuantity = new BossStoneQuantity(1, 1);
+        [SerializeField] private BossStoneQuantity basicStoneQuantity = new BossStoneQuantity(1, 1);
+        [SerializeField] private BossStoneQuantity intermediateStoneQuantity = new BossStoneQuantity(1, 1);
+        [SerializeField] private BossStoneQuantity hardStoneQuantity = new BossStoneQuantity(1, 1);
         [Tooltip("Use this table instead of item drops inherited from the stage or enemy.")]
         public bool overrideLegacyItemDrops;
         [Min(0), Tooltip("Socket Hammers bundled with the chest.")]
@@ -26,6 +64,15 @@ namespace MrX.Rewards
         public List<LuckyPrize> basicPrizes = new List<LuckyPrize>();
         public List<LuckyPrize> intermediatePrizes = new List<LuckyPrize>();
         public List<LuckyPrize> hardPrizes = new List<LuckyPrize>();
+
+        public BossStoneReward GetStoneReward(StageDifficulty difficulty) => new BossStoneReward(enhancementStoneDropChance,
+            !useDifficultyPools ? enhancementStoneQuantity : difficulty switch
+            {
+                StageDifficulty.Basic => basicStoneQuantity,
+                StageDifficulty.Intermediate => intermediateStoneQuantity,
+                StageDifficulty.Hard => hardStoneQuantity,
+                _ => enhancementStoneQuantity
+            });
 
         public RuneQuality? GetRandomBonusRuneQuality(StageDifficulty difficulty) =>
             !randomBonusRuneByDifficulty ? null : difficulty switch

@@ -1,6 +1,7 @@
 using MrX.Audio;
 using MrX.Combat;
 using MrX.Currency;
+using MrX.Rewards;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Serialization;
@@ -123,6 +124,10 @@ namespace MrX
         [SerializeField] private bool nightmareEndless = true;
         [SerializeField, Min(0f)] private float nightmareCycleHpStep = 0.15f;
         [SerializeField, Min(0f)] private float nightmareCycleDamageStep = 0.08f;
+        [SerializeField, InspectorName("Huyền Tinh mỗi boss Ác Mộng")]
+        [Tooltip("Dùng cấu hình của ải được chọn để bắt đầu lượt Ác Mộng, kể cả khi gặp boss từ ải khác.")]
+        private BossStoneReward nightmareBossStoneReward;
+        public BossStoneReward NightmareBossStoneReward => nightmareBossStoneReward;
 
         [Header("Star milestone rewards")]
         [SerializeField] private StageDifficultyStarRewards basicStarRewards = new StageDifficultyStarRewards();

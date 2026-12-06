@@ -52,40 +52,27 @@ namespace MrX.Rewards
             foreach (var receipt in save.receipts) if (receipt != null && string.IsNullOrEmpty(receipt.runToken)) receipt.runToken = save.runToken;
         }
         public BossChestReceipt Prepare(string runToken, string key, BossChestRewards table, double roll, double quantity,
-            bool includeBonuses = true, StageDifficulty difficulty = StageDifficulty.Basic)
+            bool includeBonuses = true, StageDifficulty difficulty = StageDifficulty.Basic, BossStoneReward? stoneOverride = null)
         {
             if (!CanPrepare(runToken, key, roll, quantity)) return null;
             var previous = FindReceipt(runToken, key);
             if (previous != null) return previous.missedDrop ? null : previous;
-            if (table == null || (table.dropChance == 0 && table.enhancementStoneDropChance == 0 && !table.useDifficultyPools) ||
-                !table.IsValid(difficulty, out _)) return null;
+            bool hasTable = table != null && table.IsValid(difficulty, out _);
+            if (!hasTable && (!stoneOverride.HasValue || stoneOverride.Value.ChancePercent == 0)) return null;
 
-            double chestChance = table.dropChance / 100d;
+            var stone = stoneOverride ?? table.GetStoneReward(difficulty);
+            double equipmentPercent = hasTable ? Math.Min(table.dropChance, 100d - stone.ChancePercent) : 0;
+            if (equipmentPercent == 0 && stone.ChancePercent == 0 && table?.useDifficultyPools != true) return null;
+
+            double chestChance = equipmentPercent / 100d;
             if (chestChance == 1 || roll < chestChance)
                 return PreparePrize(runToken, key, table.Pick(roll / chestChance, difficulty), quantity,
                     includeBonuses ? table : null, difficulty);
 
-            double stoneLimit = ((double)table.dropChance + table.enhancementStoneDropChance) / 100d;
-            if (table.enhancementStoneDropChance > 0 && (stoneLimit == 1 || roll < stoneLimit))
-            {
-                var receipt = new BossChestReceipt
-                {
-                    key = key,
-                    runToken = runToken,
-                    grant = new LuckyGrant
-                    {
-                        kind = LuckyRewardKind.Material,
-                        material = CraftingMaterial.RefinementEssence,
-                        title = "Enhancement Stone",
-                        amount = 1
-                    },
-                    bonuses = CreateBonuses(includeBonuses ? table : null, difficulty)
-                };
-                AddReceipt(receipt);
-                return receipt;
-            }
+            if (IsStoneRoll(roll, equipmentPercent, stone))
+                return PrepareStone(runToken, key, stone, quantity, includeBonuses && hasTable ? table : null, difficulty);
 
-            if (includeBonuses && table.useDifficultyPools)
+            if (includeBonuses && hasTable && table.useDifficultyPools)
             {
                 var bonuses = CreateBonuses(table, difficulty);
                 if (bonuses != null)
@@ -102,35 +89,38 @@ namespace MrX.Rewards
             return null;
         }
 
-        // Stage Creator Chance is an absolute percentage until the total reaches 100.
-        // Above 100, normalize the weights and still create at most one chest.
-        public BossChestReceipt PrepareFromDrops(string token, string key, List<EnemyDropData> drops, float hp, double roll, double quantity)
+        // Stage Creator Chance is absolute until the equipment pool runs out of room in the shared roll.
+        public BossChestReceipt PrepareFromDrops(string token, string key, List<EnemyDropData> drops, float hp, double roll,
+            double quantity, BossStoneReward stone = default)
         {
             if (!CanPrepare(token, key, roll, quantity)) return null;
             var previous = FindReceipt(token, key);
             if (previous != null) return previous.missedDrop ? null : previous;
-            if (drops == null) return null;
-
             double total = 0;
             EnemyDropData last = null;
-            foreach (var drop in drops)
+            if (drops != null)
             {
-                float chance = GetEquipmentChance(drop, hp);
-                if (chance <= 0) continue;
-                total += chance;
-                last = drop;
+                foreach (var drop in drops)
+                {
+                    float chance = GetEquipmentChance(drop, hp);
+                    if (chance <= 0) continue;
+                    total += chance;
+                    last = drop;
+                }
             }
-            if (last == null) return null;
+            if (last == null && stone.ChancePercent == 0) return null;
 
-            double target = roll * Math.Max(100d, total);
-            if (total < 100 && target >= total)
+            double equipmentPercent = Math.Min(total, 100d - stone.ChancePercent);
+            if (equipmentPercent < 100 && roll >= equipmentPercent / 100d)
             {
+                if (IsStoneRoll(roll, equipmentPercent, stone)) return PrepareStone(token, key, stone, quantity);
                 // The same boss can be fought again when resuming an unfinished wave.
                 // Store its miss so reloading cannot turn it into a new loot roll.
                 RecordMiss(token, key);
                 return null;
             }
 
+            double target = roll * (total > equipmentPercent ? total * 100d / equipmentPercent : 100d);
             double sum = 0;
             var selected = last;
             foreach (var drop in drops)
@@ -145,6 +135,32 @@ namespace MrX.Rewards
                 }
             }
             return PreparePrize(token, key, new LuckyPrize { kind = LuckyRewardKind.Equipment, item = selected.ItemData }, quantity);
+        }
+
+        private static bool IsStoneRoll(double roll, double equipmentPercent, BossStoneReward stone)
+        {
+            double limit = equipmentPercent + stone.ChancePercent;
+            return stone.ChancePercent > 0 && (limit == 100 || roll < limit / 100d);
+        }
+
+        private BossChestReceipt PrepareStone(string token, string key, BossStoneReward stone, double quantity,
+            BossChestRewards table = null, StageDifficulty difficulty = StageDifficulty.Basic)
+        {
+            var receipt = new BossChestReceipt
+            {
+                key = key,
+                runToken = token,
+                grant = new LuckyGrant
+                {
+                    kind = LuckyRewardKind.Material,
+                    material = CraftingMaterial.RefinementEssence,
+                    title = "Enhancement Stone",
+                    amount = stone.Quantity.Roll(quantity)
+                },
+                bonuses = CreateBonuses(table, difficulty)
+            };
+            AddReceipt(receipt);
+            return receipt;
         }
 
         public BossChestReceipt PrepareHeroShard(string token, string key, HeroShardDefinition shard, int amount)
