@@ -23,6 +23,8 @@ namespace MrX.Enemy
         protected static readonly int SHOW_TRIGGER = Animator.StringToHash("Show");
 
         protected static readonly int ATTACK_TYPE_INT = Animator.StringToHash("Attack Type");
+        private static readonly int MapBodyLightingId = Shader.PropertyToID("_EnemyMapBodyLighting");
+        private static readonly int MapSpecularLightingId = Shader.PropertyToID("_EnemyMapSpecularLighting");
 
         [Header("References")]
         [SerializeField] protected Animator animator;
@@ -116,6 +118,9 @@ namespace MrX.Enemy
         private Vector3 lootSpawnPosition;
         private int lootSpawnIndex = -1;
         private int waveSpawnIndex = -1;
+        private List<Renderer> mapLightingRenderers;
+        private MaterialPropertyBlock mapLightingProperties;
+        private bool hasMapLightingOverride;
         public EnemyOverrideData OverrideData { get; protected set; }
 
         protected virtual void Awake()
@@ -151,6 +156,7 @@ namespace MrX.Enemy
 
         protected virtual void OnDisable()
         {
+            if (hasMapLightingOverride) SetMapLighting(Vector3.one, 1f);
             scaleEasingCoroutine?.Stop();
             scaleEasingCoroutine = null;
             if (hitEffectCoroutine != null) StopCoroutine(hitEffectCoroutine);
@@ -173,6 +179,39 @@ namespace MrX.Enemy
         public virtual void SetData(EnemyData data)
         {
             Data = data;
+        }
+
+        private void SetMapLighting(Vector3 body, float specular)
+        {
+            bool needsOverride = body != Vector3.one || !Mathf.Approximately(specular, 1f);
+            if (!needsOverride && !hasMapLightingOverride) return;
+
+            if (mapLightingRenderers == null)
+            {
+                mapLightingRenderers = new List<Renderer>();
+                foreach (var renderer in graphicsObject.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (renderer is not MeshRenderer && renderer is not SkinnedMeshRenderer) continue;
+                    foreach (var material in renderer.sharedMaterials)
+                    {
+                        if (material == null || !material.HasProperty(MapBodyLightingId)) continue;
+                        mapLightingRenderers.Add(renderer);
+                        break;
+                    }
+                }
+            }
+
+            if (mapLightingRenderers.Count == 0) return;
+            mapLightingProperties ??= new MaterialPropertyBlock();
+            foreach (var renderer in mapLightingRenderers)
+            {
+                if (renderer == null) continue;
+                renderer.GetPropertyBlock(mapLightingProperties);
+                mapLightingProperties.SetVector(MapBodyLightingId, new Vector4(body.x, body.y, body.z, 1f));
+                mapLightingProperties.SetFloat(MapSpecularLightingId, specular);
+                renderer.SetPropertyBlock(mapLightingProperties);
+            }
+            hasMapLightingOverride = needsOverride;
         }
 
         public virtual void Spawn(EnemySpawnData spawn)
@@ -198,6 +237,8 @@ namespace MrX.Enemy
         public virtual void Spawn(Vector3 position, Quaternion rotation, bool useDrop = true)
         {
             bossChestDropped = false; lootSpawnPosition = position; lootSpawnIndex = -1;
+            var map = StageController.CurrentRoomStage;
+            SetMapLighting(map.EnemyBodyLighting, map.EnemySpecularLighting);
             var pcCombat = StageController.PcCombat;
             var pcNpc = pcCombat != null && pcCombat.AppliesTo(Data) ? pcCombat.Npc : null;
             Element = pcNpc?.Series ?? WuxingEncounter.GetEnemyElement(Data, waveSpawnIndex);

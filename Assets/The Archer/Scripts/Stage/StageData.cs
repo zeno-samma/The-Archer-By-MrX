@@ -105,6 +105,21 @@ namespace MrX
         public int EnemyAccuracyBonus => enemyAccuracyBonus;
         public int EnemyDefenceBonus => enemyDefenceBonus;
 
+        [Header("Ánh sáng quái và boss")]
+        [SerializeField, Range(0, 100), InspectorName("Độ sáng thân (%)")]
+        [Tooltip("100% dùng độ sáng gốc. Áp dụng cho model 3D theo map đang chơi.")]
+        private int enemyBodyBrightnessPercent = 100;
+        [SerializeField, Range(0, 100), InspectorName("Độ sáng điểm bắt sáng (%)")]
+        [Tooltip("Giảm phần phản sáng trên model. Viền báo trúng đòn và hiệu ứng trạng thái có độ sáng riêng.")]
+        private int enemySpecularBrightnessPercent = 100;
+        [SerializeField, ColorUsage(false), InspectorName("Màu ánh sáng trên thân")]
+        [Tooltip("Trắng giữ màu gốc. Chọn màu hơi ấm để hợp với map có đèn vàng.")]
+        private Color enemyBodyLightTint = Color.white;
+
+        internal Vector3 EnemyBodyLighting => new Vector3(enemyBodyLightTint.r, enemyBodyLightTint.g, enemyBodyLightTint.b)
+            * (Mathf.Clamp(enemyBodyBrightnessPercent, 0, 100) / 100f);
+        internal float EnemySpecularLighting => Mathf.Clamp(enemySpecularBrightnessPercent, 0, 100) / 100f;
+
         public static Float ResolveEnemyStatRange(Float scaledBase, Float spawnValue, bool useSpawnValue,
             bool additive, float stageBonus, float minimum)
         {

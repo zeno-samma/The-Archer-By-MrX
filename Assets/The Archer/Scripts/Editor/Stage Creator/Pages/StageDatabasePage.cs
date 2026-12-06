@@ -200,6 +200,7 @@ namespace MrX.StageCreator
 
             DrawMultipliers(stageSerializedObject);
             DrawEnemyCombatStats(stageSerializedObject);
+            DrawEnemyAppearance(stageSerializedObject);
             DrawDifficultyPlaytest(stageSerializedObject, selectedStage.Index);
 
             GUILayout.Space(10f);
@@ -368,6 +369,17 @@ namespace MrX.StageCreator
 
                 EditorGUILayout.PropertyField(accuracy, new GUIContent("Điểm đánh trúng cộng thêm", accuracy.tooltip));
                 EditorGUILayout.PropertyField(defence, new GUIContent("Điểm phòng thủ cộng thêm", defence.tooltip));
+            }
+        }
+
+        private static void DrawEnemyAppearance(SerializedObject stageObject)
+        {
+            using (new EditorGUILayout.VerticalScope(GUI.skin.box))
+            {
+                EditorGUILayout.LabelField("Ánh sáng quái và boss", EditorStyles.boldLabel);
+                EditorGUILayout.PropertyField(stageObject.FindProperty("enemyBodyBrightnessPercent"));
+                EditorGUILayout.PropertyField(stageObject.FindProperty("enemySpecularBrightnessPercent"));
+                EditorGUILayout.PropertyField(stageObject.FindProperty("enemyBodyLightTint"));
             }
         }
 

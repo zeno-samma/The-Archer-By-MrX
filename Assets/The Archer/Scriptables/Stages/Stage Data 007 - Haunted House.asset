@@ -17,7 +17,7 @@ MonoBehaviour:
   layoutRevision: 1
   previousRunLayout: {fileID: 11400000, guid: 9c3cabcc33669c4479ff4b1be7fc20da, type: 2}
   stageImage: {fileID: 21300000, guid: 50abef1c431cd7f448f18bd2b6938ffd, type: 3}
-  journeyMap: {fileID: 2800000, guid: 50abef1c431cd7f448f18bd2b6938ffd, type: 3}
+  journeyMap: {fileID: 2800000, guid: 8d40dbe5a9b5fa34291dbb2f997a55ed, type: 3}
   journeyBossPrefab: {fileID: 9181060750625627784, guid: 6d710c2d94fed5449b6269d57d1562ce, type: 3}
   stageName: Haunted House
   energyCost: 0
@@ -25,6 +25,9 @@ MonoBehaviour:
   stageObjective: Clear all 28 rooms of enemies
   stageMusic: {fileID: 11400000, guid: b1ff3aeba1a032048b384624765ff9df, type: 2}
   showAbilitySelector: 1
+  enemyBodyBrightnessPercent: 82
+  enemySpecularBrightnessPercent: 68
+  enemyBodyLightTint: {r: 1, g: 0.98, b: 0.94, a: 1}
   enemyDamageMulitplier: 1.12
   enemyDamageMultiplierRoomStep: 0.034
   enemyDamageMultiplierWaveStep: 0.035
@@ -128,7 +131,7 @@ MonoBehaviour:
       goldKeys: 1
   rooms:
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -367,7 +370,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -569,7 +572,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -771,7 +774,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -990,7 +993,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
@@ -1240,7 +1243,7 @@ MonoBehaviour:
     - {x: 0.0048003197, y: 2.993947}
     - {x: 0.019206598, y: 11.199958}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
@@ -1459,7 +1462,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
@@ -1678,7 +1681,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
@@ -1919,7 +1922,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -2223,7 +2226,7 @@ MonoBehaviour:
     - {x: -0.00096839666, y: -5.3524427}
     - {x: 0.019206598, y: 9.321967}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -2355,7 +2358,7 @@ MonoBehaviour:
     - {x: -0.016631067, y: -3.1439776}
     - {x: 0.019206598, y: 9.321967}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
@@ -2618,7 +2621,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
@@ -2859,7 +2862,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
@@ -3078,7 +3081,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -3346,7 +3349,7 @@ MonoBehaviour:
     - {x: 0.0048003197, y: 2.993947}
     - {x: 0.019206598, y: 11.199958}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -3587,7 +3590,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -3833,7 +3836,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -4118,7 +4121,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -4449,7 +4452,7 @@ MonoBehaviour:
     - {x: -0.00096839666, y: -5.3524427}
     - {x: 0.019206598, y: 9.321967}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -4581,7 +4584,7 @@ MonoBehaviour:
     - {x: -0.016631067, y: -3.1439776}
     - {x: 0.019206598, y: 9.321967}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -5031,7 +5034,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -5503,7 +5506,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -5997,7 +6000,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -6382,7 +6385,7 @@ MonoBehaviour:
     - {x: 0.0048003197, y: 2.993947}
     - {x: 0.019206598, y: 11.199958}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -7008,7 +7011,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
@@ -7590,7 +7593,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
@@ -8128,7 +8131,7 @@ MonoBehaviour:
     - {x: -0.0007107407, y: -5.5105786}
     - {x: -0.00044718385, y: 6.044464}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: -0, y: -0, z: -0, w: 1}
@@ -8459,7 +8462,7 @@ MonoBehaviour:
     - {x: -0.00096839666, y: -5.3524427}
     - {x: 0.019206598, y: 9.321967}
   - prefabs:
-    - prefab: {fileID: 1939219748203563846, guid: ef02124a54ce38348b678d7ec284271b, type: 3}
+    - prefab: {fileID: 9148127163742376826, guid: d4bd6804a13376a4f96565b4ff00cb5d, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}

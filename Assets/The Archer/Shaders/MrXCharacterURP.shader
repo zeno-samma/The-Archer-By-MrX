@@ -4,6 +4,8 @@ Shader "MrX/Character URP"
     {
         _MainTex ("Texture", 2D) = "white" {}
         _Color ("Color", Color) = (1, 1, 1, 1)
+        [HideInInspector] _EnemyMapBodyLighting ("Enemy Map Body Lighting", Vector) = (1,1,1,1)
+        [HideInInspector] _EnemyMapSpecularLighting ("Enemy Map Specular Lighting", Float) = 1
 
         _ReceiveShadow ("Receive Shadows", float) = 1
 
@@ -97,6 +99,8 @@ Shader "MrX/Character URP"
 
             sampler2D _MainTex;
             float4 _Color;
+            float4 _EnemyMapBodyLighting;
+            float _EnemyMapSpecularLighting;
 
             sampler2D _ShadingRampTex;
             float4 _ShadingLows;
@@ -202,7 +206,8 @@ Shader "MrX/Character URP"
 	            Light mainLight = GetMainLight(shadowCoord);
                 float shadow = mainLight.shadowAttenuation;
 
-                col.rgb *= GetToon(i.positionWorld, i.normalWorld, shadow).rgb * mainLight.color.rgb;
+                col.rgb *= GetToon(i.positionWorld, i.normalWorld, shadow).rgb * mainLight.color.rgb
+                    * _EnemyMapBodyLighting.rgb;
 
                 float3 viewDir = normalize(i.viewDir);
 
@@ -211,7 +216,7 @@ Shader "MrX/Character URP"
                 float4 specularColor = _SpecularColor;
 
                 float4 specularNew = float4(Specular(specularStrength - specularGradient, specularStrength + specularGradient, specularColor, viewDir, i.normalWorld, i.positionWorld), 0);
-                col += specularNew;
+                col += specularNew * _EnemyMapSpecularLighting;
 
                 float rimStrength = 1 - _RimStrength;
                 float rimGradient = _RimGradient;
