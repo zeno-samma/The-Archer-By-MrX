@@ -9,6 +9,9 @@ namespace MrX.Combat
     {
         internal const float DefaultCounteringDamagePercent = 50f;
         internal const float DefaultCounteredDamagePercent = -25f;
+        private const int PcPotentialPointsPerLevel = 10;
+        private const int PcSkillPointsPerLevel = 1;
+        public const int UseDefaultLevelUpReward = -1;
 
         [SerializeField, Min(0f)] private float counteringDamagePercent = DefaultCounteringDamagePercent;
         [SerializeField, Range(-100f, 0f)] private float counteredDamagePercent = DefaultCounteredDamagePercent;
@@ -16,16 +19,26 @@ namespace MrX.Combat
         [SerializeField] private PotentialPreset rangerPotential = new(6, 2, 2, 0);
         [SerializeField] private PotentialPreset magePotential = new(0, 0, 5, 5);
         [SerializeField] private PotentialPreset thiefPotential = new(4, 2, 4, 0);
+        [SerializeField, Min(0)] private int potentialPointsPerLevel = PcPotentialPointsPerLevel;
+        [SerializeField, Min(0)] private int skillPointsPerLevel = PcSkillPointsPerLevel;
         [SerializeField] private LevelStats[] levels = Array.Empty<LevelStats>();
 
         public float CounteringDamagePercent => counteringDamagePercent;
         public float CounteredDamagePercent => counteredDamagePercent;
+        public int PotentialPointsPerLevel => Mathf.Max(0, potentialPointsPerLevel);
+        public int SkillPointsPerLevel => Mathf.Max(0, skillPointsPerLevel);
         public int LevelCount => levels.Length;
 
         public LevelStats GetLevel(int level)
         {
             if (level < 1 || level > LevelCount) throw new ArgumentOutOfRangeException(nameof(level));
-            return levels[level - 1];
+            var row = levels[level - 1];
+            if (level > 1)
+            {
+                if (row.PotentialPoints == UseDefaultLevelUpReward) row.PotentialPoints = PotentialPointsPerLevel;
+                if (row.SkillPoints == UseDefaultLevelUpReward) row.SkillPoints = SkillPointsPerLevel;
+            }
+            return row;
         }
 
         public LevelStats GetGameplayBase(int playerLevel, HeroClass heroClass)
@@ -35,7 +48,7 @@ namespace MrX.Combat
             for (int i = 0; i < count; i++)
             {
                 // Starting values are on row 1. Later rows contribute only their level's increases.
-                var row = levels[i];
+                var row = GetLevel(i + 1);
                 total.PotentialPoints += Mathf.Max(0, row.PotentialPoints);
                 total.SkillPoints += Mathf.Max(0, row.SkillPoints);
                 total.Strength += row.Strength;
@@ -115,6 +128,13 @@ namespace MrX.Combat
                     throw new FormatException($"attrib_level.txt thiếu cấp {i + 1}.");
 
                 imported[i] = new LevelStats(row);
+                if (i > 0)
+                {
+                    if (row.PotentialPoints == PcPotentialPointsPerLevel)
+                        imported[i].PotentialPoints = UseDefaultLevelUpReward;
+                    if (row.SkillPoints == PcSkillPointsPerLevel)
+                        imported[i].SkillPoints = UseDefaultLevelUpReward;
+                }
             }
 
             levels = imported;

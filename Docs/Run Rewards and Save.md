@@ -18,7 +18,9 @@ Cập nhật 19/10/2026. Các đường dẫn dưới đây tính từ gốc d�
 | Trung bình | 60 | 5 | 2 |
 | Khó | 80 | 7 | 3 |
 
-Chỉnh bảng tại `Scriptables/Stages/Stage Database.asset`, mục **Rewards for winning a run**. Mỗi thẻ được quay riêng trong danh sách hero đã mở khóa. Mỗi rune được quay riêng từ danh mục Rune Inventory và có thuộc tính. Phần thưởng được kết toán cùng chiến lợi phẩm của run và xuất hiện trên màn chiến thắng. Các lượt thua, bỏ trận, thử Stage Creator và Nightmare chạy vô hạn không cấp phần thưởng thắng run. Thưởng xem quảng cáo trên màn kết quả bỏ qua ba loại phần thưởng thắng này.
+Chỉnh bảng tại `Scriptables/Stages/Stage Database.asset`, mục **Rewards for winning a run**. Mỗi thẻ được quay riêng trong danh sách hero đã mở khóa. Mỗi rune được quay riêng từ danh mục Rune Inventory và có thuộc tính. Phần thưởng được kết toán cùng chiến lợi phẩm của run và xuất hiện trên màn chiến thắng. Các lượt thua, bỏ trận, thử Stage Creator và Nightmare chạy vô hạn không cấp phần thưởng thắng run.
+
+Màn chiến thắng ở **Cơ bản, Trung bình và Khó** cho phép xem quảng cáo để nhân đôi XP và phần thưởng trong bảng tổng kết, kể cả thưởng thắng ải và Huyền Tinh, trong giới hạn kho và tiến trình hiện có. **Ác Mộng** chỉ nhận phần thưởng gốc và ẩn nút xem quảng cáo cùng bộ đếm lượt.
 
 ## Sao hoàn thành ải
 

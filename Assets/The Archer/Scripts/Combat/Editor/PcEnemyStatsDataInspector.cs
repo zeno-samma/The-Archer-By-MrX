@@ -45,6 +45,9 @@ namespace MrX.Combat
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("scaledEnemyAttackAtLevelOne"), new GUIContent("ATK nền quái cấp 1"));
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("scaledBossHealthAtLevelOne"), new GUIContent("HP nền boss cấp 1"));
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("scaledBossAttackAtLevelOne"), new GUIContent("ATK nền boss cấp 1"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("nightmareBossNpcId"),
+                    new GUIContent("Mã NPC boss Ác Mộng (Nightmare Boss NPC ID)",
+                        "Dùng chung hồ sơ này cho boss ở độ khó Ác Mộng. Đặt 0 để dùng hồ sơ riêng của từng boss."));
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("npcBindings"), new GUIContent("Ghép quái ArcBorn với NPC nguồn"), true);
             }
 

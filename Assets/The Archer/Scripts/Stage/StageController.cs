@@ -288,7 +288,7 @@ namespace MrX
                 int enemyLevel = StageData.ScaleEnemiesToPlayerLevel
                     ? ContinuePlayingSave.GetOrCaptureEnemyScalingLevel(Progression.PlayerProgression.Current.Level)
                     : StageData.EnemyPcLevel;
-                enemyCombatStats = new PcEnemyCombatStats(GameController.EnemyStatCurves, StageData, enemyLevel);
+                enemyCombatStats = new PcEnemyCombatStats(GameController.EnemyStatCurves, StageData, CurrentDifficulty, enemyLevel);
             }
             RunTelemetry.BeginBalanceRun(ContinuePlayingSave.RunToken, registeredStage, CurrentDifficulty,
                 ContinuePlayingSave.HasUnfinishedStageData, isTestRun);

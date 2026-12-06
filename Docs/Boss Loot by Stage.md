@@ -30,7 +30,7 @@ Tất cả trang bị ải 1 yêu cầu cấp tài khoản 1.
 | 2 · Sát Thủ Xương | Phù Giác Nắng (cấp 22) · 1% | Thắt Lưng Giác Nắng (cấp 25) · 1% | Dây Chuyền Tia Ngọc (cấp 28) · 1% |
 | 3 · Pháp Sư Xương | Giáp Tay Giác Nắng (cấp 23) · 1% | Nhẫn Giác Nắng (cấp 26) · 1% | Mũ Bậc Thềm Nắng (cấp 29) · 0,5%<br>Cung Chạm Ngọc (cấp 30) · 0,5% |
 
-Ở Cơ bản, Trung bình và Khó, mỗi boss có **1%** nhận một món trang bị, **18%** nhận Huyền Tinh cấp 1 và **81%** chỉ nhận phần thưởng bảo đảm. Ba kết quả dùng chung một lượt quay. Ở boss 3 mức Khó, hai món trang bị chia đều 1%.
+Ở Cơ bản, Trung bình và Khó, mỗi boss có **1%** nhận một món trang bị, **25%** nhận Huyền Tinh cấp 1 và **74%** chỉ nhận phần thưởng bảo đảm. Ba kết quả dùng chung một lượt quay. Ở boss 3 mức Khó, hai món trang bị chia đều 1%.
 
 ## Số lượng Huyền Tinh cấp 1
 
@@ -42,7 +42,7 @@ Khi trúng Huyền Tinh, số lượng được quay đều từ mức tối thi
 | 2 | 2–3 | 2–4 | 2–5 | 2–3 |
 | 3 | 3–4 | 4–5 | 5–6 | 3–4 |
 
-Ở Ác Mộng, mỗi boss có cơ hội **18%** theo ải đã chọn khi vào lượt chơi. Nếu bảng trang bị của boss vượt 82%, tỷ lệ từng món giảm theo cùng tỷ lệ để chừa 18% cho Huyền Tinh. Trong phòng hai boss, lượt quay Huyền Tinh của boss phụ được tính riêng sau khi dọn phòng.
+Ở Ác Mộng, mỗi boss có cơ hội **25%** theo ải đã chọn khi vào lượt chơi. Nếu bảng trang bị của boss vượt 75%, tỷ lệ từng món giảm theo cùng tỷ lệ để chừa 25% cho Huyền Tinh. Trong phòng hai boss, lượt quay Huyền Tinh của boss phụ được tính riêng sau khi dọn phòng.
 
 ## Thưởng chắc chắn
 

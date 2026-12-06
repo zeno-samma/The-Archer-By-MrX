@@ -1,4 +1,5 @@
 using MrX.Armory;
+using MrX.Crafting;
 using MrX.Enemy;
 using MrX.Extensions;
 using MrX.Localization;
@@ -117,11 +118,13 @@ namespace MrX.Drop
 
         private void AddResult(LuckyGrant grant)
         {
-            var row = ResultItems.Find(g => g.kind == grant.kind &&
-                (grant.kind == LuckyRewardKind.HeroShard
-                    ? g.heroId == grant.heroId
-                    : g.itemId == grant.itemId && g.currencyId == grant.currencyId &&
-                        g.runeId == grant.runeId && g.material == grant.material));
+            var row = ResultItems.Find(g => g.kind == grant.kind && (grant.kind switch
+            {
+                LuckyRewardKind.HeroShard => g.heroId == grant.heroId,
+                LuckyRewardKind.Material => g.material == grant.material,
+                _ => g.itemId == grant.itemId && g.currencyId == grant.currencyId &&
+                    g.runeId == grant.runeId && g.material == grant.material
+            }));
             if (row != null)
             {
                 row.amount = (int)System.Math.Min(int.MaxValue, (long)row.amount + grant.amount);
@@ -130,7 +133,7 @@ namespace MrX.Drop
                 return;
             }
 
-            ResultItems.Add(new LuckyGrant
+            var result = new LuckyGrant
             {
                 kind = grant.kind,
                 itemId = grant.itemId,
@@ -142,7 +145,13 @@ namespace MrX.Drop
                 title = grant.title,
                 queuedEquipment = grant.queuedEquipment,
                 pendingDelivery = grant.pendingDelivery
-            });
+            };
+
+            // Keep the stone card in the first visible row after XP and gold.
+            if (result.kind == LuckyRewardKind.Material && result.material == CraftingMaterial.RefinementEssence)
+                ResultItems.Insert(0, result);
+            else
+                ResultItems.Add(result);
         }
 
         public virtual void PickUpAllEndWaveDrop()

@@ -21,6 +21,7 @@ namespace MrX.UI
 
         [SerializeField] private Button watchAdButton;
         [SerializeField] private Button claimButton;
+        [SerializeField] private GameObject dailyAdQuota;
         [SerializeField] private TMP_Text dailyAdsRemaining;
         [SerializeField, Min(1)] private int dailyAdLimit = 5;
 
@@ -33,7 +34,9 @@ namespace MrX.UI
         private int DailyLimit => Mathf.Max(1, dailyAdLimit);
         private int ResetUtcOffsetHours => GameController.DailyQuestsManager?.Database?.resetUtcOffsetHours
             ?? DefaultResetUtcOffsetHours;
-        private bool CanOfferAd => isActiveAndEnabled && resultScreen.IsOpen && !rewardGranted
+        private static bool AllowsRewardAd => StageController.CurrentDifficulty is
+            StageDifficulty.Basic or StageDifficulty.Intermediate or StageDifficulty.Hard;
+        private bool CanOfferAd => AllowsRewardAd && isActiveAndEnabled && resultScreen.IsOpen && !rewardGranted
             && dailyUsage != null && dailyUsage.Remaining(DailyLimit) > 0 && HasRewards();
 
         private void Awake()
@@ -49,6 +52,13 @@ namespace MrX.UI
 
         private void OnEnable()
         {
+            if (!AllowsRewardAd)
+            {
+                if (rewardedAd != null) watchAdButton.gameObject.SetActive(false);
+                if (dailyAdQuota != null) dailyAdQuota.SetActive(false);
+                return;
+            }
+
             if (rewardedAd != null) StartCoroutine(PrepareForResult());
         }
 
@@ -106,7 +116,7 @@ namespace MrX.UI
 
         private void ShowAd()
         {
-            if (dailyUsage == null) return;
+            if (!AllowsRewardAd || dailyUsage == null) return;
             RefreshDailyUsage();
             if (!CanOfferAd || !rewardedAd.Ready)
             {
@@ -128,7 +138,7 @@ namespace MrX.UI
 
         private void OnRewardEarned()
         {
-            if (rewardGranted || !resultScreen.IsOpen || dailyUsage == null) return;
+            if (!AllowsRewardAd || rewardGranted || !resultScreen.IsOpen || dailyUsage == null) return;
             dailyUsage.EnsureDay(DateTime.UtcNow, ResetUtcOffsetHours);
             if (dailyUsage.Remaining(DailyLimit) == 0) return;
             rewardGranted = true;

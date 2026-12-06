@@ -1,4 +1,5 @@
 using MrX.Armory;
+using MrX.Crafting;
 using MrX.Localization;
 using MrX.Rewards;
 using TMPro;
@@ -19,8 +20,13 @@ namespace MrX.UI
             if (item != null) SetItem(item);
             SetIcon(new LuckyRewardDelivery(GameController.ArmoryManager, GameController.CurrenciesManager).Icon(reward));
             SetAmount(reward.amount); amountText.gameObject.SetActive(true);
-            if (rewardName != null) rewardName.text = MenuLanguage.Text(reward.DisplayTitle) +
-                (reward.pendingDelivery ? "\n(Pending delivery)" : reward.queuedEquipment ? "\n(Bag pending)" : "");
+            if (rewardName != null)
+            {
+                string title = reward.kind == LuckyRewardKind.Material && reward.material == CraftingMaterial.RefinementEssence
+                    ? string.Format(MenuLanguage.Text("Huyen Tinh {0}"), 1)
+                    : MenuLanguage.Text(reward.DisplayTitle);
+                rewardName.text = title + (reward.pendingDelivery ? "\n(Pending delivery)" : reward.queuedEquipment ? "\n(Bag pending)" : "");
+            }
         }
         [SerializeField] protected Image rarityBackgroundImage;
         [SerializeField] protected Image itemTypeBackgroundImage;

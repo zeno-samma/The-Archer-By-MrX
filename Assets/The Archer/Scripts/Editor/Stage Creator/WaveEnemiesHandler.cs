@@ -255,9 +255,9 @@ namespace MrX.StageCreator
             bool usePlayerLevel = stage != null && stage.ScaleEnemiesToPlayerLevel && stage.PcCombatProfile == null;
             int previewLevel = usePlayerLevel ? stagePage.EnemyPreviewLevel : stage?.EnemyPcLevel ?? 10;
             WuxingElement element = usePlayerLevel ? stagePage.EnemyPreviewElement : WuxingElement.None;
+            var previewDifficulty = stage?.UsesDifficulties == true ? stagePage.EnemyPreviewDifficulty : StageDifficulty.Basic;
             var multipliers = usePlayerLevel
-                ? stage.GetEnemyMultipliers(stage.UsesDifficulties ? stagePage.EnemyPreviewDifficulty : StageDifficulty.Basic,
-                    stagePage.RoomIndex, stagePage.WaveIndex)
+                ? stage.GetEnemyMultipliers(previewDifficulty, stagePage.RoomIndex, stagePage.WaveIndex)
                 : new Vector2(stagePage.CalculateDamageMultiplier(), stagePage.CalculateHPMultiplier());
             var statCurves = stage != null && stage.PcCombatProfile == null && sceneSettings != null
                 ? sceneSettings.EnemyStatCurves : null;
@@ -280,11 +280,8 @@ namespace MrX.StageCreator
                 Float hp = data.behavior.BaseHP;
                 if (data.definition != null && statCurves != null)
                 {
-                    PcEnemyStatsData.Baseline baseline;
-                    bool hasBaseline = usePlayerLevel
-                        ? statCurves.TryGetUnityBase(data.definition.EnemyType, isBoss, previewLevel, element, out baseline)
-                        : statCurves.TryGetUnityBase(isBoss, previewLevel, element, out baseline);
-                    if (hasBaseline)
+                    if (statCurves.TryGetStageUnityBase(stage, previewDifficulty, data.definition.EnemyType, isBoss,
+                        previewLevel, element, out var baseline))
                     {
                         var bonuses = data.definition.StatBonuses;
                         damage = bonuses.ApplyDamage(baseline.Damage);

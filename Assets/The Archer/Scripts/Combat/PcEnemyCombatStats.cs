@@ -9,14 +9,16 @@ namespace MrX.Combat
     {
         private readonly PcEnemyStatsData data;
         private readonly StageData stage;
-        private readonly int playerLevel;
+        private readonly StageDifficulty difficulty;
+        private readonly int npcLevel;
         private readonly Dictionary<(EnemyType, bool, WuxingElement), Profile> profiles = new();
 
-        public PcEnemyCombatStats(PcEnemyStatsData data, StageData stage, int playerLevel)
+        public PcEnemyCombatStats(PcEnemyStatsData data, StageData stage, StageDifficulty difficulty, int npcLevel)
         {
             this.data = data;
             this.stage = stage;
-            this.playerLevel = playerLevel;
+            this.difficulty = difficulty;
+            this.npcLevel = npcLevel;
         }
 
         public Profile GetProfile(EnemyType enemyType, bool isBoss, WuxingElement element)
@@ -24,10 +26,7 @@ namespace MrX.Combat
             var key = (stage.ScaleEnemiesToPlayerLevel ? enemyType : default, isBoss, element);
             if (profiles.TryGetValue(key, out var profile)) return profile;
 
-            bool found = stage.ScaleEnemiesToPlayerLevel
-                ? data.TryGetUnityBase(enemyType, isBoss, playerLevel, element, out var baseline)
-                : data.TryGetUnityBase(isBoss, stage.EnemyPcLevel, element, out baseline);
-            if (found)
+            if (data.TryGetStageUnityBase(stage, difficulty, enemyType, isBoss, npcLevel, element, out var baseline))
             {
                 profile = new Profile(baseline, stage.EnemyAccuracyBonus, stage.EnemyDefenceBonus);
             }

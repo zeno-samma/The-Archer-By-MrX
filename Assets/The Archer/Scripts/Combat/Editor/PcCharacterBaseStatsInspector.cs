@@ -23,9 +23,11 @@ namespace MrX.Combat
 
         public override void OnInspectorGUI()
         {
+            var stats = (PcCharacterBaseStats)target;
             serializedObject.Update();
             DrawElementalDamage();
             DrawAutoPotential();
+            DrawLevelUpRewards();
 
             var levels = serializedObject.FindProperty("levels");
             int count = levels.arraySize;
@@ -35,9 +37,9 @@ namespace MrX.Combat
                 selectedLevel = EditorGUILayout.IntSlider($"Cấp độ player xem trước (1–{count})", selectedLevel, 1, count);
                 previewClass = (HeroClass)EditorGUILayout.EnumPopup("Lớp hero xem trước", previewClass);
                 serializedObject.ApplyModifiedProperties();
-                DrawAccountPreview((PcCharacterBaseStats)target);
+                DrawAccountPreview(stats);
 
-                EditorGUILayout.HelpBox("Dòng cấp độ player 1 đặt chỉ số nền. Các dòng sau ghi điểm thưởng và chỉ số tăng trực tiếp khi đạt cấp đó.", MessageType.Info);
+                EditorGUILayout.HelpBox("Cấp tài khoản 1 đặt chỉ số nền và điểm ban đầu. Từ cấp 2, có thể bật Riêng cấp này cho từng loại điểm thưởng.", MessageType.Info);
                 var row = levels.GetArrayElementAtIndex(selectedLevel - 1);
                 var end = row.GetEndProperty();
                 if (row.NextVisible(true))
@@ -45,7 +47,12 @@ namespace MrX.Combat
                     do
                     {
                         if (SerializedProperty.EqualContents(row, end)) break;
-                        EditorGUILayout.PropertyField(row, labels[row.name]);
+                        if (selectedLevel > 1 && row.name == nameof(PcCharacterBaseStats.LevelStats.PotentialPoints))
+                            DrawLevelReward(row, stats.PotentialPointsPerLevel);
+                        else if (selectedLevel > 1 && row.name == nameof(PcCharacterBaseStats.LevelStats.SkillPoints))
+                            DrawLevelReward(row, stats.SkillPointsPerLevel);
+                        else
+                            EditorGUILayout.PropertyField(row, labels[row.name]);
                     } while (row.NextVisible(false));
                 }
             }
@@ -54,7 +61,7 @@ namespace MrX.Combat
                 EditorGUILayout.HelpBox("Chọn bảng chỉ số PC để cấu hình các cấp.", MessageType.Info);
             }
 
-            serializedObject.ApplyModifiedProperties();
+            if (serializedObject.ApplyModifiedProperties()) Repaint();
             EditorGUILayout.Space();
             if (GUILayout.Button("Nạp bảng attrib_level.txt")) ImportTable();
         }
@@ -81,6 +88,32 @@ namespace MrX.Combat
             EditorGUILayout.LabelField($"Sinh lực {total.HitPoints} · Nội lực {total.Mana} · Vật công {total.PhysicalDamage} · Pháp công {total.MagicDamage}");
             EditorGUILayout.LabelField($"Đánh trúng {total.Accuracy} · Né tránh {total.Defence}");
             EditorGUILayout.LabelField($"Đã nhận {total.PotentialPoints} điểm tiềm năng · {total.SkillPoints} điểm kỹ năng");
+        }
+
+        private void DrawLevelUpRewards()
+        {
+            EditorGUILayout.LabelField("Thưởng khi tăng cấp tài khoản (Account Level-Up Rewards)", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("potentialPointsPerLevel"),
+                new GUIContent("Điểm tiềm năng mỗi cấp (Potential Points)",
+                    "Dùng từ cấp tài khoản 2. Điểm nhận được phân bổ theo tỷ trọng của lớp hero."));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("skillPointsPerLevel"),
+                new GUIContent("Điểm kỹ năng mỗi cấp (Skill Points)",
+                    "Dùng từ cấp tài khoản 2 và được tính vào tổng điểm kỹ năng tích lũy."));
+            EditorGUILayout.Space();
+        }
+
+        private static void DrawLevelReward(SerializedProperty points, int defaultPoints)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                bool hasOverride = points.intValue != PcCharacterBaseStats.UseDefaultLevelUpReward;
+                bool useOverride = EditorGUILayout.ToggleLeft("Riêng cấp này", hasOverride, GUILayout.Width(105));
+                if (useOverride != hasOverride)
+                    points.intValue = useOverride ? defaultPoints : PcCharacterBaseStats.UseDefaultLevelUpReward;
+
+                if (useOverride) EditorGUILayout.PropertyField(points, labels[points.name]);
+                else EditorGUILayout.LabelField(labels[points.name], new GUIContent(defaultPoints.ToString()));
+            }
         }
 
         private void DrawElementalDamage()
