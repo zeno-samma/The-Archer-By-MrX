@@ -11,6 +11,7 @@ Tất cả đường dẫn source/prefab trong từng hướng dẫn bắt đầ
 | Dựng/sửa layout UI trong prefab | [Menu UI Prefabs](Menu%20UI%20Prefabs.md) |
 | Giá gem, phần thưởng và trọng số vòng quay/rương | [Lucky Rewards](Lucky%20Rewards.md) |
 | Nút DEV cấp tiền/item, tắt công cụ khi build, preview Stage | [Developer Tools and Stage Preview](Developer%20Tools%20and%20Stage%20Preview.md) |
+| Làm map 2D, căn ảnh với collider và dùng mẫu PSD | [Quy trình làm map 2D](Map%202D%20Workflow.md) |
 | Các kiểm tra và giới hạn đã xác minh | [Verification 2026-10-19](Verification%202026-10-19.md) |
 | Kiến trúc, vòng đời, quy tắc repository | [AGENTS.md](../AGENTS.md) |
 
