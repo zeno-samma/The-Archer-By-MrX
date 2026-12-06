@@ -36,6 +36,7 @@ namespace MrX.EditorTools
             try
             {
                 VerifyConfiguredAlphaStarterProfile(config, check);
+                VerifyMobileProfileResetPolicy(config, check);
                 config.alphaTest = false;
                 config.alphaUnlockAllStages = false;
                 config.toolsEnabled = true; config.allowInDevelopmentBuilds = true; config.allowInReleaseBuilds = false;
@@ -65,6 +66,32 @@ namespace MrX.EditorTools
                 return "Developer tools: " + checks + " policy, grant, Alpha Test profile and stage checks passed; real player save untouched.";
             }
             finally { UnityEngine.Object.DestroyImmediate(config); }
+        }
+
+        private static void VerifyMobileProfileResetPolicy(DeveloperToolsSettings config, Action<bool, string> check)
+        {
+            const string firstBuild = "mobile-profile-test-build-1";
+            const string nextBuild = "mobile-profile-test-build-2";
+
+            config.resetMobileProfileOnStartup = false;
+            check(!config.ShouldResetMobileProfile(RuntimePlatform.Android, firstBuild, "") &&
+                !config.ShouldResetMobileProfile(RuntimePlatform.IPhonePlayer, nextBuild, firstBuild),
+                "An unchecked mobile reset preserves existing saves even when a build changes");
+
+            config.resetMobileProfileOnStartup = true;
+            config.toolsEnabled = false;
+            check(config.ShouldResetMobileProfile(RuntimePlatform.Android, firstBuild, "") &&
+                config.ShouldResetMobileProfile(RuntimePlatform.IPhonePlayer, firstBuild, ""),
+                "The first launch on Android and iOS resets independently of manual DEV access");
+            check(!config.ShouldResetMobileProfile(RuntimePlatform.Android, firstBuild, firstBuild) &&
+                config.ShouldResetMobileProfile(RuntimePlatform.Android, nextBuild, firstBuild),
+                "Only the first launch of an enabled build resets the profile");
+            check(!config.ShouldResetMobileProfile(RuntimePlatform.Android, "", "") &&
+                !config.ShouldResetMobileProfile(RuntimePlatform.WindowsEditor, firstBuild, "") &&
+                !config.ShouldResetMobileProfile(RuntimePlatform.WindowsPlayer, firstBuild, "") &&
+                !config.ShouldResetMobileProfile(RuntimePlatform.WebGLPlayer, firstBuild, ""),
+                "Missing build identity, the Editor, desktop, and WebGL cannot trigger the mobile reset");
+            config.resetMobileProfileOnStartup = false;
         }
 
         private static void VerifyAlphaTestPolicy(DeveloperToolsSettings config, Action<bool, string> check)

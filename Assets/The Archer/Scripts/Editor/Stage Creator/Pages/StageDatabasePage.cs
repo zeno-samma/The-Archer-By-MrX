@@ -343,10 +343,28 @@ namespace MrX.StageCreator
         {
             using (new EditorGUILayout.VerticalScope(GUI.skin.box))
             {
+                EditorGUILayout.LabelField("Chỉ số quái và boss", EditorStyles.boldLabel);
+                var scaleToPlayerLevel = stageObject.FindProperty("scaleEnemiesToPlayerLevel");
                 var level = stageObject.FindProperty("enemyPcLevel");
+                var healthBonus = stageObject.FindProperty("enemyHealthBonus");
+                var attackBonus = stageObject.FindProperty("enemyAttackBonus");
                 var accuracy = stageObject.FindProperty("enemyAccuracyBonus");
                 var defence = stageObject.FindProperty("enemyDefenceBonus");
-                EditorGUILayout.PropertyField(level, new GUIContent("Cấp theo bảng PC", level.tooltip));
+
+                EditorGUILayout.PropertyField(scaleToPlayerLevel,
+                    new GUIContent("Theo cấp tài khoản", scaleToPlayerLevel.tooltip));
+                if (scaleToPlayerLevel.boolValue)
+                {
+                    EditorGUILayout.PropertyField(healthBonus, new GUIContent("Sinh lực cộng thêm", healthBonus.tooltip));
+                    EditorGUILayout.PropertyField(attackBonus, new GUIContent("ATK cộng thêm", attackBonus.tooltip));
+                    EditorGUILayout.LabelField("HP và ATK của từng điểm sinh cũng được cộng sau khi áp dụng các hệ số.",
+                        EditorStyles.wordWrappedMiniLabel);
+                }
+                else
+                {
+                    EditorGUILayout.PropertyField(level, new GUIContent("Cấp cố định theo bảng PC", level.tooltip));
+                }
+
                 EditorGUILayout.PropertyField(accuracy, new GUIContent("Điểm đánh trúng cộng thêm", accuracy.tooltip));
                 EditorGUILayout.PropertyField(defence, new GUIContent("Điểm phòng thủ cộng thêm", defence.tooltip));
             }

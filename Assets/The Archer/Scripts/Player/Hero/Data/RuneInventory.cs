@@ -20,7 +20,7 @@ namespace MrX.Armory
             [Min(1f)] public float bonusMultiplier;
         }
 
-        [SerializeField, Tooltip("Fusion-only rune variants generated for each slot and attribute. The chest and wheel continue drawing from the authored list above.")]
+        [SerializeField, Tooltip("Rune variants generated for fusion and certain boss rewards. Equipment chests and the wheel draw from the authored list above.")]
         private FusionTier[] fusionTiers;
 
         private static IReadOnlyList<RuneData> available;

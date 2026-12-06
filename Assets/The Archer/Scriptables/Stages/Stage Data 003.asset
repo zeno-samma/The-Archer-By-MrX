@@ -31,6 +31,9 @@ MonoBehaviour:
   enemyHPMulitplier: 1.22
   enemyHPMultiplierRoomStep: 0.056
   enemyHPMultiplierWaveStep: 0.035
+  scaleEnemiesToPlayerLevel: 1
+  enemyHealthBonus: 0
+  enemyAttackBonus: 0
   enableDifficulties: 1
   intermediateDamageFactor: 1.22
   intermediateHpFactor: 1.26
@@ -2293,86 +2296,14 @@ MonoBehaviour:
           rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
           localScale: {x: 1, y: 1, z: 1}
         overrideData:
-          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 11400000, guid: cd3d5de8624b49d8a00546a08f1fa5ad, type: 2}
+            basicAmount: 1
+            intermediateAmount: 2
+            hardAmount: 3
+          bossChestRewards: {fileID: 11400000, guid: a5e575fec16843f6b8023dec7e733610, type: 2}
           additionalDrop: []
-          dropOverrides:
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: 6df8965eb4702dd4a9fae96130e5a755, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 0
-                propertyType: 0
-              chance: 4
-            selectedZoneId: 0
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: f8118b1ecc1b3cc40b62961df49ec361, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 0
-                propertyType: 0
-              chance: 6
-            selectedZoneId: 0
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: 0ef7171caaa209040b477bbd6aa697fc, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 0
-                propertyType: 0
-              chance: 9
-            selectedZoneId: 0
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: 7d55e348da0b5bc4ab9feef578bc4553, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 0
-                propertyType: 0
-              chance: 12
-            selectedZoneId: 0
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: e86b0119144f50689f5148d25256f11c, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 0
-                propertyType: 0
-              chance: 5
-            selectedZoneId: 0
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: 04053bfcf0d1593d8bacf604309a1839, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 0
-                propertyType: 0
-              chance: 5
-            selectedZoneId: 0
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: 637281511d7a56aa817247bb1aab05dd, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 0
-                propertyType: 0
-              chance: 4
-            selectedZoneId: 0
+          dropOverrides: []
           removeDrop: 
           overrideHP: 0
           hp:
@@ -4806,53 +4737,14 @@ MonoBehaviour:
           rotation: {x: 0, y: 1, z: 0, w: -0.00000004371139}
           localScale: {x: 1, y: 1, z: 1}
         overrideData:
-          bossChestRewards: {fileID: 0}
+          heroShardDrop:
+            shard: {fileID: 11400000, guid: cd3d5de8624b49d8a00546a08f1fa5ad, type: 2}
+            basicAmount: 1
+            intermediateAmount: 2
+            hardAmount: 3
+          bossChestRewards: {fileID: 11400000, guid: b76292bd9c4b4a4e93b402e5cc177a9a, type: 2}
           additionalDrop: []
-          dropOverrides:
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: e1093f8aabc234e43ab790916cbb9b83, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 1
-                propertyType: 0
-              chance: 20
-            selectedZoneId: 0
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: 4d00708957f9509bbdab7f6baccd7938, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 1
-                propertyType: 0
-              chance: 9
-            selectedZoneId: 0
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: c49fce21b33351c582ec361c7015f3e3, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 1
-                propertyType: 0
-              chance: 8
-            selectedZoneId: 0
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: c0b2e805c67559d4b890ae67c358362b, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 1
-                propertyType: 0
-              chance: 8
-            selectedZoneId: 0
+          dropOverrides: []
           removeDrop: 
           overrideHP: 0
           hp:
@@ -9010,53 +8902,9 @@ MonoBehaviour:
             basicAmount: 1
             intermediateAmount: 2
             hardAmount: 3
-          bossChestRewards: {fileID: 0}
+          bossChestRewards: {fileID: 11400000, guid: c3e798f347e14fb98cd7ccc1df17d0b4, type: 2}
           additionalDrop: []
-          dropOverrides:
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: 05fc01e43df2b3641b29d22045226a30, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 1
-                propertyType: 0
-              chance: 26
-            selectedZoneId: 0
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: 64dcb4f40f385b4a97ee6db1244d19c3, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 1
-                propertyType: 0
-              chance: 9
-            selectedZoneId: 0
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: bf7cb636d4ed540c980e83b48b6928c9, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 1
-                propertyType: 0
-              chance: 8
-            selectedZoneId: 0
-          - dropType: 4
-            itemData: {fileID: 11400000, guid: c0b2e805c67559d4b890ae67c358362b, type: 2}
-            hpZones:
-            - hp: 1
-              dropAmount:
-                value: 1
-                min: 0
-                max: 1
-                propertyType: 0
-              chance: 7
-            selectedZoneId: 0
+          dropOverrides: []
           removeDrop: 
           overrideHP: 0
           hp:
@@ -9160,7 +9008,7 @@ MonoBehaviour:
             propertyType: 0
       chestSpawns: []
       groupId: 0
-      waveDropExpericence: 0
+      waveDropExpericence: 94
       waveDropGold: 160
       rewards:
       - currencyId: gold

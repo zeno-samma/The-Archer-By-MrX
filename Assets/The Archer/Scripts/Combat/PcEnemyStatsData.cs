@@ -1,3 +1,5 @@
+using System;
+using MrX.Enemy;
 using UnityEngine;
 
 namespace MrX.Combat
@@ -13,6 +15,21 @@ namespace MrX.Combat
         [SerializeField, Min(0f)] private float enemyDamageAtReferenceLevel = 4f;
         [SerializeField, Min(1f)] private float bossHealthAtReferenceLevel = 1500f;
         [SerializeField, Min(0f)] private float bossDamageAtReferenceLevel = 14f;
+        [SerializeField] private TextAsset npcGrowthTable;
+        [SerializeField] private NpcBinding[] npcBindings = Array.Empty<NpcBinding>();
+        [SerializeField, Min(1f)] private float scaledEnemyHealthAtLevelOne = 75f;
+        [SerializeField, Min(0f)] private float scaledEnemyAttackAtLevelOne = 4f;
+        [SerializeField, Min(1f)] private float scaledBossHealthAtLevelOne = 1500f;
+        [SerializeField, Min(0f)] private float scaledBossAttackAtLevelOne = 14f;
+
+        private PcNpcGrowthReference npcGrowth;
+
+        [Serializable]
+        private struct NpcBinding
+        {
+            public EnemyType enemyType;
+            public int npcId;
+        }
 
         public bool TryEvaluateProfile(string profileKey, int level, WuxingElement element, out PcNpcStats stats) =>
             tables.TryEvaluateProfile(profileKey, level, element, out stats);
@@ -34,6 +51,36 @@ namespace MrX.Combat
             return true;
         }
 
+        public bool TryGetUnityBase(EnemyType enemyType, bool isBoss, int level, WuxingElement element, out Baseline baseline)
+        {
+            if (npcGrowthTable != null)
+            {
+                npcGrowth ??= JsonUtility.FromJson<PcNpcGrowthReference>(npcGrowthTable.text);
+                var binding = Array.Find(npcBindings, entry => entry.enemyType == enemyType);
+                var entry = binding.npcId == 0 ? null : npcGrowth?.Find(binding.npcId);
+                var normal = npcGrowth?.entries == null ? null : Array.Find(npcGrowth.entries, npc => !npc.boss && npc.tier == 1);
+                if (normal != null)
+                {
+                    if (entry == null || entry.boss != isBoss)
+                        entry = isBoss ? Array.Find(npcGrowth.entries, npc => npc.boss && npc.tier == 1) : normal;
+                    if (entry != null)
+                    {
+                        var stats = npcGrowth.Evaluate(entry, level, element);
+                        var growth = npcGrowth.GetGrowth(entry, normal, level, element);
+                        float health = isBoss ? scaledBossHealthAtLevelOne : scaledEnemyHealthAtLevelOne;
+                        float damage = isBoss ? scaledBossAttackAtLevelOne : scaledEnemyAttackAtLevelOne;
+                        baseline = new Baseline(health * growth.Health, damage * growth.Attack, stats);
+                        return true;
+                    }
+                }
+            }
+            return TryGetUnityBase(isBoss, Mathf.Clamp(level, 1, ReferenceLevel), element, out baseline);
+        }
+
+#if UNITY_EDITOR
+        private void OnValidate() => npcGrowth = null;
+#endif
+
         internal static DamageType ChannelForElement(WuxingElement element) => element switch
         {
             WuxingElement.Wood => DamageType.Poison,
@@ -54,6 +101,7 @@ namespace MrX.Combat
 
             public float Health { get; }
             public float Damage { get; }
+            public int Level => Source?.Level ?? 0;
             internal PcNpcStats Source { get; }
         }
     }

@@ -282,7 +282,12 @@ namespace MrX
             if (StageData.PcCombatProfile != null)
                 pcCombat = StageData.PcCombatProfile.CreateCombat();
             else if (GameController.EnemyStatCurves != null)
-                enemyCombatStats = new PcEnemyCombatStats(GameController.EnemyStatCurves, StageData);
+            {
+                int enemyLevel = StageData.ScaleEnemiesToPlayerLevel
+                    ? ContinuePlayingSave.GetOrCaptureEnemyScalingLevel(Progression.PlayerProgression.Current.Level)
+                    : StageData.EnemyPcLevel;
+                enemyCombatStats = new PcEnemyCombatStats(GameController.EnemyStatCurves, StageData, enemyLevel);
+            }
             RunTelemetry.BeginBalanceRun(ContinuePlayingSave.RunToken, registeredStage, CurrentDifficulty,
                 ContinuePlayingSave.HasUnfinishedStageData, isTestRun);
 

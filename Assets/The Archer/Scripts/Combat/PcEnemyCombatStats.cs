@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MrX.Enemy;
 using UnityEngine;
 
 namespace MrX.Combat
@@ -8,20 +9,25 @@ namespace MrX.Combat
     {
         private readonly PcEnemyStatsData data;
         private readonly StageData stage;
-        private readonly Dictionary<(bool, WuxingElement), Profile> profiles = new();
+        private readonly int playerLevel;
+        private readonly Dictionary<(EnemyType, bool, WuxingElement), Profile> profiles = new();
 
-        public PcEnemyCombatStats(PcEnemyStatsData data, StageData stage)
+        public PcEnemyCombatStats(PcEnemyStatsData data, StageData stage, int playerLevel)
         {
             this.data = data;
             this.stage = stage;
+            this.playerLevel = playerLevel;
         }
 
-        public Profile GetProfile(bool isBoss, WuxingElement element)
+        public Profile GetProfile(EnemyType enemyType, bool isBoss, WuxingElement element)
         {
-            var key = (isBoss, element);
+            var key = (stage.ScaleEnemiesToPlayerLevel ? enemyType : default, isBoss, element);
             if (profiles.TryGetValue(key, out var profile)) return profile;
 
-            if (data.TryGetUnityBase(isBoss, stage.EnemyPcLevel, element, out var baseline))
+            bool found = stage.ScaleEnemiesToPlayerLevel
+                ? data.TryGetUnityBase(enemyType, isBoss, playerLevel, element, out var baseline)
+                : data.TryGetUnityBase(isBoss, stage.EnemyPcLevel, element, out baseline);
+            if (found)
             {
                 profile = new Profile(baseline, stage.EnemyAccuracyBonus, stage.EnemyDefenceBonus);
             }
@@ -51,6 +57,7 @@ namespace MrX.Combat
 
             public float BaseHealth { get; }
             public float BaseDamage { get; }
+            public int Level => current.Level;
             public float RecoveryFraction { get; }
             public int GetAccuracy(int bonus) => ClampRating((long)current.Accuracy + stageAccuracy + bonus);
             public int GetDefence(int bonus) => ClampRating((long)current.Defense + stageDefence + bonus);

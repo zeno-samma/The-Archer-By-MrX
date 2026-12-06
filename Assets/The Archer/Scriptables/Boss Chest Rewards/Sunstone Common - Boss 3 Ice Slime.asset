@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01f29a5fb50c7e24ab4ec43df3d0d6c0, type: 3}
+  m_Name: Sunstone Common - Boss 3 Ice Slime
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.Rewards.BossChestRewards
+  dropChance: 1
+  overrideLegacyItemDrops: 1
+  bonusHammers: 1
+  randomBonusRuneByDifficulty: 1
+  bonusRune: {fileID: 0}
+  useDifficultyPools: 1
+  prizes: []
+  basicPrizes:
+  - id: equipment-87979edad6c945c3ad94fd4d71553b50
+    enabled: 1
+    title: 
+    icon: {fileID: 0}
+    weight: 1
+    kind: 1
+    currencyId: gold
+    item: {fileID: 11400000, guid: 87979edad6c945c3ad94fd4d71553b50, type: 2}
+    material: 0
+    giftRewards: []
+    minimumAmount: 1
+    maximumAmount: 1
+    maxLevelDuplicateGold: 100
+  intermediatePrizes:
+  - id: equipment-1f33632fb7eb5b19ae0c4df1b09ebc0c
+    enabled: 1
+    title: 
+    icon: {fileID: 0}
+    weight: 1
+    kind: 1
+    currencyId: gold
+    item: {fileID: 11400000, guid: 1f33632fb7eb5b19ae0c4df1b09ebc0c, type: 2}
+    material: 0
+    giftRewards: []
+    minimumAmount: 1
+    maximumAmount: 1
+    maxLevelDuplicateGold: 100
+  hardPrizes:
+  - id: equipment-8d158618a16853eebd55b3273223f1df
+    enabled: 1
+    title: 
+    icon: {fileID: 0}
+    weight: 1
+    kind: 1
+    currencyId: gold
+    item: {fileID: 11400000, guid: 8d158618a16853eebd55b3273223f1df, type: 2}
+    material: 0
+    giftRewards: []
+    minimumAmount: 1
+    maximumAmount: 1
+    maxLevelDuplicateGold: 100
+  - id: equipment-6759dbfb65ae54469805d422b823f5ea
+    enabled: 1
+    title: 
+    icon: {fileID: 0}
+    weight: 1
+    kind: 1
+    currencyId: gold
+    item: {fileID: 11400000, guid: 6759dbfb65ae54469805d422b823f5ea, type: 2}
+    material: 0
+    giftRewards: []
+    minimumAmount: 1
+    maximumAmount: 1
+    maxLevelDuplicateGold: 100

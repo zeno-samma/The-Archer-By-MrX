@@ -201,7 +201,7 @@ namespace MrX.Enemy
             var pcCombat = StageController.PcCombat;
             var pcNpc = pcCombat != null && pcCombat.AppliesTo(Data) ? pcCombat.Npc : null;
             Element = pcNpc?.Series ?? WuxingEncounter.GetEnemyElement(Data, waveSpawnIndex);
-            combatProfile = StageController.EnemyCombatStats?.GetProfile(Data.IsBoss, Element);
+            combatProfile = StageController.EnemyCombatStats?.GetProfile(Data.EnemyType, Data.IsBoss, Element);
             recoveryTime = 0f;
             healthbar.SetElement(Element);
             transform.position = position;
@@ -219,12 +219,24 @@ namespace MrX.Enemy
             var healthBeforeStage = combatProfile != null ? Data.StatBonuses.ApplyHealth(combatProfile.BaseHealth) : baseHealth;
             var damageBeforeStage = combatProfile != null ? Data.StatBonuses.ApplyDamage(combatProfile.BaseDamage) : baseDamage;
             Damage = pcNpc != null ? pcNpc.PhysicalDamageBase : damageBeforeStage * damageMultiplier;
-            float hp = pcNpc != null ? pcNpc.Life : healthBeforeStage * hpMultiplier;
+            var scaledHealth = healthBeforeStage * hpMultiplier;
+            float hp;
 
-            if (OverrideData != null)
+            if (pcCombat == null && stage.ScaleEnemiesToPlayerLevel)
             {
-                Damage = OverrideData.ApplyDamageOverride(Damage);
-                hp = OverrideData.ApplyHPOverride(hp);
+                Damage = OverrideData != null ? OverrideData.ResolveScaledDamage(Damage, stage.EnemyAttackBonus)
+                    : StageData.ResolveEnemyStatRange(Damage, null, false, true, stage.EnemyAttackBonus, 0f);
+                hp = OverrideData != null ? OverrideData.ResolveScaledHealth(scaledHealth, stage.EnemyHealthBonus)
+                    : StageData.ResolveEnemyStatRange(scaledHealth, null, false, true, stage.EnemyHealthBonus, 1f);
+            }
+            else
+            {
+                hp = pcNpc != null ? pcNpc.Life : scaledHealth;
+                if (OverrideData != null)
+                {
+                    Damage = OverrideData.ApplyDamageOverride(Damage);
+                    hp = OverrideData.ApplyHPOverride(hp);
+                }
             }
             CollisionDamage = pcNpc != null ? (float)Damage : Damage * collisionDamageMultiplier;
 
@@ -632,21 +644,27 @@ namespace MrX.Enemy
             {
                 bossChestDropped = true;
                 var config = Resources.Load<Crafting.CraftingDatabase>(Crafting.CraftingDatabase.ResourcePath);
-                var table = OverrideData?.BossChestRewards ?? Data.BossChestRewards ?? config?.defaultBossRewards;
+                var stageTable = OverrideData?.BossChestRewards;
+                var difficulty = StageController.CurrentDifficulty;
+                if (difficulty == StageDifficulty.Nightmare && stageTable?.useDifficultyPools == true)
+                    stageTable = null;
+                var table = stageTable ?? Data.BossChestRewards ?? config?.defaultBossRewards;
                 var run = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
                 string key = run.RunToken + ":" + StageController.StageIndex + ":" + run.ActiveRoomId + ":" + run.ActiveWaveId + ":" + Data.EnemyType + ":" + lootSpawnIndex + ":" + Mathf.RoundToInt(lootSpawnPosition.x * 1000) + ":" + Mathf.RoundToInt(lootSpawnPosition.y * 1000) + ":" + Mathf.RoundToInt(lootSpawnPosition.z * 1000);
                 if (run.IsEndlessRun) key += ":endless:" + run.EndlessCycle;
                 var legacyDrops = OverrideData != null && OverrideData.DropOverrides.Exists(d => d.DropType == DropType.Item)
                     ? OverrideData.DropOverrides : Data.Drops;
-                bool hasStageItemPool = legacyDrops.Exists(d => d.DropType == DropType.Item);
+                bool useLegacyItemPool = stageTable?.overrideLegacyItemDrops != true &&
+                    legacyDrops.Exists(d => d.DropType == DropType.Item);
                 var bossChests = GameController.ArmoryManager.BossChests;
-                var receipt = hasStageItemPool
+                var receipt = useLegacyItemPool
                     ? bossChests.PrepareFromDrops(run.RunToken, key, legacyDrops, StageController.Player.NormalizedHP, Random.value, Random.value)
-                    : bossChests.Prepare(run.RunToken, key, table, Random.value, Random.value);
+                    : bossChests.Prepare(run.RunToken, key, table, Random.value, Random.value,
+                        includeBonuses: !run.IsEndlessRun, difficulty: difficulty);
                 StageController.DropManager.DropBossChest(receipt, transform.position);
 
                 var shardDrop = OverrideData?.HeroShardDrop;
-                int shardAmount = shardDrop?.GetAmount(StageController.CurrentDifficulty) ?? 0;
+                int shardAmount = shardDrop?.GetAmount(difficulty) ?? 0;
                 if (!run.IsEndlessRun && shardAmount > 0 && shardDrop.Shard != null)
                 {
                     var shardReceipt = bossChests.PrepareHeroShard(run.RunToken, key, shardDrop.Shard, shardAmount);

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01f29a5fb50c7e24ab4ec43df3d0d6c0, type: 3}
+  m_Name: Sunstone Rare - Boss 1 Skeleton Warrior
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.Rewards.BossChestRewards
+  dropChance: 1
+  overrideLegacyItemDrops: 1
+  bonusHammers: 1
+  randomBonusRuneByDifficulty: 1
+  bonusRune: {fileID: 0}
+  useDifficultyPools: 1
+  prizes: []
+  basicPrizes:
+  - id: equipment-fcf1b81f50e152b0853b03366649f2e0
+    enabled: 1
+    title: 
+    icon: {fileID: 0}
+    weight: 1
+    kind: 1
+    currencyId: gold
+    item: {fileID: 11400000, guid: fcf1b81f50e152b0853b03366649f2e0, type: 2}
+    material: 0
+    giftRewards: []
+    minimumAmount: 1
+    maximumAmount: 1
+    maxLevelDuplicateGold: 100
+  intermediatePrizes:
+  - id: equipment-4af27e7c36f857ceaeb76afafa9cb362
+    enabled: 1
+    title: 
+    icon: {fileID: 0}
+    weight: 1
+    kind: 1
+    currencyId: gold
+    item: {fileID: 11400000, guid: 4af27e7c36f857ceaeb76afafa9cb362, type: 2}
+    material: 0
+    giftRewards: []
+    minimumAmount: 1
+    maximumAmount: 1
+    maxLevelDuplicateGold: 100
+  hardPrizes:
+  - id: equipment-a13ef4d990dd509397ac917b57cb52ad
+    enabled: 1
+    title: 
+    icon: {fileID: 0}
+    weight: 1
+    kind: 1
+    currencyId: gold
+    item: {fileID: 11400000, guid: a13ef4d990dd509397ac917b57cb52ad, type: 2}
+    material: 0
+    giftRewards: []
+    minimumAmount: 1
+    maximumAmount: 1
+    maxLevelDuplicateGold: 100

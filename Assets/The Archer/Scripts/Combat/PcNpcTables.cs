@@ -212,6 +212,23 @@ namespace MrX.Combat
         public int SkillLevel => skills.Length > 0 ? skills[0].Level : 0;
         public int PhysicalDamageBase => damageBase[0];
 
+        internal PcNpcStats(int level, WuxingElement series, int life, int lifeReplenish, int accuracy, int defense,
+            int minDamage, int maxDamage, int[] resistances, int[] damageBase, int[] magicBase)
+        {
+            Level = level;
+            Series = series;
+            Life = life;
+            LifeReplenish = lifeReplenish;
+            Accuracy = accuracy;
+            Defense = defense;
+            MinDamage = minDamage;
+            MaxDamage = maxDamage;
+            this.resistances = resistances;
+            this.damageBase = damageBase;
+            this.magicBase = magicBase;
+            skills = Array.Empty<PcNpcSkill>();
+        }
+
         internal PcNpcStats(PcNpcRow row, int level, WuxingElement series, PcNpcProfile profile,
             PcNpcSkillProfile skillProfile, int[] resistanceRanks, int[] attackRanks, int seriesIndex,
             PcNpcRankCurveSet[] rankCurveSets)

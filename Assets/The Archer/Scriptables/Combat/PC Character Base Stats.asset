@@ -14,6 +14,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MrX.Combat.PcCharacterBaseStats
   counteringDamagePercent: 50
   counteredDamagePercent: -25
+  unassignedPotential:
+    strength: 2
+    dexterity: 3
+    vitality: 3
+    energy: 2
+    physicalAttackPerAllocatedDexterity: 0
+  rangerPotential:
+    strength: 6
+    dexterity: 2
+    vitality: 2
+    energy: 0
+    physicalAttackPerAllocatedDexterity: 0
+  magePotential:
+    strength: 0
+    dexterity: 0
+    vitality: 5
+    energy: 5
+    physicalAttackPerAllocatedDexterity: 0
+  thiefPotential:
+    strength: 4
+    dexterity: 2
+    vitality: 4
+    energy: 0
+    physicalAttackPerAllocatedDexterity: 0
   levels:
   - Level: 1
     Strength: 50

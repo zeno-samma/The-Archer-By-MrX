@@ -31,10 +31,23 @@ namespace MrX.Combat
         private int selectedElement;
         private bool showRanks;
         private bool showRankCurves;
+        private bool showAccountScaling;
 
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
+            showAccountScaling = EditorGUILayout.Foldout(showAccountScaling, "Dữ liệu NPC theo cấp tài khoản", true);
+            if (showAccountScaling)
+            {
+                using var indent = new EditorGUI.IndentLevelScope();
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("npcGrowthTable"), new GUIContent("Bảng tăng trưởng NPC"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("scaledEnemyHealthAtLevelOne"), new GUIContent("HP nền quái cấp 1"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("scaledEnemyAttackAtLevelOne"), new GUIContent("ATK nền quái cấp 1"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("scaledBossHealthAtLevelOne"), new GUIContent("HP nền boss cấp 1"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("scaledBossAttackAtLevelOne"), new GUIContent("ATK nền boss cấp 1"));
+                EditorGUILayout.PropertyField(serializedObject.FindProperty("npcBindings"), new GUIContent("Ghép quái ArcBorn với NPC nguồn"), true);
+            }
+
             selectedProfile = GUILayout.Toolbar(selectedProfile, ProfileNames);
             DrawReferenceStats();
             selectedLevel = EditorGUILayout.IntSlider("Cấp xem trước", selectedLevel, MinLevel, MaxLevel);

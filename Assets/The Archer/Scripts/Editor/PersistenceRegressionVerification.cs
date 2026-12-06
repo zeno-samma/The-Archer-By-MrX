@@ -117,6 +117,19 @@ namespace MrX.EditorTools
 
                 File.WriteAllText(staging, JsonUtility.ToJson(CreateFixture(222)));
                 File.WriteAllText(backupStaging, JsonUtility.ToJson(CreateFixture(111)));
+                typeof(SerializationHelper).GetMethod("ResetPersistentSave", BindingFlags.Static | BindingFlags.NonPublic)
+                    .Invoke(null, new object[] { fileName });
+                Check(GetFixtureGold(Read()) == 0 &&
+                    GetFixtureGold(JsonUtility.FromJson<SaveDatabase>(File.ReadAllText(backup))) == 0 &&
+                    !File.Exists(staging) && !File.Exists(backupStaging),
+                    "Reset clears both committed snapshots and supersedes previously staged data.");
+                File.WriteAllText(primary, "{}");
+                Check(GetFixtureGold(Read()) == 0, "Recovery after a reset cannot restore the previous profile.");
+                SerializationHelper.JsonSerializeToPath(CreateFixture(25), primary);
+                Check(GetFixtureGold(Read()) == 25, "A reset profile accepts new game progress.");
+
+                File.WriteAllText(staging, JsonUtility.ToJson(CreateFixture(222)));
+                File.WriteAllText(backupStaging, JsonUtility.ToJson(CreateFixture(111)));
                 SerializationHelper.DeletePersistent(fileName);
                 Check(!File.Exists(primary) && !File.Exists(backup) && !File.Exists(staging) &&
                     !File.Exists(backupStaging) && Read() == null,

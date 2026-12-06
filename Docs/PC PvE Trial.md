@@ -37,6 +37,18 @@ Lượt kiểm tra qua menu đã kết thúc trận với một quái bị hạ,
 
 ## Đọc lại dữ liệu nguồn
 
+- Trong Unity, mở **Tools → MrX Studio → Combat → Tra cứu tăng trưởng quái và boss** để xem 9 boss và 18 quái từ gói `Enemy_Boss_KiemThe_Unity.zip`. Chọn NPC, hệ và cấp 1–150 để so sánh với cấp sinh và xem chênh lệch lên cấp kế. Bậc boss xếp theo sinh lực nền tại cấp sinh. Bậc quái thường chia thành 9 cặp theo cấp sinh.
+- Bảng tra cứu giữ riêng sinh lực, hồi sinh lực, đánh trúng, phòng thủ, sát thương tối thiểu/tối đa và ba nhóm năm kênh kháng/ngoại công/nội công. Giá trị lấy từ hai tệp roster và growth của gói bàn giao. Bảng JSON và bảng ghép NPC đặt trong `Scriptables/Combat`.
 - `PcPlayerTables.Parse` đọc hai bảng TSV gốc, gồm cả XP vượt giới hạn số nguyên 32-bit. Các cấp chưa xuất ra trong bản thử có thể được cung cấp bằng bảng đầy đủ. Công thức chia điểm tiềm năng theo tỷ trọng dùng phép làm tròn xuống của Lua.
 - `Tools/PcCombat/import_npcs.py` đọc tĩnh `npc.txt` và các bảng Lua được hỗ trợ. Có thể chạy `python Tools/PcCombat/import_npcs.py "<gameserver>" --npc-id 668 --output "Assets/The Archer/Scriptables/Resources/Pc Combat NPCs.json"`. Sau khi nhập, đối chiếu cấp, hệ, ID kỹ năng và tên prefab trên profile Unity.
 - `PcSkillTableImporter.Read` đọc `skillsetting.ini`, `skill.txt` và các đường cong thuộc tính hỗ trợ từ hai bảng Lua. Chọn ID kỹ năng cần dịch khi thêm mẫu. Nội suy dùng cùng cách chọn đoạn, ngoại suy và làm tròn xuống của `calc.lua`.
+
+## Cấp quái trong chiến dịch
+
+Kim tự tháp bí ẩn, Đền cổ và Nhà ma ám lấy cấp tài khoản lúc bắt đầu lượt chơi làm cấp của quái và boss. Checkpoint giữ cấp này khi tiếp tục. Các bố cục lịch sử và Thiên Tầng Tháp dùng cấu hình của riêng chúng.
+
+Trong **PC Enemy Base Stats**, nhóm **Dữ liệu NPC theo cấp tài khoản** chứa bảng nguồn, danh sách ghép 27 quái và boss, cùng HP và ATK nền cấp 1. Boss được ghép theo thứ tự gặp trong ba ải. Quái thường dùng thứ tự HP prefab để ghép với chín cặp NPC nguồn.
+
+Unity quy đổi mức tăng HP và ATK từ bảng PC sang nền ArcBorn. Các đường giảm hoặc bằng phẳng của boss dùng mức cao nhất đã đạt và mức tăng tối thiểu theo quái thường. Đánh trúng, phòng thủ, kháng và tỷ lệ hồi sinh lực dùng số nguồn của cấp đã chọn qua công thức chiến đấu ArcBorn.
+
+Trong **Stage Creator**, bật **Theo cấp tài khoản** để chỉnh **Sinh lực cộng thêm** và **ATK cộng thêm**. Game tính chỉ số từ cấp và bậc, áp hệ số phòng, đợt, độ khó và boss, rồi cộng điểm của ải và điểm riêng của quái ở đợt đó. Chế độ cấp cố định vẫn dùng cách ghi đè của trường cũ. Mục xem trước cho phép chọn cấp, hệ và độ khó.

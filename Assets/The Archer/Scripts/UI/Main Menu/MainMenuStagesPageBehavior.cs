@@ -1,3 +1,4 @@
+using System.Collections;
 using MrX.Easing;
 using MrX.Input;
 using MrX.Localization;
@@ -60,6 +61,13 @@ namespace MrX.UI
         [SerializeField] private Button starRewardClose;
         private StageDifficulty openStarDifficulty;
         private int openStarNumber;
+
+        [Header("Boss Loot Preview")]
+        [SerializeField] private Button bossLootButton;
+        [SerializeField] private StageBossLootPopup bossLootPopup;
+        [SerializeField] private GameObject bossLootNotice;
+        [SerializeField, Min(0.25f)] private float bossLootBlinkInterval = 0.45f;
+        private Coroutine bossLootBlink;
 
         [System.Serializable]
         private struct RewardChestIcons
@@ -148,6 +156,12 @@ namespace MrX.UI
                 starRewardButton.onClick.AddListener(OpenStarReward);
                 starRewardClaim.onClick.AddListener(ClaimStarReward);
                 starRewardClose.onClick.AddListener(CloseStarReward);
+            }
+
+            if (bossLootButton != null && bossLootPopup != null)
+            {
+                bossLootButton.onClick.AddListener(OpenBossLoot);
+                bossLootPopup.CloseRequested += OnBossLootCloseRequested;
             }
 
             if (purchaseButton != null)
@@ -269,6 +283,7 @@ namespace MrX.UI
         {
             CloseDifficultyOptions();
             CloseStarReward();
+            CloseBossLoot(false);
             var stageData = stageDatabase.GetStageData(stageId);
             if (stageData == null)
             {
@@ -541,6 +556,70 @@ namespace MrX.UI
             }
         }
 
+        private void OpenBossLoot()
+        {
+            var screen = GameController.MainMenuScreenBehavior;
+            if (!screen.IsDockEnabled || screen.CurrentPage != this) return;
+
+            int index = StageSave.SelectedStageId;
+            var stage = stageDatabase.GetStageData(index);
+            if (stage == null) return;
+            StopBossLootNotice();
+            CloseDifficultyOptions();
+            GameController.AudioManager.PlayButtonClick();
+            UnsubscribeFromInputEvents();
+            screen.DisableDock();
+            GameController.InputManager.InputAsset.UI.Cancel.performed += OnBossLootCancel;
+            bossLootPopup.Show(stage, index + 1, selectedDifficulty);
+        }
+
+        internal void RestartBossLootNotice()
+        {
+            if (bossLootNotice == null || bossLootPopup == null || bossLootPopup.gameObject.activeSelf ||
+                !isActiveAndEnabled || GameController.MainMenuScreenBehavior?.CurrentPage != this) return;
+
+            StopBossLootNotice();
+            bossLootBlink = StartCoroutine(BlinkBossLootNotice());
+        }
+
+        private IEnumerator BlinkBossLootNotice()
+        {
+            var delay = new WaitForSecondsRealtime(0f);
+            while (true)
+            {
+                bossLootNotice.SetActive(!bossLootNotice.activeSelf);
+                delay.waitTime = Mathf.Max(0.25f, bossLootBlinkInterval);
+                yield return delay;
+            }
+        }
+
+        private void StopBossLootNotice()
+        {
+            if (bossLootBlink != null)
+            {
+                StopCoroutine(bossLootBlink);
+                bossLootBlink = null;
+            }
+            if (bossLootNotice != null) bossLootNotice.SetActive(false);
+        }
+
+        private void OnBossLootCancel(InputAction.CallbackContext _) => CloseBossLoot(true);
+        private void OnBossLootCloseRequested() => CloseBossLoot(true);
+
+        private void CloseBossLoot(bool restoreFocus)
+        {
+            if (bossLootPopup == null || !bossLootPopup.gameObject.activeSelf) return;
+            bossLootPopup.gameObject.SetActive(false);
+            var cancel = GameController.InputManager?.InputAsset.UI.Cancel;
+            if (cancel != null) cancel.performed -= OnBossLootCancel;
+            var screen = GameController.MainMenuScreenBehavior;
+            if (screen == null) return;
+            screen.EnableDock();
+            if (!restoreFocus || screen.CurrentPage != this) return;
+            SubscribeToInputEvents();
+            EventSystem.current?.SetSelectedGameObject(bossLootButton.gameObject);
+        }
+
         protected virtual void InitAttemptsText(StageData stageData)
         {
             if (attemptsText == null) return;
@@ -633,6 +712,7 @@ namespace MrX.UI
         protected override void OnMoveCenterFinished()
         {
             base.OnMoveCenterFinished();
+            RestartBossLootNotice();
 
             // Debug.Log("Click stage");
             if (!GameController.MainMenuScreenBehavior.ContinuePlayingPopup.IsOpen)
@@ -659,8 +739,10 @@ namespace MrX.UI
 
         public override void OnMoveFinished()
         {
+            StopBossLootNotice();
             CloseDifficultyOptions();
             CloseStarReward();
+            CloseBossLoot(false);
             // Debug.Log("[STAGE] Clear Hero Panel");
             heroPanel.Clear();
             // heroPanel.Clear();
@@ -858,11 +940,19 @@ namespace MrX.UI
 
         protected virtual void OnDisable()
         {
+            StopBossLootNotice();
             CloseDifficultyOptions();
             CloseStarReward(false);
+            CloseBossLoot(false);
             UnsubscribeFromInputEvents();
 
-            StageSave.onSelectedStageChanged -= InitStage;
+            if (StageSave != null) StageSave.onSelectedStageChanged -= InitStage;
+        }
+
+        protected virtual void OnDestroy()
+        {
+            if (bossLootButton != null) bossLootButton.onClick.RemoveListener(OpenBossLoot);
+            if (bossLootPopup != null) bossLootPopup.CloseRequested -= OnBossLootCloseRequested;
         }
     }
 }

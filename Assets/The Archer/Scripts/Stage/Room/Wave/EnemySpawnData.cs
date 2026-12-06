@@ -197,6 +197,12 @@ namespace MrX
             return overrideHP ? hp : baseHP;
         }
 
+        internal Float ResolveScaledDamage(Float baseDamage, float stageBonus) =>
+            StageData.ResolveEnemyStatRange(baseDamage, overrideDamage ? damage.Value : 0f, overrideDamage, true, stageBonus, 0f);
+
+        internal Float ResolveScaledHealth(Float baseHealth, float stageBonus) =>
+            StageData.ResolveEnemyStatRange(baseHealth, hp, overrideHP, true, stageBonus, 1f);
+
 #if UNITY_EDITOR
         public EnemyOverrideData(SerializedProperty property)
         {

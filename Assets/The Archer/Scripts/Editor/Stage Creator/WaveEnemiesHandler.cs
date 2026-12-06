@@ -252,17 +252,15 @@ namespace MrX.StageCreator
 
             var stagePage = StageCreatorWindow.Instance.StagePage;
             var stage = stagePage.StageSerializedObject.targetObject as StageData;
-            var hpMultiplier = stagePage.CalculateHPMultiplier();
-            var damageMultiplier = stagePage.CalculateDamageMultiplier();
+            bool usePlayerLevel = stage != null && stage.ScaleEnemiesToPlayerLevel && stage.PcCombatProfile == null;
+            int previewLevel = usePlayerLevel ? stagePage.EnemyPreviewLevel : stage?.EnemyPcLevel ?? 10;
+            WuxingElement element = usePlayerLevel ? stagePage.EnemyPreviewElement : WuxingElement.None;
+            var multipliers = usePlayerLevel
+                ? stage.GetEnemyMultipliers(stage.UsesDifficulties ? stagePage.EnemyPreviewDifficulty : StageDifficulty.Basic,
+                    stagePage.RoomIndex, stagePage.WaveIndex)
+                : new Vector2(stagePage.CalculateDamageMultiplier(), stagePage.CalculateHPMultiplier());
             var statCurves = stage != null && stage.PcCombatProfile == null && sceneSettings != null
                 ? sceneSettings.EnemyStatCurves : null;
-            PcEnemyStatsData.Baseline enemyBase = default;
-            PcEnemyStatsData.Baseline bossBase = default;
-            // Many spawns choose their element at runtime. Use the neutral baseline for the editor labels.
-            bool hasEnemyBase = statCurves != null &&
-                statCurves.TryGetUnityBase(false, stage.EnemyPcLevel, WuxingElement.None, out enemyBase);
-            bool hasBossBase = statCurves != null &&
-                statCurves.TryGetUnityBase(true, stage.EnemyPcLevel, WuxingElement.None, out bossBase);
 
             for (int i = 0; i < Enemies.Count; i++)
             {
@@ -280,18 +278,34 @@ namespace MrX.StageCreator
                 bool isBoss = data.definition?.IsBoss == true;
                 Float damage = data.behavior.BaseDamage;
                 Float hp = data.behavior.BaseHP;
-                if (data.definition != null && (isBoss ? hasBossBase : hasEnemyBase))
+                if (data.definition != null && statCurves != null)
                 {
-                    var baseline = isBoss ? bossBase : enemyBase;
-                    var bonuses = data.definition.StatBonuses;
-                    damage = bonuses.ApplyDamage(baseline.Damage);
-                    hp = bonuses.ApplyHealth(baseline.Health);
+                    PcEnemyStatsData.Baseline baseline;
+                    bool hasBaseline = usePlayerLevel
+                        ? statCurves.TryGetUnityBase(data.definition.EnemyType, isBoss, previewLevel, element, out baseline)
+                        : statCurves.TryGetUnityBase(isBoss, previewLevel, element, out baseline);
+                    if (hasBaseline)
+                    {
+                        var bonuses = data.definition.StatBonuses;
+                        damage = bonuses.ApplyDamage(baseline.Damage);
+                        hp = bonuses.ApplyHealth(baseline.Health);
+                    }
                 }
 
-                var damageScale = damageMultiplier * (isBoss && stage != null ? stage.BossDamageFactor : 1f);
-                var hpScale = hpMultiplier * (isBoss && stage != null ? stage.BossHpFactor : 1f);
-                damage = data.overrides.OverrideDamage ? data.overrides.Damage : damage * damageScale;
-                hp = data.overrides.OverrideHP ? data.overrides.HP : hp * hpScale;
+                var damageScale = multipliers.x * (isBoss && stage != null ? stage.BossDamageFactor : 1f);
+                var hpScale = multipliers.y * (isBoss && stage != null ? stage.BossHpFactor : 1f);
+                if (usePlayerLevel)
+                {
+                    damage = StageData.ResolveEnemyStatRange(damage * damageScale, data.overrides.Damage,
+                        data.overrides.OverrideDamage, true, stage.EnemyAttackBonus, 0f);
+                    hp = StageData.ResolveEnemyStatRange(hp * hpScale, data.overrides.HP,
+                        data.overrides.OverrideHP, true, stage.EnemyHealthBonus, 1f);
+                }
+                else
+                {
+                    damage = data.overrides.OverrideDamage ? data.overrides.Damage : damage * damageScale;
+                    hp = data.overrides.OverrideHP ? data.overrides.HP : hp * hpScale;
+                }
                 string damageText;
                 if (damage.Type == PropertyType.Constant)
                 {

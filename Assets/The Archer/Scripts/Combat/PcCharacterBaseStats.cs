@@ -1,4 +1,5 @@
 using System;
+using MrX.Armory;
 using UnityEngine;
 
 namespace MrX.Combat
@@ -11,6 +12,10 @@ namespace MrX.Combat
 
         [SerializeField, Min(0f)] private float counteringDamagePercent = DefaultCounteringDamagePercent;
         [SerializeField, Range(-100f, 0f)] private float counteredDamagePercent = DefaultCounteredDamagePercent;
+        [SerializeField] private PotentialPreset unassignedPotential = new(2, 3, 3, 2);
+        [SerializeField] private PotentialPreset rangerPotential = new(6, 2, 2, 0);
+        [SerializeField] private PotentialPreset magePotential = new(0, 0, 5, 5);
+        [SerializeField] private PotentialPreset thiefPotential = new(4, 2, 4, 0);
         [SerializeField] private LevelStats[] levels = Array.Empty<LevelStats>();
 
         public float CounteringDamagePercent => counteringDamagePercent;
@@ -23,14 +28,16 @@ namespace MrX.Combat
             return levels[level - 1];
         }
 
-        internal LevelStats GetGameplayBase(int characterLevel)
+        public LevelStats GetGameplayBase(int playerLevel, HeroClass heroClass)
         {
             var total = new LevelStats();
-            int count = Mathf.Clamp(characterLevel, 0, LevelCount);
+            int count = Mathf.Clamp(playerLevel, 0, LevelCount);
             for (int i = 0; i < count; i++)
             {
                 // Starting values are on row 1. Later rows contribute only their level's increases.
                 var row = levels[i];
+                total.PotentialPoints += Mathf.Max(0, row.PotentialPoints);
+                total.SkillPoints += Mathf.Max(0, row.SkillPoints);
                 total.Strength += row.Strength;
                 total.Dexterity += row.Dexterity;
                 total.Vitality += row.Vitality;
@@ -45,6 +52,21 @@ namespace MrX.Combat
                 total.MoveSpeedAddPercent += row.MoveSpeedAddPercent;
             }
 
+            // Evaluate from earned points so existing profiles and multi-level XP awards use the same allocation.
+            var preset = heroClass switch
+            {
+                HeroClass.Ranger => rangerPotential,
+                HeroClass.Mage => magePotential,
+                HeroClass.Thief => thiefPotential,
+                _ => unassignedPotential,
+            };
+            var allocated = preset.Allocate(total.PotentialPoints);
+            total.Strength += allocated.strength;
+            total.Dexterity += allocated.dexterity;
+            total.Vitality += allocated.vitality;
+            total.Energy += allocated.energy;
+            total.PhysicalDamage += allocated.dexterity * preset.PhysicalAttackPerAllocatedDexterity;
+
             total.PhysicalDamage += total.Strength;
             total.Accuracy += total.Dexterity * 2;
             total.Defence += total.Dexterity;
@@ -53,6 +75,33 @@ namespace MrX.Combat
             total.Mana += total.Energy;
 
             return total;
+        }
+
+        [Serializable]
+        private struct PotentialPreset
+        {
+            [SerializeField, Min(0), InspectorName("Sức (Strength)")] private int strength;
+            [SerializeField, Min(0), InspectorName("Thân (Dexterity)")] private int dexterity;
+            [SerializeField, Min(0), InspectorName("Ngoại (Vitality)")] private int vitality;
+            [SerializeField, Min(0), InspectorName("Nội (Energy)")] private int energy;
+            [SerializeField, Min(0), InspectorName("Vật công mỗi điểm Thân tự cộng (Physical ATK per allocated Dexterity)")]
+            private int physicalAttackPerAllocatedDexterity;
+
+            public PotentialPreset(int strength, int dexterity, int vitality, int energy,
+                int physicalAttackPerAllocatedDexterity = 0)
+            {
+                this.strength = strength;
+                this.dexterity = dexterity;
+                this.vitality = vitality;
+                this.energy = energy;
+                this.physicalAttackPerAllocatedDexterity = physicalAttackPerAllocatedDexterity;
+            }
+
+            public int PhysicalAttackPerAllocatedDexterity => Mathf.Max(0, physicalAttackPerAllocatedDexterity);
+
+            public (int strength, int dexterity, int vitality, int energy) Allocate(int earned) =>
+                PcPlayerTables.AllocatePotential(earned, Mathf.Max(0, strength), Mathf.Max(0, dexterity),
+                    Mathf.Max(0, vitality), Mathf.Max(0, energy));
         }
 
 #if UNITY_EDITOR
@@ -96,8 +145,8 @@ namespace MrX.Combat
 
             [Header("Tiến trình")]
             [InspectorName("XP theo bảng gốc")] public long ExperienceToNextLevel;
-            [InspectorName("Điểm tiềm năng")] public int PotentialPoints;
-            [InspectorName("Điểm kỹ năng")] public int SkillPoints;
+            [Min(0), InspectorName("Điểm tiềm năng")] public int PotentialPoints;
+            [Min(0), InspectorName("Điểm kỹ năng")] public int SkillPoints;
             [InspectorName("XP thưởng cơ sở")] public int BaseAwardExperience;
 
             [Header("Chiến đấu và tốc độ")]

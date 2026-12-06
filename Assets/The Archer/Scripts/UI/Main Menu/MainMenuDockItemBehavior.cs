@@ -100,14 +100,18 @@ namespace MrX.UI
 
         protected virtual void OnButtonClicked()
         {
-            if (GameController.MainMenuScreenBehavior != null && !GameController.MainMenuScreenBehavior.IsDockEnabled) return;
-            if (!IsSelected)
+            var screen = GameController.MainMenuScreenBehavior;
+            if (screen != null && !screen.IsDockEnabled) return;
+            if (IsSelected)
             {
-                GameController.AudioManager.PlayButtonClick();
-
-                Select();
-                onSelected?.Invoke(pageType);
+                if (pageType == MainMenuPageType.Stages && screen?.CurrentPage is MainMenuStagesPageBehavior stages)
+                    stages.RestartBossLootNotice();
+                return;
             }
+
+            GameController.AudioManager.PlayButtonClick();
+            Select();
+            onSelected?.Invoke(pageType);
         }
     }
 }

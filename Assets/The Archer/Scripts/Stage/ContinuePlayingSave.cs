@@ -7,6 +7,8 @@ namespace MrX
 {
     public class ContinuePlayingSave : ISave
     {
+        internal const int MaxEnemyScalingLevel = 150;
+
         [SerializeField] private string runToken;
         public string RunToken => string.IsNullOrEmpty(runToken) ? runToken = System.Guid.NewGuid().ToString("N") : runToken;
         [SerializeField] private string stageContentId;
@@ -16,6 +18,8 @@ namespace MrX
         public StageDifficulty Difficulty => difficulty;
         [SerializeField] private int stageLayoutRevision;
         public int StageLayoutRevision => stageLayoutRevision;
+        [SerializeField] private int enemyScalingLevel;
+        internal int EnemyScalingLevel => enemyScalingLevel;
         [SerializeField] private bool endlessRun;
         [SerializeField] private int endlessCycle;
         [SerializeField] private int endlessWaveOffset;
@@ -74,6 +78,14 @@ namespace MrX
             difficulty = runDifficulty;
             stageLayoutRevision = layoutRevision ?? stage.LayoutRevision;
             if (!HasUnfinishedStageData) endlessRun = stage.IsEndless(runDifficulty);
+        }
+
+        internal int GetOrCaptureEnemyScalingLevel(int accountLevel)
+        {
+            // Older checkpoints have no snapshot until their first load after the update.
+            if (enemyScalingLevel <= 0) enemyScalingLevel = accountLevel;
+            enemyScalingLevel = Mathf.Clamp(enemyScalingLevel, 1, MaxEnemyScalingLevel);
+            return enemyScalingLevel;
         }
 
         public void AdvanceEndlessCycle(int waveCount)
@@ -244,6 +256,7 @@ namespace MrX
             stageContentId = null;
             difficulty = StageDifficulty.Basic;
             stageLayoutRevision = 0;
+            enemyScalingLevel = 0;
             endlessRun = false;
             endlessCycle = 0;
             endlessWaveOffset = 0;

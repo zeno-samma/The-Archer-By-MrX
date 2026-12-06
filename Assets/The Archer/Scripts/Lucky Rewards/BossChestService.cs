@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using MrX.Armory;
 using MrX.Development;
 using MrX.Save;
@@ -11,6 +12,7 @@ namespace MrX.Rewards
     {
         public string key, runToken;
         public LuckyGrant grant;
+        public List<BossChestBonusReceipt> bonuses;
         public bool missedDrop;
         // claimed is the old persisted grant flag. Never re-grant legacy receipts.
         public bool claimed, collected;
@@ -18,6 +20,14 @@ namespace MrX.Rewards
         public int maxLevelDuplicateGold = 100;
         public bool hasDropPosition;
         public Vector3 dropPosition;
+
+        internal bool HasPendingGrants => (!claimed && grant != null) ||
+            bonuses?.Exists(bonus => bonus != null && !bonus.claimed && bonus.grant != null) == true;
+    }
+    [Serializable] public sealed class BossChestBonusReceipt
+    {
+        public LuckyGrant grant;
+        public bool claimed;
     }
     [Serializable] public sealed class BossChestSave : ISave
     {
@@ -40,20 +50,36 @@ namespace MrX.Rewards
             if (save.receipts == null) save.receipts = new List<BossChestReceipt>();
             foreach (var receipt in save.receipts) if (receipt != null && string.IsNullOrEmpty(receipt.runToken)) receipt.runToken = save.runToken;
         }
-        public BossChestReceipt Prepare(string runToken, string key, BossChestRewards table, double roll, double quantity)
+        public BossChestReceipt Prepare(string runToken, string key, BossChestRewards table, double roll, double quantity,
+            bool includeBonuses = true, StageDifficulty difficulty = StageDifficulty.Basic)
         {
             if (!CanPrepare(runToken, key, roll, quantity)) return null;
             var previous = FindReceipt(runToken, key);
             if (previous != null) return previous.missedDrop ? null : previous;
-            if (table == null || !(table.dropChance > 0) || table.dropChance > 100) return null;
+            if (table == null || (table.dropChance == 0 && !table.useDifficultyPools) ||
+                !table.IsValid(difficulty, out _)) return null;
 
             double chestChance = table.dropChance / 100d;
             if (chestChance < 1 && roll >= chestChance)
             {
-                if (table.IsValid(out _)) RecordMiss(runToken, key);
+                if (includeBonuses && table.useDifficultyPools)
+                {
+                    var bonuses = CreateBonuses(table, difficulty);
+                    if (bonuses != null)
+                    {
+                        // A supplies chest preserves the equipment miss under the same boss key.
+                        var supplies = new BossChestReceipt { key = key, runToken = runToken, grant = bonuses[0].grant };
+                        bonuses.RemoveAt(0);
+                        if (bonuses.Count > 0) supplies.bonuses = bonuses;
+                        AddReceipt(supplies);
+                        return supplies;
+                    }
+                }
+                RecordMiss(runToken, key);
                 return null;
             }
-            return PreparePrize(runToken, key, table.Pick(roll / chestChance), quantity);
+            return PreparePrize(runToken, key, table.Pick(roll / chestChance, difficulty), quantity,
+                includeBonuses ? table : null, difficulty);
         }
 
         // Stage Creator Chance is an absolute percentage until the total reaches 100.
@@ -165,7 +191,8 @@ namespace MrX.Rewards
             return chance > 0 && !float.IsInfinity(chance) ? chance : 0;
         }
 
-        private BossChestReceipt PreparePrize(string token, string key, LuckyPrize prize, double quantity)
+        private BossChestReceipt PreparePrize(string token, string key, LuckyPrize prize, double quantity,
+            BossChestRewards table = null, StageDifficulty difficulty = StageDifficulty.Basic)
         {
             if (prize == null || prize.item == null || prize.minimumAmount < 1 || prize.maximumAmount < prize.minimumAmount || prize.maximumAmount > 1000000) return null;
             if (prize.kind != LuckyRewardKind.Equipment && prize.kind != LuckyRewardKind.Fragments) return null;
@@ -182,16 +209,68 @@ namespace MrX.Rewards
                 title = prize.item.ItemName + (prize.kind == LuckyRewardKind.Fragments ? " fragments" : ""),
                 equipmentRollSeed = prize.kind == LuckyRewardKind.Equipment ? ItemSaveData.NewRollSeed() : 0
             };
-            var receipt = new BossChestReceipt { key = key, runToken = token, grant = grant, maxLevelDuplicateGold = prize.maxLevelDuplicateGold };
+            var receipt = new BossChestReceipt
+            {
+                key = key,
+                runToken = token,
+                grant = grant,
+                bonuses = CreateBonuses(table, difficulty),
+                maxLevelDuplicateGold = prize.maxLevelDuplicateGold
+            };
             AddReceipt(receipt);
             return receipt;
+        }
+
+        private static List<BossChestBonusReceipt> CreateBonuses(BossChestRewards table, StageDifficulty difficulty)
+        {
+            if (table == null) return null;
+            var rune = RollBonusRune(table, difficulty);
+            if (table.bonusHammers <= 0 && rune == null) return null;
+
+            var bonuses = new List<BossChestBonusReceipt>(2);
+            if (table.bonusHammers > 0)
+            {
+                bonuses.Add(new BossChestBonusReceipt
+                {
+                    grant = new LuckyGrant
+                    {
+                        kind = LuckyRewardKind.Currency,
+                        currencyId = EquipmentRuneSockets.HammerCurrencyId,
+                        title = "Socket Hammer",
+                        amount = table.bonusHammers
+                    }
+                });
+            }
+            if (rune != null)
+            {
+                bonuses.Add(new BossChestBonusReceipt
+                {
+                    grant = new LuckyGrant
+                    {
+                        kind = LuckyRewardKind.Rune,
+                        runeId = rune.Id,
+                        title = rune.Name,
+                        amount = 1
+                    }
+                });
+            }
+            return bonuses;
+        }
+
+        private static RuneData RollBonusRune(BossChestRewards table, StageDifficulty difficulty)
+        {
+            if (!table.randomBonusRuneByDifficulty) return table.bonusRune;
+            if (table.GetRandomBonusRuneQuality(difficulty) is not RuneQuality quality) return null;
+
+            var candidates = BossChestRewards.GetRandomBonusRunes(quality).ToArray();
+            return candidates.Length == 0 ? null : candidates[UnityEngine.Random.Range(0, candidates.Length)];
         }
 
         private void AddReceipt(BossChestReceipt receipt)
         {
             if (save.runToken != receipt.runToken)
             {
-                save.receipts.RemoveAll(r => r == null || r.runToken != receipt.runToken && (!r.collected || r.claimed));
+                save.receipts.RemoveAll(r => r == null || r.runToken != receipt.runToken && (!r.collected || !r.HasPendingGrants));
                 save.runToken = receipt.runToken;
             }
             save.receipts.Add(receipt);
@@ -204,7 +283,14 @@ namespace MrX.Rewards
         public List<LuckyGrant> GetCollected(string token)
         {
             var result = new List<LuckyGrant>();
-            foreach (var receipt in save.receipts) if (receipt != null && !receipt.missedDrop && receipt.runToken == token && receipt.collected && receipt.grant != null) result.Add(receipt.grant);
+            foreach (var receipt in save.receipts)
+            {
+                if (receipt == null || receipt.missedDrop || receipt.runToken != token || !receipt.collected) continue;
+                if (receipt.grant != null) result.Add(receipt.grant);
+                if (receipt.bonuses == null) continue;
+                foreach (var bonus in receipt.bonuses)
+                    if (bonus?.grant != null) result.Add(bonus.grant);
+            }
             return result;
         }
 
@@ -248,42 +334,66 @@ namespace MrX.Rewards
             return true;
         }
 
-        public void CommitRun(string token)
+        public void CommitRun(string token) => SettleRun(token);
+
+        private bool SettleRun(string token)
         {
-            if (busy) return; busy = true;
+            if (busy) return false;
+            busy = true;
+            bool changed = false;
             try
             {
                 foreach (var receipt in save.receipts)
                 {
-                    if (receipt == null || receipt.missedDrop || receipt.runToken != token || !receipt.collected || receipt.claimed || receipt.grant == null) continue;
+                    if (receipt == null || receipt.missedDrop || receipt.runToken != token || !receipt.collected || !receipt.HasPendingGrants) continue;
                     receipt.settlementRequested = true;
-                    var prior = receipt.grant;
-                    var p = new LuckyPrize
-                    {
-                        kind = prior.kind,
-                        item = !string.IsNullOrEmpty(prior.itemId) ? armory?.GetItemData(prior.itemId) : null,
-                        heroShard = prior.kind == LuckyRewardKind.HeroShard && !string.IsNullOrEmpty(prior.heroId)
-                            ? armory?.GetHeroData(prior.heroId)?.Shard
-                            : null,
-                        maxLevelDuplicateGold = receipt.maxLevelDuplicateGold
-                    };
-                    if (!delivery.Resolve(p, prior.amount, 0, out var actual)) { prior.pendingDelivery = true; continue; }
-                    if (actual.kind == LuckyRewardKind.Equipment) actual.equipmentRollSeed = prior.equipmentRollSeed;
-                    receipt.claimed = true; receipt.grant = actual; delivery.Grant(actual);
+                    changed |= SettleGrant(ref receipt.grant, ref receipt.claimed, receipt.maxLevelDuplicateGold);
+                    if (receipt.bonuses == null) continue;
+                    foreach (var bonus in receipt.bonuses)
+                        if (bonus != null) changed |= SettleGrant(ref bonus.grant, ref bonus.claimed, receipt.maxLevelDuplicateGold);
                 }
             }
             finally { busy = false; }
+            return changed;
         }
+
+        private bool SettleGrant(ref LuckyGrant grant, ref bool claimed, int maxLevelDuplicateGold)
+        {
+            if (claimed || grant == null) return false;
+            var prize = new LuckyPrize
+            {
+                kind = grant.kind,
+                currencyId = grant.currencyId ?? "gold",
+                item = !string.IsNullOrEmpty(grant.itemId) ? armory?.GetItemData(grant.itemId) : null,
+                heroShard = grant.kind == LuckyRewardKind.HeroShard && !string.IsNullOrEmpty(grant.heroId)
+                    ? armory?.GetHeroData(grant.heroId)?.Shard
+                    : null,
+                rune = grant.kind == LuckyRewardKind.Rune ? RuneInventory.Find(grant.runeId) : null,
+                maxLevelDuplicateGold = maxLevelDuplicateGold
+            };
+            if (!delivery.Resolve(prize, grant.amount, 0, out var actual))
+            {
+                grant.pendingDelivery = true;
+                return false;
+            }
+            if (actual.kind == LuckyRewardKind.Equipment) actual.equipmentRollSeed = grant.equipmentRollSeed;
+            claimed = true;
+            grant = actual;
+            delivery.Grant(actual);
+            return true;
+        }
+
         // Only retry rewards from an already finalized run (e.g. a capped wallet).
         // Ground loot and unfinished runs are never awarded on loading the menu.
         public void RecoverPending()
         {
-            var tokens = new HashSet<string>(); int before = 0;
-            foreach (var r in save.receipts) if (r != null)
-            { if (r.claimed) before++; else if (r.collected && r.settlementRequested) tokens.Add(r.runToken); }
-            foreach (var token in tokens) CommitRun(token);
-            int after = 0; foreach (var r in save.receipts) if (r != null && r.claimed) after++;
-            if (after != before) saves.Save(false);
+            var tokens = new HashSet<string>();
+            foreach (var receipt in save.receipts)
+                if (receipt != null && receipt.collected && receipt.settlementRequested && receipt.HasPendingGrants)
+                    tokens.Add(receipt.runToken);
+            bool changed = false;
+            foreach (var token in tokens) changed |= SettleRun(token);
+            if (changed) saves.Save(false);
         }
     }
 }

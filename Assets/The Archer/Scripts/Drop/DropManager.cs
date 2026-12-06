@@ -230,7 +230,7 @@ namespace MrX.Drop
             if (drop is BossChestDropBehavior chest && chest.Reward != null)
             {
                 if (HasAliveIndicators) itemsQueue.Enqueue(chest.Reward); else SpawnRewardIndicator(chest.Reward);
-                if (chest.Reward.kind != LuckyRewardKind.HeroShard)
+                if (chest.Reward.kind is LuckyRewardKind.Equipment or LuckyRewardKind.Fragments)
                 {
                     GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.CollectItems);
                     GameController.AchievementsManager?.Record(Achievements.AchievementMetric.ItemsCollected,

@@ -15,6 +15,7 @@ namespace MrX.Save
     {
         public static readonly string SAVE_FILE_NAME_EDITOR = "game_save_editor";
         public static readonly string SAVE_FILE_NAME = "game_save";
+        private const string MobileProfileResetBuildKey = "MrX.MobileProfileReset.Build";
 
         [SerializeField] SaveType saveType = SaveType.SaveFile;
 
@@ -55,6 +56,7 @@ namespace MrX.Save
                 return;
             }
 
+            ApplyStartupMobileProfileReset();
             if (clearSave)
             {
                 InitClear();
@@ -380,6 +382,34 @@ namespace MrX.Save
         internal bool CanResetLocalProfile => IsSaveLoaded && !resettingLocalProfile && !IsGameplayWriteDeferred &&
             Application.platform != RuntimePlatform.WebGLPlayer;
 
+        private static void ApplyStartupMobileProfileReset()
+        {
+            if (!Application.isMobilePlatform) return;
+
+            var settings = GameController.FindDeveloperToolsSettings();
+            string buildId = Application.buildGUID;
+            if (settings == null || !settings.ShouldResetMobileProfile(Application.platform, buildId,
+                PlayerPrefs.GetString(MobileProfileResetBuildKey))) return;
+
+            try
+            {
+                ResetLocalProfileData(SAVE_FILE_NAME, buildId);
+            }
+            catch (Exception error)
+            {
+                Debug.LogException(error);
+            }
+        }
+
+        private static void ResetLocalProfileData(string fileName, string mobileBuildId = null)
+        {
+            SerializationHelper.ResetPersistentSave(fileName);
+            PlayerPrefs.DeleteAll();
+            if (mobileBuildId != null)
+                PlayerPrefs.SetString(MobileProfileResetBuildKey, mobileBuildId);
+            PlayerPrefs.Save();
+        }
+
         internal bool TryResetLocalProfile()
         {
             if (!CanResetLocalProfile) return false;
@@ -389,9 +419,7 @@ namespace MrX.Save
                 // A worker with an earlier snapshot must finish before clearing its destination.
                 if (activeSaveThread != null && activeSaveThread.IsAlive) activeSaveThread.Join();
                 activeSaveThread = null;
-                SerializationHelper.ResetPersistentSave(Application.isEditor ? SAVE_FILE_NAME_EDITOR : SAVE_FILE_NAME);
-                PlayerPrefs.DeleteAll();
-                PlayerPrefs.Save();
+                ResetLocalProfileData(Application.isEditor ? SAVE_FILE_NAME_EDITOR : SAVE_FILE_NAME);
                 savePending = false;
                 return true;
             }

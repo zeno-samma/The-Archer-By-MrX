@@ -71,6 +71,19 @@ namespace MrX.Combat
             return levels;
         }
 
+        internal static (int strength, int dexterity, int vitality, int energy) AllocatePotential(
+            int unspent, int strength, int dexterity, int vitality, int energy)
+        {
+            if (unspent < 0) throw new ArgumentOutOfRangeException(nameof(unspent));
+
+            double total = (double)strength + dexterity + vitality + energy;
+            if (total == 0) return default;
+
+            // autopotential.lua floors each share independently and leaves unassigned points.
+            return ((int)Math.Floor(unspent * (strength / total)), (int)Math.Floor(unspent * (dexterity / total)),
+                (int)Math.Floor(unspent * (vitality / total)), (int)Math.Floor(unspent * (energy / total)));
+        }
+
         private static IEnumerable<Dictionary<string, decimal>> ReadRows(string text, string file, string[] required)
         {
             using var reader = new StringReader(text ?? throw new ArgumentNullException(nameof(text)));
@@ -163,21 +176,9 @@ namespace MrX.Combat
             public int EnergyToMana => ReadInt("ENERGY_2_MANA");
             public int EnergyToMagicDamage => ReadInt("ENERGY_2_DAMAGE_MAGIC");
 
-            // autopotential.lua floors each share independently and leaves unassigned points.
-            public (int strength, int dexterity, int vitality, int energy) AllocatePotential(int unspent)
-            {
-                if (unspent < 0) throw new ArgumentOutOfRangeException(nameof(unspent));
-
-                int strength = ReadInt("POTENTIAL_STRENGTH");
-                int dexterity = ReadInt("POTENTIAL_DEXTERITY");
-                int vitality = ReadInt("POTENTIAL_VITALITY");
-                int energy = ReadInt("POTENTIAL_ENERGY");
-                double total = (double)strength + dexterity + vitality + energy;
-                if (total == 0) return default;
-
-                return ((int)Math.Floor(unspent * (strength / total)), (int)Math.Floor(unspent * (dexterity / total)),
-                    (int)Math.Floor(unspent * (vitality / total)), (int)Math.Floor(unspent * (energy / total)));
-            }
+            public (int strength, int dexterity, int vitality, int energy) AllocatePotential(int unspent) =>
+                PcPlayerTables.AllocatePotential(unspent, ReadInt("POTENTIAL_STRENGTH"), ReadInt("POTENTIAL_DEXTERITY"),
+                    ReadInt("POTENTIAL_VITALITY"), ReadInt("POTENTIAL_ENERGY"));
 
             private int ReadInt(string column) => (int)RawValues[column];
         }

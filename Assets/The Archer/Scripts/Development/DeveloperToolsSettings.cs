@@ -11,6 +11,11 @@ namespace MrX.Development
         [Tooltip("Áp dụng bộ khởi đầu và ghi tiến độ thật cho các lượt Alpha Test. Quyền mở bảng DEV do Tools Enabled điều khiển.")]
         public bool alphaTest;
 
+        [Header("Hồ sơ trên điện thoại (Mobile Profile)")]
+        [InspectorName("Đặt lại hồ sơ khi mở bản mobile (Reset Mobile Profile)")]
+        [Tooltip("Mỗi thiết bị đặt lại tiến trình và tùy chọn game một lần khi mở bản build Android hoặc iOS có bật ô này. Game tiếp tục lưu từ hồ sơ mới. Bỏ chọn trước khi đóng gói bản cập nhật cần giữ tiến trình.")]
+        public bool resetMobileProfileOnStartup;
+
         [Header("Bộ khởi đầu Alpha Test")]
         [InspectorName("Cấp độ nhân vật"), Min(0)]
         [Tooltip("Cấp tối thiểu của hero đang chọn, từ 1 đến 60. Nhập 0 để bỏ qua. Bộ khởi đầu được áp dụng một lần cho mỗi hồ sơ khi bật Alpha Test.")]
@@ -38,6 +43,10 @@ namespace MrX.Development
         public bool Allows(bool editor, bool developmentBuild) => toolsEnabled &&
             (editor || (developmentBuild ? allowInDevelopmentBuilds : allowInReleaseBuilds));
         public bool IsAvailable => Allows(Application.isEditor, Debug.isDebugBuild);
+
+        public bool ShouldResetMobileProfile(RuntimePlatform platform, string buildId, string lastResetBuildId) =>
+            resetMobileProfileOnStartup && (platform == RuntimePlatform.Android || platform == RuntimePlatform.IPhonePlayer) &&
+            !string.IsNullOrEmpty(buildId) && !string.Equals(buildId, lastResetBuildId, System.StringComparison.Ordinal);
 
         [System.Serializable]
         public sealed class AlphaRuneEntry

@@ -4,6 +4,7 @@ using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using MrX.Armory;
 using UnityEditor;
 using UnityEngine;
 
@@ -18,19 +19,25 @@ namespace MrX.Combat
                 field.GetCustomAttribute<TooltipAttribute>()?.tooltip));
 
         private int selectedLevel = 1;
+        private HeroClass previewClass = HeroClass.Ranger;
 
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
             DrawElementalDamage();
+            DrawAutoPotential();
 
             var levels = serializedObject.FindProperty("levels");
             int count = levels.arraySize;
 
             if (count > 0)
             {
-                selectedLevel = EditorGUILayout.IntSlider($"Cấp (1–{count})", selectedLevel, 1, count);
-                EditorGUILayout.HelpBox("Dòng cấp 1 đặt nền cho game Unity. Các dòng sau cộng thêm vào nền đến cấp tài khoản hiện tại. Các điểm Sức, Thân pháp, Ngoại công và Nội công được quy đổi rồi cộng vào chỉ số cơ bản. Chỉ số riêng của hero đang chọn được cộng sau đó.", MessageType.Info);
+                selectedLevel = EditorGUILayout.IntSlider($"Cấp độ player xem trước (1–{count})", selectedLevel, 1, count);
+                previewClass = (HeroClass)EditorGUILayout.EnumPopup("Lớp hero xem trước", previewClass);
+                serializedObject.ApplyModifiedProperties();
+                DrawAccountPreview((PcCharacterBaseStats)target);
+
+                EditorGUILayout.HelpBox("Dòng cấp độ player 1 đặt chỉ số nền. Các dòng sau ghi điểm thưởng và chỉ số tăng trực tiếp khi đạt cấp đó.", MessageType.Info);
                 var row = levels.GetArrayElementAtIndex(selectedLevel - 1);
                 var end = row.GetEndProperty();
                 if (row.NextVisible(true))
@@ -50,6 +57,30 @@ namespace MrX.Combat
             serializedObject.ApplyModifiedProperties();
             EditorGUILayout.Space();
             if (GUILayout.Button("Nạp bảng attrib_level.txt")) ImportTable();
+        }
+
+        private void DrawAutoPotential()
+        {
+            EditorGUILayout.LabelField("Tự cộng theo cấp độ player (Auto Potential)", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("rangerPotential"),
+                new GUIContent("Cung thủ (Ranger)", "Sức tăng vật công, Thân tăng đánh trúng và né tránh, Ngoại tăng sinh lực."), true);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("magePotential"),
+                new GUIContent("Pháp sư (Mage)", "Tham chiếu Minh Giáo · Kiếm Minh (11/2)."), true);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("thiefPotential"),
+                new GUIContent("Đạo tặc (Thief)", "Tham chiếu Đoàn Thị · Chỉ Đoàn (12/1)."), true);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("unassignedPotential"),
+                new GUIContent("Chưa gán lớp (Unassigned)", "Tham chiếu Tân Thủ (0/0)."), true);
+            EditorGUILayout.Space();
+        }
+
+        private void DrawAccountPreview(PcCharacterBaseStats stats)
+        {
+            var total = stats.GetGameplayBase(selectedLevel, previewClass);
+            EditorGUILayout.LabelField("Chỉ số nền tích lũy (Account Base)", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField($"Sức {total.Strength} · Thân {total.Dexterity} · Ngoại {total.Vitality} · Nội {total.Energy}");
+            EditorGUILayout.LabelField($"Sinh lực {total.HitPoints} · Nội lực {total.Mana} · Vật công {total.PhysicalDamage} · Pháp công {total.MagicDamage}");
+            EditorGUILayout.LabelField($"Đánh trúng {total.Accuracy} · Né tránh {total.Defence}");
+            EditorGUILayout.LabelField($"Đã nhận {total.PotentialPoints} điểm tiềm năng · {total.SkillPoints} điểm kỹ năng");
         }
 
         private void DrawElementalDamage()

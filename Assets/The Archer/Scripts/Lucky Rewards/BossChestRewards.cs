@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using MrX.Armory;
 using UnityEngine;
 
 namespace MrX.Rewards
@@ -8,12 +10,65 @@ namespace MrX.Rewards
     public sealed class BossChestRewards : ScriptableObject
     {
         [Range(0, 100)] public float dropChance = 100;
+        [Tooltip("Use this table instead of item drops inherited from the stage or enemy.")]
+        public bool overrideLegacyItemDrops;
+        [Min(0), Tooltip("Socket Hammers bundled with the chest.")]
+        public int bonusHammers;
+        [Tooltip("Bundle one random Standard, Good or Rare rune in Basic, Intermediate or Hard, respectively.")]
+        public bool randomBonusRuneByDifficulty;
+        [Tooltip("One copy of this rune is bundled with the chest when random rune rewards are disabled.")]
+        public RuneData bonusRune;
+        [Tooltip("Select a separate equipment pool for Basic, Intermediate and Hard. Hammer and rune rewards still drop when the equipment roll misses.")]
+        public bool useDifficultyPools;
         public List<LuckyPrize> prizes = new List<LuckyPrize>();
+        public List<LuckyPrize> basicPrizes = new List<LuckyPrize>();
+        public List<LuckyPrize> intermediatePrizes = new List<LuckyPrize>();
+        public List<LuckyPrize> hardPrizes = new List<LuckyPrize>();
+
+        public RuneQuality? GetRandomBonusRuneQuality(StageDifficulty difficulty) =>
+            !randomBonusRuneByDifficulty ? null : difficulty switch
+            {
+                StageDifficulty.Basic => RuneQuality.Standard,
+                StageDifficulty.Intermediate => RuneQuality.Good,
+                StageDifficulty.Hard => RuneQuality.Rare,
+                _ => null
+            };
+
+        public static IEnumerable<RuneData> GetRandomBonusRunes(RuneQuality quality)
+        {
+            // Rare boss rewards can draw from the registered fusion variants.
+            var catalog = quality == RuneQuality.Rare ? RuneInventory.Available : RuneInventory.RewardCandidates;
+            return catalog.Where(rune => rune.Quality == quality &&
+                EquipmentRuneSockets.IsValidSlot(rune.TargetSlot) && rune.BonusType != RuneBonusType.None &&
+                rune.BonusAmount > 0f && !float.IsInfinity(rune.BonusAmount));
+        }
+
+        public IReadOnlyList<LuckyPrize> GetPrizes(StageDifficulty difficulty)
+        {
+            if (!useDifficultyPools) return prizes;
+            return difficulty switch
+            {
+                StageDifficulty.Basic => basicPrizes,
+                StageDifficulty.Intermediate => intermediatePrizes,
+                StageDifficulty.Hard => hardPrizes,
+                _ => Array.Empty<LuckyPrize>()
+            };
+        }
+
         public bool IsValid(out double total)
         {
+            if (!IsValid(StageDifficulty.Basic, out total)) return false;
+            return !useDifficultyPools ||
+                (IsValid(StageDifficulty.Intermediate, out _) && IsValid(StageDifficulty.Hard, out _));
+        }
+
+        public bool IsValid(StageDifficulty difficulty, out double total)
+        {
+            var pool = GetPrizes(difficulty);
             total = 0; var ids = new HashSet<string>(StringComparer.Ordinal);
-            if (prizes == null || !(dropChance >= 0 && dropChance <= 100)) return false;
-            foreach (var p in prizes)
+            if (pool == null || !(dropChance >= 0 && dropChance <= 100) || bonusHammers < 0 ||
+                (!randomBonusRuneByDifficulty && bonusRune != null && RuneInventory.Find(bonusRune.Id) != bonusRune)) return false;
+            foreach (var p in pool)
             {
                 if (p == null || !p.enabled) continue;
                 if (float.IsNaN(p.weight) || float.IsInfinity(p.weight) || p.weight < 0) return false;
@@ -25,11 +80,14 @@ namespace MrX.Rewards
             }
             return total > 0 && !double.IsInfinity(total);
         }
-        public LuckyPrize Pick(double roll)
+
+        public LuckyPrize Pick(double roll) => Pick(roll, StageDifficulty.Basic);
+
+        public LuckyPrize Pick(double roll, StageDifficulty difficulty)
         {
-            if (double.IsNaN(roll) || roll < 0 || roll > 1 || !IsValid(out var total)) return null;
+            if (double.IsNaN(roll) || roll < 0 || roll > 1 || !IsValid(difficulty, out var total)) return null;
             double target = total * roll, sum = 0; LuckyPrize last = null;
-            foreach (var p in prizes)
+            foreach (var p in GetPrizes(difficulty))
             { if (p == null || !p.enabled || p.weight <= 0) continue; last = p; sum += p.weight; if (target < sum) return p; }
             return last;
         }

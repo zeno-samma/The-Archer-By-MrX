@@ -149,11 +149,19 @@ namespace MrX
 
         #endregion
 
+        // The Android canvas owns the settings reference and is also present in the PC menu scene.
+        internal static DeveloperToolsSettings FindDeveloperToolsSettings()
+        {
+            foreach (var panel in FindObjectsByType<DeveloperToolsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (panel.Settings != null) return panel.Settings;
+
+            return null;
+        }
+
         private void Start()
         {
             GraphicsEffectsSettings.Initialize(SaveManager);
-            // The Android canvas owns the settings reference and is also present in the PC menu scene.
-            developerTools = FindAnyObjectByType<DeveloperToolsPanel>(FindObjectsInactive.Include)?.Settings;
+            developerTools = FindDeveloperToolsSettings();
             var stageProgress = SaveManager.GetSave<StageSave>("Stage");
             stageProgress.Init();
             stageProgress.SetDeveloperToolsSettings(developerTools);
@@ -268,6 +276,7 @@ namespace MrX
                 CurrenciesManager.ApplyGameplayAmounts();
             }
             run.RememberRun(stage, difficulty);
+            run.GetOrCaptureEnemyScalingLevel(Progression.PlayerProgression.Current.Level);
             var stageDatabase = (MainMenuScreenBehavior?.CurrentPage as MainMenuStagesPageBehavior)?.StageDatabase;
             run.IsAlphaProgressRun = stages.RecordsAlphaProgress && !StageDifficultyTrial.IsActive;
             run.IsDeveloperStageTest = stages.IsDeveloperStageRun(stage, difficulty, stageDatabase);

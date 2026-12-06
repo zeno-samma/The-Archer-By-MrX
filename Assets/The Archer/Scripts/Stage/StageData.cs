@@ -78,6 +78,15 @@ namespace MrX
         [SerializeField] protected float enemyHPMultiplierWaveStep = 0.02f;
 
         [Header("Chỉ số quái và boss")]
+        [SerializeField, InspectorName("Theo cấp tài khoản")]
+        [Tooltip("Quái và boss dùng cấp tài khoản đã lưu khi bắt đầu lượt chơi.")]
+        private bool scaleEnemiesToPlayerLevel;
+        [SerializeField, InspectorName("Sinh lực cộng thêm")]
+        [Tooltip("Số điểm HP cộng cho mỗi quái và boss sau các hệ số phòng, đợt và độ khó.")]
+        private float enemyHealthBonus;
+        [SerializeField, InspectorName("ATK cộng thêm")]
+        [Tooltip("Số điểm ATK cộng cho mỗi quái và boss sau các hệ số phòng, đợt và độ khó.")]
+        private float enemyAttackBonus;
         [SerializeField, Range(1, 100), InspectorName("Cấp theo bảng PC")]
         [Tooltip("Cấp dùng để tra hồ sơ PC của quái và boss. Cấp 10 dùng mức sinh lực và sát thương gốc của prefab trước khi áp hệ số màn.")]
         private int enemyPcLevel = DefaultEnemyPcLevel;
@@ -89,8 +98,21 @@ namespace MrX
         private int enemyDefenceBonus;
 
         public int EnemyPcLevel => enemyPcLevel > 0 ? Mathf.Min(enemyPcLevel, 100) : DefaultEnemyPcLevel;
+        public bool ScaleEnemiesToPlayerLevel => scaleEnemiesToPlayerLevel;
+        public float EnemyHealthBonus => enemyHealthBonus;
+        public float EnemyAttackBonus => enemyAttackBonus;
         public int EnemyAccuracyBonus => enemyAccuracyBonus;
         public int EnemyDefenceBonus => enemyDefenceBonus;
+
+        public static Float ResolveEnemyStatRange(Float scaledBase, Float spawnValue, bool useSpawnValue,
+            bool additive, float stageBonus, float minimum)
+        {
+            if (!additive) return useSpawnValue ? spawnValue : scaledBase;
+
+            float min = Mathf.Max(minimum, scaledBase.Min + stageBonus + (useSpawnValue ? spawnValue.Min : 0f));
+            float max = Mathf.Max(minimum, scaledBase.Max + stageBonus + (useSpawnValue ? spawnValue.Max : 0f));
+            return min == max ? min : (Mathf.Min(min, max), Mathf.Max(min, max));
+        }
 
         [Header("Difficulty")]
         [SerializeField, FormerlySerializedAs("enableDifficultyTrial")] private bool enableDifficulties;

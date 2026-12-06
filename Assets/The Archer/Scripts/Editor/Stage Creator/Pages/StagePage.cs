@@ -23,6 +23,10 @@ namespace MrX.StageCreator
         public int RoomIndex => RoomsListContainer.RoomsListView.SelectedIndex;
         public int WaveIndex => WavesListContainer.WavesListView.SelectedIndex;
 
+        internal int EnemyPreviewLevel { get; private set; } = 1;
+        internal StageDifficulty EnemyPreviewDifficulty { get; private set; }
+        internal WuxingElement EnemyPreviewElement { get; private set; } = WuxingElement.Metal;
+
         public bool IsOpened { get; protected set; } = false;
 
         [UnityEditor.Callbacks.DidReloadScripts]
@@ -339,6 +343,7 @@ namespace MrX.StageCreator
 
             SerializedPropertyExtensions.DrawHorizontalSeparator(2);
 
+            DrawEnemyPreviewSettings();
             EditorGUILayout.BeginHorizontal();
 
             WavesListContainer.Draw();
@@ -361,6 +366,24 @@ namespace MrX.StageCreator
             {
                 StageCreatorWindow.Instance.OpenPage(StageCreatorWindow.PageType.StageDatabase);
             }
+        }
+
+        private void DrawEnemyPreviewSettings()
+        {
+            var stage = (StageData)StageSerializedObject.targetObject;
+            if (!stage.ScaleEnemiesToPlayerLevel) return;
+
+            EditorGUI.BeginChangeCheck();
+            using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
+            {
+                EditorGUILayout.LabelField("Xem trước chỉ số quái và boss", EditorStyles.boldLabel);
+                EnemyPreviewLevel = EditorGUILayout.IntSlider("Cấp tài khoản", EnemyPreviewLevel, 1, 150);
+                if (stage.UsesDifficulties)
+                    EnemyPreviewDifficulty = (StageDifficulty)EditorGUILayout.EnumPopup("Độ khó", EnemyPreviewDifficulty);
+                EnemyPreviewElement = (WuxingElement)EditorGUILayout.EnumPopup("Hệ Ngũ hành", EnemyPreviewElement);
+            }
+
+            if (EditorGUI.EndChangeCheck()) SceneView.RepaintAll();
         }
 
         public virtual float CalculateExperienceLevel(SerializedProperty currentWave)

@@ -194,7 +194,10 @@ namespace MrX.Player
         internal static PcCharacterBaseStats.LevelStats? GetCurrentCharacterBase()
         {
             var table = GameController.CharacterBaseStats;
-            return table != null && table.LevelCount > 0 ? table.GetGameplayBase(PlayerProgression.Current.Level) : null;
+            var heroClass = GameController.ArmoryManager?.EquippedHero?.Class ?? HeroClass.Unassigned;
+            return table != null && table.LevelCount > 0
+                ? table.GetGameplayBase(PlayerProgression.Current.Level, heroClass)
+                : null;
         }
 
         internal void ApplyEquipmentBonuses(IEnumerable<EquipmentBonusMilestone> bonuses)
