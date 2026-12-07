@@ -17,19 +17,19 @@ MonoBehaviour:
   itemType: 0
   itemName: "Bone Vanguard Bow"
   icon: {fileID: 21300000, guid: 7c523c0832a25213b32d7c0ec6eb50b7, type: 3}
-  vendorSellPrice: 0
-  playerLevelThreshold: 0
+  vendorSellPrice: 80000
+  playerLevelThreshold: 79
   allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: 84877d1b631a5ba3b1ac114bc77ba7e5, type: 2}
-  equipmentElement: 0
+  equipmentElement: 1
   elementActivation:
-    enabled: 0
-    requiredElement: 0
-    firstSlot: 0
-    secondSlot: 0
-    bonusStatType: 0
-    bonusMin: 0
-    bonusMax: 0
+    enabled: 1
+    requiredElement: 3
+    firstSlot: 4
+    secondSlot: 1
+    bonusStatType: 24
+    bonusMin: 601
+    bonusMax: 700
     bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
@@ -54,20 +54,36 @@ MonoBehaviour:
     mode: 1
     recoveryIntervalSeconds: 0
   fixedStats:
-  - statType: 11
-    rollId: physical-attack
+  - statType: 20
+    rollId: base-attack-20
     hasRollRange: 0
-    value: 0
-    min: 5
-    max: 10
+    value: 140
+    min: 140
+    max: 140
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
-  - statType: 12
-    rollId: magic-attack
+  - statType: 21
+    rollId: base-attack-21
     hasRollRange: 0
-    value: 0
-    min: 5
-    max: 10
+    value: 150
+    min: 150
+    max: 150
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 22
+    rollId: base-attack-22
+    hasRollRange: 0
+    value: 140
+    min: 140
+    max: 140
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 23
+    rollId: base-attack-23
+    hasRollRange: 0
+    value: 150
+    min: 150
+    max: 150
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -246,11 +262,101 @@ MonoBehaviour:
       recoveryIntervalSeconds: 0
     enhancementStats:
     - statType: 9
-      value: 50
+      value: 55
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 5
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 6400
+    price:
+      currencyId: gold
+      amount: 6400
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 10000
+    price:
+      currencyId: gold
+      amount: 10000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 20000
+    price:
+      currencyId: gold
+      amount: 20000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 84000
+    price:
+      currencyId: gold
+      amount: 84000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 106000
+    price:
+      currencyId: gold
+      amount: 106000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 160000
+    price:
+      currencyId: gold
+      amount: 160000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 41
+      value: 310
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities: 
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 320000
+    price:
+      currencyId: gold
+      amount: 320000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 1280000
+    price:
+      currencyId: gold
+      amount: 1280000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 43
+      value: 55
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1
@@ -287,23 +393,23 @@ MonoBehaviour:
     additionalStats: []
     stats:
     - statType: 10
-      value: 25.5
+      value: 64
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 21
-      maxValue: 30
+      minValue: 61
+      maxValue: 70
       recoveryIntervalSeconds: 0
     - statType: 7
-      value: 75.5
+      value: 262
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 51
-      maxValue: 100
+      minValue: 251
+      maxValue: 300
       recoveryIntervalSeconds: 0
     - statType: 1
-      value: 10.5
+      value: 63
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 6
-      maxValue: 15
+      minValue: 56
+      maxValue: 70
       recoveryIntervalSeconds: 0

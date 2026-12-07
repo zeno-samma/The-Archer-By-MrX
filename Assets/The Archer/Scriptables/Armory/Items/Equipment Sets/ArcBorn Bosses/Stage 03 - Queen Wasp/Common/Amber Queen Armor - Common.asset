@@ -17,37 +17,58 @@ MonoBehaviour:
   itemType: 1
   itemName: "Amber Queen Armor"
   icon: {fileID: 21300000, guid: 7428777d80765baaad53e1395e4553c7, type: 3}
-  vendorSellPrice: 100
-  playerLevelThreshold: 0
+  vendorSellPrice: 750
+  playerLevelThreshold: 26
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 645041b741795c03abba417e2bce7086, type: 2}
-  equipmentElement: 0
+  equipmentElement: 3
   elementActivation:
-    enabled: 0
-    requiredElement: 0
-    firstSlot: 0
-    secondSlot: 0
-    bonusStatType: 0
-    bonusMin: 0
-    bonusMax: 0
-    additionalBonuses: []
+    enabled: 1
+    requiredElement: 5
+    firstSlot: 3
+    secondSlot: 10
+    bonusStatType: 15
+    bonusMin: 6
+    bonusMax: 10
+    bonusEnhancementSteps:
+    - level: 1
+      amount: 2
+    - level: 2
+      amount: 2
+    - level: 3
+      amount: 2
+    - level: 4
+      amount: 2
+    additionalBonuses:
+    - statType: 33
+      min: 6
+      max: 10
+      enhancementSteps:
+      - level: 1
+        amount: 2
+      - level: 2
+        amount: 2
+      - level: 3
+        amount: 2
+      - level: 4
+        amount: 2
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
+    value: 33
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 26
+    maxValue: 40
+    recoveryIntervalSeconds: 0
+  - statType: 19
     value: 20.5
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 16
     maxValue: 25
-    recoveryIntervalSeconds: 0
-  - statType: 19
-    value: 10.5
-    isVisibleOnUI: 1
-    hasRollRange: 1
-    minValue: 6
-    maxValue: 15
     recoveryIntervalSeconds: 0
   - statType: 27
     value: 3
@@ -75,11 +96,11 @@ MonoBehaviour:
     recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 15
-    rollId: 4b27d0d0bafe57f79cad2ebf70fb706b
+    rollId: 5485c815f4b95b8a85b52d576ae3872f
     hasRollRange: 0
-    value: 1
-    min: 1
-    max: 1
+    value: 11
+    min: 11
+    max: 15
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -93,40 +114,40 @@ MonoBehaviour:
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 210
+  - cost: 250
     price:
       currencyId: gold
-      amount: 210
+      amount: 250
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 400
+  - cost: 480
     price:
       currencyId: gold
-      amount: 400
+      amount: 480
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 650
+  - cost: 780
     price:
       currencyId: gold
-      amount: 650
+      amount: 780
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 650
+  - cost: 1260
     price:
       currencyId: gold
-      amount: 650
+      amount: 1260
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
@@ -143,8 +164,8 @@ MonoBehaviour:
     requiredFragments: 0
     materials:
     - material: 0
-      amount: 6
+      amount: 16
     - material: 4
-      amount: 3
+      amount: 6
     - material: 3
-      amount: 1
+      amount: 2

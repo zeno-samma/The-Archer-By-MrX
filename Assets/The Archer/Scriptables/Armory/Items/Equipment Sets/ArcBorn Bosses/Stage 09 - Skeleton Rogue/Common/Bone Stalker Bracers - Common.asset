@@ -17,44 +17,49 @@ MonoBehaviour:
   itemType: 7
   itemName: "Bone Stalker Bracers"
   icon: {fileID: 21300000, guid: 836573af93d356e582f3ae26a0ed2561, type: 3}
-  vendorSellPrice: 100
-  playerLevelThreshold: 0
+  vendorSellPrice: 25000
+  playerLevelThreshold: 82
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 300af7b7b9ea5a56b9acfbe650300ed9, type: 2}
-  equipmentElement: 0
+  equipmentElement: 2
   elementActivation:
-    enabled: 0
-    requiredElement: 0
-    firstSlot: 0
-    secondSlot: 0
-    bonusStatType: 0
-    bonusMin: 0
-    bonusMax: 0
-    additionalBonuses: []
+    enabled: 1
+    requiredElement: 4
+    firstSlot: 6
+    secondSlot: 7
+    bonusStatType: 17
+    bonusMin: 31
+    bonusMax: 35
+    bonusEnhancementSteps: []
+    additionalBonuses:
+    - statType: 35
+      min: 31
+      max: 35
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 20.5
+    value: 82
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 71
+    maxValue: 85
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 10.5
+    value: 79
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 6
-    maxValue: 15
+    minValue: 71
+    maxValue: 85
     recoveryIntervalSeconds: 0
   - statType: 30
-    value: 15.5
+    value: 67
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 11
-    maxValue: 20
+    minValue: 61
+    maxValue: 70
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -77,9 +82,9 @@ MonoBehaviour:
   - statType: 17
     rollId: 2d1283d53fdf53309e79c9e984107827
     hasRollRange: 0
-    value: 5
-    min: 5
-    max: 5
+    value: 43
+    min: 43
+    max: 43
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -132,11 +137,126 @@ MonoBehaviour:
     stats: []
     enhancementStats:
     - statType: 28
-      value: 20
+      value: 24
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 5
     attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1600
+    price:
+      currencyId: gold
+      amount: 1600
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 2500
+    price:
+      currencyId: gold
+      amount: 2500
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 5000
+    price:
+      currencyId: gold
+      amount: 5000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 21000
+    price:
+      currencyId: gold
+      amount: 21000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 38
+      value: 6
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 26500
+    price:
+      currencyId: gold
+      amount: 26500
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 40000
+    price:
+      currencyId: gold
+      amount: 40000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 1
+      value: 100
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 80000
+    price:
+      currencyId: gold
+      amount: 80000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 320000
+    price:
+      currencyId: gold
+      amount: 320000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 36
+      value: 180
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 400000
+    price:
+      currencyId: gold
+      amount: 400000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 600000
+    price:
+      currencyId: gold
+      amount: 600000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1

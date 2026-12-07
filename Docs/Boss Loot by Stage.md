@@ -4,17 +4,11 @@ Trong **Phiêu lưu**, nút **!** mở bảng của ải và độ khó đang ch
 
 ## Chiến dịch 10 ải
 
-Mỗi boss có một bộ ngoại hình gồm 10 món. Cả 10 món ở mỗi bậc từ Common đến Mythic dùng icon từ bộ thiết kế đã duyệt. Các icon nằm trong `Sprites/UI/Items/Equipment Sets/ArcBorn Rarity Variants`, chia theo ải và bậc. Mỗi cấp có một `EquipmentSetData`, với 10 `ItemData` hoặc `WeaponData` đăng ký trong Armory Database. Các bộ mới dùng thông số Sunstone của cấp và loại món tương ứng. Bộ Gai Sa Mạc của ải 1 dùng chính các món Sunstone đã có.
+Armory Database đăng ký 10 món Common cho mỗi ải, từ Cactus đến Pháp Sư Xương. Sunwood Bow Common của ải 1 là vũ khí khởi đầu. Các bộ ở bậc khác còn lưu trong dự án để có thể đăng ký lại.
 
-| Độ khó | Hai cấp trong lượt quay trang bị | Tỷ trọng khi đã trúng trang bị |
-| --- | --- | ---: |
-| Cơ bản | Common / Uncommon | 80% / 20% |
-| Trung bình | Rare / Mystic | 85% / 15% |
-| Khó | Legendary / Mythic | 90% / 10% |
+Bảng thưởng boss đang dùng ở Cơ bản, Trung bình và Khó quay 10 món Common của chính ải đó. Bảng Ác Mộng riêng của ải 7 cũng dùng Common. Tỷ lệ rơi trang bị, Huyền Tinh và quà kèm lấy từ cấu hình hiện có. Các trọng số của nhiều bậc ở cùng vị trí được cộng lại, nên mỗi món trong 10 món Common có trọng số bằng nhau.
 
-Mười món trong cùng một cấp có tỷ trọng bằng nhau. Các tỷ trọng trên dùng bên trong lượt quay trang bị. Tổng tỷ lệ trang bị mỗi boss vẫn là 1%, riêng ải 7 là 30%. Bảng rơi riêng của ải 7 trong Ác Mộng dùng Legendary và Mythic. Các ải còn lại tiếp tục dùng đường rơi Ác Mộng hiện có.
-
-Các bảng `Stage NN Boss Rewards.asset` nằm trong **Scriptables → Stages → ArcBorn Campaign**. Dữ liệu các bộ của ải 2–10 nằm trong **Scriptables → Armory → Items → Equipment Sets → ArcBorn Bosses**.
+Các bảng `Stage NN Boss Rewards.asset` nằm trong **Scriptables → Stages → ArcBorn Campaign**. Trang bị nằm trong **Scriptables → Armory → Items → Equipment Sets → ArcBorn Bosses → Stage NN → Common**.
 
 ## Tham chiếu bố cục cũ
 

@@ -379,10 +379,11 @@ namespace MrX
             if (!IsMovingAlowed && !hasEquipmentRecovery) return;
 
             if (IsMovingAlowed)
-                heroResources.Advance(deltaTime, manaRecoveryPerSecond, staminaRecoveryPerSecond,
+                heroResources.Advance(deltaTime, manaRecoveryPerSecond * Stats.ManaRecoveryMultiplier, staminaRecoveryPerSecond,
                     Stats.StaminaRecoveryPerFiveSeconds);
 
-            float lifeRecovered = hasEquipmentRecovery ? heroResources.AdvanceEquipmentRecovery(deltaTime, recoveries) : 0f;
+            float lifeRecovered = hasEquipmentRecovery
+                ? heroResources.AdvanceEquipmentRecovery(deltaTime, recoveries, Stats.ManaRecoveryMultiplier) : 0f;
             ContinuePlayingSave.HeroResources = heroResources.Snapshot;
             if (lifeRecovered > 0f && HP < MaxHP) AddHP(lifeRecovered, withSound: false);
         }
@@ -432,14 +433,14 @@ namespace MrX
 
         public virtual void TakeDamage(float damage, DamageType damageType, bool isCrit = false, bool disableSound = false)
         {
-            ApplyDamage(damage, damageType, 0, disableSound);
+            ApplyDamage(damage, damageType, 0, isCrit, disableSound);
         }
 
         internal bool TakeEnemyDamage(float damage, DamageType damageType, int accuracy, bool isCrit = false,
             bool disableSound = false, EnemyBehavior meleeSource = null) =>
-            ApplyDamage(damage, damageType, accuracy, disableSound, meleeSource);
+            ApplyDamage(damage, damageType, accuracy, isCrit, disableSound, meleeSource);
 
-        private bool ApplyDamage(float damage, DamageType damageType, int accuracy, bool disableSound,
+        private bool ApplyDamage(float damage, DamageType damageType, int accuracy, bool isCritical, bool disableSound,
             EnemyBehavior meleeSource = null)
         {
             if (HP <= 0) return false;
@@ -460,10 +461,13 @@ namespace MrX
             }
 
             damage *= Stats.DamageReduction.Value * Stats.GetResistanceMultiplier(damageType);
+            if (isCritical) damage *= 1f - Mathf.Clamp01(Stats.CriticalDamageTakenReductionPercent / 100f);
 
             float hpBeforeHit = healthbar.HP;
             var subtractedHP = healthbar.Subtract(damage);
             float hpLost = hpBeforeHit - healthbar.HP;
+            if (hpLost > 0f && healthbar.HP > 0f && heroResources.RestoreMana(hpLost * (Stats.DamageTakenToManaPercent / 100f)))
+                ContinuePlayingSave.HeroResources = heroResources.Snapshot;
 
             onHPChanged?.Invoke();
 

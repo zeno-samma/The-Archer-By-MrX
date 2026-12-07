@@ -25,6 +25,7 @@ namespace MrX
         [SerializeField] private bool migratedEquipmentSlotRunes;
         [SerializeField] private List<string> deletedStarterItems = new List<string>();
         [SerializeField] private bool alphaStarterProfileApplied;
+        private ArmoryDatabase equipmentCatalog;
         internal bool AlphaStarterProfileApplied
         {
             get => alphaStarterProfileApplied;
@@ -42,12 +43,14 @@ namespace MrX
 
                 int used = 0;
                 for (int i = 0; i < owned.Count; i++)
-                    if (owned[i] != null && !owned[i].IsEquipped) used++;
+                    if (owned[i] != null && !owned[i].IsEquipped &&
+                        (equipmentCatalog == null || equipmentCatalog.GetItem(owned[i].Id) != null)) used++;
                 return used;
             }
         }
         public bool HasBagSpace => UsedSlots < BagCapacity;
         public List<PendingEquipmentEntry> PendingEquipment => pendingEquipment;
+        internal void SetEquipmentCatalog(ArmoryDatabase catalog) => equipmentCatalog = catalog;
         public void SetBagCapacity(int capacity) { bagCapacity = System.Math.Max(BagCapacity, capacity); }
         public void QueueEquipment(string id) => QueueEquipment(id, 0);
 

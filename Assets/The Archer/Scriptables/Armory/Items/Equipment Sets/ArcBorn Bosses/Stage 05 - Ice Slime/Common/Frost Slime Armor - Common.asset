@@ -17,44 +17,49 @@ MonoBehaviour:
   itemType: 1
   itemName: "Frost Slime Armor"
   icon: {fileID: 21300000, guid: dfa23d072da65a2c8232148a344ff6a9, type: 3}
-  vendorSellPrice: 100
-  playerLevelThreshold: 0
+  vendorSellPrice: 3000
+  playerLevelThreshold: 46
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 2650d2ae087d52d8858d3264f8fa070b, type: 2}
-  equipmentElement: 0
+  equipmentElement: 3
   elementActivation:
-    enabled: 0
-    requiredElement: 0
-    firstSlot: 0
-    secondSlot: 0
-    bonusStatType: 0
-    bonusMin: 0
-    bonusMax: 0
-    additionalBonuses: []
+    enabled: 1
+    requiredElement: 5
+    firstSlot: 3
+    secondSlot: 10
+    bonusStatType: 15
+    bonusMin: 16
+    bonusMax: 20
+    bonusEnhancementSteps: []
+    additionalBonuses:
+    - statType: 33
+      min: 16
+      max: 20
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 20.5
+    value: 54
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 10.5
+    value: 35
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 6
-    maxValue: 15
+    minValue: 26
+    maxValue: 40
     recoveryIntervalSeconds: 0
   - statType: 27
-    value: 3
+    value: 4
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 3
-    maxValue: 3
+    minValue: 4
+    maxValue: 4
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -77,9 +82,9 @@ MonoBehaviour:
   - statType: 15
     rollId: 4b27d0d0bafe57f79cad2ebf70fb706b
     hasRollRange: 0
-    value: 1
-    min: 1
-    max: 1
+    value: 24
+    min: 24
+    max: 24
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -137,6 +142,51 @@ MonoBehaviour:
       mode: 1
       recoveryIntervalSeconds: 5
     attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1600
+    price:
+      currencyId: gold
+      amount: 1600
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 2500
+    price:
+      currencyId: gold
+      amount: 2500
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 5000
+    price:
+      currencyId: gold
+      amount: 5000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 21000
+    price:
+      currencyId: gold
+      amount: 21000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 38
+      value: 5
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1

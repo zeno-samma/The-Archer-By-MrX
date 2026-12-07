@@ -17,44 +17,53 @@ MonoBehaviour:
   itemType: 5
   itemName: "Mysterious Mask Boots"
   icon: {fileID: 21300000, guid: 048967d82f7e5c6d9a0c9e0790b8778e, type: 3}
-  vendorSellPrice: 100
-  playerLevelThreshold: 0
+  vendorSellPrice: 6000
+  playerLevelThreshold: 50
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 06e7bcab42c452d6b4f48d06d672eaa2, type: 2}
-  equipmentElement: 0
+  equipmentElement: 4
   elementActivation:
-    enabled: 0
-    requiredElement: 0
+    enabled: 1
+    requiredElement: 1
     firstSlot: 0
-    secondSlot: 0
-    bonusStatType: 0
-    bonusMin: 0
-    bonusMax: 0
-    additionalBonuses: []
+    secondSlot: 2
+    bonusStatType: 14
+    bonusMin: 21
+    bonusMax: 25
+    bonusEnhancementSteps: []
+    additionalBonuses:
+    - statType: 36
+      min: 21
+      max: 25
+      enhancementSteps: []
+    - statType: 40
+      min: 2
+      max: 2
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 3
-    value: 1.11
+    value: 1.17
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 1.1
-    maxValue: 1.12
+    minValue: 1.17
+    maxValue: 1.19
     recoveryIntervalSeconds: 0
   - statType: 30
-    value: 15.5
+    value: 46
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 11
-    maxValue: 20
+    minValue: 41
+    maxValue: 50
     recoveryIntervalSeconds: 0
   - statType: 9
-    value: 3.5
+    value: 10
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 3
-    maxValue: 4
+    minValue: 9
+    maxValue: 10
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -77,9 +86,9 @@ MonoBehaviour:
   - statType: 14
     rollId: 8db67d1dcaca5de58be605ba3846862f
     hasRollRange: 0
-    value: 3
-    min: 3
-    max: 3
+    value: 28
+    min: 28
+    max: 28
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -137,6 +146,51 @@ MonoBehaviour:
       mode: 1
       recoveryIntervalSeconds: 5
     attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1600
+    price:
+      currencyId: gold
+      amount: 1600
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 2500
+    price:
+      currencyId: gold
+      amount: 2500
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 5000
+    price:
+      currencyId: gold
+      amount: 5000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 21000
+    price:
+      currencyId: gold
+      amount: 21000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 39
+      value: 15
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1

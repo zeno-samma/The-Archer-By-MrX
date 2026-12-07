@@ -465,6 +465,8 @@ namespace MrX.UI
                 StatType.BaseMagicAttackMax => "Magic Attack Roll Max",
                 StatType.PhysicalAttack => "Equipment Physical Attack",
                 StatType.MagicAttack => "Equipment Magic Attack",
+                StatType.WeaponBaseAttack => "Base Weapon Attack",
+                StatType.WeaponBaseAttackPercent => "Base Weapon Attack Bonus",
                 StatType.PhysicalAttackPercent => "Physical Attack Bonus",
                 StatType.MagicAttackPercent => "Magic Attack Bonus",
                 StatType.MeleeReflectPercent => "Melee Reflection",
@@ -474,13 +476,17 @@ namespace MrX.UI
                 StatType.ColdResistance => "Cold Resistance",
                 StatType.PoisonResistance => "Poison Resistance",
                 StatType.LightningResistance => "Lightning Resistance",
+                StatType.AllResistance => "All Resistances",
                 StatType.BurnDurationReduction => "Burn duration",
                 StatType.WeakenDurationReduction => "Weaken duration",
                 StatType.SlowDurationReduction => "Slow duration",
                 StatType.HurtDurationReduction => "Hurt duration",
                 StatType.StunDurationReduction => "Stun duration",
                 StatType.HP => "Maximum life",
+                StatType.MaxLifePercent => "Maximum Life Bonus",
                 StatType.MaxMana => "Max Mana",
+                StatType.MaxManaPercent => "Maximum Mana Bonus",
+                StatType.DamageTakenToManaPercent => "Damage Taken Restored as Mana",
                 StatType.MaxStamina => "Max Stamina",
                 StatType.AttackSpeed => "Attack Speed",
                 StatType.PhysicalAttackSpeedRating => "Physical Attack Speed Rating",
@@ -491,6 +497,10 @@ namespace MrX.UI
                 StatType.ManaRecoveryPerInterval => "Periodic Mana Recovery",
                 StatType.StaminaRecoveryPerFiveSeconds => "Stamina Recovery every 5 seconds",
                 StatType.CriticalChance => "Critical Chance",
+                StatType.CriticalDamageBonusPercent => "Critical Damage Bonus",
+                StatType.CriticalDamageTakenReductionPercent => "Critical Damage Taken Reduction",
+                StatType.LifeRecoveryEfficiencyPercent => "Life Recovery Efficiency",
+                StatType.ManaRecoveryEfficiencyPercent => "Mana Recovery Efficiency",
                 StatType.DamageReduction => "Damage Taken",
                 StatType.Accuracy => "Hit Rating",
                 _ => type.ToString()
@@ -507,8 +517,7 @@ namespace MrX.UI
         private static string Unit(StatType type) => type switch
         {
             StatType.AttackSpeed or StatType.MovementSpeed or StatType.DamageReduction => "×",
-            StatType.CriticalChance or StatType.PhysicalAttackPercent or StatType.MagicAttackPercent or StatType.MeleeReflectPercent => "%",
-            _ => string.Empty
+            _ => EquipmentStatData.UsesPercentUnits(type) ? "%" : string.Empty
         };
 
         private static string Text(string value) => MenuLanguage.Text(value);
@@ -518,7 +527,7 @@ namespace MrX.UI
         private static float ToDisplayedStatValue(StatType type, float value) => type switch
         {
             StatType.BurnDurationReduction or StatType.WeakenDurationReduction or StatType.SlowDurationReduction
-                or StatType.HurtDurationReduction or StatType.StunDurationReduction => -value,
+                or StatType.HurtDurationReduction or StatType.StunDurationReduction or StatType.CriticalDamageTakenReductionPercent => -value,
             _ => value
         };
 

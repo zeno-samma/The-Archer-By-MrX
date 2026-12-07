@@ -1162,7 +1162,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0, g: 0, b: 0, a: 1}
@@ -1292,7 +1292,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!114 &1091865074
 MonoBehaviour:
@@ -1304,7 +1304,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -1788,10 +1788,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1984376871}
     m_Modifications:
-    - target: {fileID: 8112218521996146220, guid: fb62f6918c4d2b04e91005f45c6ca4bf, type: 3}
-      propertyPath: m_OverrideSorting
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 1846207392108581452, guid: fb62f6918c4d2b04e91005f45c6ca4bf, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0.76
@@ -1892,6 +1888,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8112218521996146220, guid: fb62f6918c4d2b04e91005f45c6ca4bf, type: 3}
+      propertyPath: m_OverrideSorting
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -1911,7 +1911,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6695f176325b481498e42bd7cb125cfc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MrX.UI.StageQuickSelectPopup
 --- !u!1 &1533489899
 GameObject:
@@ -2050,7 +2050,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
@@ -2131,10 +2131,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 989130072}
     m_Modifications:
-    - target: {fileID: 8112218521996146220, guid: fb62f6918c4d2b04e91005f45c6ca4bf, type: 3}
-      propertyPath: m_OverrideSorting
-      value: 1
-      objectReference: {fileID: 0}
     - target: {fileID: 4904787057517343937, guid: fb62f6918c4d2b04e91005f45c6ca4bf, type: 3}
       propertyPath: m_Name
       value: Stage Quick Select Popup
@@ -2219,6 +2215,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8112218521996146220, guid: fb62f6918c4d2b04e91005f45c6ca4bf, type: 3}
+      propertyPath: m_OverrideSorting
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -2233,7 +2233,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 6695f176325b481498e42bd7cb125cfc, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MrX.UI.StageQuickSelectPopup
 --- !u!224 &1855212792 stripped
 RectTransform:
@@ -2625,7 +2625,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
 --- !u!224 &2003333540 stripped
 RectTransform:
@@ -2642,7 +2642,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Button
   m_Navigation:
     m_Mode: 3
@@ -4206,11 +4206,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5392620270210452513, guid: 7ee1876f53c8e26458d3dc267c6089e6, type: 3}
       propertyPath: quickSelectPopup
-      value:
+      value: 
       objectReference: {fileID: 1855212791}
     - target: {fileID: 5392620270210452513, guid: 7ee1876f53c8e26458d3dc267c6089e6, type: 3}
       propertyPath: quickSelectButton
-      value:
+      value: 
       objectReference: {fileID: 2003333541}
     - target: {fileID: 5472192083964252879, guid: 7ee1876f53c8e26458d3dc267c6089e6, type: 3}
       propertyPath: m_IsActive
@@ -5659,11 +5659,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 609129618181274490, guid: e0bb5f66ea734d34f924ceaf9048286a, type: 3}
       propertyPath: quickSelectPopup
-      value:
+      value: 
       objectReference: {fileID: 1529826052}
     - target: {fileID: 609129618181274490, guid: e0bb5f66ea734d34f924ceaf9048286a, type: 3}
       propertyPath: quickSelectButton
-      value:
+      value: 
       objectReference: {fileID: 1091865074}
     - target: {fileID: 627683328922155920, guid: e0bb5f66ea734d34f924ceaf9048286a, type: 3}
       propertyPath: m_fontSize

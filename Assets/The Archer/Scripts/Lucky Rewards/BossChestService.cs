@@ -61,12 +61,13 @@ namespace MrX.Rewards
             if (!hasTable && (!stoneOverride.HasValue || stoneOverride.Value.ChancePercent == 0)) return null;
 
             var stone = stoneOverride ?? table.GetStoneReward(difficulty);
-            double equipmentPercent = hasTable ? Math.Min(table.dropChance, 100d - stone.ChancePercent) : 0;
+            bool hasEquipment = hasTable && table.IsValid(difficulty, out _, IsRegisteredEquipment);
+            double equipmentPercent = hasEquipment ? Math.Min(table.dropChance, 100d - stone.ChancePercent) : 0;
             if (equipmentPercent == 0 && stone.ChancePercent == 0 && table?.useDifficultyPools != true) return null;
 
             double chestChance = equipmentPercent / 100d;
             if (chestChance == 1 || roll < chestChance)
-                return PreparePrize(runToken, key, table.Pick(roll / chestChance, difficulty), quantity,
+                return PreparePrize(runToken, key, table.Pick(roll / chestChance, difficulty, IsRegisteredEquipment), quantity,
                     includeBonuses ? table : null, difficulty);
 
             if (IsStoneRoll(roll, equipmentPercent, stone))
@@ -220,9 +221,12 @@ namespace MrX.Rewards
         private void RecordMiss(string token, string key) =>
             AddReceipt(new BossChestReceipt { key = key, runToken = token, missedDrop = true });
 
-        private static float GetEquipmentChance(EnemyDropData drop, float hp)
+        private bool IsRegisteredEquipment(ItemData item) =>
+            item != null && (armory == null || armory.GetItemData(item.Id) == item);
+
+        private float GetEquipmentChance(EnemyDropData drop, float hp)
         {
-            if (drop == null || drop.DropType != Drop.DropType.Item || drop.ItemData == null) return 0;
+            if (drop == null || drop.DropType != Drop.DropType.Item || !IsRegisteredEquipment(drop.ItemData)) return 0;
             float chance = drop.GetChance(hp);
             return chance > 0 && !float.IsInfinity(chance) ? chance : 0;
         }
@@ -232,7 +236,7 @@ namespace MrX.Rewards
         {
             if (prize == null || prize.item == null || prize.minimumAmount < 1 || prize.maximumAmount < prize.minimumAmount || prize.maximumAmount > 1000000) return null;
             if (prize.kind != LuckyRewardKind.Equipment && prize.kind != LuckyRewardKind.Fragments) return null;
-            if (armory != null && armory.GetItemData(prize.item.Id) != prize.item) return null;
+            if (!IsRegisteredEquipment(prize.item)) return null;
             if (prize.kind == LuckyRewardKind.Equipment && (prize.minimumAmount != 1 || prize.maximumAmount != 1)) return null;
             int amount = prize.minimumAmount + Math.Min(prize.maximumAmount - prize.minimumAmount, (int)(quantity * ((long)prize.maximumAmount - prize.minimumAmount + 1)));
             // Selection is run-local. Ownership/full-bag/MAX compensation is resolved

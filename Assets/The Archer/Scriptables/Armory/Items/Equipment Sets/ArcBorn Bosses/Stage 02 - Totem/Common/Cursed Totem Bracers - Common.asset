@@ -17,19 +17,20 @@ MonoBehaviour:
   itemType: 7
   itemName: "Cursed Totem Bracers"
   icon: {fileID: 21300000, guid: 9f10f84c485e536ea43d3dfbcef9df1c, type: 3}
-  vendorSellPrice: 100
-  playerLevelThreshold: 0
+  vendorSellPrice: 250
+  playerLevelThreshold: 12
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: ed244f678b0555dbbbe3a94e37238ff4, type: 2}
-  equipmentElement: 0
+  equipmentElement: 2
   elementActivation:
-    enabled: 0
-    requiredElement: 0
-    firstSlot: 0
-    secondSlot: 0
-    bonusStatType: 0
-    bonusMin: 0
-    bonusMax: 0
+    enabled: 1
+    requiredElement: 4
+    firstSlot: 6
+    secondSlot: 7
+    bonusStatType: 17
+    bonusMin: 2
+    bonusMax: 5
+    bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -43,18 +44,18 @@ MonoBehaviour:
     maxValue: 25
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 10.5
+    value: 20.5
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 6
-    maxValue: 15
+    minValue: 16
+    maxValue: 25
     recoveryIntervalSeconds: 0
   - statType: 30
-    value: 15.5
+    value: 25.5
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 11
-    maxValue: 20
+    minValue: 21
+    maxValue: 30
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -75,11 +76,11 @@ MonoBehaviour:
     recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 17
-    rollId: 2d1283d53fdf53309e79c9e984107827
+    rollId: 983a6c1437a3576d9699d5a9363400ae
     hasRollRange: 0
-    value: 5
-    min: 5
-    max: 5
+    value: 10
+    min: 6
+    max: 10
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -93,40 +94,40 @@ MonoBehaviour:
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 340
+  - cost: 210
     price:
       currencyId: gold
-      amount: 340
+      amount: 210
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 590
+  - cost: 385
     price:
       currencyId: gold
-      amount: 590
+      amount: 385
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 880
+  - cost: 625
     price:
       currencyId: gold
-      amount: 880
+      amount: 625
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 880
+  - cost: 990
     price:
       currencyId: gold
-      amount: 880
+      amount: 990
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
@@ -142,9 +143,9 @@ MonoBehaviour:
     enabled: 1
     requiredFragments: 0
     materials:
-    - material: 3
-      amount: 6
     - material: 0
-      amount: 3
+      amount: 10
     - material: 4
+      amount: 4
+    - material: 3
       amount: 1

@@ -17,44 +17,53 @@ MonoBehaviour:
   itemType: 6
   itemName: "Frost Slime Talisman"
   icon: {fileID: 21300000, guid: c5c8a03fc6e45abaa350580a10eb7500, type: 3}
-  vendorSellPrice: 150
-  playerLevelThreshold: 0
+  vendorSellPrice: 6500
+  playerLevelThreshold: 41
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 2650d2ae087d52d8858d3264f8fa070b, type: 2}
-  equipmentElement: 0
+  equipmentElement: 4
   elementActivation:
-    enabled: 0
-    requiredElement: 0
-    firstSlot: 0
+    enabled: 1
+    requiredElement: 1
+    firstSlot: 2
     secondSlot: 0
-    bonusStatType: 0
-    bonusMin: 0
-    bonusMax: 0
-    additionalBonuses: []
+    bonusStatType: 14
+    bonusMin: 16
+    bonusMax: 20
+    bonusEnhancementSteps: []
+    additionalBonuses:
+    - statType: 36
+      min: 16
+      max: 20
+      enhancementSteps: []
+    - statType: 37
+      min: 11
+      max: 15
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 20.5
+    value: 50
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 10.5
+    value: 31
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 6
-    maxValue: 15
+    minValue: 26
+    maxValue: 40
     recoveryIntervalSeconds: 0
   - statType: 9
-    value: 3.5
+    value: 7
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 3
-    maxValue: 4
+    minValue: 7
+    maxValue: 8
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -77,9 +86,9 @@ MonoBehaviour:
   - statType: 13
     rollId: cd3e935aa79058f8842864c2b7e5763c
     hasRollRange: 0
-    value: 3
-    min: 3
-    max: 3
+    value: 24
+    min: 24
+    max: 24
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -137,6 +146,51 @@ MonoBehaviour:
       mode: 1
       recoveryIntervalSeconds: 5
     attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 2400
+    price:
+      currencyId: gold
+      amount: 2400
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 3750
+    price:
+      currencyId: gold
+      amount: 3750
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 7500
+    price:
+      currencyId: gold
+      amount: 7500
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 31500
+    price:
+      currencyId: gold
+      amount: 31500
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 13
+      value: 50
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1

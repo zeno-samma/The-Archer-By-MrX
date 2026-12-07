@@ -17,44 +17,53 @@ MonoBehaviour:
   itemType: 5
   itemName: "Bone Vanguard Boots"
   icon: {fileID: 21300000, guid: 73d69a212a8651e0a8e7bff6cace953c, type: 3}
-  vendorSellPrice: 100
-  playerLevelThreshold: 0
+  vendorSellPrice: 18000
+  playerLevelThreshold: 70
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 84877d1b631a5ba3b1ac114bc77ba7e5, type: 2}
-  equipmentElement: 0
+  equipmentElement: 4
   elementActivation:
-    enabled: 0
-    requiredElement: 0
+    enabled: 1
+    requiredElement: 1
     firstSlot: 0
-    secondSlot: 0
-    bonusStatType: 0
-    bonusMin: 0
-    bonusMax: 0
-    additionalBonuses: []
+    secondSlot: 2
+    bonusStatType: 14
+    bonusMin: 31
+    bonusMax: 35
+    bonusEnhancementSteps: []
+    additionalBonuses:
+    - statType: 36
+      min: 26
+      max: 30
+      enhancementSteps: []
+    - statType: 40
+      min: 3
+      max: 3
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 3
-    value: 1.11
+    value: 1.2
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 1.1
-    maxValue: 1.12
+    minValue: 1.2
+    maxValue: 1.2
     recoveryIntervalSeconds: 0
   - statType: 30
-    value: 15.5
+    value: 52
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 51
+    maxValue: 60
+    recoveryIntervalSeconds: 0
+  - statType: 9
+    value: 12
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 11
-    maxValue: 20
-    recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 3.5
-    isVisibleOnUI: 1
-    hasRollRange: 1
-    minValue: 3
-    maxValue: 4
+    maxValue: 12
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -77,9 +86,9 @@ MonoBehaviour:
   - statType: 14
     rollId: 8db67d1dcaca5de58be605ba3846862f
     hasRollRange: 0
-    value: 3
-    min: 3
-    max: 3
+    value: 39
+    min: 39
+    max: 39
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -132,11 +141,106 @@ MonoBehaviour:
     stats: []
     enhancementStats:
     - statType: 28
-      value: 20
+      value: 22
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 5
     attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1600
+    price:
+      currencyId: gold
+      amount: 1600
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 2500
+    price:
+      currencyId: gold
+      amount: 2500
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 5000
+    price:
+      currencyId: gold
+      amount: 5000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 21000
+    price:
+      currencyId: gold
+      amount: 21000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 39
+      value: 15
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 26500
+    price:
+      currencyId: gold
+      amount: 26500
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 40000
+    price:
+      currencyId: gold
+      amount: 40000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 1
+      value: 90
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 80000
+    price:
+      currencyId: gold
+      amount: 80000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 320000
+    price:
+      currencyId: gold
+      amount: 320000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 32
+      value: 170
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1

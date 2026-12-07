@@ -67,5 +67,25 @@ namespace MrX
         HurtDurationReduction = 35,
         [UnityEngine.InspectorName("Giảm thời gian bị choáng (StunDurationReduction)")]
         StunDurationReduction = 36,
+        [UnityEngine.InspectorName("Kháng tất cả")]
+        AllResistance = 37,
+        [UnityEngine.InspectorName("Tỷ lệ sinh lực tối đa (%)")]
+        MaxLifePercent = 38,
+        [UnityEngine.InspectorName("Tỷ lệ nội lực tối đa (%)")]
+        MaxManaPercent = 39,
+        [UnityEngine.InspectorName("Sát thương nhận chuyển thành nội lực (%)")]
+        DamageTakenToManaPercent = 40,
+        [UnityEngine.InspectorName("Tấn công cơ bản của vũ khí")]
+        WeaponBaseAttack = 41,
+        [UnityEngine.InspectorName("Phát huy tấn công cơ bản của vũ khí (%)")]
+        WeaponBaseAttackPercent = 42,
+        [UnityEngine.InspectorName("Sát thương chí mạng (%)")]
+        CriticalDamageBonusPercent = 43,
+        [UnityEngine.InspectorName("Hiệu suất hồi phục sinh lực (%)")]
+        LifeRecoveryEfficiencyPercent = 44,
+        [UnityEngine.InspectorName("Hiệu suất hồi phục nội lực (%)")]
+        ManaRecoveryEfficiencyPercent = 45,
+        [UnityEngine.InspectorName("Giảm sát thương chí mạng nhận vào (%)")]
+        CriticalDamageTakenReductionPercent = 46,
     }
 }

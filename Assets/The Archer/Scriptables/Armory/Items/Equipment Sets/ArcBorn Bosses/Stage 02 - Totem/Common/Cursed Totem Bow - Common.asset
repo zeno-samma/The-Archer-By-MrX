@@ -17,29 +17,55 @@ MonoBehaviour:
   itemType: 0
   itemName: "Cursed Totem Bow"
   icon: {fileID: 21300000, guid: 5113dc0fb32c5401924954e46ad437e3, type: 3}
-  vendorSellPrice: 0
-  playerLevelThreshold: 0
+  vendorSellPrice: 750
+  playerLevelThreshold: 19
   allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: ed244f678b0555dbbbe3a94e37238ff4, type: 2}
-  equipmentElement: 0
+  equipmentElement: 1
   elementActivation:
-    enabled: 0
-    requiredElement: 0
-    firstSlot: 0
-    secondSlot: 0
-    bonusStatType: 0
-    bonusMin: 0
-    bonusMax: 0
+    enabled: 1
+    requiredElement: 3
+    firstSlot: 4
+    secondSlot: 1
+    bonusStatType: 24
+    bonusMin: 1
+    bonusMax: 100
     bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
-  useInitialEquipmentStats: 0
-  initialEquipmentStats: []
+  useInitialEquipmentStats: 1
+  initialEquipmentStats:
+  - statType: 10
+    value: 25.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 21
+    maxValue: 30
+    recoveryIntervalSeconds: 0
+  - statType: 31
+    value: 6.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 6
+    maxValue: 7
+    recoveryIntervalSeconds: 0
+  - statType: 7
+    value: 125.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 101
+    maxValue: 150
+    recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 10
     value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 31
+    value: 1
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
@@ -48,26 +74,37 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 1
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
-  - statType: 11
-    rollId: physical-attack
+  - statType: 20
+    rollId: 874584e0676f5fa6b3ddee867a2fd43c
     hasRollRange: 0
-    value: 0
-    min: 5
-    max: 10
+    value: 25
+    min: 25
+    max: 25
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
-  - statType: 12
-    rollId: magic-attack
+  - statType: 21
+    rollId: 1ec1a21b3818519cbff788247a0b53bf
     hasRollRange: 0
-    value: 0
-    min: 5
-    max: 10
+    value: 30
+    min: 30
+    max: 30
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 22
+    rollId: 72cdc99e64325732a2c5ca9a02d6b654
+    hasRollRange: 0
+    value: 25
+    min: 25
+    max: 25
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 23
+    rollId: c499a699caa65c6e80f2f0f22b4af4ae
+    hasRollRange: 0
+    value: 30
+    min: 30
+    max: 30
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -77,173 +114,47 @@ MonoBehaviour:
       amount: 0
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 10
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 9
-      maxValue: 11
-      recoveryIntervalSeconds: 0
-    - statType: 2
-      value: 1
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1
-      maxValue: 1
-      recoveryIntervalSeconds: 0
-    - statType: 7
-      value: 21.5
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 18
-      maxValue: 25
-      recoveryIntervalSeconds: 0
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 220
+  - cost: 240
     price:
       currencyId: gold
-      amount: 220
+      amount: 240
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 15
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 13.5
-      maxValue: 16.5
-      recoveryIntervalSeconds: 0
-    - statType: 2
-      value: 1.008
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.0072
-      maxValue: 1.0088
-      recoveryIntervalSeconds: 0
-    - statType: 7
-      value: 22.6
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 19.1
-      maxValue: 26.1
-      recoveryIntervalSeconds: 0
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 425
+  - cost: 470
     price:
       currencyId: gold
-      amount: 425
+      amount: 470
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 20
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 18
-      maxValue: 22
-      recoveryIntervalSeconds: 0
-    - statType: 2
-      value: 1.016
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.0144
-      maxValue: 1.0176
-      recoveryIntervalSeconds: 0
-    - statType: 7
-      value: 23.7
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 20.2
-      maxValue: 27.2
-      recoveryIntervalSeconds: 0
-    - statType: 1
-      value: 4
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 3.6
-      maxValue: 4.4
-      recoveryIntervalSeconds: 0
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 720
+  - cost: 790
     price:
       currencyId: gold
-      amount: 720
+      amount: 790
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 24
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 21.6
-      maxValue: 26.4
-      recoveryIntervalSeconds: 0
-    - statType: 2
-      value: 1.024
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.0216
-      maxValue: 1.0264
-      recoveryIntervalSeconds: 0
-    - statType: 7
-      value: 24.8
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 21.3
-      maxValue: 28.3
-      recoveryIntervalSeconds: 0
-    - statType: 1
-      value: 6
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 5.4
-      maxValue: 6.6
-      recoveryIntervalSeconds: 0
+    stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 720
+  - cost: 1320
     price:
       currencyId: gold
-      amount: 720
+      amount: 1320
     runeSocketsUnlocked: 1
     itemRarity: 0
-    stats:
-    - statType: 0
-      value: 24
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 21.6
-      maxValue: 26.4
-      recoveryIntervalSeconds: 0
-    - statType: 2
-      value: 1.024
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 1.0216
-      maxValue: 1.0264
-      recoveryIntervalSeconds: 0
-    - statType: 7
-      value: 24.8
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 21.3
-      maxValue: 28.3
-      recoveryIntervalSeconds: 0
-    - statType: 1
-      value: 6
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 5.4
-      maxValue: 6.6
-      recoveryIntervalSeconds: 0
+    stats: []
     enhancementStats:
     - statType: 9
       value: 50
@@ -257,9 +168,9 @@ MonoBehaviour:
     requiredFragments: 0
     materials:
     - material: 4
-      amount: 6
+      amount: 10
     - material: 0
-      amount: 3
+      amount: 4
     - material: 3
       amount: 1
   weaponPrefab: {fileID: 1044178681556612849, guid: 63845f9746a5f2f4ea82f15f5cc8ebc7, type: 3}
@@ -293,17 +204,17 @@ MonoBehaviour:
       minValue: 21
       maxValue: 30
       recoveryIntervalSeconds: 0
-    - statType: 7
-      value: 75.5
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 51
-      maxValue: 100
-      recoveryIntervalSeconds: 0
-    - statType: 1
-      value: 10.5
+    - statType: 31
+      value: 6.5
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 6
-      maxValue: 15
+      maxValue: 7
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 125.5
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 101
+      maxValue: 150
       recoveryIntervalSeconds: 0

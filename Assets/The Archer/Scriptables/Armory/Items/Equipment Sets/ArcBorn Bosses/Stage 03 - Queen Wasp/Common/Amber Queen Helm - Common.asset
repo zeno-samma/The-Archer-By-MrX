@@ -17,44 +17,65 @@ MonoBehaviour:
   itemType: 2
   itemName: "Amber Queen Helm"
   icon: {fileID: 21300000, guid: c6ef872d5c3655809e9c11e57bdfd316, type: 3}
-  vendorSellPrice: 100
-  playerLevelThreshold: 0
+  vendorSellPrice: 750
+  playerLevelThreshold: 28
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 645041b741795c03abba417e2bce7086, type: 2}
-  equipmentElement: 0
+  equipmentElement: 1
   elementActivation:
-    enabled: 0
-    requiredElement: 0
-    firstSlot: 0
-    secondSlot: 0
-    bonusStatType: 0
-    bonusMin: 0
-    bonusMax: 0
-    additionalBonuses: []
+    enabled: 1
+    requiredElement: 3
+    firstSlot: 1
+    secondSlot: 4
+    bonusStatType: 16
+    bonusMin: 6
+    bonusMax: 10
+    bonusEnhancementSteps:
+    - level: 1
+      amount: 2
+    - level: 2
+      amount: 2
+    - level: 3
+      amount: 2
+    - level: 4
+      amount: 2
+    additionalBonuses:
+    - statType: 32
+      min: 6
+      max: 10
+      enhancementSteps:
+      - level: 1
+        amount: 2
+      - level: 2
+        amount: 2
+      - level: 3
+        amount: 2
+      - level: 4
+        amount: 2
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
+    value: 33
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 26
+    maxValue: 40
+    recoveryIntervalSeconds: 0
+  - statType: 19
     value: 20.5
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 16
     maxValue: 25
     recoveryIntervalSeconds: 0
-  - statType: 19
-    value: 10.5
-    isVisibleOnUI: 1
-    hasRollRange: 1
-    minValue: 6
-    maxValue: 15
-    recoveryIntervalSeconds: 0
   - statType: 30
-    value: 15.5
+    value: 25.5
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 11
-    maxValue: 20
+    minValue: 21
+    maxValue: 30
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -75,11 +96,11 @@ MonoBehaviour:
     recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 16
-    rollId: c9e7aafc6c2d5688accf8f9b26b8e38e
+    rollId: c1bb3b10bc9954d5b99a8afaf5cc875a
     hasRollRange: 0
-    value: 4
-    min: 4
-    max: 4
+    value: 12
+    min: 11
+    max: 15
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -93,40 +114,40 @@ MonoBehaviour:
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 190
+  - cost: 230
     price:
       currencyId: gold
-      amount: 190
+      amount: 230
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 350
+  - cost: 420
     price:
       currencyId: gold
-      amount: 350
+      amount: 420
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 570
+  - cost: 685
     price:
       currencyId: gold
-      amount: 570
+      amount: 685
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 570
+  - cost: 1080
     price:
       currencyId: gold
-      amount: 570
+      amount: 1080
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
@@ -143,8 +164,8 @@ MonoBehaviour:
     requiredFragments: 0
     materials:
     - material: 0
-      amount: 6
+      amount: 16
     - material: 4
-      amount: 3
+      amount: 6
     - material: 3
-      amount: 1
+      amount: 2

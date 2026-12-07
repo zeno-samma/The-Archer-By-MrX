@@ -42,6 +42,7 @@ namespace MrX
         protected virtual void Start()
         {
             save = GameController.SaveManager.GetSave<ArmorySave>("Armory");
+            save.SetEquipmentCatalog(database);
             if (!save.IsInitialized)
             {
                 save.Init();
@@ -79,15 +80,26 @@ namespace MrX
                 var itemSave = itemSaves[i];
 
                 var data = database.GetItem(itemSave.Id);
-                if (data != null && (data.EquipmentSet != null || data is WeaponData { UsesBaseStats: true }))
+                if (data == null)
+                {
+                    // Keep ownership and rolls for equipment outside the active catalog.
+                    if (itemSave.IsEquipped)
+                    {
+                        weaponWasLocked = true;
+                        itemSave.SetUnequippedWithoutEvent();
+                    }
+                    continue;
+                }
+
+                if (data.EquipmentSet != null || data is WeaponData { UsesBaseStats: true })
                     itemSave.ExtendEquipmentSetRolls(data);
-                if (data != null) itemSave.InitializeFixedStatRolls(data);
-                if (data != null && itemSave.Level >= data.ItemLevelCount)
+                itemSave.InitializeFixedStatRolls(data);
+                if (itemSave.Level >= data.ItemLevelCount)
                 {
                     itemSave.Level = data.ItemLevelCount - 1;
                 }
 
-                if (itemSave.IsEquipped && data != null && !MeetsEquipmentRequirements(data, EquippedHero, playerLevel))
+                if (itemSave.IsEquipped && !MeetsEquipmentRequirements(data, EquippedHero, playerLevel))
                 {
                     weaponWasLocked |= data is WeaponData;
                     itemSave.SetUnequippedWithoutEvent();
@@ -95,14 +107,6 @@ namespace MrX
 
                 if (itemSave.IsEquipped)
                 {
-                    if (data == null)
-                    {
-                        save.RemoveItem(itemSave.Id);
-
-                        i--;
-                        continue;
-                    }
-
                     var slot = data.RuneTargetSlot;
                     var previous = GetEquippedItemSave(slot);
                     // If the old loadout wore both rings, keep the one from the lower left slot.

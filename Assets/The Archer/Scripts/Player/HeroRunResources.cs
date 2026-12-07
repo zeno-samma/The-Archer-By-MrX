@@ -74,6 +74,13 @@ namespace MrX.Player
             return true;
         }
 
+        internal bool RestoreMana(float amount)
+        {
+            if (!float.IsFinite(amount) || amount <= 0f || state.mana >= MaxMana) return false;
+            state.mana = Mathf.Min(MaxMana, state.mana + amount);
+            return true;
+        }
+
         internal float DrainStamina(float amount)
         {
             if (amount <= 0f || float.IsNaN(amount) || float.IsInfinity(amount) || state.stamina <= 0f)
@@ -107,7 +114,7 @@ namespace MrX.Player
             if (state.stamina >= StaminaResumeThreshold) state.exhausted = false;
         }
 
-        internal float AdvanceEquipmentRecovery(float deltaTime, IReadOnlyList<EquipmentRecovery> recoveries)
+        internal float AdvanceEquipmentRecovery(float deltaTime, IReadOnlyList<EquipmentRecovery> recoveries, float manaMultiplier = 1f)
         {
             if (deltaTime <= 0f || recoveries.Count == 0) return 0f;
 
@@ -131,7 +138,7 @@ namespace MrX.Player
                 else mana += restored;
             }
 
-            state.mana = (float)Math.Min(MaxMana, state.mana + mana);
+            state.mana = (float)Math.Min(MaxMana, state.mana + mana * manaMultiplier);
             return (float)Math.Min(float.MaxValue, life);
         }
     }

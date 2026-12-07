@@ -17,44 +17,65 @@ MonoBehaviour:
   itemType: 5
   itemName: "Amber Queen Boots"
   icon: {fileID: 21300000, guid: 21d19c2942ff548f9d096a58fb732124, type: 3}
-  vendorSellPrice: 100
-  playerLevelThreshold: 0
+  vendorSellPrice: 750
+  playerLevelThreshold: 20
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 645041b741795c03abba417e2bce7086, type: 2}
-  equipmentElement: 0
+  equipmentElement: 4
   elementActivation:
-    enabled: 0
-    requiredElement: 0
+    enabled: 1
+    requiredElement: 1
     firstSlot: 0
-    secondSlot: 0
-    bonusStatType: 0
-    bonusMin: 0
-    bonusMax: 0
-    additionalBonuses: []
+    secondSlot: 2
+    bonusStatType: 14
+    bonusMin: 6
+    bonusMax: 10
+    bonusEnhancementSteps:
+    - level: 1
+      amount: 2
+    - level: 2
+      amount: 2
+    - level: 3
+      amount: 2
+    - level: 4
+      amount: 2
+    additionalBonuses:
+    - statType: 36
+      min: 6
+      max: 10
+      enhancementSteps:
+      - level: 1
+        amount: 2
+      - level: 2
+        amount: 2
+      - level: 3
+        amount: 2
+      - level: 4
+        amount: 2
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 3
-    value: 1.11
+    value: 1.135
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 1.1
-    maxValue: 1.12
+    minValue: 1.13
+    maxValue: 1.14
     recoveryIntervalSeconds: 0
   - statType: 30
-    value: 15.5
+    value: 25.5
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 11
-    maxValue: 20
+    minValue: 21
+    maxValue: 30
     recoveryIntervalSeconds: 0
   - statType: 9
-    value: 3.5
+    value: 5.5
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 3
-    maxValue: 4
+    minValue: 5
+    maxValue: 6
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -75,11 +96,11 @@ MonoBehaviour:
     recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 14
-    rollId: 8db67d1dcaca5de58be605ba3846862f
+    rollId: 81a3ded5e75e5d4a947be707d1e7b5a2
     hasRollRange: 0
-    value: 3
-    min: 3
-    max: 3
+    value: 14
+    min: 11
+    max: 15
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -93,40 +114,40 @@ MonoBehaviour:
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 450
+  - cost: 540
     price:
       currencyId: gold
-      amount: 450
+      amount: 540
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 750
+  - cost: 900
     price:
       currencyId: gold
-      amount: 750
+      amount: 900
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 1100
+  - cost: 1320
     price:
       currencyId: gold
-      amount: 1100
+      amount: 1320
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
     enhancementStats: []
     attachedAbilities: 
     attachedAbilityLevels: []
-  - cost: 1100
+  - cost: 1980
     price:
       currencyId: gold
-      amount: 1100
+      amount: 1980
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
@@ -143,8 +164,8 @@ MonoBehaviour:
     requiredFragments: 0
     materials:
     - material: 4
-      amount: 6
+      amount: 16
     - material: 0
-      amount: 3
+      amount: 6
     - material: 3
-      amount: 1
+      amount: 2

@@ -117,7 +117,9 @@ namespace MrX.Rewards
                     (!HasNightmarePool || IsValid(StageDifficulty.Nightmare, out _)));
         }
 
-        public bool IsValid(StageDifficulty difficulty, out double total)
+        public bool IsValid(StageDifficulty difficulty, out double total) => IsValid(difficulty, out total, null);
+
+        internal bool IsValid(StageDifficulty difficulty, out double total, Predicate<ItemData> accepts)
         {
             var pool = GetPrizes(difficulty);
             total = 0; var ids = new HashSet<string>(StringComparer.Ordinal);
@@ -126,7 +128,7 @@ namespace MrX.Rewards
                 (!randomBonusRuneByDifficulty && bonusRune != null && RuneInventory.Find(bonusRune.Id) != bonusRune)) return false;
             foreach (var p in pool)
             {
-                if (p == null || !p.enabled) continue;
+                if (p == null || !p.enabled || (accepts != null && !accepts(p.item))) continue;
                 if (float.IsNaN(p.weight) || float.IsInfinity(p.weight) || p.weight < 0) return false;
                 if (p.weight == 0) continue;
                 if (!p.item || string.IsNullOrEmpty(p.id) || !ids.Add(p.id) || p.minimumAmount < 1 || p.maximumAmount < p.minimumAmount || p.maximumAmount > 1000000) return false;
@@ -139,12 +141,19 @@ namespace MrX.Rewards
 
         public LuckyPrize Pick(double roll) => Pick(roll, StageDifficulty.Basic);
 
-        public LuckyPrize Pick(double roll, StageDifficulty difficulty)
+        public LuckyPrize Pick(double roll, StageDifficulty difficulty) => Pick(roll, difficulty, null);
+
+        internal LuckyPrize Pick(double roll, StageDifficulty difficulty, Predicate<ItemData> accepts)
         {
-            if (double.IsNaN(roll) || roll < 0 || roll > 1 || !IsValid(difficulty, out var total)) return null;
+            if (double.IsNaN(roll) || roll < 0 || roll > 1 || !IsValid(difficulty, out var total, accepts)) return null;
             double target = total * roll, sum = 0; LuckyPrize last = null;
             foreach (var p in GetPrizes(difficulty))
-            { if (p == null || !p.enabled || p.weight <= 0) continue; last = p; sum += p.weight; if (target < sum) return p; }
+            {
+                if (p == null || !p.enabled || p.weight <= 0 || (accepts != null && !accepts(p.item))) continue;
+                last = p;
+                sum += p.weight;
+                if (target < sum) return p;
+            }
             return last;
         }
     }

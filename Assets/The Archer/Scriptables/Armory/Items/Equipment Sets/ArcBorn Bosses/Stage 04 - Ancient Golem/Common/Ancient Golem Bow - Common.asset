@@ -17,19 +17,19 @@ MonoBehaviour:
   itemType: 0
   itemName: "Ancient Golem Bow"
   icon: {fileID: 21300000, guid: 87d02818940d58f19b2cd2629057188c, type: 3}
-  vendorSellPrice: 0
-  playerLevelThreshold: 0
+  vendorSellPrice: 6000
+  playerLevelThreshold: 39
   allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: eeadf5f557a65896b09ad5c11f64e867, type: 2}
-  equipmentElement: 0
+  equipmentElement: 1
   elementActivation:
-    enabled: 0
-    requiredElement: 0
-    firstSlot: 0
-    secondSlot: 0
-    bonusStatType: 0
-    bonusMin: 0
-    bonusMax: 0
+    enabled: 1
+    requiredElement: 3
+    firstSlot: 4
+    secondSlot: 1
+    bonusStatType: 24
+    bonusMin: 201
+    bonusMax: 300
     bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
@@ -54,20 +54,36 @@ MonoBehaviour:
     mode: 1
     recoveryIntervalSeconds: 0
   fixedStats:
-  - statType: 11
-    rollId: physical-attack
+  - statType: 20
+    rollId: base-attack-20
     hasRollRange: 0
-    value: 0
-    min: 5
-    max: 10
+    value: 65
+    min: 65
+    max: 65
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
-  - statType: 12
-    rollId: magic-attack
+  - statType: 21
+    rollId: base-attack-21
     hasRollRange: 0
-    value: 0
-    min: 5
-    max: 10
+    value: 70
+    min: 70
+    max: 70
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 22
+    rollId: base-attack-22
+    hasRollRange: 0
+    value: 65
+    min: 65
+    max: 65
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 23
+    rollId: base-attack-23
+    hasRollRange: 0
+    value: 70
+    min: 70
+    max: 70
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -249,8 +265,48 @@ MonoBehaviour:
       value: 50
       isVisibleOnUI: 1
       mode: 1
-      recoveryIntervalSeconds: 0
+      recoveryIntervalSeconds: 5
     attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 6400
+    price:
+      currencyId: gold
+      amount: 6400
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 10000
+    price:
+      currencyId: gold
+      amount: 10000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 20000
+    price:
+      currencyId: gold
+      amount: 20000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 84000
+    price:
+      currencyId: gold
+      amount: 84000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1
@@ -287,23 +343,23 @@ MonoBehaviour:
     additionalStats: []
     stats:
     - statType: 10
-      value: 25.5
+      value: 37
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 21
-      maxValue: 30
+      minValue: 31
+      maxValue: 40
       recoveryIntervalSeconds: 0
     - statType: 7
-      value: 75.5
+      value: 176
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 51
-      maxValue: 100
+      minValue: 151
+      maxValue: 200
       recoveryIntervalSeconds: 0
     - statType: 1
-      value: 10.5
+      value: 32
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 6
-      maxValue: 15
+      minValue: 26
+      maxValue: 40
       recoveryIntervalSeconds: 0

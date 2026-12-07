@@ -201,7 +201,10 @@ namespace MrX.Armory
         internal static int RecoveryIntervalOrDefault(int seconds) => seconds > 0 ? seconds : DefaultRecoveryIntervalSeconds;
 
         public static bool UsesPercentUnits(StatType type) =>
-            type is StatType.CriticalChance or StatType.PhysicalAttackPercent or StatType.MagicAttackPercent or StatType.MeleeReflectPercent ||
+            type is StatType.CriticalChance or StatType.PhysicalAttackPercent or StatType.MagicAttackPercent or
+                StatType.MeleeReflectPercent or StatType.MaxLifePercent or StatType.MaxManaPercent or StatType.DamageTakenToManaPercent ||
+            type is StatType.WeaponBaseAttackPercent or StatType.CriticalDamageBonusPercent or StatType.LifeRecoveryEfficiencyPercent or
+                StatType.ManaRecoveryEfficiencyPercent or StatType.CriticalDamageTakenReductionPercent ||
             ItemLevel.IsEnhancementMultiplier(type);
 
         public static float WholeUnits(StatType type, float rawValue)
