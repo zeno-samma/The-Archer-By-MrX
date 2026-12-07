@@ -54,7 +54,7 @@ Mỗi boss cho **1 búa đục lỗ**, **1 rune ngẫu nhiên** và **1 / 2 / 3 
 | Trung bình | 1 Rune Tốt ngẫu nhiên | 1/6 |
 | Khó | 1 Rune Hiếm ngẫu nhiên | 1/60 |
 
-Vàng và XP là số gốc của cả đợt chứa boss trước các hiệu ứng tăng thưởng.
+Bảng dưới ghi vàng và XP gốc của bố cục cũ có ba boss mỗi ải. Chiến dịch 10 ải dùng [bảng vàng theo room và wave](Run%20Rewards%20and%20Save.md#vàng-theo-room-và-wave-trong-chiến-dịch).
 
 | Ải · boss | Phòng / đợt | XP | Vàng | Thẻ |
 | --- | --- | ---: | ---: | --- |

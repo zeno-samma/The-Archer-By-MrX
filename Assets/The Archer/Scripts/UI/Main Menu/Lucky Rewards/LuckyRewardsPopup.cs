@@ -91,7 +91,7 @@ namespace MrX.UI
             MenuLanguage.Changed += OnLanguage;
             if (HasWheelEvent && rewardedAd == null)
             {
-                rewardedAd = new RewardedAdSession(table.wheelEvent.androidRewardedAdUnitId);
+                rewardedAd = new RewardedAdSession(table.wheelEvent.androidRewardedAdUnitId, "LuckyWheel");
                 rewardedAd.Changed += OnChanged;
                 rewardedAd.Prepare();
             }

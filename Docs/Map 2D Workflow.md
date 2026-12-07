@@ -60,7 +60,7 @@ Giữ tâm Quad nếu mở rộng đối xứng. Nếu mở lệch, dùng hệ s
 
 ## 5. Bản đồ chiến dịch 10 màn
 
-Bộ PNG và prefab nằm trong [ArcBorn Campaign](../Assets/The%20Archer/Prefabs/Prop/ArcBorn%20Campaign). Mỗi màn dùng một Quad URP Unlit và dùng chung prefab collider. Trong Stage Creator, chỉnh vị trí ảnh qua Transform của Quad con trong prefab Painted Arena. Tường và điểm sinh quái nằm trên sân 13 × 26 đơn vị Unity. Ảnh tràn mép, dùng sRGB, mipmap và ASTC 6×6 trên Android. Các ảnh cũng có Sprite Full Rect để Stage Creator hiển thị hình thu nhỏ.
+Bộ PNG và prefab nằm trong [ArcBorn Campaign](../Assets/The%20Archer/Prefabs/Prop/ArcBorn%20Campaign). Mỗi màn dùng một Quad URP Unlit và dùng chung prefab collider. Trong Stage Creator, chỉnh vị trí ảnh qua Transform của Quad con trong prefab Painted Arena. Tường và điểm sinh quái nằm trên sân 13 × 26 đơn vị Unity. Ảnh tràn mép giữ độ phân giải 1024 × 1536, dùng sRGB và ASTC 6×6 trên Android. Tắt **Generate Mip Maps** cho bộ ảnh này để Unity nhập đúng định dạng ASTC. Các ảnh cũng có Sprite Full Rect để Stage Creator hiển thị hình thu nhỏ.
 
 Màn lẻ gồm 28 phòng. Màn chẵn là một sân sinh tồn với 33 wave. Boss xuất hiện ở lượt cuối. Trong bản Open, hai mũi tên Phiêu Lưu duyệt 1-1, 1-2, 1-3 rồi 2-1 khi 1-4 còn ẩn. Sau khi vượt 1-3, người chơi có thể bắt đầu 2-1 và chọn thêm 1-4 giữa 1-3 và 2-1. Bốn số ải trong mỗi màn lần lượt là Cơ bản, Trung, Khó và Ác Mộng. Vượt mức Khó để mở màn kế tiếp. Có thể dùng mũi tên để xem trước các màn còn khóa đến Màn 10.
 

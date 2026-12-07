@@ -21,7 +21,8 @@ namespace MrX.UI
         [SerializeField] private Button watchAdButton;
         [SerializeField] private TMP_Text watchAdLabel;
         [SerializeField] private Button claimButton;
-        [SerializeField] private string androidRewardedAdUnitId = RewardedAdSession.AndroidSampleUnit;
+        [SerializeField, Tooltip("Android rewarded ad unit. Replace the Google sample unit before publishing.")]
+        private string androidRewardedAdUnitId = RewardedAdSession.AndroidSampleUnit;
         [SerializeField] private GameObject dailyAdQuota;
         [SerializeField] private TMP_Text dailyAdsRemaining;
         [SerializeField, Min(1)] private int dailyAdLimit = 5;
@@ -45,10 +46,10 @@ namespace MrX.UI
             && dailyUsage != null && dailyUsage.Remaining(DailyLimit) > 0 && HasRewards();
         private bool HasAdButtons => watchAdButton != null && claimButton != null && claimButton != watchAdButton;
 
-        internal IDisposable Preload()
+        internal RewardedAdSession Preload()
         {
             if (!AllowsRewardAd || !HasAdButtons) return null;
-            rewardedAd ??= new RewardedAdSession(androidRewardedAdUnitId, allowEditorPreview: true);
+            rewardedAd ??= new RewardedAdSession(androidRewardedAdUnitId, "StageVictory", allowEditorPreview: true);
             rewardedAd.Prepare();
             return rewardedAd;
         }
@@ -59,7 +60,7 @@ namespace MrX.UI
             if (!HasAdButtons) return;
 
             if (watchAdLabel != null) readyCaption = watchAdLabel.text;
-            rewardedAd ??= new RewardedAdSession(androidRewardedAdUnitId, allowEditorPreview: true);
+            rewardedAd ??= new RewardedAdSession(androidRewardedAdUnitId, "StageVictory", allowEditorPreview: true);
             rewardedAd.Changed += RefreshAdButton;
             watchAdButton.interactable = false;
             watchAdButton.onClick.AddListener(ShowAd);
@@ -135,7 +136,7 @@ namespace MrX.UI
                 : rewardedAd.Showing ? "Opening ad..."
                 : ready ? (adEndedWithoutReward ? "Watch ad again" : readyCaption)
                 : adEndedWithoutReward ? "Ad not completed"
-                : !canOffer || !rewardedAd.Supported || rewardedAd.HasFailed ? "Ad unavailable"
+                : !canOffer || !rewardedAd.Supported || (rewardedAd.HasFailed && !rewardedAd.IsLoading) ? "Ad unavailable"
                 : "Loading ad...";
             if (adCaption == caption) return;
             watchAdLabel.text = adCaption = caption;

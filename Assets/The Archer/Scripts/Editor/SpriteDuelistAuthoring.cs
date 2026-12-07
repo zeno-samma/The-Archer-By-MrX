@@ -15,7 +15,6 @@ namespace MrX.EditorTools
     {
         public const string PrefabPath = "Assets/The Archer/Prefabs/Enemies/Simple Enemies/Sprite Duelist.prefab";
         private const string DonorPath = "Assets/The Archer/Prefabs/Enemies/Skeletons/Skeleton Minion.prefab";
-        private const string DatabasePath = "Assets/The Archer/Scriptables/Enemies Database.asset";
         private const string ArtPath = "Assets/The Archer/Sprites/Sprites Sheet/enemy192";
         private const string ShadowPath = "Assets/The Archer/Layer Lab/GUI Pro-CasualGame/ResourcesData/Sprite/Demo/Demo_Character/Character_Shadow01.png";
         private const string HealthbarPath = "Assets/The Archer/Prefabs/Enemies/Enemy Healthbar.prefab";
@@ -260,7 +259,8 @@ namespace MrX.EditorTools
 
         private static void Register(GameObject prefab)
         {
-            var asset = Require<EnemiesDatabase>(DatabasePath);
+            var asset = EnemiesDatabase.LoadTrialDatabase();
+            if (asset == null) throw new InvalidOperationException("Missing the Trial Enemies Database.");
             if (asset.GetEnemy(EnemyType.SpriteDuelist) != null) return;
 
             var data = new SerializedObject(asset);

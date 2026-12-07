@@ -15,7 +15,6 @@ namespace MrX.EditorTools
         private const string MainMenuPath = "Assets/The Archer/Scenes/Main Menu.unity";
         private const string DatabasePath =
             "Assets/The Archer/Sprite Walk Preview/Editor/Combat Trial/Sphinx Guardian Trial Database.asset";
-        private const string EnemyDatabasePath = "Assets/The Archer/Scriptables/Enemies Database.asset";
 
         private static double startupDeadline;
 
@@ -54,8 +53,7 @@ namespace MrX.EditorTools
                 return;
             }
 
-            var enemies = AssetDatabase.LoadAssetAtPath<EnemiesDatabase>(EnemyDatabasePath);
-            var boss = enemies != null ? enemies.GetEnemy(EnemyType.SphinxGuardian) : null;
+            var boss = EnemiesDatabase.LoadTrialDatabase()?.GetEnemy(EnemyType.SphinxGuardian);
             if (boss == null || !boss.IsBoss || boss.Prefab == null)
             {
                 Debug.LogError("Create or Update Sphinx Guardian Prefab before starting the trial.");
@@ -117,7 +115,7 @@ namespace MrX.EditorTools
             }
 
             if (!SessionState.GetBool(StageDifficultyTrial.SeededKey, false) ||
-                GameController.MainMenuScreenBehavior == null) return;
+                GameController.MainMenuScreenBehavior == null || !StageDifficultyPlaytest.TryEquipTrialWeapon()) return;
 
             var database = AssetDatabase.LoadAssetAtPath<StageDatabase>(DatabasePath);
             if (database != null && GameController.TryStartNewRun(database.GetStageData(0)))

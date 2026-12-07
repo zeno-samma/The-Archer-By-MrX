@@ -11,15 +11,21 @@ namespace MrX.Rewards
         internal const string AndroidSampleUnit = "ca-app-pub-3940256099942544/5224354917";
         private const float InitialRetryDelay = 2f;
         private const float MaxRetryDelay = 30f;
+        private const float RequestTimeout = 45f;
+        private const float CachedAdLifetime = 55f * 60f;
         private const int RewardCallbackGraceMilliseconds = 1500;
 
         private static bool sdkReady;
-        private static bool sdkInitializing;
+        private static float sdkDeadline;
+        private static int sdkRequest;
         private readonly string unitId;
+        private readonly string placement;
         private readonly bool useEditorPreview;
         private RewardedAd readyAd;
         private RewardedAd showingAd;
-        private bool loading;
+        private float loadDeadline;
+        private int loadRequest;
+        private float readyUntil;
         private bool disposed;
         private float nextAttempt;
         private float retryDelay = InitialRetryDelay;
@@ -27,28 +33,44 @@ namespace MrX.Rewards
         public event Action Changed;
         public bool Supported => !disposed && !string.IsNullOrEmpty(unitId) &&
             (Application.platform == RuntimePlatform.Android || useEditorPreview);
-        public bool Ready => Supported && !Showing && readyAd != null && readyAd.CanShowAd();
+        public bool Ready => Supported && !Showing && readyAd != null &&
+            Time.unscaledTime < readyUntil && readyAd.CanShowAd();
         public bool Showing => showingAd != null;
+        internal bool IsLoading => loadDeadline > 0f || sdkDeadline > 0f;
         internal bool HasFailed { get; private set; }
 
-        public RewardedAdSession(string androidUnitId, bool allowEditorPreview = false)
+        public RewardedAdSession(string androidUnitId, string placement, bool allowEditorPreview = false)
         {
+            this.placement = placement;
             useEditorPreview = allowEditorPreview && Application.isEditor;
             unitId = useEditorPreview ? AndroidSampleUnit : androidUnitId?.Trim();
             if (string.IsNullOrEmpty(unitId) && Debug.isDebugBuild)
                 unitId = AndroidSampleUnit;
+            if (Application.platform == RuntimePlatform.Android && string.IsNullOrEmpty(unitId))
+                Debug.LogWarning($"[ArcBorn][Rewarded:{placement}] No Android rewarded ad unit is configured.");
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void Reset()
         {
             sdkReady = false;
-            sdkInitializing = false;
+            sdkDeadline = 0f;
+            sdkRequest++;
         }
 
         public void Prepare()
         {
-            if (!Supported || Showing || loading || Time.unscaledTime < nextAttempt || Ready) return;
+            float now = Time.unscaledTime;
+            if (!Supported || Showing || now < nextAttempt || Ready) return;
+            if (loadDeadline > 0f)
+            {
+                if (now >= loadDeadline)
+                {
+                    loadDeadline = 0f;
+                    Retry("Ad load timed out.");
+                }
+                return;
+            }
             readyAd?.Destroy();
             readyAd = null;
             if (sdkReady)
@@ -56,66 +78,75 @@ namespace MrX.Rewards
                 Load();
                 return;
             }
-            if (sdkInitializing) return;
+            if (sdkDeadline > 0f)
+            {
+                if (now >= sdkDeadline)
+                {
+                    sdkDeadline = 0f;
+                    Retry("SDK initialization timed out.");
+                }
+                return;
+            }
 
-            sdkInitializing = true;
+            int request = ++sdkRequest;
+            sdkDeadline = now + RequestTimeout;
             try
             {
                 MobileAds.Initialize(status => MobileAdsEventExecutor.ExecuteInUpdate(() =>
                 {
-                    sdkInitializing = false;
+                    if (request != sdkRequest || (sdkDeadline <= 0f && status == null)) return;
+                    sdkDeadline = 0f;
                     sdkReady = status != null;
                     if (disposed) return;
                     if (sdkReady) Prepare();
-                    else
-                    {
-                        Debug.LogWarning("[ArcBorn] Google Mobile Ads did not return an initialization status.");
-                        Retry();
-                    }
+                    else Retry("Google Mobile Ads returned no initialization status.");
                 }));
             }
             catch (Exception error)
             {
-                sdkInitializing = false;
-                Debug.LogWarning($"[ArcBorn] Could not initialize rewarded ads: {error.Message}");
-                Retry();
+                sdkDeadline = 0f;
+                Retry($"Could not initialize SDK: {error.Message}");
             }
         }
 
         private void Load()
         {
-            loading = true;
+            int request = ++loadRequest;
+            loadDeadline = Time.unscaledTime + RequestTimeout;
+            if (Debug.isDebugBuild) Debug.Log($"[ArcBorn][Rewarded:{placement}] Requesting {UnitKind} ad.");
             try
             {
                 RewardedAd.Load(unitId, new AdRequest(), (ad, error) =>
-                    MobileAdsEventExecutor.ExecuteInUpdate(() =>
-                    {
-                        loading = false;
-                        if (disposed)
-                        {
-                            ad?.Destroy();
-                            return;
-                        }
-                        if (error != null || ad == null || !ad.CanShowAd())
-                        {
-                            ad?.Destroy();
-                            Debug.LogWarning($"[ArcBorn] Could not load a rewarded ad: {error?.ToString() ?? "No playable ad returned."}");
-                            Retry();
-                            return;
-                        }
-                        readyAd = ad;
-                        HasFailed = false;
-                        retryDelay = InitialRetryDelay;
-                        nextAttempt = 0f;
-                        Changed?.Invoke();
-                    }));
+                    MobileAdsEventExecutor.ExecuteInUpdate(() => CompleteLoad(request, ad, error)));
             }
             catch (Exception error)
             {
-                loading = false;
-                Debug.LogWarning($"[ArcBorn] Could not load a rewarded ad: {error.Message}");
-                Retry();
+                loadDeadline = 0f;
+                Retry($"Could not load ad: {error.Message}");
             }
+        }
+
+        private void CompleteLoad(int request, RewardedAd ad, LoadAdError error)
+        {
+            if (disposed || request != loadRequest || loadDeadline <= 0f)
+            {
+                ad?.Destroy();
+                return;
+            }
+            loadDeadline = 0f;
+            if (error != null || ad == null || !ad.CanShowAd())
+            {
+                ad?.Destroy();
+                Retry(error?.ToString() ?? "No playable ad returned.");
+                return;
+            }
+            readyAd = ad;
+            readyUntil = Time.unscaledTime + CachedAdLifetime;
+            HasFailed = false;
+            retryDelay = InitialRetryDelay;
+            nextAttempt = 0f;
+            if (Debug.isDebugBuild) Debug.Log($"[ArcBorn][Rewarded:{placement}] {UnitKind} ad ready.");
+            Changed?.Invoke();
         }
 
         public bool TryShow(Action rewarded, Action finished)
@@ -158,8 +189,7 @@ namespace MrX.Rewards
             {
                 if (showingAd != ad) return;
                 failed = true;
-                Debug.LogWarning($"[ArcBorn] Could not show a rewarded ad: {error}");
-                Retry();
+                Retry($"Could not show ad: {error}");
                 Finish();
             });
 
@@ -176,16 +206,18 @@ namespace MrX.Rewards
             catch (Exception error)
             {
                 failed = true;
-                Debug.LogWarning($"[ArcBorn] Could not show a rewarded ad: {error.Message}");
-                Retry();
+                Retry($"Could not show ad: {error.Message}");
                 Finish();
             }
             return true;
         }
 
-        private void Retry()
+        private string UnitKind => unitId == AndroidSampleUnit ? "sample" : "configured";
+
+        private void Retry(string reason)
         {
             if (disposed) return;
+            Debug.LogWarning($"[ArcBorn][Rewarded:{placement}] {reason} ({UnitKind}, network: {Application.internetReachability})");
             HasFailed = true;
             nextAttempt = Time.unscaledTime + retryDelay;
             retryDelay = Mathf.Min(retryDelay * 2f, MaxRetryDelay);

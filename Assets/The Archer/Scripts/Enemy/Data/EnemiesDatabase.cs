@@ -23,6 +23,10 @@ namespace MrX.Enemy
                 if (enemies[i].EnemyType == type) return enemies[i];
             }
 
+#if UNITY_EDITOR
+            var trials = LoadTrialDatabase();
+            if (trials != null && trials != this) return trials.GetEnemy(type);
+#endif
             return null;
         }
 
@@ -59,6 +63,10 @@ namespace MrX.Enemy
         }
 
 #if UNITY_EDITOR
+        public static EnemiesDatabase LoadTrialDatabase() =>
+            UnityEditor.AssetDatabase.LoadAssetAtPath<EnemiesDatabase>(
+                "Assets/The Archer/Sprite Walk Preview/Editor/Combat Trial/Trial Enemies Database.asset");
+
         public List<GameObject> GetAllEnemiesPrefabs()
         {
             var prefabs = new List<GameObject>();
@@ -78,6 +86,9 @@ namespace MrX.Enemy
             {
                 if (enemies[i].Prefab == prefab) return enemies[i].EnemyType;
             }
+
+            var trials = LoadTrialDatabase();
+            if (trials != null && trials != this) return trials.GetEnemyType(prefab);
 
             return 0;
         }

@@ -30,6 +30,12 @@ namespace MrX.EditorTools
                 return;
             }
 
+            if (EnemiesDatabase.LoadTrialDatabase()?.GetEnemy(EnemyType.SpriteDuelist)?.Prefab == null)
+            {
+                Debug.LogError("Create or Update Sprite Duelist Prefab before starting the trial.");
+                return;
+            }
+
             var database = AssetDatabase.LoadAssetAtPath<StageDatabase>(DatabasePath);
             if (database == null || database.StagesAmount != 1 || database.GetStageData(0) == null)
             {
@@ -86,7 +92,7 @@ namespace MrX.EditorTools
             }
 
             if (!SessionState.GetBool(StageDifficultyTrial.SeededKey, false) ||
-                GameController.MainMenuScreenBehavior == null) return;
+                GameController.MainMenuScreenBehavior == null || !StageDifficultyPlaytest.TryEquipTrialWeapon()) return;
 
             var database = AssetDatabase.LoadAssetAtPath<StageDatabase>(DatabasePath);
             if (database == null || !GameController.TryStartNewRun(database.GetStageData(0))) return;

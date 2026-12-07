@@ -10,6 +10,25 @@ Cập nhật 19/10/2026. Các đường dẫn dưới đây tính từ gốc d�
 - Tiếp tục từ màn kết quả hoặc gọi kết thúc lặp không cấp lại thưởng. Hồi sinh chưa được xem là kết thúc run.
 - Rương chưa nhặt không được tính thưởng. Túi đầy dùng hàng chờ trang bị hiện có; thẻ kết quả ghi Bag pending. Đồ trùng theo quy tắc tăng level cũ; món MAX có bồi thường vàng theo cấu hình.
 
+### Vàng theo room và wave trong chiến dịch
+
+Mỗi đợt chiến đấu hoàn tất cộng vàng vào ví trong trận. Đợt boss cuối được tính trong tổng của ải. Vàng còn lại sau khi tiêu trong trận được chuyển vào ví lâu dài khi kết toán.
+
+| Ải | Số đợt | Vàng đợt thường | Vàng đợt boss cuối | Tổng vàng gốc |
+| --- | ---: | ---: | ---: | ---: |
+| 1 | 28 | 10–37 | 160 | 825 |
+| 2 | 33 | 13–37 | 180 | 975 |
+| 3 | 28 | 17–47 | 192 | 1.050 |
+| 4 | 33 | 17–48 | 220 | 1.250 |
+| 5 | 28 | 22–61 | 245 | 1.350 |
+| 6 | 33 | 22–62 | 270 | 1.600 |
+| 7 | 28 | 28–77 | 300 | 1.700 |
+| 8 | 33 | 27–76 | 340 | 2.025 |
+| 9 | 28 | 35–97 | 375 | 2.150 |
+| 10 | 33 | 34–93 | 425 | 2.550 |
+
+Tổng vàng gốc dùng chung cho Cơ bản, Trung bình và Khó, trước rune, reroll và thưởng ngoài đợt. Ác Mộng lấy vàng từ đợt nguồn được chọn, nên tổng thay đổi theo lượt chơi. Trong **Stage Creator → Room → Wave**, sửa dòng **Gold** của phần **Rewards** để chỉnh vàng của từng đợt.
+
 ### Thưởng mỗi lần thắng run
 
 | Độ khó | Tổng thẻ hero | Búa đục lỗ | Rune thường ngẫu nhiên |
@@ -21,6 +40,10 @@ Cập nhật 19/10/2026. Các đường dẫn dưới đây tính từ gốc d�
 Chỉnh bảng tại `Scriptables/Stages/Stage Database.asset`, mục **Rewards for winning a run**. Mỗi thẻ được quay riêng trong danh sách hero đã mở khóa. Mỗi rune được quay riêng từ danh mục Rune Inventory và có thuộc tính. Phần thưởng được kết toán cùng chiến lợi phẩm của run và xuất hiện trên màn chiến thắng. Các lượt thua, bỏ trận, thử Stage Creator và Nightmare chạy vô hạn không cấp phần thưởng thắng run.
 
 Màn chiến thắng ở **Cơ bản, Trung bình và Khó** cho phép xem quảng cáo để nhân đôi XP và phần thưởng trong bảng tổng kết, kể cả thưởng thắng ải và Huyền Tinh, trong giới hạn kho và tiến trình hiện có. **Ác Mộng** chỉ nhận phần thưởng gốc và ẩn nút xem quảng cáo cùng bộ đếm lượt.
+
+**Kiểm tra trên Android.** Số lượt còn lại là hạn mức trong game. Trạng thái sẵn sàng của video do AdMob trả về. Bản thử dùng mã mẫu của Google. Khi phát hành, cấu hình App ID tại **Assets → Google Mobile Ads → Settings**, rồi gán Ad Unit ID cho màn chiến thắng trong `Stage Complete.prefab` và cho vòng quay trong `Lucky Wheel.asset`. [Hướng dẫn kiểm tra quảng cáo của Google](https://developers.google.com/admob/unity/test-ads)
+
+Khi nút báo **Chưa có quảng cáo**, lọc Android Logcat theo `[ArcBorn][Rewarded:StageVictory]` hoặc `[ArcBorn][Rewarded:LuckyWheel]`. Log lỗi cho biết phản hồi SDK hoặc thời điểm yêu cầu quá hạn. Màn chiến thắng thử tải lại từ trong trận. Hạn mức chỉ giảm khi đã cấp thưởng.
 
 ## Sao hoàn thành ải
 

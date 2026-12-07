@@ -126,20 +126,24 @@ namespace MrX.StageCreator
             var armory = GameController.ArmoryManager;
             if (armory == null || armory.Bag == null) return;
             EditorApplication.update -= EquipTowerTrialWeapon;
-            if (armory.HasEquippedWeapon) return;
+            if (!TryEquipTrialWeapon())
+                Debug.LogWarning("Thiên Tầng Tháp: hãy trang bị vũ khí cho hero trong hồ sơ chơi thử.");
+        }
 
+        internal static bool TryEquipTrialWeapon()
+        {
+            var armory = GameController.ArmoryManager;
+            if (armory == null || armory.Bag == null) return false;
+            if (armory.HasEquippedWeapon) return true;
             var database = (ArmoryDatabase)new SerializedObject(armory).FindProperty("database").objectReferenceValue;
             int level = PlayerProgression.Current.Level;
             var eligible = database.Items.OfType<WeaponData>().Where(weapon =>
                 weapon.ItemLevelCount > 0 && weapon.MeetsPlayerLevelRequirement(level) &&
                 armory.GetCompatibleWeaponHeroes(weapon).Contains(armory.EquippedHero));
             var starter = eligible.FirstOrDefault(weapon => armory.IsItemUnlocked(weapon)) ?? eligible.FirstOrDefault();
-            if (starter != null)
-            {
-                if (!armory.IsItemUnlocked(starter)) armory.UnlockItem(starter);
-                if (armory.TrySetItemEquipped(starter.Id, true)) return;
-            }
-            Debug.LogWarning("Thiên Tầng Tháp: hãy trang bị vũ khí cho hero trong hồ sơ chơi thử.");
+            if (starter == null) return false;
+            if (!armory.IsItemUnlocked(starter)) armory.UnlockItem(starter);
+            return armory.TrySetItemEquipped(starter.Id, true);
         }
     }
 }

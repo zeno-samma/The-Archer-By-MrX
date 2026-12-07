@@ -15,7 +15,6 @@ namespace MrX.EditorTools
     {
         public const string PrefabPath = "Assets/The Archer/Prefabs/Enemies/Bosses/Sphinx Guardian.prefab";
         public const string PaintedAtlasFolder = "Assets/The Archer/Sprites/Sprites Sheet/Sphinx Guardian/Painted";
-        private const string DatabasePath = "Assets/The Archer/Scriptables/Enemies Database.asset";
         private const string ChestPath = "Assets/The Archer/Scriptables/Boss Chest Rewards/Default Boss Chest.asset";
 
         private static readonly (string Property, string Atlas, int FrameCount, float FrameSeconds, int ImpactFrame)[] Animations =
@@ -141,7 +140,8 @@ namespace MrX.EditorTools
 
         private static void Register(GameObject prefab)
         {
-            var database = AssetDatabase.LoadAssetAtPath<EnemiesDatabase>(DatabasePath);
+            var database = EnemiesDatabase.LoadTrialDatabase();
+            if (database == null) throw new InvalidOperationException("Missing the Trial Enemies Database.");
             if (database.GetEnemy(EnemyType.SphinxGuardian) != null) return;
 
             var data = new SerializedObject(database);

@@ -2,6 +2,7 @@ using MrX.Abilities.UI;
 using MrX.Easing;
 using MrX.Enemy;
 using MrX.Extensions;
+using MrX.Rewards;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -11,7 +12,8 @@ namespace MrX.UI
     public class GameScreenBehavior : MonoBehaviour
     {
         protected Canvas canvas;
-        private System.IDisposable stageRewardPreload;
+        private RewardedAdSession stageRewardPreload;
+        private float nextStageRewardPreloadCheck;
 
         [SerializeField] protected BossfightProgressbarBehavior bossProgressbar;
         [SerializeField] protected WorldSpaceTextManager worldSpaceTextManager;
@@ -136,6 +138,14 @@ namespace MrX.UI
         }
 
         private void OnDestroy() => stageRewardPreload?.Dispose();
+
+        private void Update()
+        {
+            if (stageRewardPreload == null || StageController.IsResultFinalized ||
+                Time.unscaledTime < nextStageRewardPreloadCheck) return;
+            nextStageRewardPreloadCheck = Time.unscaledTime + 1f;
+            stageRewardPreload.Prepare();
+        }
 
         protected virtual void OnBossfightStarted(EnemyData bossData)
         {
