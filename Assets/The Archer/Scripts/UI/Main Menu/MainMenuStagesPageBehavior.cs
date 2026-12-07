@@ -28,6 +28,8 @@ namespace MrX.UI
 
         [Header("Stage Data")]
         [SerializeField] protected MainMenuStageSelector stageSelector;
+        [SerializeField] private Button quickSelectButton;
+        [SerializeField] private StageQuickSelectPopup quickSelectPopup;
         [SerializeField] private GameObject difficultySelector;
         [SerializeField] private Button difficultyPicker;
         [SerializeField] private TMP_Text difficultyPickerLabel;
@@ -121,9 +123,15 @@ namespace MrX.UI
 
             StageSave.onSelectedStageChanged += InitStage;
 
+            if (!ContinuePlayingSave.HasUnfinishedStageData)
+            {
+                if (StageDifficultyTrial.IsActive)
+                    StageSave.SetSelectedStageId(initialStageIndex);
+                else
+                    SelectHighestUnlockedEntry();
+            }
+
             CheckContinuePlayingPopup();
-            if (StageDifficultyTrial.IsActive && !ContinuePlayingSave.HasUnfinishedStageData)
-                StageSave.SetSelectedStageId(initialStageIndex);
             ApplyNightmareSelection();
 
             OnMoveCenterFinished();
@@ -143,11 +151,10 @@ namespace MrX.UI
                 if (ContinuePlayingSave.HasUnfinishedStageData) GameController.DiscardUnfinishedRun(ContinuePlayingSave);
                 else ContinuePlayingSave.Disable();
             }
-            // Migrate legacy runs before resetting the menu selection.
+            // Legacy checkpoints stored their stage in the menu selection.
             if (string.IsNullOrEmpty(ContinuePlayingSave.StageContentId) &&
                 StageDatabase.TryGetResumeLayout(ContinuePlayingSave, out int stageIndex, out _, StageSave.SelectedStageId))
                 ContinuePlayingSave.RememberStage(StageDatabase.GetStageData(stageIndex).StageId);
-            if (!StageDifficultyTrial.IsActive) StageSave.SetSelectedStageId(0);
         }
 
         protected virtual void AddListenersToButtons()
@@ -156,6 +163,13 @@ namespace MrX.UI
             playButton.onClick.AddListener(OnPlayerButtonClicked);
             if (difficultyPicker != null)
                 difficultyPicker.onClick.AddListener(ToggleDifficultyOptions);
+
+            if (quickSelectButton != null && quickSelectPopup != null)
+            {
+                quickSelectButton.onClick.AddListener(OpenQuickSelect);
+                quickSelectPopup.Closed += CloseQuickSelect;
+                quickSelectPopup.EntrySelected += SelectQuickEntry;
+            }
 
             if (starRewardPopup != null && starRewardButton != null)
             {
@@ -185,7 +199,8 @@ namespace MrX.UI
         {
             if (!ContinuePlayingSave.HasUnfinishedStageData || ContinuePlayingSave.HP <= 0)
             {
-                StageSave.SetSelectedStageId(0);
+                if (ContinuePlayingSave.HasUnfinishedStageData)
+                    StageSave.SetSelectedStageId(0);
 
                 SubscribeToInputEvents();
                 EventSystem.current.SetSelectedGameObject(playButton.gameObject);
@@ -194,6 +209,8 @@ namespace MrX.UI
             {
                 if (stageDatabase.TryGetResumeLayout(ContinuePlayingSave, out int index, out _))
                     SelectStageEntry(index, ContinuePlayingSave.Difficulty);
+                else
+                    StageSave.SetSelectedStageId(0);
                 GameController.MainMenuScreenBehavior.ContinuePlayingPopup.Show(stageDatabase);
                 GameController.MainMenuScreenBehavior.ContinuePlayingPopup.onPopupClosed += OnContinuePlayingPopupClosed;
 
@@ -213,13 +230,39 @@ namespace MrX.UI
 
         protected virtual int GetLastUnlockedStageId()
         {
+            int highestCampaignNumber = 0;
+            int highestCampaignIndex = -1;
+            int lastUnlockedIndex = -1;
             for (int i = StageDatabase.StagesAmount - 1; i >= 0; i--)
             {
                 var stageData = StageDatabase.GetStageData(i);
-                if (StageSave.IsStageUnlocked(stageData)) return i;
+                if (!StageSave.CanPlayDifficulty(stageData, StageDifficulty.Basic)) continue;
+
+                if (lastUnlockedIndex < 0) lastUnlockedIndex = i;
+                if (stageData.CampaignNumber <= highestCampaignNumber) continue;
+
+                highestCampaignNumber = stageData.CampaignNumber;
+                highestCampaignIndex = i;
             }
 
-            return 0;
+            return highestCampaignIndex >= 0 ? highestCampaignIndex : Mathf.Max(0, lastUnlockedIndex);
+        }
+
+        private void SelectHighestUnlockedEntry()
+        {
+            int index = GetLastUnlockedStageId();
+            var stage = stageDatabase.GetStageData(index);
+            if (stage == null || stage.CampaignNumber <= 0)
+            {
+                StageSave.SetSelectedStageId(index);
+                return;
+            }
+
+            var difficulty = StageDifficulty.Nightmare;
+            while (difficulty > StageDifficulty.Basic && !StageSave.CanPlayDifficulty(stage, difficulty))
+                difficulty--;
+
+            SelectStageEntry(index, difficulty);
         }
 
         protected virtual void TryUnlockStages()
@@ -320,6 +363,48 @@ namespace MrX.UI
 
             nextEntryDifficulty = difficulty;
             StageSave.SetSelectedStageId(stageId);
+        }
+
+        private void OpenQuickSelect()
+        {
+            if (!CanNavigateEntries) return;
+
+            CloseDifficultyOptions();
+            GameController.AudioManager.PlayButtonClick();
+            UnsubscribeFromInputEvents();
+            GameController.MainMenuScreenBehavior.DisableDock();
+            GameController.InputManager.InputAsset.UI.Cancel.performed += OnQuickSelectCancel;
+            quickSelectPopup.Show(stageDatabase, StageSave, selectedDifficulty);
+        }
+
+        private void SelectQuickEntry(int index, StageDifficulty difficulty)
+        {
+            if (ContinuePlayingSave.HasUnfinishedStageData ||
+                !StageSave.IsJourneyDifficultyVisible(stageDatabase.GetStageData(index), difficulty)) return;
+
+            CloseQuickSelect();
+            SelectStageEntry(index, difficulty);
+        }
+
+        private void OnQuickSelectCancel(InputAction.CallbackContext _) => CloseQuickSelect();
+
+        private void CloseQuickSelect() => CloseQuickSelect(true);
+
+        private void CloseQuickSelect(bool restoreFocus)
+        {
+            if (quickSelectPopup == null || !quickSelectPopup.gameObject.activeSelf) return;
+            quickSelectPopup.gameObject.SetActive(false);
+            var cancel = GameController.InputManager?.InputAsset.UI.Cancel;
+            if (cancel != null) cancel.performed -= OnQuickSelectCancel;
+
+            var screen = GameController.MainMenuScreenBehavior;
+            if (screen == null) return;
+            screen.EnableDock();
+            if (!restoreFocus || screen.CurrentPage != this) return;
+
+            GameController.AudioManager.PlayButtonClick();
+            SubscribeToInputEvents();
+            EventSystem.current?.SetSelectedGameObject(quickSelectButton.gameObject);
         }
 
         private void RefreshStageSelection(StageData stageData, int stageId)
@@ -831,6 +916,7 @@ namespace MrX.UI
         {
             StopBossLootNotice();
             CloseDifficultyOptions();
+            CloseQuickSelect(false);
             CloseStarReward();
             CloseBossLoot(false);
             // Debug.Log("[STAGE] Clear Hero Panel");
@@ -893,6 +979,12 @@ namespace MrX.UI
             screen.EnableDock();
             if (ContinuePlayingSave.HasUnfinishedStageData && !GameController.ArmoryManager.HasEquippedWeapon &&
                 screen.OpenPage(MainMenuPageType.Armory)) return;
+
+            if (!ContinuePlayingSave.HasUnfinishedStageData && !StageDifficultyTrial.IsActive)
+            {
+                SelectHighestUnlockedEntry();
+                return;
+            }
 
             int index = StageSave.SelectedStageId;
             RefreshStageSelection(stageDatabase.GetStageData(index), index);
@@ -1033,6 +1125,7 @@ namespace MrX.UI
         {
             StopBossLootNotice();
             CloseDifficultyOptions();
+            CloseQuickSelect(false);
             CloseStarReward(false);
             CloseBossLoot(false);
             UnsubscribeFromInputEvents();
@@ -1042,6 +1135,12 @@ namespace MrX.UI
 
         protected virtual void OnDestroy()
         {
+            if (quickSelectButton != null) quickSelectButton.onClick.RemoveListener(OpenQuickSelect);
+            if (quickSelectPopup != null)
+            {
+                quickSelectPopup.Closed -= CloseQuickSelect;
+                quickSelectPopup.EntrySelected -= SelectQuickEntry;
+            }
             if (bossLootButton != null) bossLootButton.onClick.RemoveListener(OpenBossLoot);
             if (bossLootPopup != null) bossLootPopup.CloseRequested -= OnBossLootCloseRequested;
         }
