@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Cursed Totem Ring - Legendary"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: 2b02b415284c55c9b7004bfeec0eaea8
+  itemType: 3
+  itemName: "Cursed Totem Ring"
+  icon: {fileID: 21300000, guid: 615fc8bdbae5568aad37159a98f8efba, type: 3}
+  equipmentSet: {fileID: 11400000, guid: 9aa797a3711e54c79022979e7381d44d, type: 2}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 5
+      value: 5
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 4.5
+      maxValue: 5.5
+    - statType: 2
+      value: 1.012
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0108
+      maxValue: 1.0132
+    attachedAbilities: []
+  - cost: 630
+    price:
+      currencyId: gold
+      amount: 630
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 5
+      value: 6.1
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.49
+      maxValue: 6.71
+    - statType: 2
+      value: 1.016
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0144
+      maxValue: 1.0176
+    attachedAbilities: []
+  - cost: 1050
+    price:
+      currencyId: gold
+      amount: 1050
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 5
+      value: 7.2
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 6.48
+      maxValue: 7.92
+    - statType: 2
+      value: 1.02
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.018
+      maxValue: 1.022
+    attachedAbilities: []
+  - cost: 1540
+    price:
+      currencyId: gold
+      amount: 1540
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 5
+      value: 8.3
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 7.47
+      maxValue: 9.13
+    - statType: 2
+      value: 1.024
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0216
+      maxValue: 1.0264
+    attachedAbilities: []
+  - cost: 2310
+    price:
+      currencyId: gold
+      amount: 2310
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 5
+      value: 9.4
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 8.46
+      maxValue: 10.34
+    - statType: 2
+      value: 1.028
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0252
+      maxValue: 1.0308
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 36
+    - material: 4
+      amount: 12
+    - material: 3
+      amount: 3

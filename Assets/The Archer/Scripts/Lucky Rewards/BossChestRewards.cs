@@ -64,6 +64,10 @@ namespace MrX.Rewards
         public List<LuckyPrize> basicPrizes = new List<LuckyPrize>();
         public List<LuckyPrize> intermediatePrizes = new List<LuckyPrize>();
         public List<LuckyPrize> hardPrizes = new List<LuckyPrize>();
+        [Tooltip("Optional equipment pool for Nightmare encounters that use this stage override.")]
+        public List<LuckyPrize> nightmarePrizes = new List<LuckyPrize>();
+
+        internal bool HasNightmarePool => nightmarePrizes is { Count: > 0 };
 
         public BossStoneReward GetStoneReward(StageDifficulty difficulty) => new BossStoneReward(enhancementStoneDropChance,
             !useDifficultyPools ? enhancementStoneQuantity : difficulty switch
@@ -100,6 +104,7 @@ namespace MrX.Rewards
                 StageDifficulty.Basic => basicPrizes,
                 StageDifficulty.Intermediate => intermediatePrizes,
                 StageDifficulty.Hard => hardPrizes,
+                StageDifficulty.Nightmare when HasNightmarePool => nightmarePrizes,
                 _ => Array.Empty<LuckyPrize>()
             };
         }
@@ -108,7 +113,8 @@ namespace MrX.Rewards
         {
             if (!IsValid(StageDifficulty.Basic, out total)) return false;
             return !useDifficultyPools ||
-                (IsValid(StageDifficulty.Intermediate, out _) && IsValid(StageDifficulty.Hard, out _));
+                (IsValid(StageDifficulty.Intermediate, out _) && IsValid(StageDifficulty.Hard, out _) &&
+                    (!HasNightmarePool || IsValid(StageDifficulty.Nightmare, out _)));
         }
 
         public bool IsValid(StageDifficulty difficulty, out double total)

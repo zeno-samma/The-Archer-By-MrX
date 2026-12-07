@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
+  m_Name: "Cursed Totem Bow - Rare"
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: 7c3db6c2a7575a869d552a0241ee42c2
+  itemType: 0
+  itemName: "Cursed Totem Bow"
+  icon: {fileID: 21300000, guid: 70b92b21ccec57a4bc06214d329c3426, type: 3}
+  vendorSellPrice: 2000
+  playerLevelThreshold: 29
+  allowedHeroClasses: 01000000i
+  equipmentSet: {fileID: 11400000, guid: fe8f49809ad95394935c680c19709801, type: 2}
+  equipmentElement: 1
+  elementActivation:
+    enabled: 1
+    requiredElement: 3
+    firstSlot: 4
+    secondSlot: 1
+    bonusStatType: 24
+    bonusMin: 101
+    bonusMax: 200
+    bonusEnhancementSteps:
+    - level: 1
+      amount: 100
+    - level: 2
+      amount: 100
+    - level: 3
+      amount: 100
+    - level: 4
+      amount: 100
+    additionalBonuses: []
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  useInitialEquipmentStats: 1
+  initialEquipmentStats:
+  - statType: 10
+    value: 35.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 31
+    maxValue: 40
+    recoveryIntervalSeconds: 0
+  - statType: 7
+    value: 125.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 101
+    maxValue: 150
+    recoveryIntervalSeconds: 0
+  - statType: 1
+    value: 20.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 16
+    maxValue: 25
+    recoveryIntervalSeconds: 0
+  usePerLevelEnhancementStats: 1
+  perLevelEnhancementStats:
+  - statType: 10
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 7
+    value: 51
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 1
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 20
+    rollId: e2181653d08e5c9486bc48300137911c
+    hasRollRange: 0
+    value: 45
+    min: 45
+    max: 45
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 21
+    rollId: ef95450528935bd89d5251f3d12380e5
+    hasRollRange: 0
+    value: 50
+    min: 50
+    max: 50
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 22
+    rollId: 64d384aff7215aa59869c1c455a47ce2
+    hasRollRange: 0
+    value: 45
+    min: 45
+    max: 45
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 23
+    rollId: 85865701fdad5a9fa431e4675818a3e9
+    hasRollRange: 0
+    value: 50
+    min: 50
+    max: 50
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 265
+    price:
+      currencyId: gold
+      amount: 265
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 510
+    price:
+      currencyId: gold
+      amount: 510
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 865
+    price:
+      currencyId: gold
+      amount: 865
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1440
+    price:
+      currencyId: gold
+      amount: 1440
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats:
+    - statType: 9
+      value: 50
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 16
+    - material: 0
+      amount: 6
+    - material: 3
+      amount: 2
+  weaponPrefab: {fileID: 1044178681556612849, guid: 63845f9746a5f2f4ea82f15f5cc8ebc7, type: 3}
+  isRightHandWeapon: 0
+  hasFixedAttackRange: 0
+  fixedPhysicalAttack:
+    min: 0
+    max: 0
+  fixedMagicAttack:
+    min: 0
+    max: 0
+  baseStats:
+    enabled: 0
+    useStatList: 0
+    physicalAttackIsPercent: 0
+    physicalAttack:
+      min: 0
+      max: 0
+    hitRating:
+      min: 0
+      max: 0
+    maximumLife:
+      min: 0
+      max: 0
+    additionalStats: []
+    stats: []

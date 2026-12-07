@@ -34,6 +34,8 @@ namespace MrX.UI
                     ? Format("{0} fragments", prize.minimumAmount == prize.maximumAmount
                         ? prize.minimumAmount.ToString(culture) : $"{prize.minimumAmount}–{prize.maximumAmount}")
                     : Format("Account Lv. {0}", prize.item.PlayerLevelThreshold + 1);
+                if (prize.item.ItemLevelCount > 0 && prize.item.ItemLevels[0] != null)
+                    detail = $"{MenuLanguage.Text(prize.item.ItemLevels[0].ItemRarity.ToString())} · {detail}";
                 BindRow(rowIndex++, prize.item.Icon, name, detail, encounter.GetChancePercent(prize), culture);
             }
 

@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Ancient Golem Talisman - Uncommon"
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: 0444a61bfbb7550196b9933f54b2dc74
+  itemType: 6
+  itemName: "Ancient Golem Talisman"
+  icon: {fileID: 21300000, guid: f084755bcc8c59b395de7b45bfd614a9, type: 3}
+  vendorSellPrice: 400
+  playerLevelThreshold: 11
+  allowedHeroClasses: 
+  equipmentSet: {fileID: 11400000, guid: 1583a968058c50df93171b7ffc7e3a3e, type: 2}
+  equipmentElement: 4
+  elementActivation:
+    enabled: 1
+    requiredElement: 1
+    firstSlot: 2
+    secondSlot: 0
+    bonusStatType: 14
+    bonusMin: 2
+    bonusMax: 5
+    additionalBonuses: []
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  useInitialEquipmentStats: 1
+  initialEquipmentStats:
+  - statType: 1
+    value: 20.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 16
+    maxValue: 25
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 20.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 16
+    maxValue: 25
+    recoveryIntervalSeconds: 0
+  - statType: 9
+    value: 5.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 5
+    maxValue: 6
+    recoveryIntervalSeconds: 0
+  usePerLevelEnhancementStats: 1
+  perLevelEnhancementStats:
+  - statType: 1
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 9
+    value: 2
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 13
+    rollId: 90e0ac2d757e5502917028e8475a9602
+    hasRollRange: 0
+    value: 8
+    min: 8
+    max: 10
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 495
+    price:
+      currencyId: gold
+      amount: 495
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 825
+    price:
+      currencyId: gold
+      amount: 825
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1210
+    price:
+      currencyId: gold
+      amount: 1210
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1815
+    price:
+      currencyId: gold
+      amount: 1815
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats:
+    - statType: 29
+      value: 15
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 5
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 10
+    - material: 4
+      amount: 4
+    - material: 3
+      amount: 1

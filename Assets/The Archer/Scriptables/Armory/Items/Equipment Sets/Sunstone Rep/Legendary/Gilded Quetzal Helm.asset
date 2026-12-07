@@ -1,0 +1,172 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: Gilded Quetzal Helm
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: 81476d9b929b5210bcb8f5f664d1067c
+  itemType: 2
+  itemName: Gilded Quetzal Helm
+  icon: {fileID: 21300000, guid: 538d67e8f360553f8e8978e1beabfc5f, type: 3}
+  vendorSellPrice: 0
+  playerLevelThreshold: 0
+  allowedHeroClasses: 
+  equipmentSet: {fileID: 0}
+  equipmentElement: 0
+  elementActivation:
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
+    additionalBonuses: []
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  useInitialEquipmentStats: 0
+  initialEquipmentStats: []
+  usePerLevelEnhancementStats: 0
+  perLevelEnhancementStats: []
+  fixedStats: []
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 11
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 9.9
+      maxValue: 12.1
+      recoveryIntervalSeconds: 0
+    - statType: 6
+      value: 0.979
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9769
+      maxValue: 0.9811
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 265
+    price:
+      currencyId: gold
+      amount: 265
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 14
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 12.6
+      maxValue: 15.4
+      recoveryIntervalSeconds: 0
+    - statType: 6
+      value: 0.973
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9703
+      maxValue: 0.9757
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 490
+    price:
+      currencyId: gold
+      amount: 490
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 17
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 15.3
+      maxValue: 18.7
+      recoveryIntervalSeconds: 0
+    - statType: 6
+      value: 0.967
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9637
+      maxValue: 0.9703
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 800
+    price:
+      currencyId: gold
+      amount: 800
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 20
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 18
+      maxValue: 22
+      recoveryIntervalSeconds: 0
+    - statType: 6
+      value: 0.961
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9571
+      maxValue: 0.9649
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1260
+    price:
+      currencyId: gold
+      amount: 1260
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 23
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 20.7
+      maxValue: 25.3
+      recoveryIntervalSeconds: 0
+    - statType: 6
+      value: 0.955
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9505
+      maxValue: 0.9595
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 36
+    - material: 4
+      amount: 12
+    - material: 3
+      amount: 3

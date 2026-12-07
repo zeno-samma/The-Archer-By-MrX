@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Amber Queen Boots - Common"
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: fb88833a1ecd5185a4762dceac8728df
+  itemType: 5
+  itemName: "Amber Queen Boots"
+  icon: {fileID: 21300000, guid: 21d19c2942ff548f9d096a58fb732124, type: 3}
+  vendorSellPrice: 100
+  playerLevelThreshold: 0
+  allowedHeroClasses: 
+  equipmentSet: {fileID: 11400000, guid: 645041b741795c03abba417e2bce7086, type: 2}
+  equipmentElement: 0
+  elementActivation:
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    additionalBonuses: []
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  useInitialEquipmentStats: 1
+  initialEquipmentStats:
+  - statType: 3
+    value: 1.11
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 1.1
+    maxValue: 1.12
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 15.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 11
+    maxValue: 20
+    recoveryIntervalSeconds: 0
+  - statType: 9
+    value: 3.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 3
+    maxValue: 4
+    recoveryIntervalSeconds: 0
+  usePerLevelEnhancementStats: 1
+  perLevelEnhancementStats:
+  - statType: 3
+    value: 0.01
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 9
+    value: 2
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 14
+    rollId: 8db67d1dcaca5de58be605ba3846862f
+    hasRollRange: 0
+    value: 3
+    min: 3
+    max: 3
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 450
+    price:
+      currencyId: gold
+      amount: 450
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 750
+    price:
+      currencyId: gold
+      amount: 750
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1100
+    price:
+      currencyId: gold
+      amount: 1100
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1100
+    price:
+      currencyId: gold
+      amount: 1100
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 28
+      value: 20
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 5
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 6
+    - material: 0
+      amount: 3
+    - material: 3
+      amount: 1

@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Amber Queen Boots - Mythic"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: 50e989abc6f851f9b043f9a048ed21c0
+  itemType: 5
+  itemName: "Amber Queen Boots"
+  icon: {fileID: 21300000, guid: 42a90c2a0d1f5cf8a8b2ab02f5b9dd8b, type: 3}
+  equipmentSet: {fileID: 11400000, guid: 351256b5a6d05874a8e717d6c0c118b6, type: 2}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 3
+      value: 1.03
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.027
+      maxValue: 1.033
+    attachedAbilities: []
+  - cost: 675
+    price:
+      currencyId: gold
+      amount: 675
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 3
+      value: 1.035
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0315
+      maxValue: 1.0385
+    attachedAbilities: []
+  - cost: 1125
+    price:
+      currencyId: gold
+      amount: 1125
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 3
+      value: 1.04
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.036
+      maxValue: 1.044
+    attachedAbilities: []
+  - cost: 1650
+    price:
+      currencyId: gold
+      amount: 1650
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 3
+      value: 1.045
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0405
+      maxValue: 1.0495
+    attachedAbilities: []
+  - cost: 2475
+    price:
+      currencyId: gold
+      amount: 2475
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 3
+      value: 1.05
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.045
+      maxValue: 1.055
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 54
+    - material: 0
+      amount: 18
+    - material: 3
+      amount: 4

@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Bone Captain Bracers - Common"
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: 6c1cfb815ec15d2880753d24bfaef7c8
+  itemType: 7
+  itemName: "Bone Captain Bracers"
+  icon: {fileID: 21300000, guid: 3deef21137b155d4b54abee0e086997c, type: 3}
+  vendorSellPrice: 100
+  playerLevelThreshold: 0
+  allowedHeroClasses: 
+  equipmentSet: {fileID: 11400000, guid: 576abec02c3c50d0a1d1e0b2c58f67ca, type: 2}
+  equipmentElement: 0
+  elementActivation:
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    additionalBonuses: []
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  useInitialEquipmentStats: 1
+  initialEquipmentStats:
+  - statType: 1
+    value: 20.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 16
+    maxValue: 25
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 10.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 6
+    maxValue: 15
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 15.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 11
+    maxValue: 20
+    recoveryIntervalSeconds: 0
+  usePerLevelEnhancementStats: 1
+  perLevelEnhancementStats:
+  - statType: 1
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 17
+    rollId: 2d1283d53fdf53309e79c9e984107827
+    hasRollRange: 0
+    value: 5
+    min: 5
+    max: 5
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 340
+    price:
+      currencyId: gold
+      amount: 340
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 590
+    price:
+      currencyId: gold
+      amount: 590
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 880
+    price:
+      currencyId: gold
+      amount: 880
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 880
+    price:
+      currencyId: gold
+      amount: 880
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 28
+      value: 20
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 5
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 3
+      amount: 6
+    - material: 0
+      amount: 3
+    - material: 4
+      amount: 1

@@ -1,0 +1,136 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
+  m_Name: "Bone Sovereign Bow - Mythic"
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: 6e2c71bacc5e595fa9690910aaa6db5d
+  itemType: 0
+  allowedHeroClasses: 01000000
+  itemName: "Bone Sovereign Bow"
+  icon: {fileID: 21300000, guid: ec61ecfc8c215655a0e0870a24b62550, type: 3}
+  equipmentSet: {fileID: 11400000, guid: 64200bdf998d582ca9a48567e0a85bb6, type: 2}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 0
+      value: 21
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 18.9
+      maxValue: 23.1
+    - statType: 2
+      value: 1.02
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.018
+      maxValue: 1.022
+    attachedAbilities: []
+  - cost: 330
+    price:
+      currencyId: gold
+      amount: 330
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 0
+      value: 26
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 23.4
+      maxValue: 28.6
+    - statType: 2
+      value: 1.028
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0252
+      maxValue: 1.0308
+    attachedAbilities: []
+  - cost: 640
+    price:
+      currencyId: gold
+      amount: 640
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 0
+      value: 30
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 27
+      maxValue: 33
+    - statType: 2
+      value: 1.036
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0324
+      maxValue: 1.0396
+    attachedAbilities: []
+  - cost: 1080
+    price:
+      currencyId: gold
+      amount: 1080
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 0
+      value: 35
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 31.5
+      maxValue: 38.5
+    - statType: 2
+      value: 1.044
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0396
+      maxValue: 1.0484
+    attachedAbilities: []
+  - cost: 1800
+    price:
+      currencyId: gold
+      amount: 1800
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 0
+      value: 40
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 36
+      maxValue: 44
+    - statType: 2
+      value: 1.052
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0468
+      maxValue: 1.0572
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 54
+    - material: 0
+      amount: 18
+    - material: 3
+      amount: 4
+  weaponPrefab: {fileID: 1044178681556612849, guid: 63845f9746a5f2f4ea82f15f5cc8ebc7, type: 3}
+  isRightHandWeapon: 0

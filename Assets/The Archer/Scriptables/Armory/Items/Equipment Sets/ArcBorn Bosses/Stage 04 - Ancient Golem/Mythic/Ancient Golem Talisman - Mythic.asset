@@ -1,0 +1,134 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Ancient Golem Talisman - Mythic"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: c4587abdfaf457319a53bf0f20df4520
+  itemType: 6
+  itemName: "Ancient Golem Talisman"
+  icon: {fileID: 21300000, guid: 15f90f0b3d0f560a990afe10c52258eb, type: 3}
+  playerLevelThreshold: 0
+  equipmentSet: {fileID: 11400000, guid: 2f866947eed758558e64dc276b5ab2ab, type: 2}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 4
+      value: 1.35
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.215
+      maxValue: 1.485
+    - statType: 1
+      value: 7.8
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 7.02
+      maxValue: 8.58
+    attachedAbilities: []
+  - cost: 675
+    price:
+      currencyId: gold
+      amount: 675
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 4
+      value: 1.6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.44
+      maxValue: 1.76
+    - statType: 1
+      value: 9.75
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 8.775
+      maxValue: 10.725
+    attachedAbilities: []
+  - cost: 1125
+    price:
+      currencyId: gold
+      amount: 1125
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 4
+      value: 1.85
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.665
+      maxValue: 2.035
+    - statType: 1
+      value: 11.7
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 10.53
+      maxValue: 12.87
+    attachedAbilities: []
+  - cost: 1650
+    price:
+      currencyId: gold
+      amount: 1650
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 4
+      value: 2.1
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.89
+      maxValue: 2.31
+    - statType: 1
+      value: 13.65
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 12.285
+      maxValue: 15.015
+    attachedAbilities: []
+  - cost: 2475
+    price:
+      currencyId: gold
+      amount: 2475
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 4
+      value: 2.35
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 2.115
+      maxValue: 2.585
+    - statType: 1
+      value: 15.6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 14.04
+      maxValue: 17.16
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 54
+    - material: 4
+      amount: 18
+    - material: 3
+      amount: 4

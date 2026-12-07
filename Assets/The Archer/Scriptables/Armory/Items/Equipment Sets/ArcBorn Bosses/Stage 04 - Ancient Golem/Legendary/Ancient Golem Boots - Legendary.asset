@@ -1,0 +1,103 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Ancient Golem Boots - Legendary"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: 3f025b1f20ff5fc084dbbd3b26ffd19f
+  itemType: 5
+  itemName: "Ancient Golem Boots"
+  icon: {fileID: 21300000, guid: c9a1bbb5c8545329b3ab6d5d3bb3e73b, type: 3}
+  equipmentSet: {fileID: 11400000, guid: 3bc67f43f10952098ee39ac23b97af45, type: 2}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 3
+      value: 1.026
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0234
+      maxValue: 1.0286
+    attachedAbilities: []
+  - cost: 630
+    price:
+      currencyId: gold
+      amount: 630
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 3
+      value: 1.031
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0279
+      maxValue: 1.0341
+    attachedAbilities: []
+  - cost: 1050
+    price:
+      currencyId: gold
+      amount: 1050
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 3
+      value: 1.036
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0324
+      maxValue: 1.0396
+    attachedAbilities: []
+  - cost: 1540
+    price:
+      currencyId: gold
+      amount: 1540
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 3
+      value: 1.041
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0369
+      maxValue: 1.0451
+    attachedAbilities: []
+  - cost: 2310
+    price:
+      currencyId: gold
+      amount: 2310
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 3
+      value: 1.046
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0414
+      maxValue: 1.0506
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 36
+    - material: 0
+      amount: 12
+    - material: 3
+      amount: 3

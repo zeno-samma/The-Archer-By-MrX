@@ -1,0 +1,207 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: Sunplume Bracers
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: 482ed24ba8b756dea5337b04be7cd6e5
+  itemType: 7
+  itemName: Sunplume Bracers
+  icon: {fileID: 21300000, guid: 7f93bd1ce24a445f86fd3d8688ab9a94, type: 3}
+  vendorSellPrice: 0
+  playerLevelThreshold: 0
+  allowedHeroClasses: 
+  equipmentSet: {fileID: 0}
+  equipmentElement: 0
+  elementActivation:
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
+    additionalBonuses: []
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  useInitialEquipmentStats: 0
+  initialEquipmentStats: []
+  usePerLevelEnhancementStats: 0
+  perLevelEnhancementStats: []
+  fixedStats: []
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 3.8
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 3.42
+      maxValue: 4.18
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.024
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0216
+      maxValue: 1.0264
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 28
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 25.2
+      maxValue: 30.8
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 265
+    price:
+      currencyId: gold
+      amount: 265
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 4.8
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 4.32
+      maxValue: 5.28
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.028
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0252
+      maxValue: 1.0308
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 28.65
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 25.785
+      maxValue: 31.515
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 490
+    price:
+      currencyId: gold
+      amount: 490
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 5.6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.04
+      maxValue: 6.16
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.032
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0288
+      maxValue: 1.0352
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 29.3
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 26.37
+      maxValue: 32.23
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 800
+    price:
+      currencyId: gold
+      amount: 800
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 6.6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.94
+      maxValue: 7.26
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.036
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0324
+      maxValue: 1.0396
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 29.95
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 26.955
+      maxValue: 32.945
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1260
+    price:
+      currencyId: gold
+      amount: 1260
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 0
+      value: 7.6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 6.84
+      maxValue: 8.36
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.04
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.036
+      maxValue: 1.044
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 30.6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 27.54
+      maxValue: 33.66
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 36
+    - material: 4
+      amount: 12
+    - material: 3
+      amount: 3

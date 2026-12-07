@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Bone Sovereign Helm - Uncommon"
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: 79edffdae9435542b17efe506a069296
+  itemType: 2
+  itemName: "Bone Sovereign Helm"
+  icon: {fileID: 21300000, guid: af39abd8dd9557e9a3bdce3f6c008a92, type: 3}
+  vendorSellPrice: 250
+  playerLevelThreshold: 18
+  allowedHeroClasses: 
+  equipmentSet: {fileID: 11400000, guid: 2186c41d5dd15978a86e30022a10574b, type: 2}
+  equipmentElement: 1
+  elementActivation:
+    enabled: 1
+    requiredElement: 3
+    firstSlot: 1
+    secondSlot: 4
+    bonusStatType: 16
+    bonusMin: 1
+    bonusMax: 5
+    additionalBonuses: []
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  useInitialEquipmentStats: 1
+  initialEquipmentStats:
+  - statType: 1
+    value: 20.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 16
+    maxValue: 25
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 20.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 16
+    maxValue: 25
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 25.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 21
+    maxValue: 30
+    recoveryIntervalSeconds: 0
+  usePerLevelEnhancementStats: 1
+  perLevelEnhancementStats:
+  - statType: 1
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 16
+    rollId: 2ed107dd32d35f5384ffbe5ca0cc3c37
+    hasRollRange: 0
+    value: 9
+    min: 9
+    max: 9
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 210
+    price:
+      currencyId: gold
+      amount: 210
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 385
+    price:
+      currencyId: gold
+      amount: 385
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 625
+    price:
+      currencyId: gold
+      amount: 625
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 990
+    price:
+      currencyId: gold
+      amount: 990
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats:
+    - statType: 28
+      value: 20
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 5
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 10
+    - material: 4
+      amount: 4
+    - material: 3
+      amount: 1

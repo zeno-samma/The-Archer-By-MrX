@@ -688,7 +688,8 @@ namespace MrX.Enemy
                 var config = Resources.Load<Crafting.CraftingDatabase>(Crafting.CraftingDatabase.ResourcePath);
                 var stageTable = OverrideData?.BossChestRewards;
                 var difficulty = StageController.CurrentDifficulty;
-                if (difficulty == StageDifficulty.Nightmare && stageTable?.useDifficultyPools == true)
+                if (difficulty == StageDifficulty.Nightmare && stageTable?.useDifficultyPools == true &&
+                    !stageTable.HasNightmarePool)
                     stageTable = null;
                 var table = stageTable ?? Data.BossChestRewards ?? config?.defaultBossRewards;
                 var run = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");

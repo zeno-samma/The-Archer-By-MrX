@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Amber Queen Ring - Mythic"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: c1afe6686234582f9d72270b687b0ddc
+  itemType: 3
+  itemName: "Amber Queen Ring"
+  icon: {fileID: 21300000, guid: dde5f74997315268b0fbc34b3393f914, type: 3}
+  equipmentSet: {fileID: 11400000, guid: 351256b5a6d05874a8e717d6c0c118b6, type: 2}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 5
+      value: 5.75
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.175
+      maxValue: 6.325
+    - statType: 2
+      value: 1.015
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0135
+      maxValue: 1.0165
+    attachedAbilities: []
+  - cost: 675
+    price:
+      currencyId: gold
+      amount: 675
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 5
+      value: 6.85
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 6.165
+      maxValue: 7.535
+    - statType: 2
+      value: 1.019
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0171
+      maxValue: 1.0209
+    attachedAbilities: []
+  - cost: 1125
+    price:
+      currencyId: gold
+      amount: 1125
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 5
+      value: 7.95
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 7.155
+      maxValue: 8.745
+    - statType: 2
+      value: 1.023
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0207
+      maxValue: 1.0253
+    attachedAbilities: []
+  - cost: 1650
+    price:
+      currencyId: gold
+      amount: 1650
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 5
+      value: 9.05
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 8.145
+      maxValue: 9.955
+    - statType: 2
+      value: 1.027
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0243
+      maxValue: 1.0297
+    attachedAbilities: []
+  - cost: 2475
+    price:
+      currencyId: gold
+      amount: 2475
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 5
+      value: 10.15
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 9.135
+      maxValue: 11.165
+    - statType: 2
+      value: 1.031
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0279
+      maxValue: 1.0341
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 54
+    - material: 4
+      amount: 18
+    - material: 3
+      amount: 4

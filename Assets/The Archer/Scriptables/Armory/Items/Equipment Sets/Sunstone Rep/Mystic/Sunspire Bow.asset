@@ -1,0 +1,196 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
+  m_Name: Sunspire Bow
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: 5ad4804ea42d58078e99cd69e16a7b2a
+  itemType: 0
+  itemName: Sunspire Bow
+  icon: {fileID: 21300000, guid: d864652e848c53638122a60f1a057988, type: 3}
+  vendorSellPrice: 0
+  playerLevelThreshold: 0
+  allowedHeroClasses: 01000000i
+  equipmentSet: {fileID: 0}
+  equipmentElement: 0
+  elementActivation:
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
+    additionalBonuses: []
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  useInitialEquipmentStats: 0
+  initialEquipmentStats: []
+  usePerLevelEnhancementStats: 0
+  perLevelEnhancementStats: []
+  fixedStats: []
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 0
+      value: 17
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 15.3
+      maxValue: 18.7
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.012
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0108
+      maxValue: 1.0132
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 285
+    price:
+      currencyId: gold
+      amount: 285
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 0
+      value: 21
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 18.9
+      maxValue: 23.1
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.02
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.018
+      maxValue: 1.022
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 550
+    price:
+      currencyId: gold
+      amount: 550
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 0
+      value: 26
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 23.4
+      maxValue: 28.6
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.028
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0252
+      maxValue: 1.0308
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 935
+    price:
+      currencyId: gold
+      amount: 935
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 0
+      value: 31
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 27.9
+      maxValue: 34.1
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.036
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0324
+      maxValue: 1.0396
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1560
+    price:
+      currencyId: gold
+      amount: 1560
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 0
+      value: 36
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 32.4
+      maxValue: 39.6
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.044
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0396
+      maxValue: 1.0484
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 24
+    - material: 0
+      amount: 9
+    - material: 3
+      amount: 2
+  weaponPrefab: {fileID: 1044178681556612849, guid: 63845f9746a5f2f4ea82f15f5cc8ebc7, type: 3}
+  isRightHandWeapon: 0
+  hasFixedAttackRange: 0
+  fixedPhysicalAttack:
+    min: 0
+    max: 0
+  fixedMagicAttack:
+    min: 0
+    max: 0
+  baseStats:
+    enabled: 0
+    useStatList: 0
+    physicalAttackIsPercent: 0
+    physicalAttack:
+      min: 0
+      max: 0
+    hitRating:
+      min: 0
+      max: 0
+    maximumLife:
+      min: 0
+      max: 0
+    additionalStats: []
+    stats: []

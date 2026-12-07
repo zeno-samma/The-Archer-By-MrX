@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Mysterious Mask Necklace - Mystic"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: dc031fd65f325a21a03c19b25761e3a3
+  itemType: 4
+  itemName: "Mysterious Mask Necklace"
+  icon: {fileID: 21300000, guid: 72263e50c73759828bc8d658f7d2750e, type: 3}
+  equipmentSet: {fileID: 11400000, guid: 604bcbfa0fcb56c1ad5fa938f955ba44, type: 2}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 1
+      value: 9
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 8.1
+      maxValue: 9.9
+    - statType: 5
+      value: 1.25
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.125
+      maxValue: 1.375
+    attachedAbilities: []
+  - cost: 585
+    price:
+      currencyId: gold
+      amount: 585
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 1
+      value: 12
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 10.8
+      maxValue: 13.2
+    - statType: 5
+      value: 1.5
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.35
+      maxValue: 1.65
+    attachedAbilities: []
+  - cost: 975
+    price:
+      currencyId: gold
+      amount: 975
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 1
+      value: 15
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 13.5
+      maxValue: 16.5
+    - statType: 5
+      value: 1.75
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.575
+      maxValue: 1.925
+    attachedAbilities: []
+  - cost: 1430
+    price:
+      currencyId: gold
+      amount: 1430
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 1
+      value: 18
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 16.2
+      maxValue: 19.8
+    - statType: 5
+      value: 2
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.8
+      maxValue: 2.2
+    attachedAbilities: []
+  - cost: 2145
+    price:
+      currencyId: gold
+      amount: 2145
+    runeSocketsUnlocked: 1
+    itemRarity: 3
+    stats:
+    - statType: 1
+      value: 21
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 18.9
+      maxValue: 23.1
+    - statType: 5
+      value: 2.25
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 2.025
+      maxValue: 2.475
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 24
+    - material: 4
+      amount: 9
+    - material: 3
+      amount: 2

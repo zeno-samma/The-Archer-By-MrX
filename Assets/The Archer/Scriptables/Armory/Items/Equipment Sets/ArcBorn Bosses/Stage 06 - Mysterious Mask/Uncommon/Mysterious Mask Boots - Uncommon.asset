@@ -1,0 +1,150 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Mysterious Mask Boots - Uncommon"
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: 4ea4a58e881d50c78752eea0c48d5ced
+  itemType: 5
+  itemName: "Mysterious Mask Boots"
+  icon: {fileID: 21300000, guid: 4a2611423102564f8d6c91e886b594be, type: 3}
+  vendorSellPrice: 200
+  playerLevelThreshold: 10
+  allowedHeroClasses: 
+  equipmentSet: {fileID: 11400000, guid: 41d778e597385eddbcf13b25225e6946, type: 2}
+  equipmentElement: 4
+  elementActivation:
+    enabled: 1
+    requiredElement: 1
+    firstSlot: 0
+    secondSlot: 2
+    bonusStatType: 14
+    bonusMin: 2
+    bonusMax: 5
+    additionalBonuses: []
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  useInitialEquipmentStats: 1
+  initialEquipmentStats:
+  - statType: 3
+    value: 1.11
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 1.1
+    maxValue: 1.12
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 25.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 21
+    maxValue: 30
+    recoveryIntervalSeconds: 0
+  - statType: 9
+    value: 5.5
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 5
+    maxValue: 6
+    recoveryIntervalSeconds: 0
+  usePerLevelEnhancementStats: 1
+  perLevelEnhancementStats:
+  - statType: 3
+    value: 0.01
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 30
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 9
+    value: 2
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 14
+    rollId: faaf42cca8024e228903864b25556485
+    hasRollRange: 0
+    value: 9
+    min: 0
+    max: 0
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 495
+    price:
+      currencyId: gold
+      amount: 495
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 825
+    price:
+      currencyId: gold
+      amount: 825
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1210
+    price:
+      currencyId: gold
+      amount: 1210
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1815
+    price:
+      currencyId: gold
+      amount: 1815
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats:
+    - statType: 28
+      value: 20
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 5
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 10
+    - material: 0
+      amount: 4
+    - material: 3
+      amount: 1

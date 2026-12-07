@@ -30,6 +30,7 @@ namespace MrX.EditorTools
                 DrawField("intermediateStoneQuantity", "Số lượng Huyền Tinh Trung bình");
                 DrawField("hardPrizes", "Trang bị Khó");
                 DrawField("hardStoneQuantity", "Số lượng Huyền Tinh Khó");
+                DrawField("nightmarePrizes", "Trang bị Ác Mộng (tùy chọn)");
             }
             else
             {

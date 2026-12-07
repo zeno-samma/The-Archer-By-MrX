@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Bone Captain Armor - Legendary"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: bc2357daeb325abaabc9c9ae9ebf1c69
+  itemType: 1
+  itemName: "Bone Captain Armor"
+  icon: {fileID: 21300000, guid: 2d910ca6e5f25961869a266faa6567c1, type: 3}
+  equipmentSet: {fileID: 11400000, guid: b18e0bdcb3695410b054b2bf75700e89, type: 2}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 26
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 23.4
+      maxValue: 28.6
+    - statType: 6
+      value: 0.948
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9428
+      maxValue: 0.9532
+    attachedAbilities: []
+  - cost: 295
+    price:
+      currencyId: gold
+      amount: 295
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 31
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 27.9
+      maxValue: 34.1
+    - statType: 6
+      value: 0.936
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9296
+      maxValue: 0.9424
+    attachedAbilities: []
+  - cost: 560
+    price:
+      currencyId: gold
+      amount: 560
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 36
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 32.4
+      maxValue: 39.6
+    - statType: 6
+      value: 0.924
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9164
+      maxValue: 0.9316
+    attachedAbilities: []
+  - cost: 910
+    price:
+      currencyId: gold
+      amount: 910
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 41
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 36.9
+      maxValue: 45.1
+    - statType: 6
+      value: 0.912
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9032
+      maxValue: 0.9208
+    attachedAbilities: []
+  - cost: 1470
+    price:
+      currencyId: gold
+      amount: 1470
+    runeSocketsUnlocked: 1
+    itemRarity: 4
+    stats:
+    - statType: 1
+      value: 46
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 41.4
+      maxValue: 50.6
+    - statType: 6
+      value: 0.9
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.89
+      maxValue: 0.91
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 36
+    - material: 4
+      amount: 12
+    - material: 3
+      amount: 3

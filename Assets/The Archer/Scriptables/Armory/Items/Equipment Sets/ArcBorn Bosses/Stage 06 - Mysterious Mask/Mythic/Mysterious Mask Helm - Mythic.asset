@@ -1,0 +1,133 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
+  m_Name: "Mysterious Mask Helm - Mythic"
+  m_EditorClassIdentifier:
+  dataVersion: 1
+  guid: adb005498eef57d7a0e8ad7433352d13
+  itemType: 2
+  itemName: "Mysterious Mask Helm"
+  icon: {fileID: 21300000, guid: 99c41d28875e584ca319bce2c11b9d6f, type: 3}
+  equipmentSet: {fileID: 11400000, guid: d2ea88014bb158649f8463c26dfbd107, type: 2}
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 1
+      value: 12
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 10.8
+      maxValue: 13.2
+    - statType: 6
+      value: 0.975
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9725
+      maxValue: 0.9775
+    attachedAbilities: []
+  - cost: 285
+    price:
+      currencyId: gold
+      amount: 285
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 1
+      value: 15
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 13.5
+      maxValue: 16.5
+    - statType: 6
+      value: 0.969
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9659
+      maxValue: 0.9721
+    attachedAbilities: []
+  - cost: 525
+    price:
+      currencyId: gold
+      amount: 525
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 1
+      value: 18
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 16.2
+      maxValue: 19.8
+    - statType: 6
+      value: 0.963
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9593
+      maxValue: 0.9667
+    attachedAbilities: []
+  - cost: 855
+    price:
+      currencyId: gold
+      amount: 855
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 1
+      value: 21
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 18.9
+      maxValue: 23.1
+    - statType: 6
+      value: 0.957
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9527
+      maxValue: 0.9613
+    attachedAbilities: []
+  - cost: 1350
+    price:
+      currencyId: gold
+      amount: 1350
+    runeSocketsUnlocked: 1
+    itemRarity: 5
+    stats:
+    - statType: 1
+      value: 24
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 21.6
+      maxValue: 26.4
+    - statType: 6
+      value: 0.951
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 0.9461
+      maxValue: 0.9559
+    attachedAbilities: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 0
+      amount: 54
+    - material: 4
+      amount: 18
+    - material: 3
+      amount: 4
