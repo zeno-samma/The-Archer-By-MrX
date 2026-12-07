@@ -255,8 +255,9 @@ namespace MrX.Enemy
             navigationHandler.Enable();
 
             var stage = StageController.StageData;
-            float damageMultiplier = StageController.EnemyDamageMultiplier * (Data.IsBoss ? stage.BossDamageFactor : 1f);
-            float hpMultiplier = StageController.EnemyHPMultiplier * (Data.IsBoss ? stage.BossHpFactor : 1f);
+            var bossMultipliers = Data.IsBoss ? stage.GetBossMultipliers(StageController.CurrentDifficulty) : Vector2.one;
+            float damageMultiplier = StageController.EnemyDamageMultiplier * bossMultipliers.x;
+            float hpMultiplier = StageController.EnemyHPMultiplier * bossMultipliers.y;
             var healthBeforeStage = combatProfile != null ? Data.StatBonuses.ApplyHealth(combatProfile.BaseHealth) : baseHealth;
             var damageBeforeStage = combatProfile != null ? Data.StatBonuses.ApplyDamage(combatProfile.BaseDamage) : baseDamage;
             Damage = pcNpc != null ? pcNpc.PhysicalDamageBase : damageBeforeStage * damageMultiplier;

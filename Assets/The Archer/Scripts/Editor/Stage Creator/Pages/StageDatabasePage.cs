@@ -243,10 +243,15 @@ namespace MrX.StageCreator
 
             DrawNightmareSettings(stageObject);
 
-            if (StageCreatorWindow.Instance.IsChallengeAuthoring)
+            bool isChallenge = StageCreatorWindow.Instance.IsChallengeAuthoring;
+            if (isChallenge || stageObject.targetObject is StageData { CampaignNumber: > 0 })
             {
                 EditorGUILayout.PropertyField(stageObject.FindProperty("bossHpFactor"), new GUIContent("Boss HP"));
                 EditorGUILayout.PropertyField(stageObject.FindProperty("bossDamageFactor"), new GUIContent("Boss Damage"));
+            }
+
+            if (isChallenge)
+            {
                 EditorGUILayout.PropertyField(stageObject.FindProperty("waveRecoveryFactor"), new GUIContent("Wave Recovery"));
                 EditorGUILayout.PropertyField(stageObject.FindProperty("evilChestCurrentHpCost"), new GUIContent("Evil Chest HP Cost"));
                 EditorGUILayout.PropertyField(stageObject.FindProperty("useChallengeBossPatterns"), new GUIContent("Challenge Boss Patterns"));
@@ -284,6 +289,10 @@ namespace MrX.StageCreator
                 "Added at Nightmare start and after each full cycle. 0.15 adds 15% of Hard HP per step, up to 2.5× Hard HP."));
             EditorGUILayout.PropertyField(stageObject.FindProperty("nightmareCycleDamageStep"), new GUIContent("Enemy Damage Step",
                 "Added at Nightmare start and after each full cycle. 0.08 adds 8% of Hard damage per step, up to 1.5× Hard damage."));
+            EditorGUILayout.PropertyField(stageObject.FindProperty("nightmareBossHpFactor"), new GUIContent("Nightmare Boss HP",
+                "Overrides the Boss HP multiplier. Use 0 to share the same multiplier as other difficulties."));
+            EditorGUILayout.PropertyField(stageObject.FindProperty("nightmareBossDamageFactor"), new GUIContent("Nightmare Boss Damage",
+                "Overrides the Boss Damage multiplier. Use 0 to share the same multiplier as other difficulties."));
             EditorGUILayout.PropertyField(stageObject.FindProperty("nightmareBossStoneReward"), true);
         }
 
@@ -366,6 +375,8 @@ namespace MrX.StageCreator
                     new GUIContent("Theo cấp tài khoản", scaleToPlayerLevel.tooltip));
                 if (scaleToPlayerLevel.boolValue)
                 {
+                    if (stageObject.targetObject is StageData { CampaignNumber: > 0 })
+                        EditorGUILayout.PropertyField(level, new GUIContent("Mốc cấp quái Kiếm Thế", level.tooltip));
                     EditorGUILayout.PropertyField(healthBonus, new GUIContent("Sinh lực cộng thêm", healthBonus.tooltip));
                     EditorGUILayout.PropertyField(attackBonus, new GUIContent("ATK cộng thêm", attackBonus.tooltip));
                     EditorGUILayout.LabelField("HP và ATK của từng điểm sinh cũng được cộng sau khi áp dụng các hệ số.",

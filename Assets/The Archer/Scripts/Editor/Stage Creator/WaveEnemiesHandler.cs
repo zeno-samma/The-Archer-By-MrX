@@ -261,6 +261,7 @@ namespace MrX.StageCreator
                 : new Vector2(stagePage.CalculateDamageMultiplier(), stagePage.CalculateHPMultiplier());
             var statCurves = stage != null && stage.PcCombatProfile == null && sceneSettings != null
                 ? sceneSettings.EnemyStatCurves : null;
+            var bossMultipliers = stage != null ? stage.GetBossMultipliers(previewDifficulty) : Vector2.one;
 
             for (int i = 0; i < Enemies.Count; i++)
             {
@@ -289,8 +290,8 @@ namespace MrX.StageCreator
                     }
                 }
 
-                var damageScale = multipliers.x * (isBoss && stage != null ? stage.BossDamageFactor : 1f);
-                var hpScale = multipliers.y * (isBoss && stage != null ? stage.BossHpFactor : 1f);
+                var damageScale = multipliers.x * (isBoss ? bossMultipliers.x : 1f);
+                var hpScale = multipliers.y * (isBoss ? bossMultipliers.y : 1f);
                 if (usePlayerLevel)
                 {
                     damage = StageData.ResolveEnemyStatRange(damage * damageScale, data.overrides.Damage,

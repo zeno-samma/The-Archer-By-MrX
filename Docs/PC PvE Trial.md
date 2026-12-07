@@ -37,7 +37,7 @@ Lượt kiểm tra qua menu đã kết thúc trận với một quái bị hạ,
 
 ## Đọc lại dữ liệu nguồn
 
-- Trong Unity, mở **Tools → MrX Studio → Combat → Tra cứu tăng trưởng quái và boss** để xem 9 boss và 18 quái từ gói `Enemy_Boss_KiemThe_Unity.zip`. Chọn NPC, hệ và cấp 1–150 để so sánh với cấp sinh và xem chênh lệch lên cấp kế. Bậc boss xếp theo sinh lực nền tại cấp sinh. Bậc quái thường chia thành 9 cặp theo cấp sinh.
+- Trong Unity, mở **Tools → MrX Studio → Combat → Tra cứu tăng trưởng quái và boss** để xem dữ liệu từ `Enemy_Boss_KiemThe_Unity.zip` cùng 16 boss thế giới cấp 55, 75 và 95. Chọn NPC, hệ và cấp 1–150 để so sánh với cấp sinh và xem chênh lệch khi lên cấp.
 - Bảng tra cứu giữ riêng sinh lực, hồi sinh lực, đánh trúng, phòng thủ, sát thương tối thiểu/tối đa và ba nhóm năm kênh kháng/ngoại công/nội công. Giá trị lấy từ hai tệp roster và growth của gói bàn giao. Bảng JSON và bảng ghép NPC đặt trong `Scriptables/Combat`.
 - `PcPlayerTables.Parse` đọc hai bảng TSV gốc, gồm cả XP vượt giới hạn số nguyên 32-bit. Các cấp chưa xuất ra trong bản thử có thể được cung cấp bằng bảng đầy đủ. Công thức chia điểm tiềm năng theo tỷ trọng dùng phép làm tròn xuống của Lua.
 - `Tools/PcCombat/import_npcs.py` đọc tĩnh `npc.txt` và các bảng Lua được hỗ trợ. Có thể chạy `python Tools/PcCombat/import_npcs.py "<gameserver>" --npc-id 668 --output "Assets/The Archer/Scriptables/Resources/Pc Combat NPCs.json"`. Sau khi nhập, đối chiếu cấp, hệ, ID kỹ năng và tên prefab trên profile Unity.
@@ -45,10 +45,23 @@ Lượt kiểm tra qua menu đã kết thúc trận với một quái bị hạ,
 
 ## Cấp quái trong chiến dịch
 
-Kim tự tháp bí ẩn, Đền cổ và Nhà ma ám lấy cấp tài khoản lúc bắt đầu lượt chơi làm cấp của quái và boss. Checkpoint giữ cấp này khi tiếp tục. Các bố cục lịch sử và Thiên Tầng Tháp dùng cấu hình của riêng chúng.
+Màn 1–10 lấy chỉ số nền quái ở các mốc Kiếm Thế 10, 20, 30, 40, 50, 60, 70, 80, 90 và 100. Khi bắt đầu lượt, quái dùng cấp tài khoản. Boss dùng cấp tài khoản cộng 5, tối đa 100. Ví dụ, tài khoản cấp 30 gặp quái cấp 30 và boss cấp 35. Checkpoint giữ cấp tài khoản đã chốt để dùng tiếp khi quay lại lượt.
 
-Trong **PC Enemy Base Stats**, nhóm **Dữ liệu NPC theo cấp tài khoản** chứa bảng nguồn, danh sách ghép 27 quái và boss, cùng HP và ATK nền cấp 1. Boss được ghép theo thứ tự gặp trong ba ải. Quái thường dùng thứ tự HP prefab để ghép với chín cặp NPC nguồn.
+**PC Enemy Base Stats** dùng các hồ sơ boss thế giới từ `npc.txt` và `boss_schedule.ini`. Mỗi boss ArcBorn giữ tên, hành vi và hệ trong trận. Bảng dưới đây ghi NPC dùng làm nguồn chỉ số.
 
-Unity quy đổi mức tăng HP và ATK từ bảng PC sang nền ArcBorn. Các đường giảm hoặc bằng phẳng của boss dùng mức cao nhất đã đạt và mức tăng tối thiểu theo quái thường. Đánh trúng, phòng thủ, kháng và tỷ lệ hồi sinh lực dùng số nguồn của cấp đã chọn qua công thức chiến đấu ArcBorn.
+| Màn | Mốc quái | Boss ArcBorn | NPC tham chiếu |
+| --- | ---: | --- | --- |
+| 1 | 10 | Mighty Cactus | Thác Bạt Sơn Uyên, 55 |
+| 2 | 20 | Cursed Totem | Hình Bổ Đầu, 55 |
+| 3 | 30 | Queen Wasp | Vân Tuyết Sơn, 55 |
+| 4 | 40 | Ancient Golem | Vạn Lão Điên, 55 |
+| 5 | 50 | Ice Slime | Hương Ngọc Tiên, 75 |
+| 6 | 60 | Mysterious Mask | Triệu Ứng Tiên, 75 |
+| 7 | 70 | Skeleton Minion Captain | Thần Thương Phương Vãn, 75 |
+| 8 | 80 | Skeleton Warrior | Trần Vô Mệnh, 95 |
+| 9 | 90 | Skeleton Rogue | Giả Dật Sơn, 95 |
+| 10 | 100 | Skeleton Mage | Nhu Tiểu Thúy, 95 |
 
-Trong **Stage Creator**, bật **Theo cấp tài khoản** để chỉnh **Sinh lực cộng thêm** và **ATK cộng thêm**. Game tính chỉ số từ cấp và bậc, áp hệ số phòng, đợt, độ khó và boss, rồi cộng điểm của ải và điểm riêng của quái ở đợt đó. Chế độ cấp cố định vẫn dùng cách ghi đè của trường cũ. Mục xem trước cho phép chọn cấp, hệ và độ khó.
+Unity quy đổi HP và ATK từ hai nguồn gồm mốc nền của màn hoặc boss và cấp khi vào lượt. Đường quy đổi giữ mức cao nhất đã đạt để những đoạn sát thương giảm trong bảng nguồn không làm boss cấp cao yếu đi. Đánh trúng, phòng thủ, kháng và tỷ lệ hồi sinh lực được tra ở cấp khi vào lượt theo hồ sơ nguồn.
+
+Trong **Stage Creator**, mục **Mốc cấp quái Kiếm Thế** chỉnh cấp nền của màn. Mục xem trước cho chọn cấp tài khoản, hệ và độ khó, đồng thời hiện cấp quái và boss tương ứng.

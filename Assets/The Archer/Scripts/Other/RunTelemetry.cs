@@ -134,8 +134,9 @@ namespace MrX
             if (string.IsNullOrEmpty(bossTypes)) return;
             activeWave.BossTypes = bossTypes;
             activeWave.NightmareCycle = StageController.CurrentNightmareCycle;
-            activeWave.BossHpMultiplier = StageController.EnemyHPMultiplier * StageController.StageData.BossHpFactor;
-            activeWave.BossDamageMultiplier = StageController.EnemyDamageMultiplier * StageController.StageData.BossDamageFactor;
+            var bossMultipliers = StageController.StageData.GetBossMultipliers(StageController.CurrentDifficulty);
+            activeWave.BossHpMultiplier = StageController.EnemyHPMultiplier * bossMultipliers.y;
+            activeWave.BossDamageMultiplier = StageController.EnemyDamageMultiplier * bossMultipliers.x;
         }
 
         public static void EndWave()

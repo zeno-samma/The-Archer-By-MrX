@@ -260,6 +260,7 @@ namespace MrX.EditorTools
         {
             var rows = new List<BossPlan>();
             if (!stage || !enemies) return rows;
+            var bossFactors = stage.GetBossMultipliers(difficulty);
             for (int room = 0; room < stage.RoomsCount; room++)
             {
                 var waves = stage.GetRoom(room).Waves;
@@ -270,7 +271,7 @@ namespace MrX.EditorTools
                     if (types.Length == 0) continue;
                     var factors = stage.GetEnemyMultipliers(difficulty, room, wave, cycle);
                     rows.Add(new BossPlan { Room = room + 1, Wave = wave + 1, Types = BalanceTelemetryReader.BossKey(types),
-                        HpFactor = factors.y * stage.BossHpFactor, DamageFactor = factors.x * stage.BossDamageFactor });
+                        HpFactor = factors.y * bossFactors.y, DamageFactor = factors.x * bossFactors.x });
                 }
             }
             return rows;

@@ -109,7 +109,7 @@ namespace MrX
         [Tooltip("Số điểm ATK cộng cho mỗi quái và boss sau các hệ số phòng, đợt và độ khó.")]
         private float enemyAttackBonus;
         [SerializeField, Range(1, 100), InspectorName("Cấp theo bảng PC")]
-        [Tooltip("Cấp dùng để tra hồ sơ PC của quái và boss. Cấp 10 dùng mức sinh lực và sát thương gốc của prefab trước khi áp hệ số màn.")]
+        [Tooltip("Mốc chỉ số Kiếm Thế của quái trong màn chiến dịch. Khi tắt tự cân theo tài khoản, dùng làm cấp cố định của quái và boss.")]
         private int enemyPcLevel = DefaultEnemyPcLevel;
         [SerializeField, InspectorName("Điểm đánh trúng cộng thêm")]
         [Tooltip("Cộng hoặc trừ điểm đánh trúng của quái thường và boss trong ải.")]
@@ -159,6 +159,8 @@ namespace MrX
         [SerializeField] private bool nightmareEndless = true;
         [SerializeField, Min(0f)] private float nightmareCycleHpStep = 0.15f;
         [SerializeField, Min(0f)] private float nightmareCycleDamageStep = 0.08f;
+        [SerializeField, Min(0f)] private float nightmareBossHpFactor;
+        [SerializeField, Min(0f)] private float nightmareBossDamageFactor;
         [SerializeField, InspectorName("Huyền Tinh mỗi boss Ác Mộng")]
         [Tooltip("Dùng cấu hình của ải được chọn để bắt đầu lượt Ác Mộng, kể cả khi gặp boss từ ải khác.")]
         private BossStoneReward nightmareBossStoneReward;
@@ -194,6 +196,16 @@ namespace MrX
 
         public bool UsesDifficulties => enableDifficulties;
         public bool IsEndless(StageDifficulty difficulty) => difficulty == StageDifficulty.Nightmare && nightmareEndless;
+
+        public Vector2 GetBossMultipliers(StageDifficulty difficulty)
+        {
+            if (difficulty != StageDifficulty.Nightmare)
+                return new Vector2(BossDamageFactor, BossHpFactor);
+
+            return new Vector2(
+                nightmareBossDamageFactor > 0f ? nightmareBossDamageFactor : BossDamageFactor,
+                nightmareBossHpFactor > 0f ? nightmareBossHpFactor : BossHpFactor);
+        }
 
         public Vector2 GetEnemyMultipliers(StageDifficulty difficulty, int roomIndex, int waveIndex, int nightmareCycle = 0)
         {

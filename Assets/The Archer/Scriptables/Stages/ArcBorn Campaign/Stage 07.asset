@@ -27,16 +27,16 @@ MonoBehaviour:
   stageMusic: {fileID: 11400000, guid: b1ff3aeba1a032048b384624765ff9df, type: 2}
   showAbilitySelector: 1
   pcCombatProfile: {fileID: 0}
-  enemyDamageMulitplier: 1.33
-  enemyDamageMultiplierRoomStep: 0.034
+  enemyDamageMulitplier: 1.376766
+  enemyDamageMultiplierRoomStep: 0.032524
   enemyDamageMultiplierWaveStep: 0.035
-  enemyHPMulitplier: 1.52
-  enemyHPMultiplierRoomStep: 0.056
+  enemyHPMulitplier: 1.634917
+  enemyHPMultiplierRoomStep: 0.050743
   enemyHPMultiplierWaveStep: 0.035
   scaleEnemiesToPlayerLevel: 1
   enemyHealthBonus: 0
   enemyAttackBonus: 0
-  enemyPcLevel: 10
+  enemyPcLevel: 70
   enemyAccuracyBonus: 0
   enemyDefenceBonus: 0
   enemyBodyBrightnessPercent: 100
@@ -50,6 +50,8 @@ MonoBehaviour:
   nightmareEndless: 0
   nightmareCycleHpStep: 0.15
   nightmareCycleDamageStep: 0.08
+  nightmareBossHpFactor: 3.4375
+  nightmareBossDamageFactor: 1.47056
   nightmareBossStoneReward:
     chance: 25
     quantity:
@@ -121,8 +123,8 @@ MonoBehaviour:
       hammers: 48
       silverKeys: 0
       goldKeys: 1
-  bossHpFactor: 1.9
-  bossDamageFactor: 1.22
+  bossHpFactor: 2.75
+  bossDamageFactor: 1.313
   waveRecoveryFactor: 0.3
   evilChestCurrentHpCost: 0.22
   useChallengeBossPatterns: 1

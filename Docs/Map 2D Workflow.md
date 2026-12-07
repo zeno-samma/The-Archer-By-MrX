@@ -63,3 +63,7 @@ Giữ tâm Quad nếu mở rộng đối xứng. Nếu mở lệch, dùng hệ s
 Bộ PNG và prefab nằm trong [ArcBorn Campaign](../Assets/The%20Archer/Prefabs/Prop/ArcBorn%20Campaign). Mỗi màn dùng một Quad URP Unlit và dùng chung prefab collider. Trong Stage Creator, chỉnh vị trí ảnh qua Transform của Quad con trong prefab Painted Arena. Tường và điểm sinh quái nằm trên sân 13 × 26 đơn vị Unity. Ảnh tràn mép, dùng sRGB, mipmap và ASTC 6×6 trên Android. Các ảnh cũng có Sprite Full Rect để Stage Creator hiển thị hình thu nhỏ.
 
 Màn lẻ gồm 28 phòng. Màn chẵn là một sân sinh tồn với 33 wave. Boss xuất hiện ở lượt cuối. Trong bản Open, hai mũi tên Phiêu Lưu duyệt 1-1, 1-2, 1-3 rồi 2-1 khi 1-4 còn ẩn. Sau khi vượt 1-3, người chơi có thể bắt đầu 2-1 và chọn thêm 1-4 giữa 1-3 và 2-1. Bốn số ải trong mỗi màn lần lượt là Cơ bản, Trung, Khó và Ác Mộng. Vượt mức Khó để mở màn kế tiếp. Có thể dùng mũi tên để xem trước các màn còn khóa đến Màn 10.
+
+Ở cùng độ khó, hệ số quái đầu màn tăng khoảng 5% HP và 3,5% sát thương mỗi màn. Ở cuối màn, mức tăng tương ứng là 1,6% và 1,7%. Stage Creator lưu hệ số gốc cùng bước tăng theo phòng hoặc wave để hai kiểu màn dùng chung tiến trình. Hệ số này nhân thêm lên chỉ số đã quy đổi từ [mốc Kiếm Thế và cấp tài khoản](PC%20PvE%20Trial.md#cấp-quái-trong-chiến-dịch).
+
+Chỉnh **Boss HP** và **Boss Damage** trên trang dữ liệu màn trong Stage Creator để cân boss theo chỉ số gốc của từng loại. Dùng **Nightmare Boss HP** và **Nightmare Boss Damage** để chỉnh riêng hệ số boss Ác Mộng. Giá trị 0 dùng chung hệ số boss của các độ khó còn lại.

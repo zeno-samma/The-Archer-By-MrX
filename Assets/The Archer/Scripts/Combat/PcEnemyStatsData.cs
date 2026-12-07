@@ -1,5 +1,6 @@
 using System;
 using MrX.Enemy;
+using MrX.Progression;
 using UnityEngine;
 
 namespace MrX.Combat
@@ -18,6 +19,8 @@ namespace MrX.Combat
         [SerializeField] private TextAsset npcGrowthTable;
         [SerializeField, Min(0)] private int nightmareBossNpcId;
         [SerializeField] private NpcBinding[] npcBindings = Array.Empty<NpcBinding>();
+        [SerializeField, Min(0)] private int campaignReferenceBossNpcId;
+        [SerializeField] private NpcBinding[] campaignBossBindings = Array.Empty<NpcBinding>();
         [SerializeField, Min(1f)] private float scaledEnemyHealthAtLevelOne = 75f;
         [SerializeField, Min(0f)] private float scaledEnemyAttackAtLevelOne = 4f;
         [SerializeField, Min(1f)] private float scaledBossHealthAtLevelOne = 1500f;
@@ -62,12 +65,46 @@ namespace MrX.Combat
         public bool TryGetStageUnityBase(StageData stage, StageDifficulty difficulty, EnemyType enemyType, bool isBoss,
             int level, WuxingElement element, out Baseline baseline)
         {
+            if (stage.CampaignNumber > 0 && stage.ScaleEnemiesToPlayerLevel &&
+                TryGetCampaignBaseline(stage, enemyType, isBoss, level, element, out baseline)) return true;
+
             if (isBoss && difficulty == StageDifficulty.Nightmare && nightmareBossNpcId > 0 &&
                 TryGetGrowthBaseline(nightmareBossNpcId, true, false, level, element, out baseline)) return true;
 
             return stage.ScaleEnemiesToPlayerLevel
                 ? TryGetUnityBase(enemyType, isBoss, level, element, out baseline)
                 : TryGetUnityBase(isBoss, level, element, out baseline);
+        }
+
+        public static int GetCampaignEnemyLevel(int accountLevel, bool isBoss)
+        {
+            int level = Mathf.Clamp(accountLevel, 1, PlayerXpCurve.MaxLevel);
+            return isBoss ? Mathf.Min(level + 5, PlayerXpCurve.MaxLevel) : level;
+        }
+
+        private bool TryGetCampaignBaseline(StageData stage, EnemyType enemyType, bool isBoss,
+            int accountLevel, WuxingElement element, out Baseline baseline)
+        {
+            baseline = default;
+            if (npcGrowthTable == null) return false;
+            npcGrowth ??= JsonUtility.FromJson<PcNpcGrowthReference>(npcGrowthTable.text);
+            if (npcGrowth?.entries == null) return false;
+
+            var normal = Array.Find(npcGrowth.entries, npc => !npc.boss && npc.tier == 1);
+            var binding = Array.Find(isBoss ? campaignBossBindings : npcBindings, entry => entry.enemyType == enemyType);
+            var source = binding.npcId == 0 ? null : npcGrowth.Find(binding.npcId);
+            var profile = isBoss ? source : source ?? normal;
+            var reference = isBoss ? npcGrowth.Find(campaignReferenceBossNpcId) : normal;
+            if (normal == null || profile == null || profile.boss != isBoss || reference == null) return false;
+
+            int level = GetCampaignEnemyLevel(accountLevel, isBoss);
+            int stageLevel = isBoss ? profile.spawnLevel : stage.EnemyPcLevel;
+            int startingLevel = GetCampaignEnemyLevel(1, isBoss);
+            var growth = npcGrowth.GetCampaignGrowth(profile, normal, reference, stageLevel, level, startingLevel, element);
+            float health = isBoss ? scaledBossHealthAtLevelOne : scaledEnemyHealthAtLevelOne;
+            float damage = isBoss ? scaledBossAttackAtLevelOne : scaledEnemyAttackAtLevelOne;
+            baseline = new Baseline(health * growth.Health, damage * growth.Attack, npcGrowth.Evaluate(profile, level, element));
+            return true;
         }
 
         private bool TryGetGrowthBaseline(int npcId, bool isBoss, bool allowDefaultNpc, int level,
