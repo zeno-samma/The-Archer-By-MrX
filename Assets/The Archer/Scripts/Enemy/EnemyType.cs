@@ -30,5 +30,6 @@
         SkeletonRogue = 107,
         SkeletonMage = 108,
         SphinxGuardian = 109,
+        SkeletonMinionCaptain = 110,
 	}
 }

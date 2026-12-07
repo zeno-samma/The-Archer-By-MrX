@@ -18,7 +18,7 @@ Chọn `Assets/The Archer/Scriptables/Developer Tools Settings.asset` trong Insp
 
 - **Alpha Test** áp dụng bộ khởi đầu và ghi hồ sơ, phần thưởng, sao, thành tựu và kỷ lục như bản phát hành. Chỉ độ khó đã thực sự vượt được đánh dấu hoàn thành. Bật ô này trước khi xuất bản alpha và bỏ chọn trước khi xuất bản công khai.
 - **Đặt lại hồ sơ khi mở bản mobile (Reset Mobile Profile)** đặt lại tiến trình và tùy chọn game khi người chơi mở lần đầu một bản Android hoặc iOS có tích ô. Game tự lưu tiến trình mới từ lần mở đó. Tùy chọn mặc định tắt. Bỏ tích ô trước khi đóng gói bản cập nhật cần giữ hồ sơ đang có. Máy người chơi nhận cấu hình khi cài hoặc cập nhật bản build.
-- **Bộ khởi đầu Alpha Test** được áp dụng một lần cho mỗi hồ sơ khi mở game. Cấp hero đang chọn và số dư tài nguyên được nâng đến mức tối thiểu đã nhập. Trang bị khởi đầu được thêm vào túi hoặc hàng chờ nếu túi đầy. Ô **Mở khóa toàn bộ độ khó** cấp quyền vào mọi độ khó đã cấu hình trong Alpha Test.
+- **Bộ khởi đầu Alpha Test** được áp dụng một lần cho mỗi hồ sơ khi mở game. Cấp hero đang chọn và số dư tài nguyên được nâng đến mức tối thiểu đã nhập. Trang bị khởi đầu được thêm vào túi hoặc hàng chờ nếu túi đầy. Khi bật **Alpha Test** cùng **Mở khóa toàn bộ độ khó**, mọi ải đã cấu hình hiện ngay trên Phiêu Lưu và có thể bắt đầu, kể cả Ác Mộng. Popup Thưởng boss cũng hiện các tab Ác Mộng tương ứng.
 - **Tools Enabled** cấp quyền mở nút DEV trong Editor. Khi đóng gói, bật thêm tùy chọn tương ứng với loại build để dùng bảng DEV.
 - **Allow In Development Builds** cho phép DEV trong Development Build khi **Tools Enabled** đang bật.
 - **Allow In Release Builds** cho phép DEV trong build phát hành khi **Tools Enabled** đang bật. Mặc định tắt.

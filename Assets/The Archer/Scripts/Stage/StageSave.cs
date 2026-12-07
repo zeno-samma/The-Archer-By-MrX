@@ -47,7 +47,13 @@ namespace MrX
             return IsDeveloperStageUnlocked(stageData) || IsCampaignStageUnlocked(stageData);
         }
 
-        internal bool IsCampaignStageUnlocked(StageData stage) => GetStageSave(stage).IsUnlocked;
+        internal bool IsCampaignStageUnlocked(StageData stage)
+        {
+            if (!GetStageSave(stage).IsUnlocked) return false;
+            var gate = stage.CampaignUnlockCondition;
+            var prerequisite = gate?.ExplicitStage;
+            return prerequisite == null || HasClearedThrough(prerequisite, gate.RequiredDifficulty);
+        }
 
         internal void SetDeveloperToolsSettings(DeveloperToolsSettings settings) => developerTools = settings;
 
@@ -123,6 +129,10 @@ namespace MrX
             stage != null && StageDifficultyTrial.IsValid(difficulty) &&
             (CanPlayCampaignDifficulty(stage, difficulty) ||
                 (IsDeveloperStageUnlocked(stage) && (difficulty == StageDifficulty.Basic || stage.UsesDifficulties)));
+
+        internal bool IsJourneyDifficultyVisible(StageData stage, StageDifficulty difficulty) =>
+            difficulty != StageDifficulty.Nightmare || stage.CampaignNumber <= 0 ||
+            CanPlayDifficulty(stage, difficulty);
 
         internal bool CanPlayCampaignDifficulty(StageData stage, StageDifficulty difficulty) =>
             stage != null && StageDifficultyTrial.IsValid(difficulty) && IsCampaignStageUnlocked(stage) &&

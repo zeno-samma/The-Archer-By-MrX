@@ -42,44 +42,66 @@ namespace MrX.UI
             }
 
             stageNameText.text = stage.StageName;
-            stageNumberText.text = $"Stage {stageId + 1}";
+            RefreshStageNumber(stage, stageId, Page.SelectedDifficulty);
 
             CurrentSelectable.SetIcon(stage.StageImage, !stageSave.IsStageUnlocked(stage));
-
-            InitButtons();
         }
 
-        protected override bool IsLeftAvailable()
+        internal void RefreshStageNumber(StageData stage, int index, StageDifficulty difficulty)
         {
-            return !stageSave.IsFirstStageSelected;
+            stageNumberText.text = stage.CampaignNumber > 0
+                ? $"Stage {stage.GetCampaignCode(difficulty)}"
+                : $"Stage {index + 1}";
+            if (stageSave != null) InitButtons();
         }
 
-        protected override bool IsRightAvailable()
+        protected override bool IsLeftAvailable() => TryGetAdjacentEntry(-1, out _, out _);
+
+        protected override bool IsRightAvailable() => TryGetAdjacentEntry(1, out _, out _);
+
+        private bool TryGetAdjacentEntry(int step, out int index, out StageDifficulty difficulty)
         {
-            return stageSave.SelectedStageId != stageDatabase.StagesAmount - 1;
+            index = 0;
+            difficulty = StageDifficulty.Basic;
+            if (Page == null || stageSave == null || Page.ContinuePlayingSave.HasUnfinishedStageData) return false;
+
+            index = SelectedId;
+            var stage = stageDatabase.GetStageData(index);
+            var adjacentDifficulty = Page.SelectedDifficulty + step;
+            if (stage.CampaignNumber > 0 && StageDifficultyTrial.IsValid(adjacentDifficulty) &&
+                stageSave.IsJourneyDifficultyVisible(stage, adjacentDifficulty))
+            {
+                difficulty = adjacentDifficulty;
+                return true;
+            }
+
+            index += step;
+            if (index < 0 || index >= stageDatabase.StagesAmount) return false;
+            var target = stageDatabase.GetStageData(index);
+            if (step < 0 && target.CampaignNumber > 0)
+                difficulty = stageSave.IsJourneyDifficultyVisible(target, StageDifficulty.Nightmare)
+                    ? StageDifficulty.Nightmare
+                    : StageDifficulty.Hard;
+            return true;
         }
 
-        protected override void OnLeftButtonClicked()
+        protected override void OnLeftButtonClicked() => MoveEntry(-1);
+
+        protected override void OnRightButtonClicked() => MoveEntry(1);
+
+        private void MoveEntry(int step)
         {
-            base.OnLeftButtonClicked();
+            if (!TryGetAdjacentEntry(step, out int index, out var difficulty) || !Page.CanNavigateEntries) return;
 
-            stageSave.SetSelectedStageId(stageSave.SelectedStageId - 1);
+            if (index == SelectedId || !selectablesParent.gameObject.activeInHierarchy)
+                GameController.AudioManager.PlayButtonClick();
+            else if (step < 0) base.OnLeftButtonClicked();
+            else base.OnRightButtonClicked();
+
+            Page.SelectStageEntry(index, stageDatabase.GetStageData(index).CampaignNumber > 0 ? difficulty : null);
         }
 
-        protected override void OnRightButtonClicked()
-        {
-            base.OnRightButtonClicked();
-
-            stageSave.SetSelectedStageId(stageSave.SelectedStageId + 1);
-        }
-
-        protected override MainMenuStageIcon SpawnSelectable(int stageId)
-        {
-            var stageData = stageDatabase.GetStageData(stageId);
-            var icon = selectablesPool.GetEntity();
-
-            return icon;
-        }
+        protected override MainMenuStageIcon SpawnSelectable(int stageId) => selectablesPool.GetEntity();
 
         protected virtual void OnDestroy()
         {

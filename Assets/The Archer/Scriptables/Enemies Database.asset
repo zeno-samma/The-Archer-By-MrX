@@ -1065,3 +1065,39 @@ MonoBehaviour:
       coldResistance: 0
       fireResistance: 0
       shockResistance: 0
+  - name: Skeleton Minion Captain
+    prefab: {fileID: 3242762988774943110, guid: 8912e8f2f996cec42b90930b40be1f04, type: 3}
+    enemyType: 110
+    isBoss: 1
+    bossChestRewards: {fileID: 11400000, guid: 6b0d4841ad297c1468688676fc27acd8, type: 2}
+    drops:
+    - dropType: 3
+      itemData: {fileID: 0}
+      hpZones:
+      - hp: 1
+        dropAmount:
+          value: 0
+          min: 3
+          max: 4
+          propertyType: 1
+        chance: 100
+      selectedZoneId: 0
+    statBonuses:
+      maxHealth:
+        value: 300
+        min: 0
+        max: 1
+        propertyType: 0
+      damage:
+        value: 9
+        min: 0
+        max: 1
+        propertyType: 0
+      recoveryPerTick: 0
+      accuracy: 0
+      defence: 0
+      physicalResistance: 0
+      poisonResistance: 0
+      coldResistance: 0
+      fireResistance: 0
+      shockResistance: 0

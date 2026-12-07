@@ -26,6 +26,7 @@ namespace MrX.UI
 
         private readonly List<StageBossLootCard> cards = new();
         private StageData stage;
+        private StageSave stageSave;
         private StageDifficulty difficulty;
         private int stageNumber;
 
@@ -45,11 +46,14 @@ namespace MrX.UI
         private void OnDisable() => MenuLanguage.Changed -= Refresh;
         private void RequestClose() => CloseRequested?.Invoke();
 
-        public void Show(StageData data, int number, StageDifficulty selectedDifficulty)
+        public void Show(StageData data, int number, StageDifficulty selectedDifficulty, StageSave progress)
         {
             stage = data;
+            stageSave = progress;
             stageNumber = number;
-            difficulty = selectedDifficulty;
+            difficulty = stageSave.IsJourneyDifficultyVisible(stage, selectedDifficulty)
+                ? selectedDifficulty
+                : StageDifficulty.Hard;
             gameObject.SetActive(true);
             Refresh();
             EventSystem.current?.SetSelectedGameObject(closeButton.gameObject);
@@ -57,7 +61,7 @@ namespace MrX.UI
 
         private void SelectDifficulty(StageDifficulty option)
         {
-            if (difficulty == option) return;
+            if (stage == null || difficulty == option || !stageSave.IsJourneyDifficultyVisible(stage, option)) return;
             difficulty = option;
             GameController.AudioManager?.PlayButtonClick();
             Refresh();
@@ -77,7 +81,10 @@ namespace MrX.UI
             for (int i = 0; i < difficultyButtons.Length; i++)
             {
                 var option = (StageDifficulty)i;
-                difficultyLabels[i].text = MenuLanguage.Text(option.ToString());
+                difficultyButtons[i].gameObject.SetActive(stageSave.IsJourneyDifficultyVisible(stage, option));
+                difficultyLabels[i].text = stage.CampaignNumber > 0
+                    ? stage.GetCampaignCode(option)
+                    : MenuLanguage.Text(option.ToString());
                 selectedIndicators[i].SetActive(option == difficulty);
             }
 
@@ -99,6 +106,8 @@ namespace MrX.UI
             }
             for (int i = cardCount; i < cards.Count; i++) cards[i].gameObject.SetActive(false);
             LayoutRebuilder.ForceRebuildLayoutImmediate(scroll.content);
+            LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)scroll.transform.parent);
+            scroll.StopMovement();
             scroll.verticalNormalizedPosition = 1f;
         }
     }

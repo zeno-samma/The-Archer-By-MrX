@@ -38,8 +38,11 @@ namespace MrX.UI
         {
             gameObject.SetActive(true);
 
+            string number = stageData.CampaignNumber > 0
+                ? stageData.GetCampaignCode(StageController.CurrentDifficulty)
+                : (stageId + 1).ToString();
             stageIdText.text = StageController.IsTowerRun
-                ? Localization.MenuLanguage.Text(stageData.StageName) : string.Format(stageIdFormat, stageId + 1);
+                ? Localization.MenuLanguage.Text(stageData.StageName) : string.Format(stageIdFormat, number);
             stageIdText.ForceMeshUpdate();
 
             var halfWidth = stageIdText.preferredWidth / 2f;

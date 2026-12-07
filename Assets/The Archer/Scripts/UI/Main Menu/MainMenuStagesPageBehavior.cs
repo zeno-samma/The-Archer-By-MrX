@@ -37,9 +37,11 @@ namespace MrX.UI
         [SerializeField] private GameObject nightmareRecord;
         [SerializeField] private TMP_Text nightmareRecordLabel;
         [SerializeField] private TMP_Text nightmareRecordKillsLabel;
-        [SerializeField] private GameObject stageLockNotice;
-        [SerializeField] private TMP_Text stageLockText;
         private StageDifficulty selectedDifficulty;
+        private StageDifficulty? nextEntryDifficulty;
+        internal StageDifficulty SelectedDifficulty => selectedDifficulty;
+        internal bool CanNavigateEntries => GameController.MainMenuScreenBehavior is { IsDockEnabled: true } screen &&
+            screen.CurrentPage == this && !ContinuePlayingSave.HasUnfinishedStageData;
         [SerializeField] private Color selectedDifficultyColor = new Color(0.19f, 0.35f, 0.49f);
         [SerializeField] private Color difficultyOptionColor = new Color(0.09f, 0.18f, 0.28f);
         [FormerlySerializedAs("lockedChestColor")]
@@ -50,6 +52,7 @@ namespace MrX.UI
         [SerializeField] private Image starRewardIcon;
         [SerializeField] private GameObject starRewardReadyIndicator;
         [SerializeField] private RewardChestIcons[] starRewardChestIcons;
+        [SerializeField] private Sprite nightmareBossLootChestIcon;
         [SerializeField] private GameObject starRewardPopup;
         [SerializeField] private TMP_Text starRewardTitle;
         [SerializeField] private TMP_Text starRewardRequirement;
@@ -68,6 +71,7 @@ namespace MrX.UI
         [SerializeField] private GameObject bossLootNotice;
         [SerializeField, Min(0.25f)] private float bossLootBlinkInterval = 0.45f;
         private Coroutine bossLootBlink;
+        private Button bossLootReturnButton;
 
         [System.Serializable]
         private struct RewardChestIcons
@@ -78,6 +82,8 @@ namespace MrX.UI
 
         [Header("Buttons")]
         [SerializeField] protected Button playButton;
+        [SerializeField] private GameObject playButtonLabel;
+        [SerializeField] private TMP_Text stageLockText;
         [SerializeField] protected RectTransform playButtonShineLine;
         [SerializeField] protected Sprite playButtonEnabledSprite;
         [SerializeField] protected Sprite playButtonDisabledSprite;
@@ -186,6 +192,8 @@ namespace MrX.UI
             }
             else
             {
+                if (stageDatabase.TryGetResumeLayout(ContinuePlayingSave, out int index, out _))
+                    SelectStageEntry(index, ContinuePlayingSave.Difficulty);
                 GameController.MainMenuScreenBehavior.ContinuePlayingPopup.Show(stageDatabase);
                 GameController.MainMenuScreenBehavior.ContinuePlayingPopup.onPopupClosed += OnContinuePlayingPopupClosed;
 
@@ -281,17 +289,61 @@ namespace MrX.UI
 
         protected virtual void InitStage(int stageId)
         {
+            var stage = stageDatabase.GetStageData(stageId);
+            var requestedDifficulty = nextEntryDifficulty;
+            nextEntryDifficulty = null;
+
+            selectedDifficulty = requestedDifficulty ?? StageDifficulty.Basic;
+            if (stage != null && !requestedDifficulty.HasValue && stage.UsesDifficulties && StageSave.IsStageUnlocked(stage))
+            {
+                if (stage.CampaignNumber == 0)
+                {
+                    while (selectedDifficulty < StageDifficulty.Hard &&
+                           StageSave.CanPlayDifficulty(stage, selectedDifficulty + 1))
+                        selectedDifficulty++;
+                }
+
+                selectedDifficulty = StageDifficultyTrial.GetPreferredDifficulty(stage, StageSave, selectedDifficulty);
+            }
+
+            RefreshStageSelection(stage, stageId);
+        }
+
+        internal void SelectStageEntry(int stageId, StageDifficulty? difficulty)
+        {
+            if (stageId == StageSave.SelectedStageId && difficulty.HasValue)
+            {
+                selectedDifficulty = difficulty.Value;
+                RefreshStageSelection(stageDatabase.GetStageData(stageId), stageId);
+                return;
+            }
+
+            nextEntryDifficulty = difficulty;
+            StageSave.SetSelectedStageId(stageId);
+        }
+
+        private void RefreshStageSelection(StageData stageData, int stageId)
+        {
             CloseDifficultyOptions();
             CloseStarReward();
             CloseBossLoot(false);
-            var stageData = stageDatabase.GetStageData(stageId);
             if (stageData == null)
             {
                 Debug.LogError($"Stage with ID {StageSave.SelectedStageId} not found in the database.");
                 return;
             }
 
-            if (purchaseButton != null)
+            if (stageData.CampaignNumber > 0)
+            {
+                if (purchaseButton != null) purchaseButton.gameObject.SetActive(false);
+                bool canPlay = ContinuePlayingSave.HasUnfinishedStageData ||
+                    StageSave.CanPlayDifficulty(stageData, selectedDifficulty);
+                playButton.gameObject.SetActive(true);
+                playButton.interactable = canPlay;
+                playButton.image.sprite = canPlay ? playButtonEnabledSprite : playButtonDisabledSprite;
+                if (canPlay) SelectPlayButton();
+            }
+            else if (purchaseButton != null)
             {
                 InitButtonsWithPurchaseButton(stageData);
             }
@@ -300,20 +352,11 @@ namespace MrX.UI
                 InitButtonsWithoutPurchaseButton(stageData);
             }
 
-            InitAttemptsText(stageData);
+            RefreshPlayButtonLabels(stageData, stageId);
             InitInfoButton(stageData);
-            selectedDifficulty = StageDifficulty.Basic;
-            if (stageData.UsesDifficulties && StageSave.IsStageUnlocked(stageData))
-            {
-                while (selectedDifficulty < StageDifficulty.Hard &&
-                    StageSave.CanPlayDifficulty(stageData, selectedDifficulty + 1))
-                    selectedDifficulty++;
-
-                selectedDifficulty = StageDifficultyTrial.GetPreferredDifficulty(stageData, StageSave, selectedDifficulty);
-            }
-
-            RefreshStageLockNotice(stageData, stageId);
+            stageSelector?.RefreshStageNumber(stageData, stageId, selectedDifficulty);
             RefreshDifficultySelector(stageData);
+            RefreshStarReward(stageData);
         }
 
         internal void RefreshDeveloperStageAccess()
@@ -323,24 +366,56 @@ namespace MrX.UI
             var stage = stageDatabase.GetStageData(index);
             if (stage == null) return;
 
-            var previousDifficulty = selectedDifficulty;
-            InitStage(index);
-            if (previousDifficulty != selectedDifficulty && StageSave.CanPlayDifficulty(stage, previousDifficulty))
+            if (stage.CampaignNumber > 0)
             {
-                selectedDifficulty = previousDifficulty;
-                RefreshDifficultySelector(stage);
+                if (!ContinuePlayingSave.HasUnfinishedStageData &&
+                    !StageSave.IsJourneyDifficultyVisible(stage, selectedDifficulty))
+                    selectedDifficulty = StageDifficulty.Hard;
+
+                RefreshStageSelection(stage, index);
+            }
+            else
+            {
+                var previousDifficulty = selectedDifficulty;
+                InitStage(index);
+                if (previousDifficulty != selectedDifficulty && StageSave.CanPlayDifficulty(stage, previousDifficulty))
+                    SelectStageEntry(index, previousDifficulty);
             }
             stageSelector.InitStage(index);
         }
 
-        private void RefreshStageLockNotice(StageData stage, int stageIndex)
+        private void RefreshPlayButtonLabels(StageData stage, int stageIndex)
         {
-            if (stageLockNotice == null) return;
+            string requirement = playButton.interactable ? null : GetStageLockRequirement(stage, stageIndex);
+            bool showRequirement = stageLockText != null && requirement != null;
 
+            if (playButtonLabel != null)
+                playButtonLabel.SetActive(!showRequirement);
+
+            if (showRequirement)
+            {
+                stageLockText.text = requirement;
+                if (attemptsText != null) attemptsText.gameObject.SetActive(false);
+            }
+            else
+            {
+                InitAttemptsText(stage);
+            }
+
+            if (stageLockText != null)
+                stageLockText.gameObject.SetActive(showRequirement);
+        }
+
+        private string GetStageLockRequirement(StageData stage, int stageIndex)
+        {
+            if (ContinuePlayingSave.HasUnfinishedStageData) return null;
             var gate = StageSave.IsStageUnlocked(stage) ? null : stage.GetDifficultyUnlock(stageIndex);
-            if (gate != null)
-                stageLockText.text = gate.GetDescription(stageDatabase, stageIndex);
-            stageLockNotice.SetActive(gate != null);
+            string requirement = gate?.GetDescription(stageDatabase, stageIndex);
+            if (requirement == null && stage.CampaignNumber > 0 && selectedDifficulty > StageDifficulty.Basic &&
+                !StageSave.CanPlayDifficulty(stage, selectedDifficulty))
+                requirement = $"Clear {stage.GetCampaignCode(selectedDifficulty - 1)} to unlock.";
+
+            return requirement;
         }
 
         public void SelectDifficulty(int value)
@@ -349,18 +424,21 @@ namespace MrX.UI
             if (!screen.IsDockEnabled || screen.CurrentPage != this) return;
             var stage = stageDatabase.GetStageData(StageSave.SelectedStageId);
             var difficulty = (StageDifficulty)value;
-            if (!StageSave.CanPlayDifficulty(stage, difficulty)) return;
+            if (stage.CampaignNumber > 0 || !StageSave.CanPlayDifficulty(stage, difficulty)) return;
 
             selectedDifficulty = difficulty;
             CloseDifficultyOptions(restoreFocus: true);
             GameController.AudioManager.PlayButtonClick();
+            stageSelector?.RefreshStageNumber(stage, StageSave.SelectedStageId, selectedDifficulty);
             RefreshDifficultySelector(stage);
+            RefreshStarReward(stage);
         }
 
         private void ToggleDifficultyOptions()
         {
             var screen = GameController.MainMenuScreenBehavior;
-            if (!screen.IsDockEnabled || screen.CurrentPage != this || difficultyOptions == null) return;
+            if (!screen.IsDockEnabled || screen.CurrentPage != this || difficultyOptions == null ||
+                difficultySelector == null || !difficultySelector.activeInHierarchy) return;
 
             GameController.AudioManager.PlayButtonClick();
             if (difficultyOptions.activeSelf)
@@ -397,15 +475,14 @@ namespace MrX.UI
             var stage = stageDatabase.GetStageData(index);
             if (!StageSave.CanPlayDifficulty(stage, StageDifficulty.Nightmare)) return;
 
-            StageSave.SetSelectedStageId(index);
-            selectedDifficulty = StageDifficulty.Nightmare;
-            RefreshDifficultySelector(stage);
+            SelectStageEntry(index, StageDifficulty.Nightmare);
         }
 
         private void RefreshDifficultySelector(StageData stage)
         {
+            if (nightmareRecord != null) nightmareRecord.SetActive(stage.IsEndless(selectedDifficulty));
             if (difficultySelector == null) return;
-            bool showDifficulties = stage.UsesDifficulties && StageSave.IsStageUnlocked(stage);
+            bool showDifficulties = stage.CampaignNumber == 0 && stage.UsesDifficulties && StageSave.IsStageUnlocked(stage);
             if (!showDifficulties) CloseDifficultyOptions();
             difficultySelector.SetActive(showDifficulties);
             if (!showDifficulties) return;
@@ -428,12 +505,12 @@ namespace MrX.UI
                 difficultyLabels[i].color = available ? Color.white : lockedDifficultyLabelColor;
                 string label = difficulty.ToString();
                 if (!available)
-                    label += "\nLocked";
+                    label += "\n" + MenuLanguage.Text("Locked");
                 else if (!stage.IsEndless(difficulty) && StageSave.IsDifficultyCompleted(stage, difficulty))
-                    label += "\nCleared";
+                    label += "\n" + MenuLanguage.Text("Cleared");
 
                 difficultyLabels[i].text = label;
-                if (isNightmare && nightmareRecordLabel != null)
+                if (isNightmare && stage.IsEndless(difficulty) && nightmareRecordLabel != null)
                 {
                     bool developerStageTest = StageSave.IsDeveloperStageRun(stage, difficulty, stageDatabase);
                     int bestWave = StageSave.GetNightmareBestWave(stage, developerStageTest);
@@ -445,16 +522,23 @@ namespace MrX.UI
                         nightmareRecordKillsLabel.text = recordKills?.ToString("N0") ?? "—";
                 }
             }
-            if (nightmareRecord != null)
-                nightmareRecord.SetActive(selectedDifficulty == StageDifficulty.Nightmare);
-            RefreshStarReward(stage);
         }
+
+        private bool ShowsNightmareBossLoot =>
+            selectedDifficulty == StageDifficulty.Nightmare && nightmareBossLootChestIcon != null && bossLootPopup != null;
 
         private void RefreshStarReward(StageData stage)
         {
             if (starRewardButton == null || starRewardIcon == null) return;
             bool supported = StageStarRewards.Supports(selectedDifficulty);
-            starRewardButton.gameObject.SetActive(supported);
+            bool showBossLoot = ShowsNightmareBossLoot;
+            starRewardButton.gameObject.SetActive(supported || showBossLoot);
+            if (showBossLoot)
+            {
+                starRewardIcon.sprite = nightmareBossLootChestIcon;
+                if (starRewardReadyIndicator != null) starRewardReadyIndicator.SetActive(false);
+                return;
+            }
             if (!supported) return;
 
             int star = StageStarRewards.GetClearChestTier(selectedDifficulty);
@@ -469,6 +553,12 @@ namespace MrX.UI
 
         private void OpenStarReward()
         {
+            if (ShowsNightmareBossLoot)
+            {
+                OpenBossLoot(starRewardButton);
+                return;
+            }
+
             var screen = GameController.MainMenuScreenBehavior;
             if (!screen.IsDockEnabled || screen.CurrentPage != this || !StageStarRewards.Supports(selectedDifficulty)) return;
 
@@ -550,7 +640,9 @@ namespace MrX.UI
             }
         }
 
-        private void OpenBossLoot()
+        private void OpenBossLoot() => OpenBossLoot(bossLootButton);
+
+        private void OpenBossLoot(Button returnButton)
         {
             var screen = GameController.MainMenuScreenBehavior;
             if (!screen.IsDockEnabled || screen.CurrentPage != this) return;
@@ -558,13 +650,14 @@ namespace MrX.UI
             int index = StageSave.SelectedStageId;
             var stage = stageDatabase.GetStageData(index);
             if (stage == null) return;
+            bossLootReturnButton = returnButton;
             StopBossLootNotice();
             CloseDifficultyOptions();
             GameController.AudioManager.PlayButtonClick();
             UnsubscribeFromInputEvents();
             screen.DisableDock();
             GameController.InputManager.InputAsset.UI.Cancel.performed += OnBossLootCancel;
-            bossLootPopup.Show(stage, index + 1, selectedDifficulty);
+            bossLootPopup.Show(stage, index + 1, selectedDifficulty, StageSave);
         }
 
         internal void RestartBossLootNotice()
@@ -603,6 +696,8 @@ namespace MrX.UI
         private void CloseBossLoot(bool restoreFocus)
         {
             if (bossLootPopup == null || !bossLootPopup.gameObject.activeSelf) return;
+            var returnButton = bossLootReturnButton;
+            bossLootReturnButton = null;
             bossLootPopup.gameObject.SetActive(false);
             var cancel = GameController.InputManager?.InputAsset.UI.Cancel;
             if (cancel != null) cancel.performed -= OnBossLootCancel;
@@ -611,7 +706,8 @@ namespace MrX.UI
             screen.EnableDock();
             if (!restoreFocus || screen.CurrentPage != this) return;
             SubscribeToInputEvents();
-            EventSystem.current?.SetSelectedGameObject(bossLootButton.gameObject);
+            if (returnButton != null)
+                EventSystem.current?.SetSelectedGameObject(returnButton.gameObject);
         }
 
         protected virtual void InitAttemptsText(StageData stageData)
@@ -798,7 +894,8 @@ namespace MrX.UI
             if (ContinuePlayingSave.HasUnfinishedStageData && !GameController.ArmoryManager.HasEquippedWeapon &&
                 screen.OpenPage(MainMenuPageType.Armory)) return;
 
-            SelectPlayButton();
+            int index = StageSave.SelectedStageId;
+            RefreshStageSelection(stageDatabase.GetStageData(index), index);
         }
 
         protected virtual void SubscribeToInputEvents()

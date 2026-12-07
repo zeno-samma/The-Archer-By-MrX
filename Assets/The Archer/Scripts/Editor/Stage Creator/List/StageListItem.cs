@@ -81,7 +81,11 @@ namespace MrX.StageCreator
 
             GUI.DrawTexture(GetTextureRect(rect), texture, ScaleMode.ScaleToFit, true, 0f, Color.white, 0f, 0f);
 
-            EditorGUI.LabelField(GetStageNumberRect(rect), StageObject.targetObject.name, textStyle);
+            var stage = StageObject.targetObject as StageData;
+            string number = stage != null && stage.CampaignNumber > 0
+                ? $"Stage {stage.CampaignNumber}  ·  {stage.GetCampaignCode(StageDifficulty.Basic)} – {stage.GetCampaignCode(StageDifficulty.Nightmare)}"
+                : StageObject.targetObject.name;
+            EditorGUI.LabelField(GetStageNumberRect(rect), number, textStyle);
             EditorGUI.LabelField(GetStageNameRect(rect), StageName, textStyle);
 
             GUI.DrawTexture(GetDragHandleRect(rect), StageCreator.DragHandleTexture);

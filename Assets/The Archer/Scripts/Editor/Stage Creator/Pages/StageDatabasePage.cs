@@ -226,6 +226,15 @@ namespace MrX.StageCreator
             EditorGUILayout.PropertyField(enabled, new GUIContent("Enable Difficulties"));
             if (!enabled.boolValue) return;
 
+            if (stageObject.targetObject is StageData campaign && campaign.CampaignNumber > 0)
+            {
+                EditorGUILayout.LabelField(
+                    $"{campaign.GetCampaignCode(StageDifficulty.Basic)} Cơ bản  ·  " +
+                    $"{campaign.GetCampaignCode(StageDifficulty.Intermediate)} Trung  ·  " +
+                    $"{campaign.GetCampaignCode(StageDifficulty.Hard)} Khó  ·  " +
+                    $"{campaign.GetCampaignCode(StageDifficulty.Nightmare)} Ác mộng");
+            }
+
             EditorGUILayout.LabelField("Basic", "Damage ×1   HP ×1");
             EditorGUILayout.PropertyField(stageObject.FindProperty("intermediateDamageFactor"), new GUIContent("Intermediate Damage"));
             EditorGUILayout.PropertyField(stageObject.FindProperty("intermediateHpFactor"), new GUIContent("Intermediate HP"));

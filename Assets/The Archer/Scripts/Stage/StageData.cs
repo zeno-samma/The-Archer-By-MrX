@@ -27,10 +27,18 @@ namespace MrX
         {
             layout = null;
             if (savedRevision < 0) return false;
-            if (layoutRevision == savedRevision) layout = this;
-            else if (previousRunLayout != null && previousRunLayout.LayoutRevision == savedRevision)
-                layout = previousRunLayout;
-            return layout != null;
+            for (var candidate = this; candidate != null; candidate = candidate.previousRunLayout)
+            {
+                if (candidate.layoutRevision == savedRevision)
+                {
+                    layout = candidate;
+                    return true;
+                }
+                if (candidate.layoutRevision < savedRevision ||
+                    (candidate.previousRunLayout != null &&
+                     candidate.previousRunLayout.layoutRevision >= candidate.layoutRevision)) break;
+            }
+            return false;
         }
 
         [SerializeField] protected Sprite stageImage;
@@ -39,11 +47,23 @@ namespace MrX
         [Header("Journey Encounter")]
         [SerializeField] private Texture2D journeyMap;
         [SerializeField] private GameObject journeyBossPrefab;
+        [SerializeField] private Vector3 journeyHeroOffset;
+        [SerializeField] private float journeyHeroYaw;
         public Texture2D JourneyMap => journeyMap;
         public GameObject JourneyBossPrefab => journeyBossPrefab;
+        internal Vector3 JourneyHeroOffset => journeyHeroOffset;
+        internal float JourneyHeroYaw => journeyHeroYaw;
 
         [SerializeField] protected string stageName;
         public string StageName => stageName;
+
+        [SerializeField, Min(0)] private int campaignNumber;
+        public int CampaignNumber => campaignNumber;
+        public string GetCampaignCode(StageDifficulty difficulty) => $"{campaignNumber}-{(int)difficulty + 1}";
+
+        internal ClearStageThroughDifficultyCondition CampaignUnlockCondition => campaignNumber > 1
+            ? GetDifficultyUnlock(campaignNumber - 1)
+            : null;
 
         [Header("Run Energy")]
         [SerializeField, Min(0)] protected int energyCost = 5;

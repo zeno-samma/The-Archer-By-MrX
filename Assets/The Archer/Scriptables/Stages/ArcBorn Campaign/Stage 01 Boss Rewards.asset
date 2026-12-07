@@ -1,0 +1,76 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 01f29a5fb50c7e24ab4ec43df3d0d6c0, type: 3}
+  m_Name: Stage 01 Boss Rewards
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.Rewards.BossChestRewards
+  dropChance: 1
+  enhancementStoneDropChance: 25
+  enhancementStoneQuantity:
+    minimum: 1
+    maximum: 2
+  basicStoneQuantity:
+    minimum: 1
+    maximum: 2
+  intermediateStoneQuantity:
+    minimum: 1
+    maximum: 3
+  hardStoneQuantity:
+    minimum: 1
+    maximum: 4
+  overrideLegacyItemDrops: 1
+  bonusHammers: 1
+  randomBonusRuneByDifficulty: 1
+  bonusRune: {fileID: 0}
+  useDifficultyPools: 1
+  prizes: []
+  basicPrizes:
+  - id: equipment-14a21a3e9148591191fc72f6e6c1cfec
+    enabled: 1
+    title: 
+    icon: {fileID: 0}
+    weight: 1
+    kind: 1
+    currencyId: gold
+    item: {fileID: 11400000, guid: 14a21a3e9148591191fc72f6e6c1cfec, type: 2}
+    material: 0
+    giftRewards: []
+    minimumAmount: 1
+    maximumAmount: 1
+    maxLevelDuplicateGold: 100
+  intermediatePrizes:
+  - id: equipment-4abc580161824416924e51fb5e9b46c0
+    enabled: 1
+    title: 
+    icon: {fileID: 0}
+    weight: 1
+    kind: 1
+    currencyId: gold
+    item: {fileID: 11400000, guid: 4abc580161824416924e51fb5e9b46c0, type: 2}
+    material: 0
+    giftRewards: []
+    minimumAmount: 1
+    maximumAmount: 1
+    maxLevelDuplicateGold: 100
+  hardPrizes:
+  - id: equipment-946959eaefcc5b9d90c8b0e9c7231556
+    enabled: 1
+    title: 
+    icon: {fileID: 0}
+    weight: 1
+    kind: 1
+    currencyId: gold
+    item: {fileID: 11400000, guid: 946959eaefcc5b9d90c8b0e9c7231556, type: 2}
+    material: 0
+    giftRewards: []
+    minimumAmount: 1
+    maximumAmount: 1
+    maxLevelDuplicateGold: 100

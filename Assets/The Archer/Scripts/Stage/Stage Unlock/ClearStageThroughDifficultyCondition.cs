@@ -6,13 +6,23 @@ namespace MrX
     [UnlockCondition("Clear Stage Through Difficulty")]
     public class ClearStageThroughDifficultyCondition : StageUnlockCondition
     {
-        private enum CampaignDifficulty { Basic = 0, Intermediate = 1, Hard = 2 }
+        private enum CampaignDifficulty { Basic = 0, Intermediate = 1, Hard = 2, Nightmare = 3 }
 
         [SerializeField] private bool usePreviousStage = true;
         [SerializeField] private StageData stage;
         [SerializeField] private CampaignDifficulty requiredDifficulty = CampaignDifficulty.Hard;
 
         public StageDifficulty RequiredDifficulty => (StageDifficulty)requiredDifficulty;
+        internal StageData ExplicitStage => usePreviousStage ? null : stage;
+
+        public ClearStageThroughDifficultyCondition() { }
+
+        public ClearStageThroughDifficultyCondition(StageData previousStage, StageDifficulty difficulty)
+        {
+            usePreviousStage = false;
+            stage = previousStage;
+            requiredDifficulty = (CampaignDifficulty)difficulty;
+        }
 
         public StageData GetRequiredStage(StageDatabase database, int stageIndex)
         {
@@ -32,6 +42,8 @@ namespace MrX
         public string GetDescription(StageDatabase database, int stageIndex)
         {
             var requiredStage = GetRequiredStage(database, stageIndex);
+            if (requiredStage != null && requiredStage.CampaignNumber > 0)
+                return $"Clear {requiredStage.GetCampaignCode(RequiredDifficulty)} to unlock.";
             return requiredStage == null
                 ? "This stage has an invalid difficulty requirement."
                 : $"Clear {requiredStage.StageName} on {RequiredDifficulty} to unlock.";

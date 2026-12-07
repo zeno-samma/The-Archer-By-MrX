@@ -73,6 +73,7 @@ namespace MrX
             if (IsActive && stage.StageId == UnityEditor.SessionState.GetString(StageKey, ""))
             {
                 var entry = (StageDifficulty)UnityEditor.SessionState.GetInt(EntryDifficultyKey, 0);
+                if (stage.CampaignNumber > 0 && save.CanPlayDifficulty(stage, entry)) return entry;
                 if (entry == StageDifficulty.Nightmare && save.CanPlayDifficulty(stage, entry)) return entry;
                 if (TryGetStartingWave(stage, entry, out _, out _) && save.CanPlayDifficulty(stage, entry)) return entry;
                 if (string.IsNullOrEmpty(UnityEditor.SessionState.GetString(BalanceDatabaseKey, ""))) return fallback;

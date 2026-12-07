@@ -23,7 +23,7 @@ namespace MrX.UI
         [Tooltip("Position relative to the Journey preview rig.")]
         [SerializeField] private Vector3 bossPosition = new Vector3(-0.164856f, -13.721878f, 28.008347f);
         [SerializeField, Min(0.01f)] private float bossScale = 1.91f;
-        [Tooltip("Position relative to the Journey preview rig.")]
+        [Tooltip("Vị trí gốc của hero. Mỗi Stage Data có thể cộng thêm Journey Hero Offset.")]
         [SerializeField] private Vector3 heroPosition = new Vector3(-0.012817f, 1.158997f, -13.409454f);
         [SerializeField, Min(0.01f)] private float heroScale = 0.94f;
 
@@ -71,13 +71,14 @@ namespace MrX.UI
                     Destroy(boss);
                 }
                 boss = nextBossPrefab
-                    ? CreateVisual(nextBossPrefab, bossPosition, Quaternion.Euler(0, 180, 0), bossScale)
+                    ? CreateVisual(nextBossPrefab)
                     : null;
                 displayedBossPrefab = nextBossPrefab;
             }
+            if (boss) ApplyBossPlacement(boss.transform);
 
             var selectedHero = GameController.ArmoryManager.EquippedHero;
-            if (selectedHero != null && displayedHero != selectedHero)
+            if (displayedHero != selectedHero || (!hero && selectedHero))
             {
                 if (hero)
                 {
@@ -85,9 +86,36 @@ namespace MrX.UI
                     Destroy(hero);
                 }
                 displayedHero = selectedHero;
-                hero = CreateVisual(selectedHero.Prefab, heroPosition, Quaternion.identity, heroScale, selectedHero);
+                hero = selectedHero ? CreateVisual(selectedHero.Prefab, selectedHero) : null;
             }
+            if (hero) ApplyHeroPlacement(hero.transform, selectedStage);
         }
+
+        public void ApplyHeroPlacement(Transform model, StageData stage)
+        {
+            model.SetLocalPositionAndRotation(heroPosition + stage.JourneyHeroOffset,
+                Quaternion.Euler(0, stage.JourneyHeroYaw, 0));
+            model.localScale = Vector3.one * heroScale;
+        }
+
+        public void ApplyBossPlacement(Transform model)
+        {
+            model.SetLocalPositionAndRotation(bossPosition, Quaternion.Euler(0, 180, 0));
+            model.localScale = Vector3.one * bossScale;
+        }
+
+#if UNITY_EDITOR
+        public static AnimationClip GetEditModeHeroPose(HeroData heroData)
+        {
+            var sequence = heroData.MenuAnimationSequence;
+            if (sequence == null) return null;
+            foreach (var step in sequence.Steps)
+            {
+                if (step.Clip && !step.Clip.legacy) return step.Clip;
+            }
+            return null;
+        }
+#endif
 
         private void SetShowing(bool active)
         {
@@ -143,13 +171,11 @@ namespace MrX.UI
             keyLight.intensity = .76f;
         }
 
-        private GameObject CreateVisual(GameObject prefab, Vector3 position, Quaternion rotation, float scale, HeroData previewHero = null)
+        private GameObject CreateVisual(GameObject prefab, HeroData previewHero = null)
         {
             var holder = new GameObject(prefab.name + " Preview");
             holder.SetActive(false);
             holder.transform.SetParent(rig.transform, false);
-            holder.transform.SetLocalPositionAndRotation(position, rotation);
-            holder.transform.localScale = Vector3.one * scale;
             var model = Instantiate(prefab, holder.transform);
             foreach (var behaviour in model.GetComponentsInChildren<MonoBehaviour>(true)) Destroy(behaviour);
             foreach (var collider in model.GetComponentsInChildren<Collider>(true)) Destroy(collider);
