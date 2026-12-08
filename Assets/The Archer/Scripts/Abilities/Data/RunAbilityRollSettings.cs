@@ -45,6 +45,10 @@ namespace MrX.Abilities
             AbilityType.Endgame_LegendaryHeal
         };
 
+        [InspectorName("exclusiveAbilityGroups · Nhóm chỉ chọn một")]
+        [Tooltip(nameof(exclusiveAbilityGroups) + "\nKỹ năng đầu tiên nhận trong một nhóm sẽ khóa các kỹ năng còn lại của nhóm trong run. Kỹ năng đã có vẫn có thể nâng cấp theo quy tắc hiện hành.")]
+        [SerializeField] private List<ExclusiveAbilityGroup> exclusiveAbilityGroups = new List<ExclusiveAbilityGroup>();
+
         internal int ChoiceCount => Mathf.Clamp(choiceCount, 1, 3);
         internal bool ApplyRarityBonus => applyRarityBonus;
         internal bool UseEndgameFallback => useEndgameFallback;
@@ -60,5 +64,30 @@ namespace MrX.Abilities
         });
 
         internal bool IsExcluded(AbilityType type) => excludedAbilities.Contains(type);
+
+        internal bool HasExclusiveAbilityConflict(AbilityType type, List<IAbilityBehavior> acquiredAbilities)
+        {
+            foreach (var group in exclusiveAbilityGroups)
+            {
+                if (!group.Contains(type)) continue;
+
+                foreach (var ability in acquiredAbilities)
+                {
+                    if (ability.AbilityType != type && group.Contains(ability.AbilityType)) return true;
+                }
+            }
+
+            return false;
+        }
+
+        [System.Serializable]
+        public sealed class ExclusiveAbilityGroup
+        {
+            [SerializeField] private string groupName;
+            [SerializeField] private bool enabled = true;
+            [SerializeField] private List<AbilityType> members = new List<AbilityType>();
+
+            internal bool Contains(AbilityType type) => enabled && members.Contains(type);
+        }
     }
 }

@@ -242,11 +242,15 @@ namespace MrX.Abilities
             return abilities;
         }
 
-        private static bool CanRollInRun(AbilityType type, RunAbilityRollSettings settings) =>
-            CanUseInRun(type) && (settings != null ? !settings.IsExcluded(type) : type is not (
+        private bool CanRollInRun(AbilityType type, RunAbilityRollSettings settings) =>
+            CanUseInRun(type) && !IsBlockedByExclusiveGroup(type) && (settings != null ? !settings.IsExcluded(type) : type is not (
                 AbilityType.Defence_KilltoHeal or AbilityType.Orb_VampiricOrbs or AbilityType.Defence_Heal or
                 AbilityType.Defence_Cure or AbilityType.Endgame_CommonHeal or AbilityType.Endgame_RareHeal or
                 AbilityType.Endgame_MysticHeal or AbilityType.Endgame_LegendaryHeal));
+
+        private bool IsBlockedByExclusiveGroup(AbilityType type) =>
+            abilitiesDatabase.RunAbilityRollSettings?.HasExclusiveAbilityConflict(type, acquiredAbilities) == true &&
+            !IsAbilityAquired(type);
 
         private static bool CanUseInRun(AbilityType type) =>
             type != AbilityType.Defence_SecondChance && type != AbilityType.Defence_HealEnhancement;
@@ -295,6 +299,7 @@ namespace MrX.Abilities
         public virtual void AddAbility(AbilityData abilityData, int level = 0)
         {
             if (abilityData == null || !CanUseInRun(abilityData.AbilityType)) return;
+            if (!IsRestoringSavedAbilities && IsBlockedByExclusiveGroup(abilityData.AbilityType)) return;
 
             IAbilityBehavior ability = Instantiate(abilityData.Prefab).GetComponent<IAbilityBehavior>();
             ability.Init(abilityData, level);

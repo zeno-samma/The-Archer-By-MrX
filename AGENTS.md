@@ -195,6 +195,8 @@ Enemy, projectile, drop, particle, audio và môi trường sử dụng các poo
 
 XP đi qua `ExperienceManager`; khi đủ ngưỡng, UI chờ drop/thông báo cần thiết rồi mở selector. Selector chọn tối đa ba ability cùng rarity, dùng Endgame ability khi thiếu lựa chọn. Prerequisite hiện là **có ít nhất một** ability trong danh sách, không phải có tất cả.
 
+`Run Ability Roll Settings` trong Abilities Database có `exclusiveAbilityGroups`. Mỗi nhóm đang bật khóa các lựa chọn còn lại khi đã nhận một kỹ năng thuộc nhóm. Nhóm Vòng xoay chứa các kỹ năng tạo vòng. Orb Enhancement dùng prerequisite để tăng sức mạnh cho vòng đã có. Khi tiếp tục run, bộ lọc dựa trên kỹ năng đã được phục hồi từ save.
+
 - Giữ quy tắc prerequisite/rarity/repeat/Endgame trừ khi tác vụ yêu cầu thay thiết kế tương ứng.
 - Rarity được chọn theo trọng số cấu hình; không hardcode tổng luôn bằng 100.
 - Curve XP hiện có 31 ngưỡng; hàm lấy XP clamp vào ngưỡng cuối. Đây không tự động là giới hạn level.
