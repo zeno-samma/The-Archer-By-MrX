@@ -22,6 +22,7 @@ Chọn `Assets/The Archer/Scriptables/Developer Tools Settings.asset` trong Insp
 - **Tools Enabled** cấp quyền mở nút DEV trong Editor. Khi đóng gói, bật thêm tùy chọn tương ứng với loại build để dùng bảng DEV.
 - **Allow In Development Builds** cho phép DEV trong Development Build khi **Tools Enabled** đang bật.
 - **Allow In Release Builds** cho phép DEV trong build phát hành khi **Tools Enabled** đang bật. Mặc định tắt.
+- **Tính năng Main Menu (Menu Features)** có ba ô độc lập cho Cửa hàng, Thiên Tầng Tháp và Lò Rèn. Bỏ tích sẽ ẩn lối vào; dock tự xếp lại các nút còn hiển thị. Các ô áp dụng cho bản build và cập nhật trong Play Mode khi đổi ở Inspector. Điều kiện vào tháp vẫn được kiểm tra khi tháp hiện.
 - **Currency Amounts**: các mức số lượng để bấm luân phiên, dùng chung cho vàng, ngọc, búa, thẻ tướng và rune.
 - **Armory**: database trang bị dùng để chọn và kiểm tra ID.
 

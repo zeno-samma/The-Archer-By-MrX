@@ -58,6 +58,8 @@ namespace MrX.UI
 
         public bool IsPageUnlocked(MainMenuPageType pageType)
         {
+            if (GameController.GetOptionalMenuPageAvailability(pageType) == false) return false;
+
             if (pageType == MainMenuPageType.Pets)
                 return Pets.PetSystem.IsUnlocked;
 
@@ -92,9 +94,7 @@ namespace MrX.UI
 
         public virtual void Init(MainMenuPageType firstPageType)
         {
-            if (TryGetComponent<MainMenuDockWidthFit>(out var fit) && fit.enabled) fit.PrepareLayout();
-            else UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
-            SortByVisualOrder();
+            RebuildLayout();
 
             for (int i = 0; i < dockItems.Count; i++)
             {
@@ -113,6 +113,28 @@ namespace MrX.UI
 
             SelectedPage = firstPageType;
             CheckGamepadIndicators();
+        }
+
+        internal void RefreshFeatureTabs()
+        {
+            bool visibilityChanged = false;
+            foreach (var item in dockItems)
+            {
+                var available = GameController.GetOptionalMenuPageAvailability(item.PageType);
+                if (!available.HasValue || item.gameObject.activeSelf == available.Value) continue;
+
+                item.gameObject.SetActive(available.Value);
+                visibilityChanged = true;
+            }
+
+            if (visibilityChanged) RebuildLayout();
+        }
+
+        private void RebuildLayout()
+        {
+            if (TryGetComponent<MainMenuDockWidthFit>(out var fit) && fit.enabled) fit.PrepareLayout();
+            else UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate((RectTransform)transform);
+            SortByVisualOrder();
         }
 
         public virtual int GetDockItemIndex(MainMenuPageType pageType)

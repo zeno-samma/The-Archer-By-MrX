@@ -38,6 +38,16 @@ namespace MrX
 
         [SerializeField] protected SceneSettings sceneSettings;
         private DeveloperToolsSettings developerTools;
+        internal static DeveloperToolsSettings DeveloperSettings => instance != null ? instance.developerTools : null;
+        internal static bool IsTowerEnabled => DeveloperSettings?.showHeavenlyTower == true;
+
+        internal static bool? GetOptionalMenuPageAvailability(MainMenuPageType pageType) => pageType switch
+        {
+            MainMenuPageType.Shop => DeveloperSettings?.showShop == true,
+            MainMenuPageType.Forge => DeveloperSettings?.showForge == true,
+            _ => null
+        };
+
         public static SceneSettings SceneSettings => instance.sceneSettings;
         internal static Combat.PcCharacterBaseStats CharacterBaseStats => instance != null ? instance.sceneSettings?.CharacterBaseStats : null;
         internal static Combat.PcEnemyStatsData EnemyStatCurves => instance != null ? instance.sceneSettings?.EnemyStatCurves : null;
@@ -83,6 +93,7 @@ namespace MrX
             instance = this;
 
             FirstTimeLoaded = true;
+            developerTools = FindDeveloperToolsSettings();
 
             DontDestroyOnLoad(gameObject);
 
@@ -161,7 +172,6 @@ namespace MrX
         private void Start()
         {
             GraphicsEffectsSettings.Initialize(SaveManager);
-            developerTools = FindDeveloperToolsSettings();
             var stageProgress = SaveManager.GetSave<StageSave>("Stage");
             stageProgress.Init();
             stageProgress.SetDeveloperToolsSettings(developerTools);
@@ -233,7 +243,7 @@ namespace MrX
 
         public static TowerEntryStatus GetTowerEntryStatus(StageData stage)
         {
-            if (instance == null || SaveManager == null || !StageDatabase.IsValidTowerLayout(stage))
+            if (!IsTowerEnabled || SaveManager == null || !StageDatabase.IsValidTowerLayout(stage))
                 return TowerEntryStatus.Unavailable;
             if (SaveManager.GetSave<ContinuePlayingSave>("Continue Playing").HasUnfinishedStageData)
                 return TowerEntryStatus.UnfinishedRun;

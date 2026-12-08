@@ -11,6 +11,17 @@ namespace MrX.Development
         [Tooltip("Áp dụng bộ khởi đầu và ghi tiến độ thật cho các lượt Alpha Test. Quyền mở bảng DEV do Tools Enabled điều khiển.")]
         public bool alphaTest;
 
+        [Header("Tính năng Main Menu (Menu Features)")]
+        [InspectorName("showShop · Hiện Cửa hàng")]
+        [Tooltip("Hiện nút Cửa hàng và cho phép mở trang Shop.")]
+        public bool showShop;
+        [InspectorName("showHeavenlyTower · Hiện Thiên Tầng Tháp")]
+        [Tooltip("Hiện lối vào Thiên Tầng Tháp và cho phép bắt đầu lượt vào tháp nếu đủ điều kiện.")]
+        public bool showHeavenlyTower;
+        [InspectorName("showForge · Hiện Lò Rèn")]
+        [Tooltip("Hiện nút Lò Rèn và cho phép mở trang Forge.")]
+        public bool showForge;
+
         [Header("Hồ sơ trên điện thoại (Mobile Profile)")]
         [InspectorName("Đặt lại hồ sơ khi mở bản mobile (Reset Mobile Profile)")]
         [Tooltip("Mỗi thiết bị đặt lại tiến trình và tùy chọn game một lần khi mở bản build Android hoặc iOS có bật ô này. Game tiếp tục lưu từ hồ sơ mới. Bỏ chọn trước khi đóng gói bản cập nhật cần giữ tiến trình.")]

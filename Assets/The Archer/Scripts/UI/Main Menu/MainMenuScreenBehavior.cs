@@ -1,3 +1,4 @@
+using MrX.Development;
 using MrX.UI.Armory;
 using System.Collections.Generic;
 using UnityEngine;
@@ -24,6 +25,9 @@ namespace MrX.UI
         public MainMenuPageBehavior CurrentPage { get; protected set; }
         public bool IsDockEnabled => dockBehavior.IsDockEnabled;
         private MainMenuPageType returnPage = MainMenuPageType.Stages;
+        private DeveloperToolsSettings developerSettings;
+        private TowerEntryButton[] towerEntryButtons;
+        private volatile bool featureVisibilityDirty;
 
         internal MenuEconomyPanel GetEconomyPanel()
         {
@@ -62,6 +66,47 @@ namespace MrX.UI
 
             GameController.RegisterMainMenuScreenBehavior(this);
             foreach (var page in pages) page.PrepareInitialState(page == CurrentPage);
+            developerSettings = GameController.DeveloperSettings;
+            towerEntryButtons = GetComponentsInChildren<TowerEntryButton>(true);
+            RefreshFeatureVisibility();
+        }
+
+        private void OnEnable()
+        {
+            if (developerSettings != null) developerSettings.Changed += QueueFeatureVisibilityRefresh;
+            QueueFeatureVisibilityRefresh();
+        }
+
+        private void OnDisable()
+        {
+            if (developerSettings != null) developerSettings.Changed -= QueueFeatureVisibilityRefresh;
+        }
+
+        private void QueueFeatureVisibilityRefresh() => featureVisibilityDirty = true;
+
+        private void Update()
+        {
+            if (!featureVisibilityDirty) return;
+            featureVisibilityDirty = false;
+            RefreshFeatureVisibility();
+        }
+
+        private void RefreshFeatureVisibility()
+        {
+            dockBehavior.RefreshFeatureTabs();
+
+            foreach (var entry in towerEntryButtons)
+                entry.gameObject.SetActive(GameController.IsTowerEnabled);
+
+            if (IsDockEnabled && GameController.GetOptionalMenuPageAvailability(CurrentPageType) == false)
+                ReturnToPreviousPage();
+
+            foreach (var page in pages)
+            {
+                if (page == CurrentPage) continue;
+                var available = GameController.GetOptionalMenuPageAvailability(page.PageType);
+                if (available.HasValue) page.gameObject.SetActive(available.Value);
+            }
         }
 
         public virtual bool OpenPage(MainMenuPageType pageType)
@@ -125,6 +170,8 @@ namespace MrX.UI
         public virtual void EnableDock()
         {
             dockBehavior.IsDockEnabled = true;
+            if (CurrentPage != null && GameController.GetOptionalMenuPageAvailability(CurrentPageType) == false)
+                QueueFeatureVisibilityRefresh();
         }
 
         public virtual void DisableDock()
