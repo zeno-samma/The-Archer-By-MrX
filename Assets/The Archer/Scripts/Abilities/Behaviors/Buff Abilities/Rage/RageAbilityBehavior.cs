@@ -53,7 +53,7 @@ namespace MrX.Abilities
             StageController.Player.Stats.AttackDamageStat.AddMultiplier(attackDamageMultiplier);
             StageController.Player.Stats.AttackSpeedStat.AddMultiplier(attackSpeedMultiplier);
 
-            if(rageParticle != null) rageParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(rageParticle);
 
             isAbilityActive = true;
         }

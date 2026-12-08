@@ -85,8 +85,8 @@ namespace MrX.UI
             quitButton.onClick.AddListener(OnQuitButtonClicked);
             if (graphicsToggle != null)
             {
-                graphicsToggle.SetToggleWithoutNotify(GraphicsEffectsSettings.IsHigh);
-                graphicsToggle.onChanged += GraphicsEffectsSettings.SetHigh;
+                graphicsToggle.SetToggleWithoutNotify(GraphicsEffectsSettings.ReduceEffects);
+                graphicsToggle.onChanged += GraphicsEffectsSettings.SetReduceEffects;
             }
 
             GameController.InputManager.onInputChanged += OnInputChanged;
@@ -115,7 +115,7 @@ namespace MrX.UI
             closeButton.onClick.RemoveListener(OnCloseButtonClicked);
             quitButton.onClick.RemoveListener(OnQuitButtonClicked);
             if (graphicsToggle != null)
-                graphicsToggle.onChanged -= GraphicsEffectsSettings.SetHigh;
+                graphicsToggle.onChanged -= GraphicsEffectsSettings.SetReduceEffects;
 
             GameController.InputManager.onInputChanged -= OnInputChanged;
             GameController.InputManager.InputAsset.UI.Cancel.performed -= OnCancelButtonPressed;

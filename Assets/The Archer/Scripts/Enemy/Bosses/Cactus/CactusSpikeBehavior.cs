@@ -24,13 +24,14 @@ namespace MrX.Projectile
 
         [Space]
         [SerializeField] protected AudioData spikeSpawnSound;
+        protected override Transform AttackWarning => warningTransform;
 
         public override void Launch(float damage)
         {
             Damage = damage;
 
             StartCoroutine(LifetimeCoroutine());
-            if (spawnParticle != null) spawnParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(spawnParticle);
         }
 
         protected virtual IEnumerator LifetimeCoroutine()

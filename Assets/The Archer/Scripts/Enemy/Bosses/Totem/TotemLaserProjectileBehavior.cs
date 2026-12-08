@@ -52,7 +52,7 @@ namespace MrX.Projectile
                 if (Physics.Raycast(ray, out var hit, Length, playerLayerMask + obstacleLayerMask))
                 {
                     Length = hit.distance;
-                    if (!collisionParticle.isPlaying)
+                    if (GraphicsEffectsSettings.IsHigh && !collisionParticle.isPlaying)
                     {
                         collisionParticle.Play();
                     }

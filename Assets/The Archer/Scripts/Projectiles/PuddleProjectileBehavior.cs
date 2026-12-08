@@ -12,6 +12,7 @@ namespace MrX.Projectile
         protected IEasingCoroutine scaleEasing;
 
         protected bool isHiding;
+        protected override bool UsesGroundMarker => true;
 
         public override void Launch(float damage)
         {

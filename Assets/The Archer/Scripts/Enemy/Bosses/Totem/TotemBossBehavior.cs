@@ -413,7 +413,7 @@ namespace MrX.Enemy
             fist.onProjectileHidden += OnFistHidden;
             fists.Add(fist);
 
-            if(monkeyHeadSlamParticle != null) monkeyHeadSlamParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(monkeyHeadSlamParticle);
 
             GameController.AudioManager.PlayAudio(monkeyJumpingSound);
         }
@@ -436,7 +436,7 @@ namespace MrX.Enemy
 
         public virtual void OnSpawnParticleEventFired()
         {
-            if(spawnParticle != null) spawnParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(spawnParticle);
         }
 
         public virtual void OnMonkeyChargeJumpEventFired()

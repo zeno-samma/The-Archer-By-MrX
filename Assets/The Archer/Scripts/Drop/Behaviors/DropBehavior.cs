@@ -159,10 +159,7 @@ namespace MrX.Drop
         {
             if(pickUpParticlePrefab != null)
             {
-                var particle = StageController.ParticlesManager.GetParticle(pickUpParticlePrefab);
-
-                particle.transform.position = transform.position;
-                particle.Play();
+                StageController.ParticlesManager.PlayParticle(pickUpParticlePrefab, transform.position);
             }
 
             if (pickUpSound != null)

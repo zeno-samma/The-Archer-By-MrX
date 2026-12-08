@@ -314,10 +314,7 @@ namespace MrX.Enemy
             var time = 0f;
             var nextSpawn = 0f;
 
-            if(machineGunParticle != null)
-            {
-                machineGunParticle.Play();
-            }
+            GraphicsEffectsSettings.PlayEffect(machineGunParticle);
 
             machineGunFiringAudioSource = GameController.AudioManager.PlayAudio(machineGunFiringSound);
 
@@ -395,14 +392,14 @@ namespace MrX.Enemy
 
         public virtual void OnLeftHandInsertedEventFired()
         {
-            if(leftHandInsertedParticle != null) leftHandInsertedParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(leftHandInsertedParticle);
 
             GameController.AudioManager.PlayAudio(handInsertedSound);
         }
 
         public virtual void OnRightHandInsertedEventFired()
         {
-            if(rightHandInsertedParticle != null) rightHandInsertedParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(rightHandInsertedParticle);
 
             GameController.AudioManager.PlayAudio(handInsertedSound);
         }
@@ -488,10 +485,7 @@ namespace MrX.Enemy
                 {
                     machineGunFiringAudioSource.Play();
 
-                    if (machineGunParticle != null)
-                    {
-                        machineGunParticle.Play();
-                    }
+                    GraphicsEffectsSettings.PlayEffect(machineGunParticle);
                 }
             }
         }

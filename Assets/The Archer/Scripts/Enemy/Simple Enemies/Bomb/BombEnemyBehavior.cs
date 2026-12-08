@@ -97,9 +97,7 @@ namespace MrX.Enemy
 
             if(explosionParticlePrefab != null) 
             {
-                var particle = StageController.ParticlesManager.GetParticle(explosionParticlePrefab);
-                particle.transform.position = transform.position;
-                particle.Play();
+                StageController.ParticlesManager.PlayParticle(explosionParticlePrefab, transform.position);
             }
 
             GameController.AudioManager.PlayAudio(explosionSound);

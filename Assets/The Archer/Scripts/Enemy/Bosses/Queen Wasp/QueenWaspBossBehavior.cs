@@ -181,7 +181,7 @@ namespace MrX.Enemy
                     chargeLine.Hide();
                     LookAtPlayer = false;
 
-                    if (chargeParticle != null) chargeParticle.Play();
+                    GraphicsEffectsSettings.PlayEffect(chargeParticle);
                     GameController.AudioManager.PlayAudio(chargeSound);
 
                     var startPosition = transform.position;

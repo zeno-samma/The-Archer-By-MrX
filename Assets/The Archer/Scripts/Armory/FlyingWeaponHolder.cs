@@ -46,7 +46,7 @@ namespace MrX.Weapon
 
             weapon.transform.ResetLocal();
 
-            if (particle != null) particle.Play();
+            GraphicsEffectsSettings.PlayEffect(particle);
         }
 
         public virtual void Attach()

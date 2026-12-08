@@ -25,6 +25,8 @@ namespace MrX
 
         public void Show()
         {
+            if (GraphicsEffectsSettings.ReduceEffects) return;
+
             bubbleFadeCoroutine.StopIfExists();
 
             bubbleObject.gameObject.SetActive(true);
@@ -33,6 +35,13 @@ namespace MrX
 
         public virtual void Hide(bool explosion)
         {
+            if (GraphicsEffectsSettings.ReduceEffects)
+            {
+                bubbleFadeCoroutine.StopIfExists();
+                bubbleObject.SetActive(false);
+                return;
+            }
+
             if (explosion)
             {
                 explosionParticle.Play();

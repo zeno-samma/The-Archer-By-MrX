@@ -35,7 +35,7 @@ namespace MrX.Abilities
             } else
             {
                 StageController.Player.Stats.AttackDamageStat.AddMultiplier(attackDamageMultiplier);
-                if(painfulPowerParticle != null) painfulPowerParticle.Play();
+                GraphicsEffectsSettings.PlayEffect(painfulPowerParticle);
             }
 
             delayEasingCoroutine = EasingManager.DoAfter(AbilityLevel.AbilityDuration, OnAbilityDurationEnded);

@@ -268,7 +268,7 @@ namespace MrX.Weapon
 
                 projectile.Target = target;
 
-                if(shootParticle != null) shootParticle.Play();
+                GraphicsEffectsSettings.PlayEffect(shootParticle);
             }
         }
 

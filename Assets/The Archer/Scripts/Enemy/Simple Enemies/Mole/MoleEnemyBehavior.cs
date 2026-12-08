@@ -58,7 +58,7 @@ namespace MrX.Enemy
         {
             animator.SetTrigger(ATTACK_TRIGGER);
 
-            if (burrowInParticle != null) burrowInParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(burrowInParticle);
             GameController.AudioManager.PlayAudio(burrowInSound);
 
             yield return new WaitForSeconds(minimumAttackDuration);
@@ -77,7 +77,7 @@ namespace MrX.Enemy
             var cahceRadius = moleCollider.radius;
             moleCollider.radius = emergeColliderRadius;
 
-            if (burrowOutParticle != null) burrowOutParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(burrowOutParticle);
             if (burrowedParticle != null) burrowedParticle.Stop();
 
             if (burrowedAudioSource != null)

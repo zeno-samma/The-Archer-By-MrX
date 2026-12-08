@@ -59,7 +59,7 @@ namespace MrX.Projectile
         internal DamageType WeaponDamageType { private get; set; }
 
         public bool IsLaunched { get; protected set; }
-        protected virtual bool ShowExtraProjectileEffects => true;
+        protected virtual bool ShowExtraProjectileEffects => GraphicsEffectsSettings.IsHigh;
 
         protected virtual void Awake()
         {
@@ -96,15 +96,21 @@ namespace MrX.Projectile
             }
         }
 
+        protected override void RefreshProjectileGraphics()
+        {
+            base.RefreshProjectileGraphics();
+            bool showTrails = IsLaunched && ShowExtraProjectileEffects;
+            foreach (var trail in trailsToDisableOnHit)
+                if (trail != null) trail.enabled = showTrails;
+        }
+
         public override void Hide()
         {
             base.Hide();
 
             if (ShowExtraProjectileEffects && onDeathParticlePrefab != null)
             {
-                var deathParticle = StageController.ParticlesManager.GetParticle(onDeathParticlePrefab);
-                deathParticle.transform.position = transform.position;
-                deathParticle.Play();
+                StageController.ParticlesManager.PlayParticle(onDeathParticlePrefab, transform.position);
             }
 
             gameObject.SetActive(false);
@@ -213,9 +219,7 @@ namespace MrX.Projectile
 
                     if (ShowExtraProjectileEffects && onDeathParticlePrefab != null)
                     {
-                        var deathParticle = StageController.ParticlesManager.GetParticle(onDeathParticlePrefab);
-                        deathParticle.transform.position = transform.position;
-                        deathParticle.Play();
+                        StageController.ParticlesManager.PlayParticle(onDeathParticlePrefab, transform.position);
                     }
                 }
                 else

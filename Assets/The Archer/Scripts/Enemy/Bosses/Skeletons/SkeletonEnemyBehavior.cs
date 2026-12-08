@@ -356,9 +356,7 @@ namespace MrX.Enemy
         private void PlayImpact(Vector3 position)
         {
             if (impactParticlePrefab == null) return;
-            var particle = StageController.ParticlesManager.GetParticle(impactParticlePrefab);
-            particle.transform.position = Flat(position) + Vector3.up * 0.08f;
-            particle.Play();
+            StageController.ParticlesManager.PlayParticle(impactParticlePrefab, Flat(position) + Vector3.up * 0.08f);
         }
 
         private void StopMovement()

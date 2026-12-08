@@ -74,7 +74,7 @@ namespace MrX.Enemy
         public int Accuracy => combatProfile?.GetAccuracy(Data.StatBonuses.Accuracy) ?? 0;
         public int Defence => combatProfile?.GetDefence(Data.StatBonuses.Defence) ?? 0;
         private float PlayerElementDamageMultiplier => WuxingEncounter.GetDamageMultiplier(WuxingEncounter.CombatElement, Element);
-        private bool ShowDetailedHitEffects => GraphicsEffectsSettings.IsHigh || Data?.IsBoss == true;
+        private bool ShowDetailedHitEffects => GraphicsEffectsSettings.IsHigh;
 
         public virtual Transform Transform => transform;
         public virtual Vector3 Position => transform.position;
@@ -610,10 +610,7 @@ namespace MrX.Enemy
         {
             if (deathParticlesPrefab != null && ShowDetailedHitEffects)
             {
-                var particle = StageController.ParticlesManager.GetParticle(deathParticlesPrefab);
-
-                particle.transform.position = Position;
-                particle.Play();
+                StageController.ParticlesManager.PlayParticle(deathParticlesPrefab, Position);
             }
 
             gameObject.SetActive(false);

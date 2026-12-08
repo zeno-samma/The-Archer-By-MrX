@@ -10,7 +10,8 @@ namespace MrX
         private static ISaveManager saves;
         private static Preference preference;
 
-        public static bool IsHigh => preference?.IsHigh == true;
+        public static bool ReduceEffects => preference?.UseLowEffects ?? true;
+        public static bool IsHigh => !ReduceEffects;
         public static event Action Changed;
 
         internal static void Initialize(ISaveManager saveManager)
@@ -21,12 +22,17 @@ namespace MrX
             if (IsHigh != wasHigh) Changed?.Invoke();
         }
 
-        public static void SetHigh(bool value)
+        public static void SetReduceEffects(bool value)
         {
-            if (preference == null || preference.IsHigh == value) return;
-            preference.IsHigh = value;
+            if (preference == null || preference.UseLowEffects == value) return;
+            preference.UseLowEffects = value;
             saves.Save(false);
             Changed?.Invoke();
+        }
+
+        public static void PlayEffect(ParticleSystem particle)
+        {
+            if (IsHigh && particle != null) particle.Play();
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -42,10 +48,10 @@ namespace MrX
         {
             [SerializeField] private bool useLowEffects = true;
 
-            public bool IsHigh
+            public bool UseLowEffects
             {
-                get => !useLowEffects;
-                set => useLowEffects = !value;
+                get => useLowEffects;
+                set => useLowEffects = value;
             }
 
             public void Flush() { }

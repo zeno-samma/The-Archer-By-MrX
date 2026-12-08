@@ -41,6 +41,8 @@ namespace MrX
 
         public virtual void PlayHitEffect()
         {
+            if (GraphicsEffectsSettings.ReduceEffects) return;
+
             foreach(RendererData data in rendererDatas)
             {
                 data.DoHitEffect(hitRimEffectData, hitEffectDuration, hitEffectEasing);

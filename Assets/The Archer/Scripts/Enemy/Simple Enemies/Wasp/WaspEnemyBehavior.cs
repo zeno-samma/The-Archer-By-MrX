@@ -213,7 +213,7 @@ namespace MrX.Enemy
                 HideChargeLine();
                 if (CanNightmareCharge())
                 {
-                    if (chargeParticle != null) chargeParticle.Play();
+                    GraphicsEffectsSettings.PlayEffect(chargeParticle);
                     GameController.AudioManager.PlayAudio(chargingSound);
                     yield return MoveNightmareCharge(direction, distance, speed);
                     if (chargeParticle != null) chargeParticle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -296,7 +296,7 @@ namespace MrX.Enemy
 
         protected virtual IEnumerator MovementCoroutine()
         {
-            if (chargeParticle != null) chargeParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(chargeParticle);
 
             chargeSoundSource = GameController.AudioManager.PlayAudio(chargingSound);
 

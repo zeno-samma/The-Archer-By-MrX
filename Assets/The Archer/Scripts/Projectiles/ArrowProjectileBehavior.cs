@@ -10,7 +10,6 @@ namespace MrX.Abilities
         [Header("Trails")]
         [SerializeField] GameObject defaultTrail;
         [SerializeField] GameObject critTrail;
-        [SerializeField] private bool hasSeparateProjectileModel;
 
         [Space]
         [SerializeField] GameObject burningTrail;
@@ -19,98 +18,61 @@ namespace MrX.Abilities
         [SerializeField] GameObject shockTrail;
 
         protected Dictionary<StatusEffectType, GameObject> effectTrails = new Dictionary<StatusEffectType, GameObject>();
-        protected override bool ShowExtraProjectileEffects => GraphicsEffectsSettings.IsHigh;
-
-        // The wand uses these objects to show the projectile body as well as its trail.
-        private bool ShowDefaultAndCriticalTrails => GraphicsEffectsSettings.IsHigh || !hasSeparateProjectileModel;
 
         protected override void Awake()
         {
             base.Awake();
-
             effectTrails = new Dictionary<StatusEffectType, GameObject>()
             {
-                { StatusEffectType.Ignite, burningTrail},
-                { StatusEffectType.Freeze, freezeTrail},
-                { StatusEffectType.Poison, poisonTrail},
-                { StatusEffectType.Shock, shockTrail},
+                { StatusEffectType.Ignite, burningTrail },
+                { StatusEffectType.Freeze, freezeTrail },
+                { StatusEffectType.Poison, poisonTrail },
+                { StatusEffectType.Shock, shockTrail },
             };
         }
 
         public override void ResetOverrides()
         {
             base.ResetOverrides();
-
-            foreach (var effectType in effectTrails.Keys)
-            {
-                effectTrails[effectType].SetActive(false);
-            }
-
-            defaultTrail.SetActive(false);
-            critTrail.SetActive(false);
+            RefreshTrails();
         }
 
         public override void Launch(float damage)
         {
             base.Launch(damage);
-
-            bool hasStatusTrail = appliedStatusEffects != null && appliedStatusEffects.Count > 0;
-            if (IsCriticalHit && (ShowDefaultAndCriticalTrails || !hasStatusTrail))
-            {
-                foreach (var effectType in effectTrails.Keys)
-                {
-                    effectTrails[effectType].SetActive(false);
-                }
-
-                defaultTrail.SetActive(false);
-                critTrail.SetActive(ShowDefaultAndCriticalTrails);
-            }
-            else if (!hasStatusTrail)
-            {
-                defaultTrail.SetActive(ShowDefaultAndCriticalTrails);
-                critTrail.SetActive(false);
-            }
+            RefreshTrails();
         }
 
         public override void ApplyStatusEffect(StatusEffect effect)
         {
             base.ApplyStatusEffect(effect);
-
-            defaultTrail.SetActive(false);
-            critTrail.SetActive(false);
-
-            foreach (var effectType in effectTrails.Keys)
-            {
-                effectTrails[effectType].SetActive(effect.Type == effectType);
-            }
+            RefreshTrails();
         }
 
         public override void ApplyStatusEffects(List<StatusEffect> effects)
         {
             if (effects.Count == 0) return;
             base.ApplyStatusEffects(effects);
-
-            defaultTrail.SetActive(false);
-            critTrail.SetActive(false);
-
-            foreach (var effectType in effectTrails.Keys)
-            {
-                effectTrails[effectType].SetActive(effects[^1].Type == effectType);
-            }
+            RefreshTrails();
         }
 
-        public override void Hide()
+        protected override void RefreshProjectileGraphics()
         {
-            base.Hide();
+            base.RefreshProjectileGraphics();
+            RefreshTrails();
+        }
 
-            defaultTrail.SetActive(ShowDefaultAndCriticalTrails);
-            critTrail.SetActive(false);
-
-            foreach (var effectType in effectTrails.Keys)
-            {
-                effectTrails[effectType].SetActive(false);
-            }
+        private void RefreshTrails()
+        {
+            bool show = IsLaunched && GraphicsEffectsSettings.IsHigh;
+            bool critical = show && IsCriticalHit;
+            StatusEffectType? element = show && !critical && appliedStatusEffects.Count > 0
+                ? appliedStatusEffects[^1].Type
+                : null;
+            defaultTrail.SetActive(show && !critical && !element.HasValue);
+            critTrail.SetActive(critical);
+            foreach (var trail in effectTrails)
+                trail.Value.SetActive(element == trail.Key);
         }
     }
-
 }

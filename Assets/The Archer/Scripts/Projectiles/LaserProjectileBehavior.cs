@@ -16,6 +16,7 @@ namespace MrX.Projectile
         [SerializeField] protected Vector3 physicsCalculationRotationShift;
 
         public float Length { get; set; }
+        protected override bool UsesBeamBody => true;
 
         public override void Launch(float damage)
         {
@@ -43,6 +44,7 @@ namespace MrX.Projectile
             visuals.localScale = new Vector3(1, 1, Length);
             trigger.size = new Vector3(colliderInitialSize.x, colliderInitialSize.y, colliderInitialSize.z * Length);
             trigger.center = new Vector3(0, 0, Length / 2);
+            RefreshReducedBodyDimensions();
         }
 
         protected virtual void OnTriggerEnter(Collider other)

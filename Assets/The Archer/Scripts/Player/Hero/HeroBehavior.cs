@@ -126,7 +126,7 @@ namespace MrX.Player
 
         public virtual void PlayHealEffect(bool withSound)
         {
-            if (healParticle != null) healParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(healParticle);
             if (withSound) GameController.AudioManager.PlayAudio(healSound);
         }
 
@@ -297,7 +297,7 @@ namespace MrX.Player
 
         public virtual void ShowPerfectStanceVisuals()
         {
-            perfectStanceParticleObject.SetActive(true);
+            if (GraphicsEffectsSettings.IsHigh) perfectStanceParticleObject.SetActive(true);
         }
 
         public virtual void HidePerfectStanceVisuals()
@@ -307,7 +307,7 @@ namespace MrX.Player
 
         public virtual void ShowHurryVisuals()
         {
-            if (hurryParticleObject != null) hurryParticleObject.SetActive(true);
+            if (GraphicsEffectsSettings.IsHigh && hurryParticleObject != null) hurryParticleObject.SetActive(true);
         }
 
         public virtual void HideHurryVisuals()

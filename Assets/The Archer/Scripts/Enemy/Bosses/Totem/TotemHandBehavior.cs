@@ -17,6 +17,7 @@ namespace MrX.Projectile
 
         [Space]
         [SerializeField] protected AudioData impactSound;
+        protected override Transform AttackWarning => warningTransform;
 
         protected virtual void Awake()
         {
@@ -43,9 +44,7 @@ namespace MrX.Projectile
 
             if(slamParticlePrefab != null)
             {
-                var particle = StageController.ParticlesManager.GetParticle(slamParticlePrefab);
-                particle.transform.position = transform.position;
-                particle.Play();
+                StageController.ParticlesManager.PlayParticle(slamParticlePrefab, transform.position);
             }
 
             GameController.AudioManager.PlayAudio(impactSound);

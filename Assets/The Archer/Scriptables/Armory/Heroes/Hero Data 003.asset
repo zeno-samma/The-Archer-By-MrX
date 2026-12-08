@@ -20,6 +20,9 @@ MonoBehaviour:
   shard: {fileID: 11400000, guid: cd3d5de8624b49d8a00546a08f1fa5ad, type: 2}
   prefab: {fileID: 6536483869417027327, guid: e18c5f93d98f57e479bcc20994d4057e, type: 3}
   activeSkill: {fileID: 11400000, guid: 57769956209e4c6a932debc22118ec24, type: 2}
+  usesMagicAttack: 0
+  maxManaBonus: 0
+  maxStaminaBonus: 0
   menuAnimationSequence: {fileID: 11400000, guid: d47cd455c99a487691c722253d9f8ec3, type: 2}
   menuAnimatorController: {fileID: 9100000, guid: 63b5c97df3d433d45a688f262c334dde, type: 2}
   isDefaultHero: 1
@@ -164,4 +167,4 @@ MonoBehaviour:
     - statType: 6
       value: 1
       isVisibleOnUI: 0
-    attachedAbilities: 00000000i
+    attachedAbilities: 

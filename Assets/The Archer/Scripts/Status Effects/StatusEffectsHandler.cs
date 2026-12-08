@@ -42,6 +42,7 @@ namespace MrX.StatusEffects
 
         protected virtual void OnEnable()
         {
+            GraphicsEffectsSettings.Changed += RefreshStatusVisuals;
             for (int i = 0; i < statusEffectsDatas.Count; i++)
             {
                 var effectData = statusEffectsDatas[i];
@@ -51,6 +52,11 @@ namespace MrX.StatusEffects
                     statusEffectsCooldownEndTime[effectData.Type] = Time.time + effectData.InitialCooldown;
                 }
             }
+        }
+
+        protected virtual void OnDisable()
+        {
+            GraphicsEffectsSettings.Changed -= RefreshStatusVisuals;
         }
 
         public virtual bool HasStatusEffect(StatusEffectType type)
@@ -81,33 +87,10 @@ namespace MrX.StatusEffects
             appliedStatusEffects.Add(type);
             appliedStatusEffects.Sort(StatusEffectsComparator);
 
-            // The rim has a display priority. Particles and audio belong to the effect just applied.
-            renderersHandler.SetStatusEffect(statusEffectsDictionary[appliedStatusEffects[0]].RimData);
-
-            if (effectData.ParticlePrefab != null)
+            if (GraphicsEffectsSettings.IsHigh)
             {
-                foreach (var renderer in renderersHandler.GetRenderers())
-                {
-                    var particle = StageController.ParticlesManager.GetParticle(effectData.ParticlePrefab);
-
-                    particle.transform.SetParent(renderer.transform);
-                    particle.transform.ResetLocal();
-
-                    if (effectData.ChangeParticleShapeToMesh)
-                    {
-                        var meshParticle = particle.GetComponent<MeshParticleBehavior>();
-                        meshParticle.Init(renderer);
-                    }
-
-                    if (effectsParticles.TryGetValue(type, out var particles))
-                    {
-                        particles.Add(particle);
-                    }
-                    else
-                    {
-                        effectsParticles.Add(type, new List<ParticleSystem> { particle });
-                    }
-                }
+                RefreshRim();
+                SpawnStatusParticles(effectData);
             }
 
             GameController.AudioManager.PlayAudio(effectData.StatusEffectData.EffectAppliedSound);
@@ -125,34 +108,64 @@ namespace MrX.StatusEffects
 
             appliedStatusEffects.Remove(effectType);
 
-            if (appliedStatusEffects.Count > 0)
-            {
-                appliedStatusEffects.Sort(StatusEffectsComparator);
+            if (GraphicsEffectsSettings.IsHigh) RefreshRim();
+            if (effectsParticles.Remove(effectType, out var particles)) ReleaseParticles(particles);
 
+            GameController.AudioManager.PlayAudio(effectData.StatusEffectData.EffectEndedSound);
+        }
+
+        private void RefreshRim()
+        {
+            if (GraphicsEffectsSettings.IsHigh && appliedStatusEffects.Count > 0)
                 renderersHandler.SetStatusEffect(statusEffectsDictionary[appliedStatusEffects[0]].RimData);
+            else
+                renderersHandler.RemoveStatusEffect();
+        }
+
+        private void RefreshStatusVisuals()
+        {
+            if (effectsParticles == null || appliedStatusEffects.Count == 0) return;
+            RefreshRim();
+            if (GraphicsEffectsSettings.IsHigh)
+            {
+                foreach (var type in appliedStatusEffects)
+                    if (!effectsParticles.ContainsKey(type)) SpawnStatusParticles(statusEffectsDictionary[type]);
             }
             else
             {
-                renderersHandler.RemoveStatusEffect();
+                foreach (var particles in effectsParticles.Values) ReleaseParticles(particles);
+                effectsParticles.Clear();
             }
+        }
 
-            if (effectsParticles.ContainsKey(effectType))
+        private void SpawnStatusParticles(EffectData effectData)
+        {
+            if (effectData.ParticlePrefab == null) return;
+            foreach (var renderer in renderersHandler.GetRenderers())
             {
-                var particles = effectsParticles[effectType];
+                var particle = StageController.ParticlesManager.GetParticle(effectData.ParticlePrefab);
+                if (particle == null) continue;
+                particle.transform.SetParent(renderer.transform);
+                particle.transform.ResetLocal();
+                if (effectData.ChangeParticleShapeToMesh) particle.GetComponent<MeshParticleBehavior>().Init(renderer);
 
-                for (int i = 0; i < particles.Count; i++)
+                if (!effectsParticles.TryGetValue(effectData.Type, out var particles))
                 {
-                    var particle = particles[i];
-                    if (particle == null) continue;
-
-                    particle.transform.SetParent(null);
-                    particle.gameObject.SetActive(false);
+                    particles = new List<ParticleSystem>();
+                    effectsParticles.Add(effectData.Type, particles);
                 }
-
-                effectsParticles.Remove(effectType);
+                particles.Add(particle);
             }
+        }
 
-            GameController.AudioManager.PlayAudio(effectData.StatusEffectData.EffectEndedSound);
+        private static void ReleaseParticles(List<ParticleSystem> particles)
+        {
+            foreach (var particle in particles)
+            {
+                if (particle == null) continue;
+                particle.transform.SetParent(null);
+                particle.gameObject.SetActive(false);
+            }
         }
 
         protected virtual int StatusEffectsComparator(StatusEffectType type1, StatusEffectType type2)

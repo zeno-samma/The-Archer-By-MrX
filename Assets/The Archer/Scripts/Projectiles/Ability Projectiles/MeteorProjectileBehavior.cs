@@ -11,6 +11,7 @@ namespace MrX.Projectile
 
         protected Collider trigger;
         protected Coroutine damageCoroutine;
+        protected override bool UsesGroundMarker => true;
 
         protected virtual void Awake()
         {

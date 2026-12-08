@@ -174,9 +174,7 @@ namespace MrX.Enemy
         private void PlayImpact(Vector3 position)
         {
             if (impactParticlePrefab == null) return;
-            var particles = StageController.ParticlesManager.GetParticle(impactParticlePrefab);
-            particles.transform.position = position;
-            particles.Play();
+            StageController.ParticlesManager.PlayParticle(impactParticlePrefab, position);
         }
 
         private bool Blocked(Vector3 from, Vector3 to) => Physics.Linecast(

@@ -344,7 +344,7 @@ namespace MrX.Enemy
                     break;
                 case AttackType.Charge:
                     golemCollider.radius = chargeAttackColliderRadius;
-                    if (chargeAttackParticle != null) chargeAttackParticle.Play();
+                    GraphicsEffectsSettings.PlayEffect(chargeAttackParticle);
                     break;
                 case AttackType.Jump:
                     StartCoroutine(SpawnJumpAttackProjectiles());
@@ -382,10 +382,7 @@ namespace MrX.Enemy
                 projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(LightningDamage), Accuracy);
             }
 
-            if(lightningAttackParticle != null)
-            {
-                lightningAttackParticle.Play();
-            }
+            GraphicsEffectsSettings.PlayEffect(lightningAttackParticle);
 
             GameController.AudioManager.PlayAudio(lightningAttackSound);
 
@@ -438,7 +435,7 @@ namespace MrX.Enemy
 
         public virtual void OnFlyAwayEventFired()
         {
-            if(flyAwayParticle != null) flyAwayParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(flyAwayParticle);
             GameController.AudioManager.PlayAudio(jumpAttackFlyingSound);
 
             jumpAttackSource = GameController.AudioManager.PlayAudio(jumpAttackLoopedSound);
@@ -453,7 +450,7 @@ namespace MrX.Enemy
 
         public virtual void OnLandEventFired()
         {
-            if(landParticle != null) landParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(landParticle);
             GameController.AudioManager.PlayAudio(jumpAttackLandingSound);
 
             if(jumpAttackSource != null)

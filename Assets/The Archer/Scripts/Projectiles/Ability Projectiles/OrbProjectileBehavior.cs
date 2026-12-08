@@ -63,12 +63,8 @@ namespace MrX.Projectile
 
         protected override void OnEnable()
         {
-
-        }
-
-        protected override void OnDisable()
-        {
-
+            // Orbiting projectiles persist between waves.
+            EnableProjectileGraphics();
         }
 
         protected override float GetDamageDistanceMultiplier()

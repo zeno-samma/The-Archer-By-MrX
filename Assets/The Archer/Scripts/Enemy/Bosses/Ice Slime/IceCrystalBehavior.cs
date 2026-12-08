@@ -123,9 +123,7 @@ namespace MrX.Projectile
 
             if (onDeathParticlePrefab != null)
             {
-                var deathParticle = StageController.ParticlesManager.GetParticle(onDeathParticlePrefab);
-                deathParticle.transform.position = transform.position;
-                deathParticle.Play();
+                StageController.ParticlesManager.PlayParticle(onDeathParticlePrefab, transform.position);
             }
 
             GameController.AudioManager.PlayAudio(explosionSound);

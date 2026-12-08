@@ -1,3 +1,4 @@
+using MrX.Particles;
 using UnityEngine;
 
 namespace MrX.Abilities
@@ -13,6 +14,7 @@ namespace MrX.Abilities
 
         public K AbilityLevel { get; private set; }
         public int LevelId { get; private set; }
+        private CombatVisualEffects visualEffects;
 
         public virtual void Init(AbilityData data, int levelId)
         {
@@ -20,10 +22,19 @@ namespace MrX.Abilities
             transform.localPosition = Vector3.zero;
             transform.localRotation = Quaternion.identity;
 
+            GraphicsEffectsSettings.Changed += RefreshAbilityGraphics;
+            RefreshAbilityGraphics();
             SetData(data as T);
             SetAbilityLevel(levelId);
 
             Data.onAbilityUpgraded += OnAbilityUpgraded;
+        }
+
+        private void RefreshAbilityGraphics()
+        {
+            bool reduced = GraphicsEffectsSettings.ReduceEffects;
+            if (reduced) visualEffects ??= new CombatVisualEffects(gameObject, hideModels: true);
+            visualEffects?.SetReduced(reduced);
         }
 
         protected virtual void SetData(T data)
@@ -36,7 +47,7 @@ namespace MrX.Abilities
             LevelId = levelId;
             AbilityLevel = Data.GetLevel(levelId);
 
-            if (abilityAcquiredParticle != null && StageController.Player.IsPlaying) abilityAcquiredParticle.Play();
+            if (StageController.Player.IsPlaying) GraphicsEffectsSettings.PlayEffect(abilityAcquiredParticle);
         }
 
         protected virtual void OnAbilityUpgraded(int levelId)
@@ -46,6 +57,7 @@ namespace MrX.Abilities
 
         protected virtual void OnDestroy()
         {
+            GraphicsEffectsSettings.Changed -= RefreshAbilityGraphics;
             if (Data != null) Data.onAbilityUpgraded -= OnAbilityUpgraded;
         }
 

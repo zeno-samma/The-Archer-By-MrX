@@ -154,7 +154,7 @@ namespace MrX.Projectile
         {
             if (impactSound != null)
                 GameController.AudioManager?.PlayAudio(impactSound);
-            if (impactParticlePrefab == null) return;
+            if (GraphicsEffectsSettings.ReduceEffects || impactParticlePrefab == null) return;
 
             var particle = StageController.ParticlesManager?.GetParticle(impactParticlePrefab);
             if (particle == null) return;

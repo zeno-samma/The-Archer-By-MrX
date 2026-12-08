@@ -102,9 +102,7 @@ namespace MrX.Enemy
 
             if(explosionParticlePrefab != null)
             {
-                var explosion = StageController.ParticlesManager.GetParticle(explosionParticlePrefab);
-                explosion.transform.position = transform.position;
-                explosion.Play();
+                StageController.ParticlesManager.PlayParticle(explosionParticlePrefab, transform.position);
             }
 
             gameObject.SetActive(false);

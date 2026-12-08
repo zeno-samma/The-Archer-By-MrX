@@ -58,7 +58,7 @@ namespace MrX.Enemy
 
         protected override IEnumerator BehaviorCoroutine()
         {
-            if(spawnParticle != null) spawnParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(spawnParticle);
 
             waitForSpawnToEnd.Reset();
             yield return waitForSpawnToEnd;
@@ -101,9 +101,7 @@ namespace MrX.Enemy
 
             if(digOutParticlePrefab != null)
             {
-                var particle = StageController.ParticlesManager.GetParticle(digOutParticlePrefab);
-                particle.transform.position = transform.position;
-                particle.Play();
+                StageController.ParticlesManager.PlayParticle(digOutParticlePrefab, transform.position);
             }
 
             GameController.AudioManager.PlayAudio(digOutSound);
@@ -117,9 +115,7 @@ namespace MrX.Enemy
 
             if (digInParticlePrefab != null)
             {
-                var particle = StageController.ParticlesManager.GetParticle(digInParticlePrefab);
-                particle.transform.position = transform.position;
-                particle.Play();
+                StageController.ParticlesManager.PlayParticle(digInParticlePrefab, transform.position);
             }
 
             GameController.AudioManager.PlayAudio(digInSound);
@@ -193,10 +189,7 @@ namespace MrX.Enemy
 
         private void PlayShootingEffects()
         {
-            if (fireParticle != null)
-            {
-                fireParticle.Play();
-            }
+            GraphicsEffectsSettings.PlayEffect(fireParticle);
 
             GameController.AudioManager.PlayAudio(shootingSound);
         }

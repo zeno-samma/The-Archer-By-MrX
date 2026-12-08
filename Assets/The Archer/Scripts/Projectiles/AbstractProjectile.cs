@@ -1,4 +1,5 @@
 using MrX.Easing;
+using MrX.Particles;
 using MrX.StatusEffects;
 using System.Collections.Generic;
 using UnityEngine;
@@ -55,6 +56,41 @@ namespace MrX.Projectile
         protected List<StatusEffect> appliedStatusEffects = new List<StatusEffect>();
         private RoomBehavior subscribedRoom;
         private IEasingCoroutine pendingHide;
+        private CombatVisualEffects visualEffects;
+        private ReducedProjectileBody reducedBody;
+        private bool checkedForBody;
+        protected virtual Transform AttackWarning => null;
+        protected virtual bool UsesGroundMarker => false;
+        protected virtual bool UsesBeamBody => false;
+
+        protected void EnableProjectileGraphics()
+        {
+            GraphicsEffectsSettings.Changed += RefreshProjectileGraphics;
+            RefreshProjectileGraphics();
+        }
+
+        protected virtual void RefreshProjectileGraphics()
+        {
+            bool reduced = GraphicsEffectsSettings.ReduceEffects;
+            if (reduced)
+            {
+                visualEffects ??= new CombatVisualEffects(gameObject, warning: AttackWarning);
+                if (!checkedForBody)
+                {
+                    checkedForBody = true;
+                    if (AttackWarning == null && !ReducedProjectileBody.HasModel(gameObject))
+                        reducedBody = new ReducedProjectileBody(gameObject, UsesGroundMarker, UsesBeamBody);
+                }
+            }
+
+            visualEffects?.SetReduced(reduced);
+            reducedBody?.SetVisible(reduced);
+        }
+
+        protected void RefreshReducedBodyDimensions()
+        {
+            if (GraphicsEffectsSettings.ReduceEffects) reducedBody?.RefreshDimensions();
+        }
 
         protected void InvokeOnProjectileHiddenEvent()
         {
@@ -116,6 +152,7 @@ namespace MrX.Projectile
 
         protected virtual void OnEnable()
         {
+            EnableProjectileGraphics();
             var room = StageController.Room;
             if (room == null) return;
 
@@ -136,6 +173,7 @@ namespace MrX.Projectile
 
         protected virtual void OnDisable()
         {
+            GraphicsEffectsSettings.Changed -= RefreshProjectileGraphics;
             EnemyAccuracy = 0;
             pendingHide?.Stop();
             pendingHide = null;
