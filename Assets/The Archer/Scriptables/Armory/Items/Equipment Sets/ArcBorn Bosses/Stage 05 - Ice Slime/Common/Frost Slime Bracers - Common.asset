@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 7
   itemName: "Frost Slime Bracers"
   icon: {fileID: 21300000, guid: 1bbe1cfa122a55b7b78d2efd2f6f5e6d, type: 3}
-  vendorSellPrice: 2750
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 2
+  vendorSellPrice: 1000
   playerLevelThreshold: 42
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 2650d2ae087d52d8858d3264f8fa070b, type: 2}
@@ -28,39 +37,35 @@ MonoBehaviour:
     firstSlot: 6
     secondSlot: 7
     bonusStatType: 17
-    bonusMin: 16
-    bonusMax: 20
+    bonusMin: 6
+    bonusMax: 10
     bonusEnhancementSteps: []
-    additionalBonuses:
-    - statType: 35
-      min: 16
-      max: 20
-      enhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 46
+    value: 21
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 41
-    maxValue: 55
+    minValue: 16
+    maxValue: 25
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 35
+    value: 21
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
+    minValue: 16
+    maxValue: 25
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 34
+  - statType: 28
+    value: 4
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 31
-    maxValue: 40
-    recoveryIntervalSeconds: 0
+    minValue: 3
+    maxValue: 4
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -73,18 +78,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 17
     rollId: 2d1283d53fdf53309e79c9e984107827
-    hasRollRange: 0
-    value: 24
-    min: 24
-    max: 24
+    hasRollRange: 1
+    value: 23
+    min: 21
+    max: 25
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

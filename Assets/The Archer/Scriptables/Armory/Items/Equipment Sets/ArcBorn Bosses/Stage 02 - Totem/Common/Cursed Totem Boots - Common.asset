@@ -17,19 +17,28 @@ MonoBehaviour:
   itemType: 5
   itemName: "Cursed Totem Boots"
   icon: {fileID: 21300000, guid: 269335ddc9dd5acd85746e906c6f78e6, type: 3}
-  vendorSellPrice: 200
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 100
   playerLevelThreshold: 10
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: ed244f678b0555dbbbe3a94e37238ff4, type: 2}
   equipmentElement: 4
   elementActivation:
-    enabled: 1
-    requiredElement: 1
+    enabled: 0
+    requiredElement: 0
     firstSlot: 0
-    secondSlot: 2
-    bonusStatType: 14
-    bonusMin: 2
-    bonusMax: 5
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
     bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
@@ -37,25 +46,25 @@ MonoBehaviour:
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 3
-    value: 1.11
+    value: 1.025
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 1.1
-    maxValue: 1.12
+    minValue: 1.01
+    maxValue: 1.04
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 25.5
+  - statType: 1
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 21
-    maxValue: 30
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 5.5
+  - statType: 19
+    value: 3
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 5
-    maxValue: 6
+    minValue: 1
+    maxValue: 5
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -64,23 +73,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 14
     rollId: faaf42cca8024e228903864b25556485
-    hasRollRange: 0
-    value: 9
-    min: 0
-    max: 0
+    hasRollRange: 1
+    value: 8
+    min: 6
+    max: 10
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

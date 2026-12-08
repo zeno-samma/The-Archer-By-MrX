@@ -9,6 +9,20 @@ using UnityEngine;
 
 namespace MrX.Armory
 {
+    [Serializable]
+    public struct EquipmentQualityDisplay
+    {
+        [SerializeField, InspectorName("Màu tên trang bị")] private Color32 nameColor;
+        [SerializeField, InspectorName("Màu sao")] private Color32 starColor;
+        [SerializeField, Range(0, 7), InspectorName("Tổng số sao")] private int totalStars;
+        [SerializeField, Range(0, 7), InspectorName("Số sao đầy")] private int filledStars;
+
+        public Color32 NameColor => nameColor;
+        public Color32 StarColor => starColor;
+        public int TotalStars => Mathf.Clamp(totalStars, 0, 7);
+        public int FilledStars => Mathf.Clamp(filledStars, 0, TotalStars);
+    }
+
     [CreateAssetMenu(fileName = "Item Data 001", menuName = "MrX Studio/Armory/Item Data")]
     public class ItemData: ScriptableObject
     {
@@ -19,6 +33,9 @@ namespace MrX.Armory
         [SerializeField] protected ItemType itemType;
         [SerializeField] protected string itemName;
         [SerializeField] protected Sprite icon;
+        [SerializeField, InspectorName("Màu tên và sao trang bị")]
+        [Tooltip("Thiết lập hiển thị riêng của món đồ. Tổng số sao bằng 0 sẽ dùng hiển thị mặc định.")]
+        private EquipmentQualityDisplay qualityDisplay;
         [SerializeField, Min(0), InspectorName("Giá bán cửa hàng (vendorSellPrice)")] private int vendorSellPrice;
 
         [SerializeField, Min(0)]
@@ -56,6 +73,7 @@ namespace MrX.Armory
         public EquipmentSlot RuneTargetSlot => itemType.ToEquipmentSlot();
         public string ItemName => itemName;
         public Sprite Icon => icon;
+        public EquipmentQualityDisplay QualityDisplay => qualityDisplay;
         public int VendorSellPrice => Mathf.Max(0, vendorSellPrice);
         public int PlayerLevelThreshold => Mathf.Max(0, playerLevelThreshold);
         public EquipmentSetData EquipmentSet => equipmentSet;

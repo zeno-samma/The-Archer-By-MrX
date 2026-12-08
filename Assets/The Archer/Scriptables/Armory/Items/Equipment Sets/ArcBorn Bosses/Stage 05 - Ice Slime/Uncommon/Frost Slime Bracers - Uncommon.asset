@@ -17,8 +17,17 @@ MonoBehaviour:
   itemType: 7
   itemName: "Frost Slime Bracers"
   icon: {fileID: 21300000, guid: 8767fe3222085fe9b2c45a2c41c1c574, type: 3}
-  vendorSellPrice: 250
-  playerLevelThreshold: 12
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 4
+    filledStars: 3
+  vendorSellPrice: 4500
+  playerLevelThreshold: 42
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 2b543dba525e5f9db2e79da6e170b22a, type: 2}
   equipmentElement: 2
@@ -28,34 +37,39 @@ MonoBehaviour:
     firstSlot: 6
     secondSlot: 7
     bonusStatType: 17
-    bonusMin: 2
-    bonusMax: 5
-    additionalBonuses: []
+    bonusMin: 11
+    bonusMax: 15
+    bonusEnhancementSteps: []
+    additionalBonuses:
+    - statType: 35
+      min: 6
+      max: 10
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 20.5
+    value: 33
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 26
+    maxValue: 40
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 20.5
+    value: 21
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 16
     maxValue: 25
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 25.5
+  - statType: 28
+    value: 6
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 21
-    maxValue: 30
-    recoveryIntervalSeconds: 0
+    minValue: 5
+    maxValue: 6
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -68,18 +82,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 17
     rollId: 983a6c1437a3576d9699d5a9363400ae
-    hasRollRange: 0
-    value: 10
-    min: 6
-    max: 10
+    hasRollRange: 1
+    value: 23
+    min: 21
+    max: 25
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -137,6 +146,51 @@ MonoBehaviour:
       mode: 1
       recoveryIntervalSeconds: 5
     attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1600
+    price:
+      currencyId: gold
+      amount: 1600
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 2500
+    price:
+      currencyId: gold
+      amount: 2500
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 5000
+    price:
+      currencyId: gold
+      amount: 5000
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 21000
+    price:
+      currencyId: gold
+      amount: 21000
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats:
+    - statType: 38
+      value: 5
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1

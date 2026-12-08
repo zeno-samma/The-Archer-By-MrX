@@ -17,8 +17,17 @@ MonoBehaviour:
   itemType: 6
   itemName: "Mysterious Mask Talisman"
   icon: {fileID: 21300000, guid: d913c991c94953f0a568166ea2e3ef86, type: 3}
-  vendorSellPrice: 400
-  playerLevelThreshold: 11
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 4
+    filledStars: 4
+  vendorSellPrice: 20000
+  playerLevelThreshold: 51
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 41d778e597385eddbcf13b25225e6946, type: 2}
   equipmentElement: 4
@@ -28,34 +37,43 @@ MonoBehaviour:
     firstSlot: 2
     secondSlot: 0
     bonusStatType: 14
-    bonusMin: 2
-    bonusMax: 5
-    additionalBonuses: []
+    bonusMin: 16
+    bonusMax: 20
+    bonusEnhancementSteps: []
+    additionalBonuses:
+    - statType: 36
+      min: 11
+      max: 15
+      enhancementSteps: []
+    - statType: 37
+      min: 11
+      max: 15
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 20.5
+    value: 48
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 20.5
+    value: 33
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 26
+    maxValue: 40
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 5.5
+  - statType: 29
+    value: 8
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 5
-    maxValue: 6
-    recoveryIntervalSeconds: 0
+    minValue: 7
+    maxValue: 8
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -68,18 +86,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: 90e0ac2d757e5502917028e8475a9602
-    hasRollRange: 0
-    value: 8
-    min: 8
-    max: 10
+    hasRollRange: 1
+    value: 29
+    min: 28
+    max: 30
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -137,6 +150,51 @@ MonoBehaviour:
       mode: 1
       recoveryIntervalSeconds: 5
     attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 2400
+    price:
+      currencyId: gold
+      amount: 2400
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 3750
+    price:
+      currencyId: gold
+      amount: 3750
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 7500
+    price:
+      currencyId: gold
+      amount: 7500
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 31500
+    price:
+      currencyId: gold
+      amount: 31500
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats:
+    - statType: 13
+      value: 50
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1

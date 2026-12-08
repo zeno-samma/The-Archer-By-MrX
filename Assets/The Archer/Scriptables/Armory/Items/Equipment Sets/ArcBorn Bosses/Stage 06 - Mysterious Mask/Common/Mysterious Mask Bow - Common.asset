@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 0
   itemName: "Mysterious Mask Bow"
   icon: {fileID: 21300000, guid: 04e7c977fc595f669f04b24a38bfb027, type: 3}
-  vendorSellPrice: 25000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 2
+  vendorSellPrice: 15000
   playerLevelThreshold: 59
   allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: 06e7bcab42c452d6b4f48d06d672eaa2, type: 2}
@@ -28,8 +37,8 @@ MonoBehaviour:
     firstSlot: 4
     secondSlot: 1
     bonusStatType: 24
-    bonusMin: 401
-    bonusMax: 500
+    bonusMin: 101
+    bonusMax: 200
     bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
@@ -45,11 +54,6 @@ MonoBehaviour:
     recoveryIntervalSeconds: 0
   - statType: 7
     value: 51
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
-  - statType: 1
-    value: 10
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
@@ -305,7 +309,12 @@ MonoBehaviour:
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
-    enhancementStats: []
+    enhancementStats:
+    - statType: 5
+      value: 50
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
     attachedAbilities:
     attachedAbilityLevels: []
   crafting:
@@ -343,23 +352,23 @@ MonoBehaviour:
     additionalStats: []
     stats:
     - statType: 10
-      value: 57
+      value: 36
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 51
-      maxValue: 60
+      minValue: 31
+      maxValue: 40
+      recoveryIntervalSeconds: 0
+    - statType: 19
+      value: 21
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 16
+      maxValue: 25
       recoveryIntervalSeconds: 0
     - statType: 7
-      value: 233
+      value: 126
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 201
-      maxValue: 250
-      recoveryIntervalSeconds: 0
-    - statType: 1
-      value: 46
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 41
-      maxValue: 55
+      minValue: 101
+      maxValue: 150
       recoveryIntervalSeconds: 0

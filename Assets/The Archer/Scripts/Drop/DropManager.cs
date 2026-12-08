@@ -363,15 +363,15 @@ namespace MrX.Drop
             return run.IsEndlessRun ? $"{key}:endless:{run.EndlessCycle}" : key;
         }
 
-        internal void DropNightmarePartnerStone(EnemyType enemyType, Vector3 position)
+        internal void DropNightmareBossStone(EnemyType enemyType, int spawnIndex, Vector3 spawnPosition, Vector3 dropPosition)
         {
             var stone = StageController.NightmareBossStoneReward;
             if (stone.ChancePercent <= 0) return;
 
-            var key = GetBossLootKey(ContinuePlayingSave, enemyType, -1, position);
+            var key = GetBossLootKey(ContinuePlayingSave, enemyType, spawnIndex, spawnPosition);
             var receipt = GameController.ArmoryManager.BossChests.PrepareFromDrops(ContinuePlayingSave.RunToken,
                 key, null, 0, Random.value, Random.value, stone);
-            DropBossChest(receipt, position);
+            DropBossChest(receipt, dropPosition);
         }
 
         public BossChestDropBehavior DropBossChest(BossChestReceipt receipt, Vector3 position)

@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 3
   itemName: "Bone Captain Ring"
   icon: {fileID: 21300000, guid: c527b20db5255dedae01a1369b4e558a, type: 3}
-  vendorSellPrice: 20000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 5000
   playerLevelThreshold: 65
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 576abec02c3c50d0a1d1e0b2c58f67ca, type: 2}
@@ -28,39 +37,35 @@ MonoBehaviour:
     firstSlot: 8
     secondSlot: 9
     bonusStatType: 18
-    bonusMin: 21
-    bonusMax: 25
+    bonusMin: 6
+    bonusMax: 10
     bonusEnhancementSteps: []
-    additionalBonuses:
-    - statType: 34
-      min: 21
-      max: 25
-      enhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 57
+    value: 33
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 56
-    maxValue: 70
+    minValue: 26
+    maxValue: 40
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 64
+    value: 33
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 56
-    maxValue: 70
+    minValue: 26
+    maxValue: 40
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 12
+  - statType: 29
+    value: 8
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 11
-    maxValue: 12
-    recoveryIntervalSeconds: 0
+    minValue: 7
+    maxValue: 8
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -73,18 +78,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: f682444cf38a5dbdae4b4395bb219faa
-    hasRollRange: 0
-    value: 33
+    hasRollRange: 1
+    value: 34
     min: 33
-    max: 33
+    max: 35
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

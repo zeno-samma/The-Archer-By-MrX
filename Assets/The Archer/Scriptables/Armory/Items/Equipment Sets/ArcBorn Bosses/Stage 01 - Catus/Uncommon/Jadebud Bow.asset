@@ -17,54 +17,59 @@ MonoBehaviour:
   itemType: 0
   itemName: Jadebud Bow
   icon: {fileID: 21300000, guid: c56b971506575a3ab37e9f74ee000b8a, type: 3}
-  vendorSellPrice: 750
-  playerLevelThreshold: 19
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 900
+  playerLevelThreshold: 0
   allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: c69d548c391e43ca9e8c5dd8ca0d3a70, type: 2}
   equipmentElement: 1
   elementActivation:
-    enabled: 1
-    requiredElement: 3
-    firstSlot: 4
-    secondSlot: 1
-    bonusStatType: 24
-    bonusMin: 1
-    bonusMax: 100
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 10
-    value: 25.5
+    value: 16
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 21
-    maxValue: 30
+    minValue: 11
+    maxValue: 20
     recoveryIntervalSeconds: 0
-  - statType: 31
-    value: 6.5
+  - statType: 19
+    value: 3
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 6
-    maxValue: 7
+    minValue: 1
+    maxValue: 5
     recoveryIntervalSeconds: 0
   - statType: 7
-    value: 125.5
+    value: 28
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 101
-    maxValue: 150
+    minValue: 5
+    maxValue: 50
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 10
     value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
-  - statType: 31
-    value: 1
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
@@ -77,33 +82,33 @@ MonoBehaviour:
   - statType: 20
     rollId: 874584e0676f5fa6b3ddee867a2fd43c
     hasRollRange: 0
-    value: 25
-    min: 25
-    max: 25
+    value: 5
+    min: 5
+    max: 5
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 21
     rollId: 1ec1a21b3818519cbff788247a0b53bf
     hasRollRange: 0
-    value: 30
-    min: 30
-    max: 30
+    value: 10
+    min: 10
+    max: 10
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 22
     rollId: 72cdc99e64325732a2c5ca9a02d6b654
     hasRollRange: 0
-    value: 25
-    min: 25
-    max: 25
+    value: 5
+    min: 5
+    max: 5
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 23
     rollId: c499a699caa65c6e80f2f0f22b4af4ae
     hasRollRange: 0
-    value: 30
-    min: 30
-    max: 30
+    value: 10
+    min: 10
+    max: 10
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -159,7 +164,7 @@ MonoBehaviour:
       value: 50
       isVisibleOnUI: 1
       mode: 1
-      recoveryIntervalSeconds: 0
+      recoveryIntervalSeconds: 5
     attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
@@ -197,23 +202,23 @@ MonoBehaviour:
     additionalStats: []
     stats:
     - statType: 10
-      value: 25.5
+      value: 16
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 21
-      maxValue: 30
+      minValue: 11
+      maxValue: 20
       recoveryIntervalSeconds: 0
-    - statType: 31
-      value: 6.5
+    - statType: 19
+      value: 3
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 6
-      maxValue: 7
+      minValue: 1
+      maxValue: 5
       recoveryIntervalSeconds: 0
     - statType: 7
-      value: 125.5
+      value: 28
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 101
-      maxValue: 150
+      minValue: 5
+      maxValue: 50
       recoveryIntervalSeconds: 0

@@ -17,8 +17,17 @@ MonoBehaviour:
   itemType: 0
   itemName: "Frost Slime Bow"
   icon: {fileID: 21300000, guid: ec4d4e0dfde1550080bb1ea697537348, type: 3}
-  vendorSellPrice: 2000
-  playerLevelThreshold: 29
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294936303
+    starColor:
+      serializedVersion: 2
+      rgba: 4294936303
+    totalStars: 5
+    filledStars: 4
+  vendorSellPrice: 45000
+  playerLevelThreshold: 49
   allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: 0143cafe76d95c53bb67cc9808b49a18, type: 2}
   equipmentElement: 1
@@ -28,8 +37,8 @@ MonoBehaviour:
     firstSlot: 4
     secondSlot: 1
     bonusStatType: 24
-    bonusMin: 101
-    bonusMax: 200
+    bonusMin: 301
+    bonusMax: 400
     bonusEnhancementSteps:
     - level: 1
       amount: 100
@@ -39,31 +48,35 @@ MonoBehaviour:
       amount: 100
     - level: 4
       amount: 100
-    additionalBonuses: []
+    additionalBonuses:
+    - statType: 16
+      min: 16
+      max: 20
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 10
-    value: 35.5
+    value: 46
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 31
+    minValue: 41
+    maxValue: 50
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 33
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 26
     maxValue: 40
     recoveryIntervalSeconds: 0
   - statType: 7
-    value: 125.5
+    value: 176
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 101
-    maxValue: 150
-    recoveryIntervalSeconds: 0
-  - statType: 1
-    value: 20.5
-    isVisibleOnUI: 1
-    hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 151
+    maxValue: 200
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -77,42 +90,37 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 1
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 20
     rollId: e2181653d08e5c9486bc48300137911c
     hasRollRange: 0
-    value: 45
-    min: 45
-    max: 45
+    value: 85
+    min: 85
+    max: 85
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 21
     rollId: ef95450528935bd89d5251f3d12380e5
     hasRollRange: 0
-    value: 50
-    min: 50
-    max: 50
+    value: 90
+    min: 90
+    max: 90
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 22
     rollId: 64d384aff7215aa59869c1c455a47ce2
     hasRollRange: 0
-    value: 45
-    min: 45
-    max: 45
+    value: 85
+    min: 85
+    max: 85
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 23
     rollId: 85865701fdad5a9fa431e4675818a3e9
     hasRollRange: 0
-    value: 50
-    min: 50
-    max: 50
+    value: 90
+    min: 90
+    max: 90
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -168,8 +176,53 @@ MonoBehaviour:
       value: 50
       isVisibleOnUI: 1
       mode: 1
-      recoveryIntervalSeconds: 0
+      recoveryIntervalSeconds: 5
     attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 6400
+    price:
+      currencyId: gold
+      amount: 6400
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 10000
+    price:
+      currencyId: gold
+      amount: 10000
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 20000
+    price:
+      currencyId: gold
+      amount: 20000
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 84000
+    price:
+      currencyId: gold
+      amount: 84000
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats:
+    - statType: 5
+      value: 50
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1

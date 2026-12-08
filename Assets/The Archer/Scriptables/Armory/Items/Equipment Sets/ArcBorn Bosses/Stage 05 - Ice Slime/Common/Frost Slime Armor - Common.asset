@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 1
   itemName: "Frost Slime Armor"
   icon: {fileID: 21300000, guid: dfa23d072da65a2c8232148a344ff6a9, type: 3}
-  vendorSellPrice: 3000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 4
+    filledStars: 3
+  vendorSellPrice: 1000
   playerLevelThreshold: 46
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 2650d2ae087d52d8858d3264f8fa070b, type: 2}
@@ -28,39 +37,35 @@ MonoBehaviour:
     firstSlot: 3
     secondSlot: 10
     bonusStatType: 15
-    bonusMin: 16
-    bonusMax: 20
+    bonusMin: 6
+    bonusMax: 10
     bonusEnhancementSteps: []
-    additionalBonuses:
-    - statType: 33
-      min: 16
-      max: 20
-      enhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 54
+    value: 21
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 41
-    maxValue: 55
+    minValue: 16
+    maxValue: 25
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 35
+    value: 21
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
+    minValue: 16
+    maxValue: 25
     recoveryIntervalSeconds: 0
-  - statType: 27
+  - statType: 28
     value: 4
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 4
+    minValue: 3
     maxValue: 4
-    recoveryIntervalSeconds: 0
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -73,18 +78,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 27
-    value: 1
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 15
     rollId: 4b27d0d0bafe57f79cad2ebf70fb706b
-    hasRollRange: 0
-    value: 24
-    min: 24
-    max: 24
+    hasRollRange: 1
+    value: 23
+    min: 21
+    max: 25
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

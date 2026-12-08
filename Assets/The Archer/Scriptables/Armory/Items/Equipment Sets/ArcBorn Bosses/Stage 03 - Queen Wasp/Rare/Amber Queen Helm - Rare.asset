@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 2
   itemName: "Amber Queen Helm"
   icon: {fileID: 21300000, guid: b24c22abb3a557c68309d00e7e278fe1, type: 3}
-  vendorSellPrice: 750
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 2
+  vendorSellPrice: 2000
   playerLevelThreshold: 28
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 49061fee90a251f7ac466187ef88bb8a, type: 2}
@@ -64,19 +73,19 @@ MonoBehaviour:
     maxValue: 40
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 20.5
+    value: 21
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 16
     maxValue: 25
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 25.5
+  - statType: 28
+    value: 6
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 21
-    maxValue: 30
-    recoveryIntervalSeconds: 0
+    minValue: 5
+    maxValue: 6
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -89,16 +98,11 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 16
     rollId: c1bb3b10bc9954d5b99a8afaf5cc875a
-    hasRollRange: 0
-    value: 12
+    hasRollRange: 1
+    value: 13
     min: 11
     max: 15
     recoveryIntervalSeconds: 0

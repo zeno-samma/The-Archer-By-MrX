@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 3
   itemName: "Bone Stalker Ring"
   icon: {fileID: 21300000, guid: c69a35ed75f554f7a1e027a11220bba1, type: 3}
-  vendorSellPrice: 50000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 3
+  vendorSellPrice: 12000
   playerLevelThreshold: 85
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 300af7b7b9ea5a56b9acfbe650300ed9, type: 2}
@@ -28,39 +37,35 @@ MonoBehaviour:
     firstSlot: 8
     secondSlot: 9
     bonusStatType: 18
-    bonusMin: 26
-    bonusMax: 30
+    bonusMin: 11
+    bonusMax: 15
     bonusEnhancementSteps: []
-    additionalBonuses:
-    - statType: 34
-      min: 31
-      max: 35
-      enhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 76
+    value: 48
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 71
-    maxValue: 85
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 85
+    value: 48
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 71
-    maxValue: 85
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 13
+  - statType: 29
+    value: 10
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 13
-    maxValue: 14
-    recoveryIntervalSeconds: 0
+    minValue: 9
+    maxValue: 10
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -73,17 +78,12 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: f682444cf38a5dbdae4b4395bb219faa
-    hasRollRange: 0
-    value: 45
-    min: 45
+    hasRollRange: 1
+    value: 44
+    min: 43
     max: 45
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1

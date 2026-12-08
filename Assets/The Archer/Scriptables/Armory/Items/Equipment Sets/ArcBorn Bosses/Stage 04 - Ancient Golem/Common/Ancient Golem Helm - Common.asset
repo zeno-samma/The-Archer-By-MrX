@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 2
   itemName: "Ancient Golem Helm"
   icon: {fileID: 21300000, guid: 538f7b601e945336bd7ad5d9485b6faa, type: 3}
-  vendorSellPrice: 1500
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 500
   playerLevelThreshold: 38
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: eeadf5f557a65896b09ad5c11f64e867, type: 2}
@@ -28,39 +37,35 @@ MonoBehaviour:
     firstSlot: 1
     secondSlot: 4
     bonusStatType: 16
-    bonusMin: 11
-    bonusMax: 15
+    bonusMin: 1
+    bonusMax: 5
     bonusEnhancementSteps: []
-    additionalBonuses:
-    - statType: 32
-      min: 11
-      max: 15
-      enhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 38
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 32
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 32
+  - statType: 28
+    value: 4
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 31
-    maxValue: 40
-    recoveryIntervalSeconds: 0
+    minValue: 3
+    maxValue: 4
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -73,18 +78,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 16
     rollId: c9e7aafc6c2d5688accf8f9b26b8e38e
-    hasRollRange: 0
-    value: 17
-    min: 17
-    max: 17
+    hasRollRange: 1
+    value: 18
+    min: 16
+    max: 20
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 5
   itemName: "Bone Stalker Boots"
   icon: {fileID: 21300000, guid: c24739332807582095a576c27e26f24c, type: 3}
-  vendorSellPrice: 27500
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 7000
   playerLevelThreshold: 80
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 300af7b7b9ea5a56b9acfbe650300ed9, type: 2}
@@ -28,42 +37,38 @@ MonoBehaviour:
     firstSlot: 0
     secondSlot: 2
     bonusStatType: 14
-    bonusMin: 31
-    bonusMax: 35
+    bonusMin: 16
+    bonusMax: 20
     bonusEnhancementSteps: []
     additionalBonuses:
-    - statType: 36
-      min: 31
-      max: 35
-      enhancementSteps: []
     - statType: 40
-      min: 3
-      max: 3
+      min: 2
+      max: 2
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 3
-    value: 1.2
+    value: 1.155
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 1.2
-    maxValue: 1.2
+    minValue: 1.15
+    maxValue: 1.16
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 67
+  - statType: 1
+    value: 48
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 61
-    maxValue: 70
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 14
+  - statType: 19
+    value: 48
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 13
-    maxValue: 14
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -72,23 +77,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 14
     rollId: 8db67d1dcaca5de58be605ba3846862f
-    hasRollRange: 0
-    value: 42
-    min: 42
-    max: 42
+    hasRollRange: 1
+    value: 43
+    min: 41
+    max: 45
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

@@ -17,11 +17,20 @@ MonoBehaviour:
   itemType: 6
   itemName: Sunseal Talisman
   icon: {fileID: 21300000, guid: 7a5de25be7e756d89a9d397bc21b84f3, type: 3}
-  vendorSellPrice: 150
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 1
+    filledStars: 1
+  vendorSellPrice: 50
   playerLevelThreshold: 0
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
-  equipmentElement: 0
+  equipmentElement: 4
   elementActivation:
     enabled: 0
     requiredElement: 0
@@ -36,25 +45,18 @@ MonoBehaviour:
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 20.5
+    value: 3
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 1
+    maxValue: 5
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 10.5
+    value: 3
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 6
-    maxValue: 15
-    recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 3.5
-    isVisibleOnUI: 1
-    hasRollRange: 1
-    minValue: 3
-    maxValue: 4
+    minValue: 1
+    maxValue: 5
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -68,18 +70,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: cd3e935aa79058f8842864c2b7e5763c
-    hasRollRange: 0
-    value: 3
+    hasRollRange: 1
+    value: 4
     min: 3
-    max: 3
+    max: 5
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

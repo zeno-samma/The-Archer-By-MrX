@@ -17,8 +17,17 @@ MonoBehaviour:
   itemType: 1
   itemName: "Mysterious Mask Armor"
   icon: {fileID: 21300000, guid: 428cd809b4c859d89808702952859468, type: 3}
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294936303
+    starColor:
+      serializedVersion: 2
+      rgba: 4294936303
+    totalStars: 5
+    filledStars: 4
   vendorSellPrice: 750
-  playerLevelThreshold: 26
+  playerLevelThreshold: 56
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 77ac6f607d615b6783183311e2f37888, type: 2}
   equipmentElement: 3
@@ -158,6 +167,51 @@ MonoBehaviour:
       mode: 1
       recoveryIntervalSeconds: 5
     attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1600
+    price:
+      currencyId: gold
+      amount: 1600
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 2500
+    price:
+      currencyId: gold
+      amount: 2500
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 5000
+    price:
+      currencyId: gold
+      amount: 5000
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 21000
+    price:
+      currencyId: gold
+      amount: 21000
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats:
+    - statType: 38
+      value: 5
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1

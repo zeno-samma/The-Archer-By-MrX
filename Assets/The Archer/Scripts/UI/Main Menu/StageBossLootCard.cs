@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
@@ -8,6 +9,7 @@ using MrX.Localization;
 using MrX.Rewards;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace MrX.UI
 {
@@ -19,26 +21,17 @@ namespace MrX.UI
         [SerializeField] private Sprite experienceIcon;
         [SerializeField] private Sprite randomRuneIcon;
 
-        private readonly List<LuckyPrizeView> rows = new();
+        private readonly List<(LuckyPrizeView View, Button Button)> rows = new();
+        private readonly List<ItemData> equipmentRows = new();
+        private Action<ItemData, Button> inspectEquipment;
 
-        internal void Bind(int number, StageBossLootInfo.Encounter encounter, StageDifficulty difficulty, CultureInfo culture)
+        internal void Bind(int number, StageBossLootInfo.Encounter encounter, StageDifficulty difficulty, CultureInfo culture,
+            Action<ItemData, Button> onInspectEquipment)
         {
+            inspectEquipment = onInspectEquipment;
             bossName.text = Format("Boss {0} · {1}", number, MenuLanguage.Text(encounter.Boss.Name));
 
-            int rowIndex = 0;
-            foreach (var prize in encounter.Table.GetPrizes(difficulty))
-            {
-                if (prize == null || !prize.enabled || prize.weight <= 0f || encounter.Table.dropChance <= 0f) continue;
-                string name = MenuLanguage.Text(prize.item.ItemName);
-                string detail = prize.kind == LuckyRewardKind.Fragments
-                    ? Format("{0} fragments", prize.minimumAmount == prize.maximumAmount
-                        ? prize.minimumAmount.ToString(culture) : $"{prize.minimumAmount}–{prize.maximumAmount}")
-                    : Format("Account Lv. {0}", prize.item.PlayerLevelThreshold + 1);
-                if (prize.item.ItemLevelCount > 0 && prize.item.ItemLevels[0] != null)
-                    detail = $"{MenuLanguage.Text(prize.item.ItemLevels[0].ItemRarity.ToString())} · {detail}";
-                BindRow(rowIndex++, prize.item.Icon, name, detail, encounter.GetChancePercent(prize), culture);
-            }
-
+            int rowIndex = BindEquipmentRows(encounter.Table, difficulty, encounter.TotalWeight, culture);
             var stone = encounter.Table.GetStoneReward(difficulty);
             if (stone.ChancePercent > 0f) BindStoneRow(rowIndex++, stone, culture);
 
@@ -80,9 +73,30 @@ namespace MrX.UI
 
         internal void BindNightmare(BossStoneReward stone, CultureInfo culture)
         {
+            inspectEquipment = null;
             bossName.text = MenuLanguage.Text("Each Nightmare Boss");
             BindStoneRow(0, stone, culture);
             HideUnusedRows(1);
+        }
+
+        private int BindEquipmentRows(BossChestRewards table, StageDifficulty difficulty, double totalWeight, CultureInfo culture)
+        {
+            int rowIndex = 0;
+            foreach (var prize in table.GetPrizes(difficulty))
+            {
+                if (prize == null || !prize.enabled || prize.weight <= 0f || table.dropChance <= 0f) continue;
+                var item = prize.item;
+                string name = EquipmentQualityText.ColorName(item, MenuLanguage.Text(item.ItemName));
+                string detail = prize.kind == LuckyRewardKind.Fragments
+                    ? Format("{0} fragments", prize.minimumAmount == prize.maximumAmount
+                        ? prize.minimumAmount.ToString(culture) : $"{prize.minimumAmount}–{prize.maximumAmount}")
+                    : Format("Account Lv. {0}", item.PlayerLevelThreshold + 1);
+                if (item.ItemLevelCount > 0 && item.ItemLevels[0] != null)
+                    detail = $"{MenuLanguage.Text(item.ItemLevels[0].ItemRarity.ToString())} · {detail}";
+                detail = EquipmentQualityText.WithStars(item, detail);
+                BindRow(rowIndex++, item.Icon, name, detail, table.dropChance * (prize.weight / totalWeight), culture, item);
+            }
+            return rowIndex;
         }
 
         private void BindStoneRow(int index, BossStoneReward stone, CultureInfo culture)
@@ -98,13 +112,34 @@ namespace MrX.UI
         private void HideUnusedRows(int firstUnusedRow)
         {
             for (int i = firstUnusedRow; i < rows.Count; i++)
-                rows[i].gameObject.SetActive(false);
+                rows[i].View.gameObject.SetActive(false);
         }
 
-        private void BindRow(int index, Sprite icon, string title, string detail, double chance, CultureInfo culture)
+        internal void CollectEquipmentButtons(List<Button> buttons)
         {
-            if (index == rows.Count) rows.Add(Instantiate(rowTemplate, transform));
-            var row = rows[index];
+            foreach (var (_, button) in rows)
+                if (button != null && button.IsActive() && button.IsInteractable()) buttons.Add(button);
+        }
+
+        private void BindRow(int index, Sprite icon, string title, string detail, double chance, CultureInfo culture,
+            ItemData equipment = null)
+        {
+            if (index == rows.Count)
+            {
+                var instance = Instantiate(rowTemplate, transform);
+                var button = instance.GetComponent<Button>();
+                rows.Add((instance, button));
+                equipmentRows.Add(null);
+                if (button != null)
+                    button.onClick.AddListener(() =>
+                    {
+                        var selected = equipmentRows[index];
+                        if (selected != null) inspectEquipment?.Invoke(selected, button);
+                    });
+            }
+            var (row, rowButton) = rows[index];
+            equipmentRows[index] = equipment;
+            if (rowButton != null) rowButton.interactable = EquipmentTooltip.Supports(equipment);
             row.icon.sprite = icon;
             row.icon.enabled = icon != null;
             row.title.text = title;

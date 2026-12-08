@@ -17,54 +17,59 @@ MonoBehaviour:
   itemType: 0
   itemName: "Cursed Totem Bow"
   icon: {fileID: 21300000, guid: 55ad60eb754c5fd28074ec4f911eb9cd, type: 3}
-  vendorSellPrice: 750
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 2500
   playerLevelThreshold: 19
   allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: 38a80a37eda357229baff56d8a6f4d00, type: 2}
   equipmentElement: 1
   elementActivation:
-    enabled: 1
-    requiredElement: 3
-    firstSlot: 4
-    secondSlot: 1
-    bonusStatType: 24
-    bonusMin: 1
-    bonusMax: 100
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 10
-    value: 25.5
+    value: 16
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 21
-    maxValue: 30
+    minValue: 11
+    maxValue: 20
     recoveryIntervalSeconds: 0
-  - statType: 31
-    value: 6.5
+  - statType: 19
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 6
-    maxValue: 7
+    maxValue: 15
     recoveryIntervalSeconds: 0
   - statType: 7
-    value: 125.5
+    value: 76
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 101
-    maxValue: 150
+    minValue: 51
+    maxValue: 100
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 10
     value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
-  - statType: 31
-    value: 1
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
@@ -159,7 +164,7 @@ MonoBehaviour:
       value: 50
       isVisibleOnUI: 1
       mode: 1
-      recoveryIntervalSeconds: 0
+      recoveryIntervalSeconds: 5
     attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
@@ -197,23 +202,23 @@ MonoBehaviour:
     additionalStats: []
     stats:
     - statType: 10
-      value: 25.5
+      value: 16
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 21
-      maxValue: 30
+      minValue: 11
+      maxValue: 20
       recoveryIntervalSeconds: 0
-    - statType: 31
-      value: 6.5
+    - statType: 19
+      value: 11
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 6
-      maxValue: 7
+      maxValue: 15
       recoveryIntervalSeconds: 0
     - statType: 7
-      value: 125.5
+      value: 76
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 101
-      maxValue: 150
+      minValue: 51
+      maxValue: 100
       recoveryIntervalSeconds: 0

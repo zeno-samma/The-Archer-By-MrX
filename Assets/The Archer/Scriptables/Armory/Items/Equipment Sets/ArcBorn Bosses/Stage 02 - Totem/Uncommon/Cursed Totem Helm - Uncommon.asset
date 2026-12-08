@@ -17,45 +17,55 @@ MonoBehaviour:
   itemType: 2
   itemName: "Cursed Totem Helm"
   icon: {fileID: 21300000, guid: 12cc2503e7055c28959d6abc268939f4, type: 3}
-  vendorSellPrice: 250
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 350
   playerLevelThreshold: 18
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 38a80a37eda357229baff56d8a6f4d00, type: 2}
   equipmentElement: 1
   elementActivation:
-    enabled: 1
-    requiredElement: 3
-    firstSlot: 1
-    secondSlot: 4
-    bonusStatType: 16
-    bonusMin: 1
-    bonusMax: 5
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 20.5
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 20.5
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 25.5
+  - statType: 28
+    value: 4
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 21
-    maxValue: 30
-    recoveryIntervalSeconds: 0
+    minValue: 3
+    maxValue: 4
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -68,18 +78,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 16
     rollId: 2ed107dd32d35f5384ffbe5ca0cc3c37
-    hasRollRange: 0
-    value: 9
-    min: 9
-    max: 9
+    hasRollRange: 1
+    value: 8
+    min: 6
+    max: 10
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

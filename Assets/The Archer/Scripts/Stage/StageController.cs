@@ -44,6 +44,17 @@ namespace MrX
 
         internal static void MarkDailyAchievementTrial() => ContinuePlayingSave?.MarkDailyAchievementTrial();
 
+        private Vector3 campaignEquipmentScale = Vector3.one;
+
+        internal static Vector2 GetEnemyCombatMultipliers(bool isBoss)
+        {
+            var scale = instance.campaignEquipmentScale;
+            var boss = isBoss ? StageData.GetBossMultipliers(CurrentDifficulty) : Vector2.one;
+            return new Vector2(
+                EnemyDamageMultiplier * boss.x * scale.x,
+                EnemyHPMultiplier * boss.y * (isBoss ? scale.z : scale.y));
+        }
+
         private bool roomTransitionPending;
         private NightmareRoomEncounter[] nightmareEncounters;
         private static double damageDealt;
@@ -144,8 +155,10 @@ namespace MrX
         internal static int NightmareFormationSeed => ContinuePlayingSave.NightmareRooms.Seed;
         internal static StageData CurrentRoomStage => HasMixedNightmareRoom
             ? instance.nightmareEncounters[CurrentRoomIndex].SourceStage : StageData;
-        internal static MrX.Rewards.BossStoneReward NightmareBossStoneReward => CurrentDifficulty == StageDifficulty.Nightmare
-            ? instance.stageDatabase.GetStageData(StageIndex).NightmareBossStoneReward : default;
+        private static StageData NightmareRewardStage => CurrentDifficulty == StageDifficulty.Nightmare
+            ? instance.stageDatabase.GetStageData(StageIndex) : null;
+        internal static MrX.Rewards.BossStoneReward NightmareBossStoneReward => NightmareRewardStage?.NightmareBossStoneReward ?? default;
+        internal static bool IsCampaignNightmare => NightmareRewardStage?.CampaignNumber > 0;
         internal static EnemyType? NightmareSecondaryBoss => CurrentDifficulty == StageDifficulty.Nightmare && HasMixedNightmareRoom
             ? instance.nightmareEncounters[CurrentRoomIndex].SecondaryBoss : null;
 
@@ -289,6 +302,16 @@ namespace MrX
                     ? ContinuePlayingSave.GetOrCaptureEnemyScalingLevel(Progression.PlayerProgression.Current.Level)
                     : StageData.EnemyPcLevel;
                 enemyCombatStats = new PcEnemyCombatStats(GameController.EnemyStatCurves, StageData, CurrentDifficulty, enemyLevel);
+                if (StageData.CampaignNumber > 0 && StageData.ScaleEnemiesToPlayerLevel && !IsTowerRun)
+                {
+                    if (!ContinuePlayingSave.HasUnfinishedStageData)
+                    {
+                        var startingStats = ArmoryStatsSnapshot.Current().Total;
+                        ContinuePlayingSave.RememberCampaignEquipmentScale(
+                            PcEnemyCombatStats.CalculateCampaignEquipmentScale(StageData.CampaignNumber, startingStats));
+                    }
+                    campaignEquipmentScale = ContinuePlayingSave.CampaignEquipmentScale;
+                }
             }
             RunTelemetry.BeginBalanceRun(ContinuePlayingSave.RunToken, registeredStage, CurrentDifficulty,
                 ContinuePlayingSave.HasUnfinishedStageData, isTestRun);

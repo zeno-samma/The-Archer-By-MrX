@@ -20,6 +20,8 @@ namespace MrX
         public int StageLayoutRevision => stageLayoutRevision;
         [SerializeField] private int enemyScalingLevel;
         internal int EnemyScalingLevel => enemyScalingLevel;
+        [SerializeField] private Vector3 campaignEquipmentScale;
+        internal Vector3 CampaignEquipmentScale => campaignEquipmentScale.x >= 1f ? campaignEquipmentScale : Vector3.one;
         [SerializeField] private bool endlessRun;
         [SerializeField] private int endlessCycle;
         [SerializeField] private int endlessWaveOffset;
@@ -87,6 +89,8 @@ namespace MrX
             enemyScalingLevel = Mathf.Clamp(enemyScalingLevel, 1, MaxEnemyScalingLevel);
             return enemyScalingLevel;
         }
+
+        internal void RememberCampaignEquipmentScale(Vector3 scale) => campaignEquipmentScale = scale;
 
         public void AdvanceEndlessCycle(int waveCount)
         {
@@ -257,6 +261,7 @@ namespace MrX
             difficulty = StageDifficulty.Basic;
             stageLayoutRevision = 0;
             enemyScalingLevel = 0;
+            campaignEquipmentScale = default;
             endlessRun = false;
             endlessCycle = 0;
             endlessWaveOffset = 0;

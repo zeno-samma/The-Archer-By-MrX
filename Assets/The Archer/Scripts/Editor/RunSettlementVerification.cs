@@ -118,10 +118,88 @@ namespace MrX.EditorTools
                 VerifyHeroShards(check, item);
                 VerifyPendingBossDrops(check, table);
                 VerifyEnhancementStoneRoll(check, item);
+                VerifyCampaignBossPool(check);
                 VerifyStageClearRewards(check);
                 return "Run settlement: "+n+" isolated selection, no-save pickup, stage-rate, migration, hero cards, resume and settlement checks passed.";
             }
             finally { UnityEngine.Object.DestroyImmediate(table); }
+        }
+
+        private static void VerifyCampaignBossPool(Action<bool, string> check)
+        {
+            var database = AssetDatabase.LoadAssetAtPath<StageDatabase>(StageDifficultyTrial.SourceDatabasePath);
+            var armory = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
+            var campaign = database.Stages.Where(stage => stage != null && stage.CampaignNumber > 0).ToArray();
+            check(campaign.Select(stage => stage.CampaignNumber).SequenceEqual(Enumerable.Range(1, 10)),
+                "The campaign has ten reward tiers");
+
+            var service = new BossChestService(null, new Delivery(), new Saves());
+            foreach (var stage in campaign)
+            {
+                var table = AssetDatabase.LoadAssetAtPath<BossChestRewards>(
+                    $"Assets/The Archer/Scriptables/Stages/ArcBorn Campaign/Stage {stage.CampaignNumber:00} Boss Rewards.asset");
+                check(table != null && table.overrideLegacyItemDrops && table.rollStoneIndependently && table.dropChance == 100f,
+                    "Each campaign stage has a guaranteed equipment table");
+                var stageItems = new HashSet<string>(StringComparer.Ordinal);
+                var pools = new[] { StageDifficulty.Basic, StageDifficulty.Intermediate, StageDifficulty.Hard };
+                foreach (var difficulty in pools)
+                {
+                    var pool = table.GetPrizes(difficulty);
+                    var rarity = difficulty switch
+                    {
+                        StageDifficulty.Basic => ItemRarityType.Common,
+                        StageDifficulty.Intermediate => ItemRarityType.Uncommon,
+                        _ => ItemRarityType.Rare
+                    };
+                    check(table.IsValid(difficulty, out var total) && total == 100d && pool.Count == 10 &&
+                        pool.All(prize => prize.enabled && prize.kind == LuckyRewardKind.Equipment && armory.GetItem(prize.item.Id) == prize.item &&
+                            stageItems.Add(prize.item.Id) && prize.item.ItemLevels[0].ItemRarity == rarity) &&
+                        pool.Select(prize => prize.item.ItemType).Distinct().Count() == 10,
+                        "Each difficulty has ten registered slots at the correct rarity");
+                    var weapon = pool.Single(prize => prize.item.ItemType == ItemType.Weapon).item;
+                    check(armory.GetWeaponAnimationsSet(armory.GetDefaultHero().Id, weapon.Id) != null,
+                        "The campaign weapon can use the default hero's animations");
+
+                    double cumulative = 0d;
+                    foreach (var prize in pool)
+                    {
+                        float chance = prize.item.ItemType switch
+                        {
+                            ItemType.Weapon => 5f,
+                            ItemType.Necklace or ItemType.Ring or ItemType.Charm or ItemType.Talisman => 7.5f,
+                            _ => 13f
+                        };
+                        double roll = (cumulative + chance * .5d) / 100d;
+                        check(prize.weight == chance && table.Pick(roll, difficulty) == prize, "Each slot has its requested probability");
+                        cumulative += chance;
+                    }
+
+                    string token = stage.GetCampaignCode(difficulty);
+                    var stone = new BossStoneReward(25, new BossStoneQuantity(1, 4));
+                    var withStone = service.Prepare(token, "with-stone", table, 1, .2499, false, difficulty, stone);
+                    var withoutStone = service.Prepare(token, "without-stone", table, 0, .25, false, difficulty, stone);
+                    check(withStone?.grant.kind == LuckyRewardKind.Equipment && withStone.grant.amount == 1 &&
+                        withStone.bonuses?.Single().grant is { kind: LuckyRewardKind.Material, amount: 4 } &&
+                        withoutStone?.grant.kind == LuckyRewardKind.Equipment && withoutStone.grant.amount == 1 &&
+                        withoutStone.bonuses == null,
+                        "Guaranteed equipment survives both stone outcomes and both equipment roll endpoints");
+                    check(service.Prepare(token, "with-stone", table, 0, .8, false, difficulty, stone) == withStone,
+                        "Retrying a boss receipt preserves its equipment and stone");
+                }
+
+                var nightmare = stage.NightmareBossStoneReward;
+                check(nightmare.ChancePercent == 5 * (stage.CampaignNumber + 1) &&
+                    table.GetPrizes(StageDifficulty.Nightmare).Count == 0,
+                    "Campaign Nightmare uses the selected stage's stone chance with no equipment pool");
+                var nightmareToken = stage.GetCampaignCode(StageDifficulty.Nightmare);
+                double limit = nightmare.ChancePercent / 100d;
+                var hit = service.PrepareFromDrops(nightmareToken, "boss-stone", null, 0, limit - .0001, 0, nightmare);
+                var miss = service.PrepareFromDrops(nightmareToken, "boss-miss", null, 0, limit, 0, nightmare);
+                check(hit?.grant.kind == LuckyRewardKind.Material && hit.grant.material == CraftingMaterial.RefinementEssence &&
+                    hit.grant.amount == nightmare.Quantity.Min && hit.bonuses == null && miss == null &&
+                    service.PrepareFromDrops(nightmareToken, "boss-miss", null, 0, 0, 0, nightmare) == null,
+                    "Nightmare grants only stones on success and retains a failed roll");
+            }
         }
 
         private static void VerifyEnhancementStoneRoll(Action<bool, string> check, ItemData item)

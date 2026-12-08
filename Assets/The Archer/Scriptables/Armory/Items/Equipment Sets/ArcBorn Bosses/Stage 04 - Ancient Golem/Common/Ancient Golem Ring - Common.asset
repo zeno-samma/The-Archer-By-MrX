@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 3
   itemName: "Ancient Golem Ring"
   icon: {fileID: 21300000, guid: 0bf39a64f40957628dddad441dd7c645, type: 3}
-  vendorSellPrice: 3000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 1250
   playerLevelThreshold: 35
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: eeadf5f557a65896b09ad5c11f64e867, type: 2}
@@ -28,39 +37,35 @@ MonoBehaviour:
     firstSlot: 8
     secondSlot: 9
     bonusStatType: 18
-    bonusMin: 6
-    bonusMax: 10
+    bonusMin: 2
+    bonusMax: 5
     bonusEnhancementSteps: []
-    additionalBonuses:
-    - statType: 34
-      min: 11
-      max: 15
-      enhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 30
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 37
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 8
+  - statType: 29
+    value: 4
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 7
-    maxValue: 8
-    recoveryIntervalSeconds: 0
+    minValue: 3
+    maxValue: 4
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -73,18 +78,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: f682444cf38a5dbdae4b4395bb219faa
-    hasRollRange: 0
+    hasRollRange: 1
     value: 19
-    min: 19
-    max: 19
+    min: 18
+    max: 20
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

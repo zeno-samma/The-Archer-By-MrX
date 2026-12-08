@@ -775,7 +775,10 @@ namespace MrX.UI
             if (bossLootNotice != null) bossLootNotice.SetActive(false);
         }
 
-        private void OnBossLootCancel(InputAction.CallbackContext _) => CloseBossLoot(true);
+        private void OnBossLootCancel(InputAction.CallbackContext _)
+        {
+            if (bossLootPopup == null || !bossLootPopup.TryCloseItemDetails()) CloseBossLoot(true);
+        }
         private void OnBossLootCloseRequested() => CloseBossLoot(true);
 
         private void CloseBossLoot(bool restoreFocus)

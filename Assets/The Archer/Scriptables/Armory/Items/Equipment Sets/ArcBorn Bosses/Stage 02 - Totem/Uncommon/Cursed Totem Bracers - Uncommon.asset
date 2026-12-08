@@ -17,45 +17,55 @@ MonoBehaviour:
   itemType: 7
   itemName: "Cursed Totem Bracers"
   icon: {fileID: 21300000, guid: ea92280361f2526bba2e848afb3e1755, type: 3}
-  vendorSellPrice: 250
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 350
   playerLevelThreshold: 12
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 38a80a37eda357229baff56d8a6f4d00, type: 2}
   equipmentElement: 2
   elementActivation:
-    enabled: 1
-    requiredElement: 4
-    firstSlot: 6
-    secondSlot: 7
-    bonusStatType: 17
-    bonusMin: 2
-    bonusMax: 5
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 20.5
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 20.5
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 25.5
+  - statType: 28
+    value: 4
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 21
-    maxValue: 30
-    recoveryIntervalSeconds: 0
+    minValue: 3
+    maxValue: 4
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -68,16 +78,11 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 17
     rollId: 983a6c1437a3576d9699d5a9363400ae
-    hasRollRange: 0
-    value: 10
+    hasRollRange: 1
+    value: 8
     min: 6
     max: 10
     recoveryIntervalSeconds: 0

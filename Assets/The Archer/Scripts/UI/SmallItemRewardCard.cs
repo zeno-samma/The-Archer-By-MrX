@@ -25,6 +25,7 @@ namespace MrX.UI
                 string title = reward.kind == LuckyRewardKind.Material && reward.material == CraftingMaterial.RefinementEssence
                     ? string.Format(MenuLanguage.Text("Huyen Tinh {0}"), 1)
                     : MenuLanguage.Text(reward.DisplayTitle);
+                if (item != null) title = EquipmentQualityText.ColorName(item, title);
                 rewardName.text = title + (reward.pendingDelivery ? "\n(Pending delivery)" : reward.queuedEquipment ? "\n(Bag pending)" : "");
             }
         }

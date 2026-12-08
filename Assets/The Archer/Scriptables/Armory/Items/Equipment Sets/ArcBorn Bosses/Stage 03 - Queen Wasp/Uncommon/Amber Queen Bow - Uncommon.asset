@@ -17,8 +17,17 @@ MonoBehaviour:
   itemType: 0
   itemName: "Amber Queen Bow"
   icon: {fileID: 21300000, guid: a83bb2183477537a94843354254cd3d7, type: 3}
-  vendorSellPrice: 750
-  playerLevelThreshold: 19
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 3
+  vendorSellPrice: 6500
+  playerLevelThreshold: 29
   allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: e56cf83ac001544e97ad23b31f2c05f2, type: 2}
   equipmentElement: 1
@@ -36,35 +45,30 @@ MonoBehaviour:
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 10
-    value: 25.5
+    value: 26
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 21
     maxValue: 30
     recoveryIntervalSeconds: 0
-  - statType: 31
-    value: 6.5
+  - statType: 19
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 6
-    maxValue: 7
+    maxValue: 15
     recoveryIntervalSeconds: 0
   - statType: 7
-    value: 125.5
+    value: 76
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 101
-    maxValue: 150
+    minValue: 51
+    maxValue: 100
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 10
     value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
-  - statType: 31
-    value: 1
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
@@ -77,33 +81,33 @@ MonoBehaviour:
   - statType: 20
     rollId: 874584e0676f5fa6b3ddee867a2fd43c
     hasRollRange: 0
-    value: 25
-    min: 25
-    max: 25
+    value: 45
+    min: 45
+    max: 45
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 21
     rollId: 1ec1a21b3818519cbff788247a0b53bf
     hasRollRange: 0
-    value: 30
-    min: 30
-    max: 30
+    value: 50
+    min: 50
+    max: 50
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 22
     rollId: 72cdc99e64325732a2c5ca9a02d6b654
     hasRollRange: 0
-    value: 25
-    min: 25
-    max: 25
+    value: 45
+    min: 45
+    max: 45
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 23
     rollId: c499a699caa65c6e80f2f0f22b4af4ae
     hasRollRange: 0
-    value: 30
-    min: 30
-    max: 30
+    value: 50
+    min: 50
+    max: 50
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -159,7 +163,7 @@ MonoBehaviour:
       value: 50
       isVisibleOnUI: 1
       mode: 1
-      recoveryIntervalSeconds: 0
+      recoveryIntervalSeconds: 5
     attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
@@ -197,23 +201,23 @@ MonoBehaviour:
     additionalStats: []
     stats:
     - statType: 10
-      value: 25.5
+      value: 26
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 21
       maxValue: 30
       recoveryIntervalSeconds: 0
-    - statType: 31
-      value: 6.5
+    - statType: 19
+      value: 11
       isVisibleOnUI: 1
       hasRollRange: 1
       minValue: 6
-      maxValue: 7
+      maxValue: 15
       recoveryIntervalSeconds: 0
     - statType: 7
-      value: 125.5
+      value: 76
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 101
-      maxValue: 150
+      minValue: 51
+      maxValue: 100
       recoveryIntervalSeconds: 0

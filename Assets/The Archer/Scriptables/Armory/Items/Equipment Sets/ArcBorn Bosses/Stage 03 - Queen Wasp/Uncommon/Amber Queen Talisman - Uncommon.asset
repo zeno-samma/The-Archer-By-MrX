@@ -17,8 +17,17 @@ MonoBehaviour:
   itemType: 6
   itemName: "Amber Queen Talisman"
   icon: {fileID: 21300000, guid: 365e4d47dd4b503d8a99bb7d1f23cdd2, type: 3}
-  vendorSellPrice: 400
-  playerLevelThreshold: 11
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 1750
+  playerLevelThreshold: 21
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: e56cf83ac001544e97ad23b31f2c05f2, type: 2}
   equipmentElement: 4
@@ -36,26 +45,26 @@ MonoBehaviour:
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 20.5
+    value: 21
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 16
     maxValue: 25
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 20.5
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 5.5
+  - statType: 29
+    value: 4
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 5
-    maxValue: 6
-    recoveryIntervalSeconds: 0
+    minValue: 3
+    maxValue: 4
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -68,18 +77,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: 90e0ac2d757e5502917028e8475a9602
-    hasRollRange: 0
-    value: 8
-    min: 8
-    max: 10
+    hasRollRange: 1
+    value: 14
+    min: 13
+    max: 15
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

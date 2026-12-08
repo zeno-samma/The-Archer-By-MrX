@@ -12,8 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 01f29a5fb50c7e24ab4ec43df3d0d6c0, type: 3}
   m_Name: Stage 02 Boss Rewards
   m_EditorClassIdentifier: Assembly-CSharp::MrX.Rewards.BossChestRewards
-  dropChance: 1
+  dropChance: 100
   enhancementStoneDropChance: 25
+  rollStoneIndependently: 1
   enhancementStoneQuantity:
     minimum: 2
     maximum: 3
@@ -31,13 +32,12 @@ MonoBehaviour:
   randomBonusRuneByDifficulty: 1
   bonusRune: {fileID: 0}
   useDifficultyPools: 1
-  prizes: []
-  basicPrizes:
+  prizes:
   - id: equipment-5961d070f9ae50cc8ac01170bebe5e14
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 5
     kind: 1
     currencyId: gold
     item: {fileID: 11400000, guid: 5961d070f9ae50cc8ac01170bebe5e14, type: 2}
@@ -50,7 +50,7 @@ MonoBehaviour:
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
     item: {fileID: 11400000, guid: 9b80cb73565d559fa04b639a1e1f6533, type: 2}
@@ -63,7 +63,7 @@ MonoBehaviour:
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
     item: {fileID: 11400000, guid: e863e4d8b200582dba4e70c4427666d1, type: 2}
@@ -76,7 +76,7 @@ MonoBehaviour:
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 7.5
     kind: 1
     currencyId: gold
     item: {fileID: 11400000, guid: 2e718804bd96574ea10b6ca16b8fec08, type: 2}
@@ -89,7 +89,7 @@ MonoBehaviour:
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 7.5
     kind: 1
     currencyId: gold
     item: {fileID: 11400000, guid: a736735d99db5b848d34a081877d8b74, type: 2}
@@ -102,7 +102,7 @@ MonoBehaviour:
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
     item: {fileID: 11400000, guid: 7465b493339550968ea546537dac78da, type: 2}
@@ -115,7 +115,7 @@ MonoBehaviour:
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 7.5
     kind: 1
     currencyId: gold
     item: {fileID: 11400000, guid: bd36f6d038685b19b90094d64ef899e6, type: 2}
@@ -128,7 +128,7 @@ MonoBehaviour:
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
     item: {fileID: 11400000, guid: 4ad210eb51bb57aeaefdfe07e47c5341, type: 2}
@@ -141,7 +141,7 @@ MonoBehaviour:
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 7.5
     kind: 1
     currencyId: gold
     item: {fileID: 11400000, guid: f088b7ae7147534088cce448c81dcffc, type: 2}
@@ -154,7 +154,7 @@ MonoBehaviour:
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
     item: {fileID: 11400000, guid: 40b2517dad1a5a20867fb9e58e0c7b4a, type: 2}
@@ -163,265 +163,267 @@ MonoBehaviour:
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
+  basicPrizes: []
   intermediatePrizes:
-  - id: equipment-5961d070f9ae50cc8ac01170bebe5e14
+  - id: equipment-678f36c539c2540fb57a9e90ca2c1512
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 5
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: 5961d070f9ae50cc8ac01170bebe5e14, type: 2}
+    item: {fileID: 11400000, guid: 678f36c539c2540fb57a9e90ca2c1512, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-9b80cb73565d559fa04b639a1e1f6533
+  - id: equipment-ca9ffc6fb6065ff9acb73b10356cabc1
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: 9b80cb73565d559fa04b639a1e1f6533, type: 2}
+    item: {fileID: 11400000, guid: ca9ffc6fb6065ff9acb73b10356cabc1, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-e863e4d8b200582dba4e70c4427666d1
+  - id: equipment-4f7b3740ff995913acec5121087d4d7d
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: e863e4d8b200582dba4e70c4427666d1, type: 2}
+    item: {fileID: 11400000, guid: 4f7b3740ff995913acec5121087d4d7d, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-2e718804bd96574ea10b6ca16b8fec08
+  - id: equipment-13567c336e8b5528a7927974b3379e11
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 7.5
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: 2e718804bd96574ea10b6ca16b8fec08, type: 2}
+    item: {fileID: 11400000, guid: 13567c336e8b5528a7927974b3379e11, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-a736735d99db5b848d34a081877d8b74
+  - id: equipment-115c6c9438a75bb48060e93154ed36e2
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 7.5
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: a736735d99db5b848d34a081877d8b74, type: 2}
+    item: {fileID: 11400000, guid: 115c6c9438a75bb48060e93154ed36e2, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-7465b493339550968ea546537dac78da
+  - id: equipment-6f71c42dcc92516784ed3f7c835faee6
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: 7465b493339550968ea546537dac78da, type: 2}
+    item: {fileID: 11400000, guid: 6f71c42dcc92516784ed3f7c835faee6, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-bd36f6d038685b19b90094d64ef899e6
+  - id: equipment-113df52e84025028b08378b1c8f7f842
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 7.5
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: bd36f6d038685b19b90094d64ef899e6, type: 2}
+    item: {fileID: 11400000, guid: 113df52e84025028b08378b1c8f7f842, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-4ad210eb51bb57aeaefdfe07e47c5341
+  - id: equipment-12948e8734e35305b427c926d2c5f7a0
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: 4ad210eb51bb57aeaefdfe07e47c5341, type: 2}
+    item: {fileID: 11400000, guid: 12948e8734e35305b427c926d2c5f7a0, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-f088b7ae7147534088cce448c81dcffc
+  - id: equipment-d9c3849f81f25c5a8a638aaf0dd4ddd2
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 7.5
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: f088b7ae7147534088cce448c81dcffc, type: 2}
+    item: {fileID: 11400000, guid: d9c3849f81f25c5a8a638aaf0dd4ddd2, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-40b2517dad1a5a20867fb9e58e0c7b4a
+  - id: equipment-814e2cd9543d591eae1e69f2407b88bc
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: 40b2517dad1a5a20867fb9e58e0c7b4a, type: 2}
+    item: {fileID: 11400000, guid: 814e2cd9543d591eae1e69f2407b88bc, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
   hardPrizes:
-  - id: equipment-5961d070f9ae50cc8ac01170bebe5e14
+  - id: equipment-7c3db6c2a7575a869d552a0241ee42c2
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 5
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: 5961d070f9ae50cc8ac01170bebe5e14, type: 2}
+    item: {fileID: 11400000, guid: 7c3db6c2a7575a869d552a0241ee42c2, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-9b80cb73565d559fa04b639a1e1f6533
+  - id: equipment-42eb3e3c004354a1bebb0f537422d112
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: 9b80cb73565d559fa04b639a1e1f6533, type: 2}
+    item: {fileID: 11400000, guid: 42eb3e3c004354a1bebb0f537422d112, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-e863e4d8b200582dba4e70c4427666d1
+  - id: equipment-ef39fc5e1f3a5949baa991d3f52d21bb
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: e863e4d8b200582dba4e70c4427666d1, type: 2}
+    item: {fileID: 11400000, guid: ef39fc5e1f3a5949baa991d3f52d21bb, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-2e718804bd96574ea10b6ca16b8fec08
+  - id: equipment-e63537375674526eb67cbdb650455463
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 7.5
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: 2e718804bd96574ea10b6ca16b8fec08, type: 2}
+    item: {fileID: 11400000, guid: e63537375674526eb67cbdb650455463, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-a736735d99db5b848d34a081877d8b74
+  - id: equipment-365f5fa01d355b9285173ea37d05065e
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 7.5
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: a736735d99db5b848d34a081877d8b74, type: 2}
+    item: {fileID: 11400000, guid: 365f5fa01d355b9285173ea37d05065e, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-7465b493339550968ea546537dac78da
+  - id: equipment-b006102744d656db9a7afa4d4778093c
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: 7465b493339550968ea546537dac78da, type: 2}
+    item: {fileID: 11400000, guid: b006102744d656db9a7afa4d4778093c, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-bd36f6d038685b19b90094d64ef899e6
+  - id: equipment-0720c529d66450d39368d05a12425707
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 7.5
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: bd36f6d038685b19b90094d64ef899e6, type: 2}
+    item: {fileID: 11400000, guid: 0720c529d66450d39368d05a12425707, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-4ad210eb51bb57aeaefdfe07e47c5341
+  - id: equipment-5fea8b14a2d656869c913d1c259ad766
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: 4ad210eb51bb57aeaefdfe07e47c5341, type: 2}
+    item: {fileID: 11400000, guid: 5fea8b14a2d656869c913d1c259ad766, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-f088b7ae7147534088cce448c81dcffc
+  - id: equipment-f32ce0b6520959a2b16d0d7bcfe3bf9f
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 7.5
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: f088b7ae7147534088cce448c81dcffc, type: 2}
+    item: {fileID: 11400000, guid: f32ce0b6520959a2b16d0d7bcfe3bf9f, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: equipment-40b2517dad1a5a20867fb9e58e0c7b4a
+  - id: equipment-7cb1391cb2035712a1117950987bd364
     enabled: 1
     title: ""
     icon: {fileID: 0}
-    weight: 100
+    weight: 13
     kind: 1
     currencyId: gold
-    item: {fileID: 11400000, guid: 40b2517dad1a5a20867fb9e58e0c7b4a, type: 2}
+    item: {fileID: 11400000, guid: 7cb1391cb2035712a1117950987bd364, type: 2}
     material: 0
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
+  nightmarePrizes: []

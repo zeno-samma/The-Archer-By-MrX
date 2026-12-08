@@ -152,11 +152,12 @@ namespace MrX.UI
             var quote = hasEquipment ? armory.Forge.GetQuote(item.Id) : default;
             if (!hasEquipment) showingRunes = true;
 
-            titleText.text = hasEquipment ? item.ItemName : slot.ToString();
+            titleText.text = hasEquipment ? EquipmentQualityText.ColorName(item, item.ItemName) : slot.ToString();
             var current = quote.current;
             int cap = Mathf.Max(level, EquipmentEnhancementRules.MaximumLevel(item));
             string progress = item?.EquipmentSet != null ? $"+{level}/{cap}" : $"Lv. {level + 1}/{cap + 1}";
-            levelText.text = current != null ? $"{progress} · {current.ItemRarity}" : hasEquipment ? "Level data unavailable" : "Empty equipment slot";
+            levelText.text = current != null ? EquipmentQualityText.WithStars(item, $"{progress} · {current.ItemRarity}")
+                : hasEquipment ? "Level data unavailable" : "Empty equipment slot";
             itemIcon.sprite = hasEquipment ? item.Icon : armory.GetItemTypeData(slot.ToItemType())?.ItemTypeIcon;
             itemIcon.enabled = itemIcon.sprite != null;
             equipmentTabButton.interactable = hasEquipment;

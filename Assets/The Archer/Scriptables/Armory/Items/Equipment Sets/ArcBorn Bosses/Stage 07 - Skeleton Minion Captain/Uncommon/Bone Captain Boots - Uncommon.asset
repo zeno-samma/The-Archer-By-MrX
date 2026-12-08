@@ -17,8 +17,17 @@ MonoBehaviour:
   itemType: 5
   itemName: "Bone Captain Boots"
   icon: {fileID: 21300000, guid: 01443cfc3b225e4f9f7b8f840a81d119, type: 3}
-  vendorSellPrice: 200
-  playerLevelThreshold: 10
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 3
+  vendorSellPrice: 17500
+  playerLevelThreshold: 60
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 7b2c4451d0385a63948d3ba043494b85, type: 2}
   equipmentElement: 4
@@ -28,34 +37,43 @@ MonoBehaviour:
     firstSlot: 0
     secondSlot: 2
     bonusStatType: 14
-    bonusMin: 2
-    bonusMax: 5
-    additionalBonuses: []
+    bonusMin: 21
+    bonusMax: 25
+    bonusEnhancementSteps: []
+    additionalBonuses:
+    - statType: 36
+      min: 11
+      max: 15
+      enhancementSteps: []
+    - statType: 40
+      min: 2
+      max: 2
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 3
-    value: 1.11
+    value: 1.155
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 1.1
-    maxValue: 1.12
+    minValue: 1.15
+    maxValue: 1.16
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 25.5
+  - statType: 19
+    value: 48
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 21
-    maxValue: 30
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 5.5
+  - statType: 28
+    value: 10
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 5
-    maxValue: 6
-    recoveryIntervalSeconds: 0
+    minValue: 9
+    maxValue: 10
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 3
@@ -63,23 +81,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 14
     rollId: faaf42cca8024e228903864b25556485
-    hasRollRange: 0
-    value: 9
-    min: 0
-    max: 0
+    hasRollRange: 1
+    value: 33
+    min: 31
+    max: 35
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -137,6 +145,101 @@ MonoBehaviour:
       mode: 1
       recoveryIntervalSeconds: 5
     attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 1600
+    price:
+      currencyId: gold
+      amount: 1600
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 2500
+    price:
+      currencyId: gold
+      amount: 2500
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 5000
+    price:
+      currencyId: gold
+      amount: 5000
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 21000
+    price:
+      currencyId: gold
+      amount: 21000
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats:
+    - statType: 39
+      value: 15
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 26500
+    price:
+      currencyId: gold
+      amount: 26500
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 40000
+    price:
+      currencyId: gold
+      amount: 40000
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats:
+    - statType: 1
+      value: 80
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 80000
+    price:
+      currencyId: gold
+      amount: 80000
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 320000
+    price:
+      currencyId: gold
+      amount: 320000
+    runeSocketsUnlocked: 1
+    itemRarity: 1
+    stats: []
+    enhancementStats:
+    - statType: 32
+      value: 160
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1

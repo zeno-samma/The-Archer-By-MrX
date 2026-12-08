@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 2
   itemName: "Bone Stalker Helm"
   icon: {fileID: 21300000, guid: f79426e30e6255898182dace974f5b3e, type: 3}
-  vendorSellPrice: 25000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 3
+  vendorSellPrice: 6000
   playerLevelThreshold: 88
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 300af7b7b9ea5a56b9acfbe650300ed9, type: 2}
@@ -28,39 +37,35 @@ MonoBehaviour:
     firstSlot: 1
     secondSlot: 4
     bonusStatType: 16
-    bonusMin: 31
-    bonusMax: 35
+    bonusMin: 16
+    bonusMax: 20
     bonusEnhancementSteps: []
-    additionalBonuses:
-    - statType: 32
-      min: 31
-      max: 35
-      enhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 75
+    value: 48
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 71
-    maxValue: 85
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 78
+    value: 48
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 71
-    maxValue: 85
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 68
+  - statType: 28
+    value: 10
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 61
-    maxValue: 70
-    recoveryIntervalSeconds: 0
+    minValue: 9
+    maxValue: 10
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -73,18 +78,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 16
     rollId: c9e7aafc6c2d5688accf8f9b26b8e38e
-    hasRollRange: 0
+    hasRollRange: 1
     value: 43
-    min: 43
-    max: 43
+    min: 41
+    max: 45
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

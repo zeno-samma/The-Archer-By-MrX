@@ -17,11 +17,20 @@ MonoBehaviour:
   itemType: 8
   itemName: Sunstone Waist Charm
   icon: {fileID: 21300000, guid: df293c291a4e565ebd3f8d410eaa678c, type: 3}
-  vendorSellPrice: 100
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 1
+  vendorSellPrice: 50
   playerLevelThreshold: 0
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: b8833faaf276401bbb39378e12912c52, type: 2}
-  equipmentElement: 0
+  equipmentElement: 2
   elementActivation:
     enabled: 0
     requiredElement: 0
@@ -36,25 +45,18 @@ MonoBehaviour:
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 20.5
+    value: 3
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 1
+    maxValue: 5
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 10.5
+    value: 3
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 6
-    maxValue: 15
-    recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 15.5
-    isVisibleOnUI: 1
-    hasRollRange: 1
-    minValue: 11
-    maxValue: 20
+    minValue: 1
+    maxValue: 5
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -68,18 +70,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: a97c73a009af5b5e99415cb711209d5d
-    hasRollRange: 0
+    hasRollRange: 1
     value: 4
-    min: 4
-    max: 4
+    min: 3
+    max: 5
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

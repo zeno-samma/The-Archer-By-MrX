@@ -62,16 +62,27 @@ namespace MrX.Rewards
 
             var stone = stoneOverride ?? table.GetStoneReward(difficulty);
             bool hasEquipment = hasTable && table.IsValid(difficulty, out _, IsRegisteredEquipment);
-            double equipmentPercent = hasEquipment ? Math.Min(table.dropChance, 100d - stone.ChancePercent) : 0;
+            bool independentStone = hasTable && table.rollStoneIndependently;
+            double equipmentPercent = hasEquipment
+                ? Math.Min(table.dropChance, independentStone ? 100d : 100d - stone.ChancePercent)
+                : 0;
             if (equipmentPercent == 0 && stone.ChancePercent == 0 && table?.useDifficultyPools != true) return null;
 
+            // The independent roll also supplies a uniform quantity roll within its winning interval.
+            bool dropsStone = independentStone
+                ? IsStoneRoll(quantity, 0d, stone)
+                : IsStoneRoll(roll, equipmentPercent, stone);
+            double stoneQuantity = independentStone && dropsStone ? quantity / (stone.ChancePercent / 100d) : quantity;
             double chestChance = equipmentPercent / 100d;
             if (chestChance == 1 || roll < chestChance)
+            {
+                var stoneBonus = independentStone && dropsStone ? CreateStoneGrant(stone, stoneQuantity) : null;
                 return PreparePrize(runToken, key, table.Pick(roll / chestChance, difficulty, IsRegisteredEquipment), quantity,
-                    includeBonuses ? table : null, difficulty);
+                    includeBonuses ? table : null, difficulty, stoneBonus);
+            }
 
-            if (IsStoneRoll(roll, equipmentPercent, stone))
-                return PrepareStone(runToken, key, stone, quantity, includeBonuses && hasTable ? table : null, difficulty);
+            if (dropsStone)
+                return PrepareStone(runToken, key, stone, stoneQuantity, includeBonuses && hasTable ? table : null, difficulty);
 
             if (includeBonuses && hasTable && table.useDifficultyPools)
             {
@@ -151,18 +162,20 @@ namespace MrX.Rewards
             {
                 key = key,
                 runToken = token,
-                grant = new LuckyGrant
-                {
-                    kind = LuckyRewardKind.Material,
-                    material = CraftingMaterial.RefinementEssence,
-                    title = "Enhancement Stone",
-                    amount = stone.Quantity.Roll(quantity)
-                },
+                grant = CreateStoneGrant(stone, quantity),
                 bonuses = CreateBonuses(table, difficulty)
             };
             AddReceipt(receipt);
             return receipt;
         }
+
+        private static LuckyGrant CreateStoneGrant(BossStoneReward stone, double quantity) => new LuckyGrant
+        {
+            kind = LuckyRewardKind.Material,
+            material = CraftingMaterial.RefinementEssence,
+            title = "Enhancement Stone",
+            amount = stone.Quantity.Roll(quantity)
+        };
 
         public BossChestReceipt PrepareHeroShard(string token, string key, HeroShardDefinition shard, int amount)
         {
@@ -232,7 +245,7 @@ namespace MrX.Rewards
         }
 
         private BossChestReceipt PreparePrize(string token, string key, LuckyPrize prize, double quantity,
-            BossChestRewards table = null, StageDifficulty difficulty = StageDifficulty.Basic)
+            BossChestRewards table = null, StageDifficulty difficulty = StageDifficulty.Basic, LuckyGrant stoneBonus = null)
         {
             if (prize == null || prize.item == null || prize.minimumAmount < 1 || prize.maximumAmount < prize.minimumAmount || prize.maximumAmount > 1000000) return null;
             if (prize.kind != LuckyRewardKind.Equipment && prize.kind != LuckyRewardKind.Fragments) return null;
@@ -249,12 +262,19 @@ namespace MrX.Rewards
                 title = prize.item.ItemName + (prize.kind == LuckyRewardKind.Fragments ? " fragments" : ""),
                 equipmentRollSeed = prize.kind == LuckyRewardKind.Equipment ? ItemSaveData.NewRollSeed() : 0
             };
+            var bonuses = CreateBonuses(table, difficulty);
+            if (stoneBonus != null)
+            {
+                bonuses ??= new List<BossChestBonusReceipt>();
+                bonuses.Add(new BossChestBonusReceipt { grant = stoneBonus });
+            }
+
             var receipt = new BossChestReceipt
             {
                 key = key,
                 runToken = token,
                 grant = grant,
-                bonuses = CreateBonuses(table, difficulty),
+                bonuses = bonuses,
                 maxLevelDuplicateGold = prize.maxLevelDuplicateGold
             };
             AddReceipt(receipt);

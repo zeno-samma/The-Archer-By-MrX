@@ -17,66 +17,55 @@ MonoBehaviour:
   itemType: 6
   itemName: "Cursed Totem Talisman"
   icon: {fileID: 21300000, guid: e5df71d61e7959549e579efb3c47e8af, type: 3}
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 2
   vendorSellPrice: 1350
-  playerLevelThreshold: 21
+  playerLevelThreshold: 11
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: fe8f49809ad95394935c680c19709801, type: 2}
   equipmentElement: 4
   elementActivation:
-    enabled: 1
-    requiredElement: 1
-    firstSlot: 2
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
     secondSlot: 0
-    bonusStatType: 14
-    bonusMin: 6
-    bonusMax: 10
-    bonusEnhancementSteps:
-    - level: 1
-      amount: 2
-    - level: 2
-      amount: 2
-    - level: 3
-      amount: 2
-    - level: 4
-      amount: 2
-    additionalBonuses:
-    - statType: 36
-      min: 6
-      max: 10
-      enhancementSteps:
-      - level: 1
-        amount: 2
-      - level: 2
-        amount: 2
-      - level: 3
-        amount: 2
-      - level: 4
-        amount: 2
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 33
+    value: 18
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
-    recoveryIntervalSeconds: 0
-  - statType: 19
-    value: 20.5
-    isVisibleOnUI: 1
-    hasRollRange: 1
-    minValue: 16
+    minValue: 11
     maxValue: 25
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 5.5
+  - statType: 19
+    value: 11
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 6
+    maxValue: 15
+    recoveryIntervalSeconds: 0
+  - statType: 29
+    value: 6
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 5
     maxValue: 6
-    recoveryIntervalSeconds: 0
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -89,18 +78,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: 2b8e788a9a945a208d7979744b12e817
-    hasRollRange: 0
-    value: 14
-    min: 13
-    max: 15
+    hasRollRange: 1
+    value: 9
+    min: 8
+    max: 10
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

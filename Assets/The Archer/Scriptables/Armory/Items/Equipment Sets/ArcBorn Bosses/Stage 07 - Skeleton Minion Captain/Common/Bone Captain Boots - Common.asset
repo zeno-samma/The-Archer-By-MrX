@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 5
   itemName: "Bone Captain Boots"
   icon: {fileID: 21300000, guid: e9252f544a825331bc7319734b14ea2f, type: 3}
-  vendorSellPrice: 10000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 3000
   playerLevelThreshold: 60
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 576abec02c3c50d0a1d1e0b2c58f67ca, type: 2}
@@ -28,42 +37,38 @@ MonoBehaviour:
     firstSlot: 0
     secondSlot: 2
     bonusStatType: 14
-    bonusMin: 26
-    bonusMax: 30
+    bonusMin: 11
+    bonusMax: 15
     bonusEnhancementSteps: []
     additionalBonuses:
-    - statType: 36
-      min: 21
-      max: 25
-      enhancementSteps: []
     - statType: 40
-      min: 2
-      max: 2
+      min: 1
+      max: 1
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 3
-    value: 1.19
+    value: 1.135
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 1.17
-    maxValue: 1.19
+    minValue: 1.13
+    maxValue: 1.14
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 52
+  - statType: 1
+    value: 33
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 51
-    maxValue: 60
+    minValue: 26
+    maxValue: 40
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 12
+  - statType: 19
+    value: 33
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 11
-    maxValue: 12
+    minValue: 26
+    maxValue: 40
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -72,22 +77,12 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 14
     rollId: 8db67d1dcaca5de58be605ba3846862f
-    hasRollRange: 0
-    value: 35
-    min: 35
+    hasRollRange: 1
+    value: 33
+    min: 31
     max: 35
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1

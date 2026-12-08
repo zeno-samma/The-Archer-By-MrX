@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 1
   itemName: "Bone Captain Armor"
   icon: {fileID: 21300000, guid: 7f246d35ed095d158b90a9255c07319e, type: 3}
-  vendorSellPrice: 10000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 3
+  vendorSellPrice: 2500
   playerLevelThreshold: 66
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 576abec02c3c50d0a1d1e0b2c58f67ca, type: 2}
@@ -28,39 +37,35 @@ MonoBehaviour:
     firstSlot: 3
     secondSlot: 10
     bonusStatType: 15
-    bonusMin: 26
-    bonusMax: 30
+    bonusMin: 11
+    bonusMax: 15
     bonusEnhancementSteps: []
-    additionalBonuses:
-    - statType: 33
-      min: 21
-      max: 25
-      enhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 63
+    value: 33
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 56
-    maxValue: 70
+    minValue: 26
+    maxValue: 40
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 66
+    value: 33
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 56
-    maxValue: 70
+    minValue: 26
+    maxValue: 40
     recoveryIntervalSeconds: 0
-  - statType: 27
-    value: 6
+  - statType: 28
+    value: 8
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 6
-    maxValue: 6
-    recoveryIntervalSeconds: 0
+    minValue: 7
+    maxValue: 8
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -73,17 +78,12 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 27
-    value: 1
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 15
     rollId: 4b27d0d0bafe57f79cad2ebf70fb706b
-    hasRollRange: 0
-    value: 35
-    min: 35
+    hasRollRange: 1
+    value: 33
+    min: 31
     max: 35
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1

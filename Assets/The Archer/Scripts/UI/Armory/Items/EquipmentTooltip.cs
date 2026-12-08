@@ -15,7 +15,7 @@ namespace MrX.UI
     {
         public const string ResourcePath = "Equipment/Equipment Tooltip";
 
-        private enum Mode { Hover, Equip, Equipped }
+        private enum Mode { Hover, Equip, Equipped, RewardPreview }
 
         [SerializeField] private RectTransform panel, viewport;
         [SerializeField] private CanvasGroup interaction;
@@ -57,6 +57,23 @@ namespace MrX.UI
 
         internal bool OpenEquipped(ItemData data, ItemSaveData saved, Button source, Action onEnhance)
             => OpenModal(data, saved, source, onEnhance, Mode.Equipped);
+
+        internal bool OpenRewardPreview(ItemData data, Button source)
+        {
+            if (gameObject.activeSelf || !Supports(data) || GameController.ArmoryManager is not ArmoryManager manager)
+                return false;
+
+            item = data;
+            armory = manager;
+            opener = source;
+            hover = false;
+            mode = Mode.RewardPreview;
+            PlayerProgression.Changed += Refresh;
+            Show();
+            if (!gameObject.activeSelf) return false;
+            EventSystem.current?.SetSelectedGameObject(close.gameObject);
+            return true;
+        }
 
         private bool OpenModal(ItemData data, ItemSaveData saved, Button source, Action next, Mode openMode)
         {
@@ -118,8 +135,11 @@ namespace MrX.UI
             scroll.vertical = !hover;
             armory.OnItemEquipmentChanged += Refresh;
             armory.OnSelectedHeroChanged += Refresh;
-            armory.OnInventoryChanged += CheckOwnership;
-            owned.OnItemLevelChanged += ItemLevelChanged;
+            if (owned != null)
+            {
+                armory.OnInventoryChanged += CheckOwnership;
+                owned.OnItemLevelChanged += ItemLevelChanged;
+            }
             MenuLanguage.Changed += Refresh;
             Refresh();
             Canvas.ForceUpdateCanvases();
@@ -254,12 +274,9 @@ namespace MrX.UI
                 armory.OnInventoryChanged -= CheckOwnership;
             }
             if (owned != null) owned.OnItemLevelChanged -= ItemLevelChanged;
-            if (menu != null)
-            {
-                menu.EnableDock();
-                if (opener != null && opener.IsActive() && opener.IsInteractable())
-                    EventSystem.current?.SetSelectedGameObject(opener.gameObject);
-            }
+            if (menu != null) menu.EnableDock();
+            if ((menu != null || mode == Mode.RewardPreview) && opener != null && opener.IsActive() && opener.IsInteractable())
+                EventSystem.current?.SetSelectedGameObject(opener.gameObject);
             armory = null;
             menu = null;
             opener = null;
@@ -288,7 +305,8 @@ namespace MrX.UI
 
         private void Refresh()
         {
-            if (armory == null || owned == null || item == null || changingEquipment) return;
+            if (armory == null || item == null || changingEquipment) return;
+            if (mode != Mode.RewardPreview && owned == null) return;
             if (mode == Mode.Equipped && !IsStillEquipped()) { Close(); return; }
             if (mode == Mode.Equip)
             {
@@ -303,7 +321,9 @@ namespace MrX.UI
                     return;
                 }
             }
-            if (!body.Bind(item, owned, armory, useCompactSetPieces: mode == Mode.Equipped))
+            bool bound = mode == Mode.RewardPreview ? body.BindRewardPreview(item, armory) :
+                body.Bind(item, owned, armory, useCompactSetPieces: mode == Mode.Equipped);
+            if (!bound)
             {
                 Close();
                 return;
@@ -317,6 +337,11 @@ namespace MrX.UI
         private void BindActions()
         {
             if (mode == Mode.Hover) return;
+            if (mode == Mode.RewardPreview)
+            {
+                SetNavigation(close);
+                return;
+            }
             var events = EventSystem.current;
             if (mode == Mode.Equipped)
             {

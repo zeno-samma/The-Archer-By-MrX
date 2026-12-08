@@ -17,8 +17,17 @@ MonoBehaviour:
   itemType: 4
   itemName: "Mysterious Mask Necklace"
   icon: {fileID: 21300000, guid: bae1d2c4b932592ab1a37b5ab0fbabe1, type: 3}
-  vendorSellPrice: 1200
-  playerLevelThreshold: 27
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294936303
+    starColor:
+      serializedVersion: 2
+      rgba: 4294936303
+    totalStars: 6
+    filledStars: 5
+  vendorSellPrice: 30000
+  playerLevelThreshold: 57
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 77ac6f607d615b6783183311e2f37888, type: 2}
   equipmentElement: 3
@@ -28,8 +37,8 @@ MonoBehaviour:
     firstSlot: 10
     secondSlot: 3
     bonusStatType: 15
-    bonusMin: 6
-    bonusMax: 10
+    bonusMin: 21
+    bonusMax: 25
     bonusEnhancementSteps:
     - level: 1
       amount: 2
@@ -41,8 +50,8 @@ MonoBehaviour:
       amount: 2
     additionalBonuses:
     - statType: 33
-      min: 6
-      max: 10
+      min: 21
+      max: 25
       enhancementSteps:
       - level: 1
         amount: 2
@@ -57,26 +66,26 @@ MonoBehaviour:
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 33
+    value: 63
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
+    minValue: 56
+    maxValue: 70
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 20.5
+    value: 48
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 5.5
+  - statType: 29
+    value: 10
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 5
-    maxValue: 6
-    recoveryIntervalSeconds: 0
+    minValue: 9
+    maxValue: 10
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -89,18 +98,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: 7f70264b61ab50d189ed883412ba54a6
-    hasRollRange: 0
-    value: 15
-    min: 13
-    max: 15
+    hasRollRange: 1
+    value: 29
+    min: 28
+    max: 30
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -158,6 +162,51 @@ MonoBehaviour:
       mode: 1
       recoveryIntervalSeconds: 5
     attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 2400
+    price:
+      currencyId: gold
+      amount: 2400
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 3750
+    price:
+      currencyId: gold
+      amount: 3750
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 7500
+    price:
+      currencyId: gold
+      amount: 7500
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats: []
+    attachedAbilities:
+    attachedAbilityLevels: []
+  - cost: 31500
+    price:
+      currencyId: gold
+      amount: 31500
+    runeSocketsUnlocked: 1
+    itemRarity: 2
+    stats: []
+    enhancementStats:
+    - statType: 13
+      value: 50
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities:
     attachedAbilityLevels: []
   crafting:
     enabled: 1

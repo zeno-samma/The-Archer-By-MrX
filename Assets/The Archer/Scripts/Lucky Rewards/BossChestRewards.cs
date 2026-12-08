@@ -44,8 +44,10 @@ namespace MrX.Rewards
     public sealed class BossChestRewards : ScriptableObject
     {
         [Range(0, 100)] public float dropChance = 100;
-        [Range(0, 100), Tooltip("Absolute chance to receive grade-1 Enhancement Stones from the same roll as equipment.")]
+        [Range(0, 100), Tooltip("Absolute chance to receive grade-1 Enhancement Stones.")]
         public float enhancementStoneDropChance;
+        [Tooltip("Roll Enhancement Stones separately so they can be awarded alongside equipment.")]
+        public bool rollStoneIndependently;
         [SerializeField] private BossStoneQuantity enhancementStoneQuantity = new BossStoneQuantity(1, 1);
         [SerializeField] private BossStoneQuantity basicStoneQuantity = new BossStoneQuantity(1, 1);
         [SerializeField] private BossStoneQuantity intermediateStoneQuantity = new BossStoneQuantity(1, 1);
@@ -60,6 +62,7 @@ namespace MrX.Rewards
         public RuneData bonusRune;
         [Tooltip("Select a separate equipment pool for Basic, Intermediate and Hard. Hammer and rune rewards still drop when the equipment roll misses.")]
         public bool useDifficultyPools;
+        [Tooltip("Shared pool for Basic, Intermediate and Hard when their separate pool is empty.")]
         public List<LuckyPrize> prizes = new List<LuckyPrize>();
         public List<LuckyPrize> basicPrizes = new List<LuckyPrize>();
         public List<LuckyPrize> intermediatePrizes = new List<LuckyPrize>();
@@ -99,14 +102,15 @@ namespace MrX.Rewards
         public IReadOnlyList<LuckyPrize> GetPrizes(StageDifficulty difficulty)
         {
             if (!useDifficultyPools) return prizes;
-            return difficulty switch
+            if (difficulty == StageDifficulty.Nightmare) return nightmarePrizes;
+            if (difficulty < StageDifficulty.Basic || difficulty > StageDifficulty.Hard) return Array.Empty<LuckyPrize>();
+            var pool = difficulty switch
             {
                 StageDifficulty.Basic => basicPrizes,
                 StageDifficulty.Intermediate => intermediatePrizes,
-                StageDifficulty.Hard => hardPrizes,
-                StageDifficulty.Nightmare when HasNightmarePool => nightmarePrizes,
-                _ => Array.Empty<LuckyPrize>()
+                _ => hardPrizes
             };
+            return pool is { Count: > 0 } ? pool : prizes;
         }
 
         public bool IsValid(out double total)
@@ -123,8 +127,9 @@ namespace MrX.Rewards
         {
             var pool = GetPrizes(difficulty);
             total = 0; var ids = new HashSet<string>(StringComparer.Ordinal);
-            if (pool == null || !(dropChance >= 0 && enhancementStoneDropChance >= 0 &&
-                (double)dropChance + enhancementStoneDropChance <= 100) || bonusHammers < 0 ||
+            if (pool == null || !(dropChance >= 0 && dropChance <= 100 &&
+                enhancementStoneDropChance >= 0 && enhancementStoneDropChance <= 100 &&
+                (rollStoneIndependently || (double)dropChance + enhancementStoneDropChance <= 100)) || bonusHammers < 0 ||
                 (!randomBonusRuneByDifficulty && bonusRune != null && RuneInventory.Find(bonusRune.Id) != bonusRune)) return false;
             foreach (var p in pool)
             {

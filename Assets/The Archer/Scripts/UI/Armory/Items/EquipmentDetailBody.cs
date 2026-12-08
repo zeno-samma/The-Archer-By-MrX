@@ -60,6 +60,10 @@ namespace MrX.UI
             return BindDetails(item, owned, armory, current, next, null, false, false, upgradePreview: true);
         }
 
+        internal bool BindRewardPreview(ItemData item, ArmoryManager armory) =>
+            item != null && BindDetails(item, null, armory, item.GetItemLevel(0), null, null, false, false,
+                upgradePreview: false, useCompactSetPieces: true);
+
         private bool BindDetails(ItemData item, ItemSaveData owned, ArmoryManager armory, ItemLevel level, ItemLevel next,
             ItemLevel comparedLevel, bool showDeltas, bool showSetUpgrade, bool upgradePreview, bool useCompactSetPieces = false)
         {
@@ -69,24 +73,24 @@ namespace MrX.UI
             var weapon = item as WeaponData;
             bool usesBaseStats = weapon?.UsesBaseStats == true;
             bool previewNext = upgradePreview && next != null;
-            int enhancement = Mathf.Clamp(owned.Level, 0, item.ItemLevelCount - 1);
+            int enhancement = Mathf.Clamp(owned?.Level ?? 0, 0, item.ItemLevelCount - 1);
             int enhancementCap = Mathf.Max(enhancement, EquipmentEnhancementRules.MaximumLevel(item));
             bool showEnhancement = set != null || enhancementCap > 8 || HasEnhancementRewards(item);
             icon.sprite = item.Icon;
-            title.text = Text(item.ItemName);
+            title.text = EquipmentQualityText.ColorName(item, Text(item.ItemName));
             enhancementLabel.text = upgradePreview
                 ? (previewNext ? $"+{enhancement} → +{enhancement + 1}" : $"+{enhancement}")
-                : (showEnhancement ? $"+{enhancement}" : string.Format(Text("Lv. {0}"), owned.Level + 1));
-            itemRarity.text = Text(level.ItemRarity.ToString());
+                : (showEnhancement ? $"+{enhancement}" : string.Format(Text("Lv. {0}"), enhancement + 1));
+            itemRarity.text = EquipmentQualityText.WithStars(item, Text(level.ItemRarity.ToString()));
             var rarity = armory.GetItemRarityData(level.ItemRarity);
             if (rarity != null) itemRarity.color = rarity.MainColor;
             classification.text = $"{Text(item.ItemType.ToString())}  ·  {ClassText(item, armory)}";
             if (WuxingEncounter.IsElement(item.EquipmentElement))
                 classification.text = Text($"{classification.text} (Element: {WuxingUiText.Name(item.EquipmentElement)})");
-            if (owned.IsBound)
+            if (owned?.IsBound == true)
                 classification.text += " · " + Text("Bound equipment");
             requirement.text = string.Format(Text("Level {0}"), (long)item.PlayerLevelThreshold + 1);
-            tier.text = string.Format(Text("Level {0}"), set != null ? set.Tier : owned.Level + 1);
+            tier.text = string.Format(Text("Level {0}"), set != null ? set.Tier : enhancement + 1);
             requirement.color = item.MeetsPlayerLevelRequirement(PlayerProgression.Current.Level) ? Active : Gold;
             if (vendorPrice != null)
             {
@@ -100,7 +104,8 @@ namespace MrX.UI
             statsTitle.text = Text(showsBaseStats || weapon != null ? "Enhanceable Stats"
                 : item.UsesInitialEquipmentStats || set == null ? "Base Stats" : "Bonus Stats");
             if (statValueHeading != null)
-                statValueHeading.text = previewNext ? $"{Text("Current")} → {Text("Next")}" : Text("Rolled value");
+                statValueHeading.text = previewNext ? $"{Text("Current")} → {Text("Next")}" :
+                    Text(owned == null ? "Base value" : "Rolled value");
             var dropLevel = item.UsesPerLevelEnhancementStats ? item.GetUnenhancedItemLevel(0) : null;
             BindStats(level, previewNext ? next : comparedLevel, dropLevel, usesBaseStats, previewNext, showDeltas);
 
@@ -121,7 +126,7 @@ namespace MrX.UI
                 BindEnhancementMilestones(item, level, enhancement, enhancementCap);
             }
 
-            bool showUpgrade = !upgradePreview && (set == null || showSetUpgrade);
+            bool showUpgrade = owned != null && !upgradePreview && (set == null || showSetUpgrade);
             progressionSection.SetActive(showUpgrade);
             if (showUpgrade)
             {
@@ -162,11 +167,12 @@ namespace MrX.UI
         private string FormatElementActivation(ItemData item, ItemSaveData owned, ArmoryManager armory,
             EquipmentElementActivation activation, int enhancement, bool previewNext)
         {
-            var bonuses = owned.ResolveElementActivationBonuses(item, enhancement);
-            var nextBonuses = previewNext ? owned.ResolveElementActivationBonuses(item, enhancement + 1) : null;
+            var bonuses = owned?.ResolveElementActivationBonuses(item, enhancement) ?? activation.CreateBonuses();
+            var nextBonuses = previewNext ? owned?.ResolveElementActivationBonuses(item, enhancement + 1) : null;
             var (first, second, seal, isActive) = armory.GetElementActivationState(item);
             int activeCount = isActive ? bonuses.Count : 0;
-            string status = string.Format(Text("Elemental activation ({0}/{1})"), activeCount, bonuses.Count);
+            string status = owned == null ? Text("Elemental activation") :
+                string.Format(Text("Elemental activation ({0}/{1})"), activeCount, bonuses.Count);
             var required = activation.RequiredElement;
             var firstSource = FormatSource(Text(activation.FirstSlot.ToItemType().ToString()), first);
             var secondSource = FormatSource(Text(activation.SecondSlot.ToItemType().ToString()), second);
@@ -178,13 +184,16 @@ namespace MrX.UI
                 string amount = FormatEquipmentStat(bonus.StatType, bonus.Value, true);
                 if (nextBonuses != null && nextBonuses[i].Value != bonus.Value)
                     amount += $" → {FormatEquipmentStat(bonus.StatType, nextBonuses[i].Value, true)}";
-                string line = $"{StatName(bonus.StatType, bonus.RecoveryIntervalSeconds)} {amount} ({FormatRange(bonus.StatType, bonus.Min, bonus.Max)})";
-                lines.Add(isActive ? Highlight(line, matchingElementSourceColor) : line);
+                string name = StatName(bonus.StatType, bonus.RecoveryIntervalSeconds);
+                string range = FormatRange(bonus.StatType, bonus.Min, bonus.Max);
+                string line = owned == null ? $"{name} · {range}" : $"{name} {amount} ({range})";
+                lines.Add(owned != null && isActive ? Highlight(line, matchingElementSourceColor) : line);
             }
             return string.Join("\n", lines);
 
             string FormatSource(string label, WuxingElement element, bool isSeal = false)
             {
+                if (owned == null) return $"{label} ({Text(WuxingUiText.Name(required))})";
                 if (!WuxingEncounter.IsElement(element)) return label;
                 string elementName = Text(WuxingUiText.Name(element));
                 if (element == required)

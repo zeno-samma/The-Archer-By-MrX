@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 6
   itemName: "Bone Stalker Talisman"
   icon: {fileID: 21300000, guid: e6a45109073453a582bcf734e6064100, type: 3}
-  vendorSellPrice: 45000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 4
+    filledStars: 4
+  vendorSellPrice: 15000
   playerLevelThreshold: 81
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 300af7b7b9ea5a56b9acfbe650300ed9, type: 2}
@@ -28,43 +37,39 @@ MonoBehaviour:
     firstSlot: 2
     secondSlot: 0
     bonusStatType: 14
-    bonusMin: 31
-    bonusMax: 35
+    bonusMin: 16
+    bonusMax: 20
     bonusEnhancementSteps: []
     additionalBonuses:
-    - statType: 36
-      min: 31
-      max: 35
-      enhancementSteps: []
     - statType: 37
-      min: 21
-      max: 25
+      min: 11
+      max: 15
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 82
+    value: 48
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 71
-    maxValue: 85
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 73
+    value: 48
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 71
-    maxValue: 85
+    minValue: 41
+    maxValue: 55
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 13
+  - statType: 29
+    value: 10
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 13
-    maxValue: 14
-    recoveryIntervalSeconds: 0
+    minValue: 9
+    maxValue: 10
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -77,17 +82,12 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: cd3e935aa79058f8842864c2b7e5763c
-    hasRollRange: 0
-    value: 45
-    min: 45
+    hasRollRange: 1
+    value: 44
+    min: 43
     max: 45
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1

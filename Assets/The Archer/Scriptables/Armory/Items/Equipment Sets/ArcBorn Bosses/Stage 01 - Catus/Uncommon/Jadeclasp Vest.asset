@@ -17,45 +17,55 @@ MonoBehaviour:
   itemType: 1
   itemName: Jadeclasp Vest
   icon: {fileID: 21300000, guid: 580c2fcd65da57e4a175bdbee859f529, type: 3}
-  vendorSellPrice: 250
-  playerLevelThreshold: 16
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 100
+  playerLevelThreshold: 0
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: c69d548c391e43ca9e8c5dd8ca0d3a70, type: 2}
   equipmentElement: 3
   elementActivation:
-    enabled: 1
-    requiredElement: 5
-    firstSlot: 3
-    secondSlot: 10
-    bonusStatType: 15
-    bonusMin: 2
-    bonusMax: 5
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 20.5
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 20.5
-    isVisibleOnUI: 1
-    hasRollRange: 1
-    minValue: 16
-    maxValue: 25
-    recoveryIntervalSeconds: 0
-  - statType: 27
     value: 3
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 3
-    maxValue: 3
+    minValue: 1
+    maxValue: 5
     recoveryIntervalSeconds: 0
+  - statType: 28
+    value: 2
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 1
+    maxValue: 2
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -68,18 +78,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 27
-    value: 1
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 15
     rollId: 8deb75f5ff445a0abf8ac7a55afcee6c
-    hasRollRange: 0
-    value: 7
-    min: 6
-    max: 10
+    hasRollRange: 1
+    value: 3
+    min: 1
+    max: 5
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

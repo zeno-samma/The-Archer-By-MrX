@@ -15,6 +15,7 @@ namespace MrX.EditorTools
             serializedObject.Update();
             DrawField("dropChance", "Tỷ lệ rơi trang bị (%)");
             DrawField("enhancementStoneDropChance", "Tỷ lệ rơi Huyền Tinh cấp 1 (%)");
+            DrawField("rollStoneIndependently", "Quay Huyền Tinh riêng");
             DrawField("overrideLegacyItemDrops", "Ưu tiên bảng thưởng boss");
             DrawField("bonusHammers", "Số búa đục lỗ");
             DrawField("randomBonusRuneByDifficulty", "Quay rune theo bậc độ khó");
@@ -24,6 +25,7 @@ namespace MrX.EditorTools
             EditorGUILayout.PropertyField(byDifficulty, WithCode("Dùng bảng theo độ khó", byDifficulty.name));
             if (byDifficulty.boolValue)
             {
+                DrawField("prizes", "Bảng trang bị dùng chung");
                 DrawField("basicPrizes", "Trang bị Cơ bản");
                 DrawField("basicStoneQuantity", "Số lượng Huyền Tinh Cơ bản");
                 DrawField("intermediatePrizes", "Trang bị Trung bình");
@@ -42,7 +44,7 @@ namespace MrX.EditorTools
             var table = (BossChestRewards)target;
             if (!table.IsValid(out _))
             {
-                EditorGUILayout.HelpBox("Tổng tỷ lệ trang bị và Huyền Tinh phải trong khoảng 0–100%. Mỗi bảng cần ít nhất một dòng trang bị có trọng số dương, mã riêng và số lượng hợp lệ. Rune thưởng cần được đăng ký.", MessageType.Error);
+                EditorGUILayout.HelpBox("Tỷ lệ phải trong khoảng 0–100%. Nếu quay chung, tổng tỷ lệ trang bị và Huyền Tinh tối đa là 100%. Kiểm tra trọng số, mã thưởng, số lượng và đăng ký rune.", MessageType.Error);
                 return;
             }
 
@@ -81,8 +83,10 @@ namespace MrX.EditorTools
                 string quantity = min == max ? $"×{min}" : $"×{min}–{max}";
                 EditorGUILayout.LabelField($"Huyền Tinh cấp 1 {quantity}", stone.ChancePercent.ToString("0.###") + "%");
             }
-            EditorGUILayout.LabelField("Không trúng trang bị hay Huyền Tinh",
-                (100d - table.dropChance - table.enhancementStoneDropChance).ToString("0.###") + "%");
+            double noRewardChance = table.rollStoneIndependently
+                ? (100d - table.dropChance) * (1d - stone.ChancePercent / 100d)
+                : 100d - table.dropChance - stone.ChancePercent;
+            EditorGUILayout.LabelField("Không trúng trang bị hay Huyền Tinh", noRewardChance.ToString("0.###") + "%");
             if (table.GetRandomBonusRuneQuality(difficulty) is RuneQuality quality)
             {
                 int count = BossChestRewards.GetRandomBonusRunes(quality).Count();

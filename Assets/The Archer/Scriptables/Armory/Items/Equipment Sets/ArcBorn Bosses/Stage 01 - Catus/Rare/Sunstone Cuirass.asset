@@ -17,66 +17,55 @@ MonoBehaviour:
   itemType: 1
   itemName: Sunstone Cuirass
   icon: {fileID: 21300000, guid: 2d4937ad563253e7939aba60b0b4bc7f, type: 3}
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 2
   vendorSellPrice: 750
-  playerLevelThreshold: 26
+  playerLevelThreshold: 0
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 04fe2e14cba64a60a778904d3d6b3823, type: 2}
   equipmentElement: 3
   elementActivation:
-    enabled: 1
-    requiredElement: 5
-    firstSlot: 3
-    secondSlot: 10
-    bonusStatType: 15
-    bonusMin: 6
-    bonusMax: 10
-    bonusEnhancementSteps:
-    - level: 1
-      amount: 2
-    - level: 2
-      amount: 2
-    - level: 3
-      amount: 2
-    - level: 4
-      amount: 2
-    additionalBonuses:
-    - statType: 33
-      min: 6
-      max: 10
-      enhancementSteps:
-      - level: 1
-        amount: 2
-      - level: 2
-        amount: 2
-      - level: 3
-        amount: 2
-      - level: 4
-        amount: 2
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 33
+    value: 18
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
-    recoveryIntervalSeconds: 0
-  - statType: 19
-    value: 20.5
-    isVisibleOnUI: 1
-    hasRollRange: 1
-    minValue: 16
+    minValue: 11
     maxValue: 25
     recoveryIntervalSeconds: 0
-  - statType: 27
+  - statType: 19
     value: 3
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 3
-    maxValue: 3
+    minValue: 1
+    maxValue: 5
     recoveryIntervalSeconds: 0
+  - statType: 28
+    value: 3
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 2
+    maxValue: 4
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -89,18 +78,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 27
-    value: 1
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 15
     rollId: 5485c815f4b95b8a85b52d576ae3872f
-    hasRollRange: 0
-    value: 11
-    min: 11
-    max: 15
+    hasRollRange: 1
+    value: 3
+    min: 1
+    max: 5
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

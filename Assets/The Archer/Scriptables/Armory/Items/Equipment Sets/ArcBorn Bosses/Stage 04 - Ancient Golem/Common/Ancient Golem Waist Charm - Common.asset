@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 8
   itemName: "Ancient Golem Waist Charm"
   icon: {fileID: 21300000, guid: 6e6b8b04ad405086bf0172879ec6a52f, type: 3}
-  vendorSellPrice: 2000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 750
   playerLevelThreshold: 33
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: eeadf5f557a65896b09ad5c11f64e867, type: 2}
@@ -28,39 +37,35 @@ MonoBehaviour:
     firstSlot: 7
     secondSlot: 6
     bonusStatType: 17
-    bonusMin: 11
-    bonusMax: 15
+    bonusMin: 2
+    bonusMax: 5
     bonusEnhancementSteps: []
-    additionalBonuses:
-    - statType: 35
-      min: 11
-      max: 15
-      enhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 32
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 30
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 33
+  - statType: 29
+    value: 4
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 31
-    maxValue: 40
-    recoveryIntervalSeconds: 0
+    minValue: 3
+    maxValue: 4
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -73,18 +78,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 30
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: a97c73a009af5b5e99415cb711209d5d
-    hasRollRange: 0
-    value: 18
+    hasRollRange: 1
+    value: 19
     min: 18
-    max: 18
+    max: 20
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:

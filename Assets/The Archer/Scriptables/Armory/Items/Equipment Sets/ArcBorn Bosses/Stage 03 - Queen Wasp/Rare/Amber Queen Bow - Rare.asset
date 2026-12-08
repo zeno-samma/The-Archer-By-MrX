@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 0
   itemName: "Amber Queen Bow"
   icon: {fileID: 21300000, guid: d4fa8195d98454df941ccd998aa1b9bd, type: 3}
-  vendorSellPrice: 2000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 4
+    filledStars: 4
+  vendorSellPrice: 12000
   playerLevelThreshold: 29
   allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: 49061fee90a251f7ac466187ef88bb8a, type: 2}
@@ -39,31 +48,35 @@ MonoBehaviour:
       amount: 100
     - level: 4
       amount: 100
-    additionalBonuses: []
+    additionalBonuses:
+    - statType: 16
+      min: 6
+      max: 10
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 10
-    value: 35.5
+    value: 36
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 31
     maxValue: 40
     recoveryIntervalSeconds: 0
-  - statType: 7
-    value: 125.5
-    isVisibleOnUI: 1
-    hasRollRange: 1
-    minValue: 101
-    maxValue: 150
-    recoveryIntervalSeconds: 0
-  - statType: 1
-    value: 20.5
+  - statType: 19
+    value: 21
     isVisibleOnUI: 1
     hasRollRange: 1
     minValue: 16
     maxValue: 25
+    recoveryIntervalSeconds: 0
+  - statType: 7
+    value: 126
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 101
+    maxValue: 150
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -74,11 +87,6 @@ MonoBehaviour:
     recoveryIntervalSeconds: 0
   - statType: 7
     value: 51
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
-  - statType: 1
-    value: 10
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
@@ -168,7 +176,7 @@ MonoBehaviour:
       value: 50
       isVisibleOnUI: 1
       mode: 1
-      recoveryIntervalSeconds: 0
+      recoveryIntervalSeconds: 5
     attachedAbilities: 
     attachedAbilityLevels: []
   crafting:

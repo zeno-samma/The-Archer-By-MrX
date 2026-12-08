@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 0
   itemName: "Bone Sovereign Bow"
   icon: {fileID: 21300000, guid: ce61fca3a847523da7def78365447f6d, type: 3}
-  vendorSellPrice: 200000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294936303
+    starColor:
+      serializedVersion: 2
+      rgba: 4294936303
+    totalStars: 5
+    filledStars: 4
+  vendorSellPrice: 100000
   playerLevelThreshold: 99
   allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: d23f7ae3897551bb93e429b9ea49b6fe, type: 2}
@@ -28,8 +37,8 @@ MonoBehaviour:
     firstSlot: 4
     secondSlot: 1
     bonusStatType: 24
-    bonusMin: 701
-    bonusMax: 800
+    bonusMin: 401
+    bonusMax: 500
     bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
@@ -45,11 +54,6 @@ MonoBehaviour:
     recoveryIntervalSeconds: 0
   - statType: 7
     value: 51
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
-  - statType: 1
-    value: 10
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
@@ -305,7 +309,12 @@ MonoBehaviour:
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
-    enhancementStats: []
+    enhancementStats:
+    - statType: 5
+      value: 65
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
     attachedAbilities:
     attachedAbilityLevels: []
   - cost: 106000
@@ -438,23 +447,23 @@ MonoBehaviour:
     additionalStats: []
     stats:
     - statType: 10
-      value: 78
+      value: 56
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 71
-      maxValue: 80
+      minValue: 51
+      maxValue: 60
+      recoveryIntervalSeconds: 0
+    - statType: 19
+      value: 63
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 56
+      maxValue: 70
       recoveryIntervalSeconds: 0
     - statType: 7
-      value: 358
+      value: 226
       isVisibleOnUI: 1
       hasRollRange: 1
-      minValue: 351
-      maxValue: 400
-      recoveryIntervalSeconds: 0
-    - statType: 1
-      value: 71
-      isVisibleOnUI: 1
-      hasRollRange: 1
-      minValue: 71
-      maxValue: 85
+      minValue: 201
+      maxValue: 250
       recoveryIntervalSeconds: 0

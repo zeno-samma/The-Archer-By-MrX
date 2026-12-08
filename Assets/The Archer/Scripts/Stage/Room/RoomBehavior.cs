@@ -709,7 +709,8 @@ namespace MrX
                     deferredBossDrop = null;
                 }
                 if (NightmarePartner != null)
-                    StageController.DropManager.DropNightmarePartnerStone(NightmarePartner.EnemyType, nightmarePartnerPosition);
+                    StageController.DropManager.DropNightmareBossStone(NightmarePartner.EnemyType, -1,
+                        nightmarePartnerPosition, nightmarePartnerPosition);
 
                 onAllEnemiesDefeated?.Invoke();
 

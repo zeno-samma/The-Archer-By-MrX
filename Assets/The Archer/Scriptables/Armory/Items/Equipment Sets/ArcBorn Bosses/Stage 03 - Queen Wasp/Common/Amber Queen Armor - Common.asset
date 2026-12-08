@@ -17,66 +17,55 @@ MonoBehaviour:
   itemType: 1
   itemName: "Amber Queen Armor"
   icon: {fileID: 21300000, guid: 7428777d80765baaad53e1395e4553c7, type: 3}
-  vendorSellPrice: 750
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 2
+  vendorSellPrice: 250
   playerLevelThreshold: 26
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: 645041b741795c03abba417e2bce7086, type: 2}
   equipmentElement: 3
   elementActivation:
-    enabled: 1
-    requiredElement: 5
-    firstSlot: 3
-    secondSlot: 10
-    bonusStatType: 15
-    bonusMin: 6
-    bonusMax: 10
-    bonusEnhancementSteps:
-    - level: 1
-      amount: 2
-    - level: 2
-      amount: 2
-    - level: 3
-      amount: 2
-    - level: 4
-      amount: 2
-    additionalBonuses:
-    - statType: 33
-      min: 6
-      max: 10
-      enhancementSteps:
-      - level: 1
-        amount: 2
-      - level: 2
-        amount: 2
-      - level: 3
-        amount: 2
-      - level: 4
-        amount: 2
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 33
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 20.5
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 16
-    maxValue: 25
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
-  - statType: 27
-    value: 3
+  - statType: 28
+    value: 2
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 3
-    maxValue: 3
-    recoveryIntervalSeconds: 0
+    minValue: 1
+    maxValue: 2
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -89,16 +78,11 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 27
-    value: 1
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 15
     rollId: 5485c815f4b95b8a85b52d576ae3872f
-    hasRollRange: 0
-    value: 11
+    hasRollRange: 1
+    value: 13
     min: 11
     max: 15
     recoveryIntervalSeconds: 0

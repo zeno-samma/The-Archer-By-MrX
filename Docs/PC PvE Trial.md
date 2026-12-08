@@ -64,4 +64,6 @@ Màn 1–10 lấy chỉ số nền quái ở các mốc Kiếm Thế 10, 20, 30,
 
 Unity quy đổi HP và ATK từ hai nguồn gồm mốc nền của màn hoặc boss và cấp khi vào lượt. Đường quy đổi giữ mức cao nhất đã đạt để những đoạn sát thương giảm trong bảng nguồn không làm boss cấp cao yếu đi. Đánh trúng, phòng thủ, kháng và tỷ lệ hồi sinh lực được tra ở cấp khi vào lượt theo hồ sơ nguồn.
 
+Mỗi màn có hệ số máu và sát thương riêng trong Stage Data. Khi vào lượt mới, game chốt thêm hệ số dựa trên sức tấn công và sức chịu đòn của bộ trang bị khởi hành, bao gồm sức mạnh nhân vật, rune và nâng cấp lâu dài. Phần tăng này có trần riêng cho máu quái, máu boss và sát thương. Checkpoint lưu các hệ số cho lần chơi tiếp. Checkpoint cũ dùng hệ số trang bị mặc định.
+
 Trong **Stage Creator**, mục **Mốc cấp quái Kiếm Thế** chỉnh cấp nền của màn. Mục xem trước cho chọn cấp tài khoản, hệ và độ khó, đồng thời hiện cấp quái và boss tương ứng.

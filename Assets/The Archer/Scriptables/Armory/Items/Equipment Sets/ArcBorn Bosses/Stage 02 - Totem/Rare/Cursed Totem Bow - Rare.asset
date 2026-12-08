@@ -17,53 +17,54 @@ MonoBehaviour:
   itemType: 0
   itemName: "Cursed Totem Bow"
   icon: {fileID: 21300000, guid: 70b92b21ccec57a4bc06214d329c3426, type: 3}
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 3
   vendorSellPrice: 2000
-  playerLevelThreshold: 29
+  playerLevelThreshold: 19
   allowedHeroClasses: 01000000i
   equipmentSet: {fileID: 11400000, guid: fe8f49809ad95394935c680c19709801, type: 2}
   equipmentElement: 1
   elementActivation:
-    enabled: 1
-    requiredElement: 3
-    firstSlot: 4
-    secondSlot: 1
-    bonusStatType: 24
-    bonusMin: 101
-    bonusMax: 200
-    bonusEnhancementSteps:
-    - level: 1
-      amount: 100
-    - level: 2
-      amount: 100
-    - level: 3
-      amount: 100
-    - level: 4
-      amount: 100
+    enabled: 0
+    requiredElement: 0
+    firstSlot: 0
+    secondSlot: 0
+    bonusStatType: 0
+    bonusMin: 0
+    bonusMax: 0
+    bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 10
-    value: 35.5
+    value: 24
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 31
-    maxValue: 40
+    minValue: 17
+    maxValue: 30
+    recoveryIntervalSeconds: 0
+  - statType: 19
+    value: 11
+    isVisibleOnUI: 1
+    hasRollRange: 1
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
   - statType: 7
-    value: 125.5
+    value: 124
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 101
+    minValue: 97
     maxValue: 150
-    recoveryIntervalSeconds: 0
-  - statType: 1
-    value: 20.5
-    isVisibleOnUI: 1
-    hasRollRange: 1
-    minValue: 16
-    maxValue: 25
     recoveryIntervalSeconds: 0
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
@@ -77,42 +78,37 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 1
-    value: 10
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 20
     rollId: e2181653d08e5c9486bc48300137911c
     hasRollRange: 0
-    value: 45
-    min: 45
-    max: 45
+    value: 25
+    min: 25
+    max: 25
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 21
     rollId: ef95450528935bd89d5251f3d12380e5
     hasRollRange: 0
-    value: 50
-    min: 50
-    max: 50
+    value: 30
+    min: 30
+    max: 30
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 22
     rollId: 64d384aff7215aa59869c1c455a47ce2
     hasRollRange: 0
-    value: 45
-    min: 45
-    max: 45
+    value: 25
+    min: 25
+    max: 25
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   - statType: 23
     rollId: 85865701fdad5a9fa431e4675818a3e9
     hasRollRange: 0
-    value: 50
-    min: 50
-    max: 50
+    value: 30
+    min: 30
+    max: 30
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
@@ -168,7 +164,7 @@ MonoBehaviour:
       value: 50
       isVisibleOnUI: 1
       mode: 1
-      recoveryIntervalSeconds: 0
+      recoveryIntervalSeconds: 5
     attachedAbilities: 
     attachedAbilityLevels: []
   crafting:

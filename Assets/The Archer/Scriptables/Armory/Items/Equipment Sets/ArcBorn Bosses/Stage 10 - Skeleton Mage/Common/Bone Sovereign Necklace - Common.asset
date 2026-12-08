@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 4
   itemName: "Bone Sovereign Necklace"
   icon: {fileID: 21300000, guid: b4f0935eeb425fd9ba0fc8f69628c3f8, type: 3}
-  vendorSellPrice: 75000
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 2
+  vendorSellPrice: 17500
   playerLevelThreshold: 97
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: d23f7ae3897551bb93e429b9ea49b6fe, type: 2}
@@ -28,39 +37,35 @@ MonoBehaviour:
     firstSlot: 10
     secondSlot: 3
     bonusStatType: 15
-    bonusMin: 36
-    bonusMax: 40
+    bonusMin: 21
+    bonusMax: 25
     bonusEnhancementSteps: []
-    additionalBonuses:
-    - statType: 33
-      min: 31
-      max: 35
-      enhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 88
+    value: 63
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 86
-    maxValue: 100
+    minValue: 56
+    maxValue: 70
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 96
+    value: 63
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 86
-    maxValue: 100
+    minValue: 56
+    maxValue: 70
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 14
+  - statType: 29
+    value: 10
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 13
-    maxValue: 14
-    recoveryIntervalSeconds: 0
+    minValue: 9
+    maxValue: 10
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -73,17 +78,12 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: 48b5c8ee201a578a90588218ac613458
-    hasRollRange: 0
-    value: 50
-    min: 50
+    hasRollRange: 1
+    value: 49
+    min: 48
     max: 50
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1

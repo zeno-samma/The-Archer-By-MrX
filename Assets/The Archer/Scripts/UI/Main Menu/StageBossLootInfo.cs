@@ -22,8 +22,6 @@ namespace MrX.UI
                 Table = table;
                 TotalWeight = totalWeight;
             }
-
-            public double GetChancePercent(LuckyPrize prize) => Table.dropChance * (prize.weight / TotalWeight);
         }
 
         public static List<Encounter> GetBosses(StageData stage, StageDifficulty difficulty, AbstractEnemiesDatabase enemies)

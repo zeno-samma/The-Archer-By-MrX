@@ -17,7 +17,16 @@ MonoBehaviour:
   itemType: 4
   itemName: "Ancient Golem Necklace"
   icon: {fileID: 21300000, guid: 529680a154d8545fac4e59a572272318, type: 3}
-  vendorSellPrice: 2500
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4285719157
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 2
+    filledStars: 2
+  vendorSellPrice: 750
   playerLevelThreshold: 37
   allowedHeroClasses: 
   equipmentSet: {fileID: 11400000, guid: eeadf5f557a65896b09ad5c11f64e867, type: 2}
@@ -28,39 +37,35 @@ MonoBehaviour:
     firstSlot: 10
     secondSlot: 3
     bonusStatType: 15
-    bonusMin: 11
-    bonusMax: 15
+    bonusMin: 2
+    bonusMax: 5
     bonusEnhancementSteps: []
-    additionalBonuses:
-    - statType: 33
-      min: 11
-      max: 15
-      enhancementSteps: []
+    additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:
   - statType: 1
-    value: 29
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
   - statType: 19
-    value: 31
+    value: 11
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 26
-    maxValue: 40
+    minValue: 6
+    maxValue: 15
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 8
+  - statType: 29
+    value: 4
     isVisibleOnUI: 1
     hasRollRange: 1
-    minValue: 7
-    maxValue: 8
-    recoveryIntervalSeconds: 0
+    minValue: 3
+    maxValue: 4
+    recoveryIntervalSeconds: 5
   usePerLevelEnhancementStats: 1
   perLevelEnhancementStats:
   - statType: 1
@@ -73,18 +78,13 @@ MonoBehaviour:
     isVisibleOnUI: 1
     mode: 1
     recoveryIntervalSeconds: 0
-  - statType: 9
-    value: 2
-    isVisibleOnUI: 1
-    mode: 1
-    recoveryIntervalSeconds: 0
   fixedStats:
   - statType: 13
     rollId: 48b5c8ee201a578a90588218ac613458
-    hasRollRange: 0
-    value: 18
+    hasRollRange: 1
+    value: 19
     min: 18
-    max: 18
+    max: 20
     recoveryIntervalSeconds: 0
     isVisibleOnUI: 1
   itemLevels:
