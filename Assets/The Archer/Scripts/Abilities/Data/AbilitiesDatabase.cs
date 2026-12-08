@@ -10,7 +10,10 @@ namespace MrX.Abilities
 
         [Space]
         [SerializeField] protected List<AbilityRarityData> rarities;
+        [Tooltip(nameof(runAbilityRollSettings) + "\nTham chiếu tới asset chứa trọng số phẩm chất, số thẻ và điều kiện lọc của bảng chọn kỹ năng trong run.")]
+        [SerializeField] private RunAbilityRollSettings runAbilityRollSettings;
 
+        internal RunAbilityRollSettings RunAbilityRollSettings => runAbilityRollSettings;
         public int AbilitiesCount => abilities.Count;
         public int RaritiesCount => rarities.Count;
 

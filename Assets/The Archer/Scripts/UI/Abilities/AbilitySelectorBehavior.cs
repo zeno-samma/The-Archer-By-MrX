@@ -105,6 +105,7 @@ namespace MrX.Abilities.UI
         public UnityAction onClosed;
         private UnityAction onChestClosed;
         private UnityAction onChestDecisionCommitted;
+        private bool usesRunRollSettings;
 
         protected ContinuePlayingSave ContinuePlayingSave { get; set; }
 
@@ -145,6 +146,7 @@ namespace MrX.Abilities.UI
                 return;
             }
 
+            usesRunRollSettings = true;
             gameObject.SetActive(true);
             title.RestoreText();
             showCoroutine = StartCoroutine(ShowCoroutine(selectorAbilities, selectorAbilities[0].Rarity));
@@ -163,6 +165,7 @@ namespace MrX.Abilities.UI
                 return;
             }
 
+            usesRunRollSettings = false;
             onChestClosed = onClosed;
             onChestDecisionCommitted = onDecisionCommitted;
             gameObject.SetActive(true);
@@ -391,7 +394,9 @@ namespace MrX.Abilities.UI
                 GameController.AudioManager.PlayButtonClick();
                 EventSystem.current.SetSelectedGameObject(null);
 
-                var newAbilities = StageController.AbilitiesManager.GetAbilitiesForSelector(Rarity);
+                var manager = StageController.AbilitiesManager;
+                var newAbilities = usesRunRollSettings ? manager.GetRunAbilitiesForSelector(Rarity) :
+                    manager.GetAbilitiesForSelector(Rarity);
 
                 if (!enableAnimations)
                 {

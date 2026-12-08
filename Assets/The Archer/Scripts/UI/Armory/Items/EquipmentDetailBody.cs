@@ -668,9 +668,6 @@ namespace MrX.UI
             public void BindEnhancementStat(int tier, EquipmentEnhancementStat stat, bool reached, int intervalSeconds)
             {
                 string unit = stat.Mode == EquipmentEnhancementMode.Percent ? "%" : Unit(stat.StatType);
-                if (EquipmentStatData.UsesPercentUnits(stat.StatType) && !ItemLevel.IsEnhancementMultiplier(stat.StatType) &&
-                    stat.Mode == EquipmentEnhancementMode.Flat)
-                    unit = " " + Text("pp");
                 bool legacyFactor = stat.Mode == EquipmentEnhancementMode.Legacy && ItemLevel.IsEnhancementMultiplier(stat.StatType);
                 float amount = ToDisplayedStatValue(stat.StatType, stat.Value);
                 string prefix = legacyFactor || amount < 0f ? string.Empty : "+";

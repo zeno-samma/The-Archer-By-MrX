@@ -168,44 +168,53 @@ namespace MrX.Abilities
         public virtual List<AbilityData> GetAbilitiesForSelector()
         {
             var rarities = abilitiesDatabase.GetRarities();
-            var chancesSum = rarities.Sum(r => r.Chance);
-
-            var random = Random.value * chancesSum;
+            var settings = abilitiesDatabase.RunAbilityRollSettings;
+            bool useConfiguredWeights = settings != null && rarities.Any(r => settings.GetRarityWeight(r.Rarity) > 0);
+            int Weight(AbilityRarityData rarity) => useConfiguredWeights ? settings.GetRarityWeight(rarity.Rarity) : rarity.Chance;
+            float roll = Random.value * rarities.Sum(Weight);
 
             AbilityRarity selectedRarity = AbilityRarity.Common;
-            for (int i = 0; i < rarities.Count; i++)
+            foreach (var rarity in rarities)
             {
-                var rarity = rarities[i];
-                if (random <= rarity.Chance)
-                {
-                    selectedRarity = rarity.Rarity;
-                    break;
-                }
-                random -= rarity.Chance;
+                int weight = Weight(rarity);
+                if (weight <= 0) continue;
+                selectedRarity = rarity.Rarity;
+                if (roll < weight) break;
+                roll -= weight;
             }
 
-            if (selectedRarity != AbilityRarity.Legendary && Random.value * 100 < StageController.Player.Stats.ChanceToIncreaseRarity)
+            if ((settings?.ApplyRarityBonus ?? true) && selectedRarity != AbilityRarity.Legendary &&
+                Random.value * 100 < StageController.Player.Stats.ChanceToIncreaseRarity)
             {
                 selectedRarity++;
             }
 
-            return GetAbilitiesForSelector(selectedRarity);
+            return GetRunAbilitiesForSelector(selectedRarity);
         }
 
-        public virtual List<AbilityData> GetAbilitiesForSelector(AbilityRarity rarity)
+        internal List<AbilityData> GetRunAbilitiesForSelector(AbilityRarity rarity)
         {
-            var abilities = GetRollCandidates(rarity);
-            var selectedAbilities = new List<AbilityData>();
+            var settings = abilitiesDatabase.RunAbilityRollSettings;
+            return settings != null ? SelectAbilities(rarity, settings) : GetAbilitiesForSelector(rarity);
+        }
 
-            while (selectedAbilities.Count < 3 && abilities.Count > 0)
+        public virtual List<AbilityData> GetAbilitiesForSelector(AbilityRarity rarity) => SelectAbilities(rarity, null);
+
+        private List<AbilityData> SelectAbilities(AbilityRarity rarity, RunAbilityRollSettings settings)
+        {
+            int choiceCount = settings?.ChoiceCount ?? 3;
+            var abilities = GetRollCandidates(rarity, settings: settings);
+            var selectedAbilities = new List<AbilityData>(choiceCount);
+
+            while (selectedAbilities.Count < choiceCount && abilities.Count > 0)
             {
                 selectedAbilities.Add(abilities.PopRandom());
             }
 
-            if (selectedAbilities.Count < 3)
+            if (selectedAbilities.Count < choiceCount && (settings?.UseEndgameFallback ?? true))
             {
-                var endgameAbilities = GetRollCandidates(rarity, endgame: true);
-                while (selectedAbilities.Count < 3 && endgameAbilities.Count > 0)
+                var endgameAbilities = GetRollCandidates(rarity, endgame: true, settings: settings);
+                while (selectedAbilities.Count < choiceCount && endgameAbilities.Count > 0)
                 {
                     selectedAbilities.Add(endgameAbilities.PopRandom());
                 }
@@ -219,20 +228,25 @@ namespace MrX.Abilities
             return selectedAbilities;
         }
 
-        private List<AbilityData> GetRollCandidates(AbilityRarity rarity, bool endgame = false)
+        private List<AbilityData> GetRollCandidates(AbilityRarity rarity, bool endgame = false, RunAbilityRollSettings settings = null)
         {
-            if (!endgame) return GetAllAbilitiesOfRarity(rarity).Filter(IsAbilityAvailable);
+            if (!endgame)
+            {
+                var candidates = GetAllAbilitiesOfRarity(rarity);
+                return settings == null ? candidates.Filter(IsAbilityAvailable) :
+                    candidates.Filter(ability => IsAbilityAvailable(ability, settings));
+            }
 
             var abilities = GetAllEndgameAbilitiesOfRarity(rarity);
-            abilities.RemoveAll(ability => !CanRollInRun(ability.AbilityType));
+            abilities.RemoveAll(ability => !CanRollInRun(ability.AbilityType, settings));
             return abilities;
         }
 
-        private static bool CanRollInRun(AbilityType type) =>
-            CanUseInRun(type) && type is not (
+        private static bool CanRollInRun(AbilityType type, RunAbilityRollSettings settings) =>
+            CanUseInRun(type) && (settings != null ? !settings.IsExcluded(type) : type is not (
                 AbilityType.Defence_KilltoHeal or AbilityType.Orb_VampiricOrbs or AbilityType.Defence_Heal or
                 AbilityType.Defence_Cure or AbilityType.Endgame_CommonHeal or AbilityType.Endgame_RareHeal or
-                AbilityType.Endgame_MysticHeal or AbilityType.Endgame_LegendaryHeal);
+                AbilityType.Endgame_MysticHeal or AbilityType.Endgame_LegendaryHeal));
 
         private static bool CanUseInRun(AbilityType type) =>
             type != AbilityType.Defence_SecondChance && type != AbilityType.Defence_HealEnhancement;
@@ -247,9 +261,11 @@ namespace MrX.Abilities
             return false;
         }
 
-        public virtual bool IsAbilityAvailable(AbilityData ability)
+        public virtual bool IsAbilityAvailable(AbilityData ability) => IsAbilityAvailable(ability, null);
+
+        private bool IsAbilityAvailable(AbilityData ability, RunAbilityRollSettings settings)
         {
-            if (ability == null || ability.IsEndgameAbility || !CanRollInRun(ability.AbilityType)) return false;
+            if (ability == null || ability.IsEndgameAbility || !CanRollInRun(ability.AbilityType, settings)) return false;
 
             var isAquired = IsAbilityAquired(ability.AbilityType);
 
@@ -272,7 +288,8 @@ namespace MrX.Abilities
                 return hasPrerequisite;
             }
 
-            return (save.GetAbilityLevel(ability.AbilityType) < ability.LevelsCount - 1 || ability.IsRepeatedAbility) && !ability.IsEndgameAbility;
+            return save.GetAbilityLevel(ability.AbilityType) < ability.LevelsCount - 1 ||
+                (ability.IsRepeatedAbility && (settings?.AllowRepeatAtMaxLevel ?? true));
         }
 
         public virtual void AddAbility(AbilityData abilityData, int level = 0)

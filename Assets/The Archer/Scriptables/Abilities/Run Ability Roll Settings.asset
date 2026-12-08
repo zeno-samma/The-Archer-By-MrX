@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e15ad56a4bb4de4db33f32a530a8cec, type: 3}
+  m_Name: Run Ability Roll Settings
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.Abilities.RunAbilityRollSettings
+  commonWeight: 50
+  rareWeight: 30
+  mysticWeight: 15
+  legendaryWeight: 5
+  applyRarityBonus: 1
+  choiceCount: 3
+  useEndgameFallback: 1
+  allowRepeatAtMaxLevel: 1
+  excludedAbilities: 31000000390000003a0000003d00000048000000490000004a0000004b000000i
