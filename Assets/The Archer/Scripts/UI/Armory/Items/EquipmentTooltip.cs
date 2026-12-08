@@ -112,7 +112,7 @@ namespace MrX.UI
         {
             if (!Supports(data) || saved == null || saved.Id != data.Id ||
                 GameController.ArmoryManager is not ArmoryManager manager ||
-                manager.GetResolvedItemLevel(data, saved.Level) == null) return false;
+                saved.ResolveLevel(data, saved.Level) == null) return false;
 
             item = data;
             owned = saved;
@@ -206,7 +206,7 @@ namespace MrX.UI
                 Close();
                 return;
             }
-            if (armory.GetItemEquipBlockReason(item.Id) != null)
+            if (armory.GetItemEquipBlockReason(owned) != null)
             {
                 Refresh();
                 return;
@@ -232,7 +232,7 @@ namespace MrX.UI
             changingEquipment = true;
             try
             {
-                changed = armory.TrySetItemEquipped(item.Id, equip);
+                changed = armory.TrySetItemEquipped(owned, equip);
             }
             finally
             {
@@ -349,7 +349,7 @@ namespace MrX.UI
                 return;
             }
 
-            string equipBlock = armory.GetItemEquipBlockReason(item.Id);
+            string equipBlock = armory.GetItemEquipBlockReason(owned);
             action.interactable = equipBlock == null;
             actionLabel.text = Text(equipBlock ?? "Equip");
             close.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = action.interactable ? action : null };
@@ -360,7 +360,7 @@ namespace MrX.UI
 
         private void BindEquippedActions(EventSystem events)
         {
-            string blockReason = armory.GetItemUnequipBlockReason(item.Id);
+            string blockReason = armory.GetItemUnequipBlockReason(owned);
             unequip.interactable = blockReason == null;
             unequipLabel.text = Text(blockReason ?? "Unequip");
             enhance.interactable = continueAction != null;

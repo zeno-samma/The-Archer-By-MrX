@@ -274,17 +274,9 @@ namespace MrX.UI
                 case LuckyRewardKind.Equipment:
                     var item = armory.GetItemData(reward.itemId);
                     if (item == null) return 0;
-                    int awarded = 0;
-                    while (awarded < reward.amount)
-                    {
-                        if (armory.IsItemUnlocked(item))
-                        {
-                            if (!armory.IncreaseItemLevel(item)) break;
-                        }
-                        else armory.UnlockItem(item);
-                        awarded++;
-                    }
-                    return awarded;
+                    for (int awarded = 0; awarded < reward.amount; awarded++)
+                        armory.AddEquipmentLootToBag(item);
+                    return reward.amount;
                 default:
                     return 0;
             }

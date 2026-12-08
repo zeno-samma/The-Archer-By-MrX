@@ -56,7 +56,6 @@ namespace MrX
 
         internal void QueueEquipment(string id, int rollSeed)
         {
-            foreach (var entry in pendingEquipment) if (entry.id == id) { if (entry.amount < int.MaxValue) entry.amount++; return; }
             pendingEquipment.Add(new PendingEquipmentEntry
             {
                 id = id,
@@ -394,9 +393,11 @@ namespace MrX
 
         internal ItemSaveData AddItem(ItemData data, int rollSeed = 0)
         {
-            var existing = GetItem(data.Id);
-            if (existing != null) return existing;
+            return GetItem(data.Id) ?? AddEquipmentCopy(data, rollSeed);
+        }
 
+        internal ItemSaveData AddEquipmentCopy(ItemData data, int rollSeed)
+        {
             var item = new ItemSaveData(data.Id);
             item.RollStats(data, rollSeed);
             Items.Add(item);
@@ -419,6 +420,8 @@ namespace MrX
                 }
             }
         }
+
+        internal void RemoveItem(ItemSaveData item) => Items.Remove(item);
 
         #endregion
 

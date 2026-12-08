@@ -22,7 +22,7 @@ Các loại quà:
 | Fragments | Kéo đúng ItemData có công thức rèn; cộng mảnh riêng theo ID |
 | Material | Chọn Iron, Wood, Leather; dùng kho rèn hiện có |
 
-Trang bị trùng tiếp tục tăng level theo cơ chế hiện hữu. Nếu đã MAX, nhận gold bằng `Max Level Duplicate Gold` của prize. Đồ mới khi đầy túi được lưu vào danh sách chờ và nhận sau khi mở rộng; không mất đồ đã mua. Quà không tự thay đổi tỉ lệ theo trạng thái sở hữu. Khi tặng mảnh của món đã sở hữu, mảnh vẫn được giữ trong kho, vì vậy cần chọn danh sách quà phù hợp khi cân bằng.
+Mỗi trang bị nhận được là một bản riêng ở Lv.1. Khi túi đầy, món đó được lưu vào danh sách chờ và được nhận khi có chỗ. Quà không tự thay đổi tỉ lệ theo trạng thái sở hữu. Khi tặng mảnh của món đã sở hữu, mảnh vẫn được giữ trong kho, vì vậy cần chọn danh sách quà phù hợp khi cân bằng.
 
 Mỗi lượt nhận **một** prize. Số lượng trong khoảng min/max được chọn đều. Vòng quay chia ô và đặt icon **đều nhau**, không ghi phần trăm trên vòng. Diện tích ô không đại diện cho xác suất. Danh sách bên phải hiển thị tỉ lệ thật theo weight; việc chọn thưởng vẫn dùng weight, rồi kim dừng đúng tâm ô của món đã chọn.
 

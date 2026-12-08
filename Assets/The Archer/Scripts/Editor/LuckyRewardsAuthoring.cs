@@ -108,7 +108,7 @@ namespace MrX.EditorTools
                 table.prizes.Add(new LuckyPrize { id = "bow-fragments", kind = LuckyRewardKind.Fragments, item = fragmentItem, icon = fragmentItem.Icon, weight = 30, minimumAmount = 8, maximumAmount = 12 });
                 var material = crafting.Material(CraftingMaterial.Crystal);
                 table.prizes.Add(new LuckyPrize { id = "crystal", kind = LuckyRewardKind.Material, material = CraftingMaterial.Crystal, icon = material.icon, weight = 20, minimumAmount = 8, maximumAmount = 10 });
-                table.prizes.Add(new LuckyPrize { id = "equipment", kind = LuckyRewardKind.Equipment, item = art.armory.Items[art.armory.Items.Count - 1], icon = art.armory.Items[art.armory.Items.Count - 1].Icon, weight = 10, maxLevelDuplicateGold = 500 });
+                table.prizes.Add(new LuckyPrize { id = "equipment", kind = LuckyRewardKind.Equipment, item = art.armory.Items[art.armory.Items.Count - 1], icon = art.armory.Items[art.armory.Items.Count - 1].Icon, weight = 10 });
                 material = crafting.Material(CraftingMaterial.Scroll);
                 table.prizes.Add(new LuckyPrize { id = "scroll", kind = LuckyRewardKind.Material, material = CraftingMaterial.Scroll, icon = material.icon, weight = 10, minimumAmount = 6, maximumAmount = 8 });
                 table.prizes.Add(new LuckyPrize { id = "gems", kind = LuckyRewardKind.Currency, currencyId = "gem", title = "Gems", icon = gem, weight = 5, minimumAmount = 60, maximumAmount = 60 });

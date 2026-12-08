@@ -77,7 +77,7 @@ namespace MrX.UI.Armory
         private void ConfirmDeletion()
         {
             if (!deleteConfirmation.activeSelf) return;
-            if (GameController.ArmoryManager.TryDeleteItem(Data.Id))
+            if (GameController.ArmoryManager.TryDeleteItem(SaveData))
             {
                 deleteConfirmation.SetActive(false);
                 OnCloseButtonClicked();
@@ -99,7 +99,7 @@ namespace MrX.UI.Armory
                 return;
             }
 
-            string reason = GameController.ArmoryManager.GetItemDeletionBlockReason(Data.Id);
+            string reason = GameController.ArmoryManager.GetItemDeletionBlockReason(SaveData);
             deleteButton.interactable = reason == null;
             deleteLabel.text = useAuthoredPresentation
                 ? reason == "Starter item protected" ? "Protected"
@@ -183,7 +183,7 @@ namespace MrX.UI.Armory
             itemCard.Clear();
             itemCard.SetData(Data, SaveData);
 
-            statsGrid.Init(Data, true, SaveData.Level);
+            statsGrid.Init(Data, SaveData);
 
             InitAbilities();
             if (sockets != null)
@@ -219,7 +219,7 @@ namespace MrX.UI.Armory
             var armory = GameController.ArmoryManager;
             if (SaveData == null || Data == null || armory == null) return;
             bool equipped = SaveData.IsEquipped;
-            string blockReason = equipped ? armory.GetItemUnequipBlockReason(Data.Id) : armory.GetItemEquipBlockReason(Data.Id);
+            string blockReason = equipped ? armory.GetItemUnequipBlockReason(SaveData) : armory.GetItemEquipBlockReason(SaveData);
             selectButtonText.text = MenuLanguage.Text(blockReason ?? (equipped ? "Unequip" : "Equip"));
             selectButton.interactable = blockReason == null;
             if (!useAuthoredPresentation)
@@ -236,7 +236,7 @@ namespace MrX.UI.Armory
 
         private void RefreshUpgradeAvailability()
         {
-            bool hasNext = Data != null && GameController.ArmoryManager?.Forge?.GetQuote(Data.Id).next != null;
+            bool hasNext = Data != null && GameController.ArmoryManager?.Forge?.GetQuoteForItem(SaveData).next != null;
             upgradeButton.ButtonEnabled = hasNext;
             upgradeButton.Button.interactable = hasNext;
             upgradeButtonText.text = MenuLanguage.Text(hasNext ? "Enhance" : "Max level");
@@ -307,7 +307,7 @@ namespace MrX.UI.Armory
 
         protected override void OnSelectButtonClicked()
         {
-            if (GameController.ArmoryManager.TrySetItemEquipped(Data.Id, !SaveData.IsEquipped))
+            if (GameController.ArmoryManager.TrySetItemEquipped(SaveData, !SaveData.IsEquipped))
                 GameController.AudioManager.PlayButtonClick();
 
             InitVisuals();

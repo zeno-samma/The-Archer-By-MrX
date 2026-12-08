@@ -22,7 +22,7 @@ namespace MrX
         public Rewards.BossChestService BossChests { get; private set; }
         public event UnityAction OnInventoryChanged;
 
-        protected Dictionary<EquipmentSlot, ItemData> EquippedItems { get; set; }
+        protected Dictionary<EquipmentSlot, ItemSaveData> EquippedItems { get; set; }
         public HeroData EquippedHero { get; protected set; }
         public bool HasEquippedWeapon => GetEquippedItemData(EquipmentSlot.Weapon) is WeaponData weapon &&
             CanHeroUseItem(weapon, EquippedHero);
@@ -69,7 +69,7 @@ namespace MrX
         protected virtual void InitItems()
         {
             save.MigrateEquipmentSlotRunes(database);
-            EquippedItems = new Dictionary<EquipmentSlot, ItemData>();
+            EquippedItems = new Dictionary<EquipmentSlot, ItemSaveData>();
             int playerLevel = PlayerProgression.Current.Level;
             bool weaponWasLocked = false;
 
@@ -113,7 +113,7 @@ namespace MrX
                     if (previous == null || (slot == EquipmentSlot.Ring && itemSave.IsSecondRingSlot && !previous.IsSecondRingSlot))
                     {
                         previous?.SetUnequippedWithoutEvent();
-                        EquippedItems[slot] = data;
+                        EquippedItems[slot] = itemSave;
                     }
                     else
                     {
@@ -144,7 +144,7 @@ namespace MrX
                         if (itemData.IsDefaultItem && !EquippedItems.ContainsKey(slot) &&
                             MeetsEquipmentRequirements(itemData, EquippedHero, playerLevel))
                         {
-                            EquippedItems[slot] = itemData;
+                            EquippedItems[slot] = itemSave;
                             itemSave.IsEquipped = true;
                         }
 
@@ -170,7 +170,7 @@ namespace MrX
             var slots = new List<EquipmentSlot>();
             if (EquippedItems != null)
                 foreach (var equipped in EquippedItems)
-                    if (!MeetsEquipmentRequirements(equipped.Value, hero, playerLevel)) slots.Add(equipped.Key);
+                    if (!MeetsEquipmentRequirements(database.GetItem(equipped.Value.Id), hero, playerLevel)) slots.Add(equipped.Key);
             return slots;
         }
 
@@ -193,20 +193,20 @@ namespace MrX
             if (HasEquippedWeapon) return false;
             var fallback = FindEligibleWeapon(EquippedHero, playerLevel);
             if (fallback == null) return false;
-            save.GetItem(fallback.Id).SetEquippedWithoutEvent();
+            fallback.SetEquippedWithoutEvent();
             EquippedItems[EquipmentSlot.Weapon] = fallback;
             return true;
         }
 
-        private WeaponData FindEligibleWeapon(HeroData hero, int playerLevel)
+        private ItemSaveData FindEligibleWeapon(HeroData hero, int playerLevel)
         {
-            WeaponData fallback = null;
+            ItemSaveData fallback = null;
             foreach (var owned in save.GetItems())
             {
                 if (database.GetItem(owned.Id) is not WeaponData weapon || weapon.ItemLevelCount == 0 ||
                     !MeetsEquipmentRequirements(weapon, hero, playerLevel)) continue;
-                fallback ??= weapon;
-                if (weapon.IsDefaultItem) return weapon;
+                fallback ??= owned;
+                if (weapon.IsDefaultItem) return owned;
             }
             return fallback;
         }
@@ -219,27 +219,40 @@ namespace MrX
         }
 
         private bool CanChangeItemEquipment(ItemSaveData item, bool equipped) =>
-            save.GetItem(item.Id) == item && (equipped ? GetItemEquipBlockReason(item.Id) : GetItemUnequipBlockReason(item.Id)) == null;
+            (equipped ? GetItemEquipBlockReason(item) : GetItemUnequipBlockReason(item)) == null;
 
-        public string GetItemEquipBlockReason(string id)
+        public string GetItemEquipBlockReason(string id) => GetItemEquipBlockReason(save.GetItem(id));
+
+        internal string GetItemEquipBlockReason(ItemSaveData item)
         {
-            var data = database.GetItem(id);
-            if (data == null || save.GetItem(id) == null) return "Item unavailable";
+            if (item == null || !save.GetItems().Contains(item)) return "Item unavailable";
+            var data = database.GetItem(item.Id);
+            if (data == null) return "Item unavailable";
             if (!CanHeroUseItem(data, EquippedHero)) return "This hero cannot equip this item";
             return data.MeetsPlayerLevelRequirement(PlayerProgression.Current.Level)
                 ? null : $"Account Lv. {(long)data.PlayerLevelThreshold + 1} required";
         }
 
-        public string GetItemUnequipBlockReason(string id)
+        public string GetItemUnequipBlockReason(string id) => GetItemUnequipBlockReason(FindEquippedCopy(id) ?? save.GetItem(id));
+
+        internal string GetItemUnequipBlockReason(ItemSaveData item)
         {
-            var item = save.GetItem(id);
-            if (item == null || database.GetItem(id) == null) return "Item unavailable";
+            if (item == null || !save.GetItems().Contains(item) || database.GetItem(item.Id) == null) return "Item unavailable";
             return item.IsEquipped && !save.HasBagSpace ? "Bag is full" : null;
         }
 
-        public bool TrySetItemEquipped(string id, bool equipped)
+        public bool TrySetItemEquipped(string id, bool equipped) =>
+            TrySetItemEquipped(equipped ? save.GetItem(id) : FindEquippedCopy(id) ?? save.GetItem(id), equipped);
+
+        private ItemSaveData FindEquippedCopy(string id)
         {
-            var item = save.GetItem(id);
+            var data = database.GetItem(id);
+            var item = data != null ? GetEquippedItemSave(data.RuneTargetSlot) : null;
+            return item?.Id == id ? item : null;
+        }
+
+        internal bool TrySetItemEquipped(ItemSaveData item, bool equipped)
+        {
             if (item == null || item.IsEquipped == equipped || !CanChangeItemEquipment(item, equipped))
                 return false;
 
@@ -301,17 +314,18 @@ namespace MrX
             var slot = itemData.RuneTargetSlot;
             if (isEquipped)
             {
-                if (EquippedItems.TryGetValue(slot, out var current) && current == itemData) return;
-
                 if (EquippedItems.TryGetValue(slot, out var oldItem))
-                    save.GetItem(oldItem.Id)?.SetUnequippedWithoutEvent();
+                {
+                    if (oldItem == itemSaveData) return;
+                    oldItem.SetUnequippedWithoutEvent();
+                }
 
                 itemSaveData.IsSecondRingSlot = false;
-                EquippedItems[slot] = itemData;
+                EquippedItems[slot] = itemSaveData;
             }
             else
             {
-                if (EquippedItems.TryGetValue(slot, out var current) && current == itemData)
+                if (EquippedItems.TryGetValue(slot, out var current) && current == itemSaveData)
                     EquippedItems.Remove(slot);
             }
 
@@ -325,19 +339,17 @@ namespace MrX
 
         public virtual ItemData GetEquippedItemData(EquipmentSlot slot)
         {
-            if (EquippedItems == null) return null;
-            EquippedItems.TryGetValue(slot, out ItemData itemData);
-
-            return itemData;
+            var item = GetEquippedItemSave(slot);
+            return item != null ? database.GetItem(item.Id) : null;
         }
 
         public List<ItemLevel> GetEquippedItemLevels()
         {
             var levels = new List<ItemLevel>(EquippedItems.Count);
-            foreach (var data in EquippedItems.Values)
+            foreach (var gear in EquippedItems.Values)
             {
-                var gear = save.GetItem(data.Id);
-                if (gear == null || gear.Level < 0 || gear.Level >= data.ItemLevelCount) continue;
+                var data = database.GetItem(gear.Id);
+                if (data == null || gear.Level < 0 || gear.Level >= data.ItemLevelCount) continue;
                 var level = gear.ResolveLevel(data, gear.Level);
                 if (level != null) levels.Add(level);
             }
@@ -356,11 +368,11 @@ namespace MrX
         internal IEnumerable<EquipmentBonusMilestone> GetActiveEquipmentBonuses()
         {
             var seenSets = new HashSet<EquipmentSetData>();
-            foreach (var piece in EquippedItems.Values)
+            foreach (var owned in EquippedItems.Values)
             {
+                var piece = database.GetItem(owned.Id);
+                if (piece == null) continue;
                 var set = piece.EquipmentSet;
-                var owned = save.GetItem(piece.Id);
-                if (owned == null) continue;
 
                 if (IsElementActivationActive(piece))
                     foreach (var bonus in owned.ResolveElementActivationBonuses(piece))
@@ -433,9 +445,9 @@ namespace MrX
             foreach (var equipped in EquippedItems)
             {
                 var slot = equipped.Key;
-                var item = equipped.Value;
-                var owned = save.GetItem(item.Id);
-                if (owned == null || !owned.IsEquipped || owned.Level < 0 || owned.Level >= item.ItemLevelCount) continue;
+                var owned = equipped.Value;
+                var item = database.GetItem(owned.Id);
+                if (item == null || !owned.IsEquipped || owned.Level < 0 || owned.Level >= item.ItemLevelCount) continue;
 
                 int unlocked = save.GetUnlockedRuneSocketCount(slot);
                 for (int index = 0; index < unlocked; index++)
@@ -562,6 +574,23 @@ namespace MrX
             OnInventoryChanged?.Invoke();
         }
 
+        internal bool AddEquipmentLootToBag(ItemData item, int rollSeed = 0)
+        {
+            bool added = save.HasBagSpace;
+            if (added)
+            {
+                BindItemEquipment(save.AddEquipmentCopy(item, rollSeed));
+                PublishItemUnlocked(item.Id);
+            }
+            else
+            {
+                save.QueueEquipment(item.Id, rollSeed);
+            }
+
+            OnInventoryChanged?.Invoke();
+            return added;
+        }
+
         internal void NotifyRuneInventoryChanged() => OnInventoryChanged?.Invoke();
 
         internal void GrantEquipmentLoot(IReadOnlyList<ItemData> items, System.Action commitRewards)
@@ -608,11 +637,12 @@ namespace MrX
             Crafting?.Service.OnItemUnlocked(id);
         }
 
-        public string GetItemDeletionBlockReason(string id)
+        public string GetItemDeletionBlockReason(string id) =>
+            GetItemDeletionBlockReason(save?.IsInitialized == true ? save.GetItem(id) : null);
+
+        internal string GetItemDeletionBlockReason(ItemSaveData owned)
         {
-            if (save?.IsInitialized != true || database == null || string.IsNullOrEmpty(id)) return "Item unavailable";
-            var item = database.GetItem(id);
-            var owned = save.GetItem(id);
+            var item = owned != null ? database?.GetItem(owned.Id) : null;
             var reason = GetEquipmentRemovalBlockReason(item, owned);
             if (reason != null) return reason;
             if (item.ItemType == ItemType.Weapon)
@@ -625,9 +655,11 @@ namespace MrX
             return null;
         }
 
-        public int GetItemSalvageYield(string id) => GetItemDeletionBlockReason(id) == null
-            ? GetSalvageYield(database.GetItem(id), save.GetItem(id))
-            : 0;
+        public int GetItemSalvageYield(string id) =>
+            GetItemSalvageYield(save?.IsInitialized == true ? save.GetItem(id) : null);
+
+        internal int GetItemSalvageYield(ItemSaveData item) =>
+            GetItemDeletionBlockReason(item) == null ? GetSalvageYield(database.GetItem(item.Id), item) : 0;
 
         public long GetSalvageMaterialAmount() => Crafting?.Service?.Inventory.Count(
             CraftingInventorySave.MaterialKey(CraftingMaterial.RefinementEssence)) ?? 0;
@@ -636,13 +668,27 @@ namespace MrX
             Crafting?.Database?.Material(CraftingMaterial.RefinementEssence)?.icon;
 
         public string GetSalvageBlockReason(IReadOnlyCollection<string> ids) =>
-            EvaluateSalvage(ids, null, out _);
+            GetSalvageBlockReason(ResolveSalvageIds(ids));
 
-        public bool TrySalvageItems(IReadOnlyCollection<string> ids, out int materialAmount)
+        internal string GetSalvageBlockReason(IReadOnlyCollection<ItemSaveData> items) =>
+            EvaluateSalvage(items, null, out _);
+
+        public bool TrySalvageItems(IReadOnlyCollection<string> ids, out int materialAmount) =>
+            TrySalvageItems(ResolveSalvageIds(ids), out materialAmount);
+
+        private IReadOnlyCollection<ItemSaveData> ResolveSalvageIds(IReadOnlyCollection<string> ids)
+        {
+            if (ids == null || save?.IsInitialized != true) return null;
+            var items = new List<ItemSaveData>(ids.Count);
+            foreach (var id in ids) items.Add(save.GetItem(id));
+            return items;
+        }
+
+        internal bool TrySalvageItems(IReadOnlyCollection<ItemSaveData> items, out int materialAmount)
         {
             materialAmount = 0;
             var selected = new List<(ItemData Item, ItemSaveData Owned)>();
-            if (EvaluateSalvage(ids, selected, out int total) != null) return false;
+            if (EvaluateSalvage(items, selected, out int total) != null) return false;
 
             var crafting = Crafting.Service;
             var persistence = GameController.SaveManager;
@@ -673,7 +719,7 @@ namespace MrX
             }
         }
 
-        private string EvaluateSalvage(IReadOnlyCollection<string> ids,
+        private string EvaluateSalvage(IReadOnlyCollection<ItemSaveData> items,
             List<(ItemData Item, ItemSaveData Owned)> selected, out int materialAmount)
         {
             materialAmount = 0;
@@ -682,17 +728,16 @@ namespace MrX
                 Crafting.Database?.Material(CraftingMaterial.RefinementEssence) == null ||
                 persistence == null || (persistence as Save.SaveManager)?.IsGameplayWriteDeferred == true)
                 return "Salvage unavailable";
-            if (ids == null || ids.Count == 0) return "Select equipment to salvage";
+            if (items == null || items.Count == 0) return "Select equipment to salvage";
 
             int selectedWeapons = 0;
             int selectedEligibleWeapons = 0;
             int playerLevel = PlayerProgression.Current.Level;
-            var unique = new HashSet<string>(System.StringComparer.Ordinal);
-            foreach (var id in ids)
+            var unique = new HashSet<ItemSaveData>();
+            foreach (var owned in items)
             {
-                if (string.IsNullOrEmpty(id) || !unique.Add(id)) return "Invalid equipment selection";
-                var item = database.GetItem(id);
-                var owned = save.GetItem(id);
+                if (owned == null || !unique.Add(owned)) return "Invalid equipment selection";
+                var item = database.GetItem(owned.Id);
                 var reason = GetEquipmentRemovalBlockReason(item, owned);
                 if (reason != null) return reason;
 
@@ -735,15 +780,17 @@ namespace MrX
 
         private string GetEquipmentRemovalBlockReason(ItemData item, ItemSaveData owned)
         {
-            if (item == null || owned == null) return "Item unavailable";
-            return owned.IsEquipped || GetEquippedItemData(item.RuneTargetSlot) == item ? "Unequip first" : null;
+            if (item == null || owned == null || !save.GetItems().Contains(owned)) return "Item unavailable";
+            return owned.IsEquipped || GetEquippedItemSave(item.RuneTargetSlot) == owned ? "Unequip first" : null;
         }
 
-        public bool TryDeleteItem(string id)
-        {
-            if (salvaging || GetItemDeletionBlockReason(id) != null) return false;
+        public bool TryDeleteItem(string id) => TryDeleteItem(save?.IsInitialized == true ? save.GetItem(id) : null);
 
-            RemoveEquipmentFromBag(database.GetItem(id), save.GetItem(id));
+        internal bool TryDeleteItem(ItemSaveData item)
+        {
+            if (salvaging || GetItemDeletionBlockReason(item) != null) return false;
+
+            RemoveEquipmentFromBag(database.GetItem(item.Id), item);
             ClaimPendingEquipment();
             GameController.SaveManager.Save(false);
             return true;
@@ -754,23 +801,24 @@ namespace MrX
             owned.CanChangeEquipment = null;
             owned.OnItemEquipped -= OnItemEquippedEventFired;
             if (item.IsDefaultItem || item.IsUnlockedByDefault) save.MarkStarterItemDeleted(item.Id);
-            save.RemoveItem(item.Id);
+            save.RemoveItem(owned);
         }
 
         public void ClaimPendingEquipment()
         {
             var pending = save.PendingEquipment;
-            for (var i = 0; i < pending.Count;)
+            for (int i = 0; i < pending.Count && save.HasBagSpace;)
             {
-                var entry = pending[i]; var data = database.GetItem(entry.id);
+                var entry = pending[i];
+                var data = database.GetItem(entry.id);
                 if (data == null) { i++; continue; }
-                var item = save.GetItem(entry.id);
-                if (item == null && !save.HasBagSpace) break;
-                bool isNew = item == null;
-                if (isNew) save.AddItem(data, entry.rollSeed);
-                // Remove the pending unit before publishing item events.
-                entry.amount--; if (entry.amount <= 0) pending.RemoveAt(i);
-                if (isNew) UnlockItem(entry.id); else IncreaseItemLevel(data);
+
+                BindItemEquipment(save.AddEquipmentCopy(data, entry.rollSeed));
+                // Old saves may have grouped several copies into one pending entry.
+                if (--entry.amount <= 0) pending.RemoveAt(i);
+                else entry.rollSeed = ItemSaveData.NewRollSeed();
+
+                PublishItemUnlocked(entry.id);
             }
             OnInventoryChanged?.Invoke();
         }
@@ -851,13 +899,7 @@ namespace MrX
 
         public virtual ItemSaveData GetEquippedItemSave(EquipmentSlot slot)
         {
-            var itemData = GetEquippedItemData(slot);
-            if (itemData == null)
-            {
-                return null;
-            }
-
-            return save.GetItem(itemData.Id);
+            return EquippedItems != null && EquippedItems.TryGetValue(slot, out var item) ? item : null;
         }
 
         public virtual List<HeroData> GetAllHeroDataList()

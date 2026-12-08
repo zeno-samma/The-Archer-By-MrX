@@ -46,8 +46,6 @@ namespace MrX.Rewards
         public CraftingMaterial material;
         public List<LuckyGiftReward> giftRewards;
         [Min(1)] public int minimumAmount = 1, maximumAmount = 1;
-        [Min(1), Tooltip("Gold compensation if duplicate equipment is already at maximum level.")]
-        public int maxLevelDuplicateGold = 100;
     }
     [CreateAssetMenu(menuName = "MrX Studio/Lucky Rewards/Reward Table", fileName = "Lucky Reward Table")]
     public sealed class LuckyRewardTable : ScriptableObject
@@ -75,7 +73,7 @@ namespace MrX.Rewards
                 if (string.IsNullOrEmpty(prize.id) || !identities.Add(prize.id) || prize.minimumAmount < 1 || prize.maximumAmount < prize.minimumAmount || prize.maximumAmount > 1000000) return false;
                 if (!Enum.IsDefined(typeof(LuckyRewardKind), prize.kind) ||
                     prize.kind == LuckyRewardKind.HeroShard || prize.kind == LuckyRewardKind.Rune) return false;
-                if (prize.kind == LuckyRewardKind.Equipment && (prize.minimumAmount != 1 || prize.maximumAmount != 1 || prize.maxLevelDuplicateGold < 1)) return false;
+                if (prize.kind == LuckyRewardKind.Equipment && (prize.minimumAmount != 1 || prize.maximumAmount != 1)) return false;
                 if ((prize.kind == LuckyRewardKind.RandomGoodRune || prize.kind == LuckyRewardKind.MysteryGift) &&
                     (prize.minimumAmount != 1 || prize.maximumAmount != 1)) return false;
                 if (prize.kind == LuckyRewardKind.MysteryGift && !IsGiftValid(prize.giftRewards)) return false;

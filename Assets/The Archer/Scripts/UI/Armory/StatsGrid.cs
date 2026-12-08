@@ -53,22 +53,24 @@ namespace MrX.UI.Armory
 
         public virtual void Init(ItemData data, bool isUnlocked, int level)
         {
+            var armory = GameController.ArmoryManager;
+            InitEquipmentLevels(armory.GetResolvedItemLevel(data, level),
+                isUnlocked && level + 1 < data.ItemLevelCount ? armory.GetResolvedItemLevel(data, level + 1) : null);
+        }
+
+        internal void Init(ItemData data, ItemSaveData owned)
+        {
+            InitEquipmentLevels(owned.ResolveLevel(data, owned.Level),
+                owned.Level + 1 < data.ItemLevelCount ? owned.ResolveLevel(data, owned.Level + 1) : null);
+        }
+
+        private void InitEquipmentLevels(ItemLevel current, ItemLevel next)
+        {
             indicatorsPool.DisableAllEntities();
             indicators.Clear();
 
-            var armory = GameController.ArmoryManager;
-            var itemLevel = armory.GetResolvedItemLevel(data, level);
-
-            if (level + 1 < data.ItemLevelCount && isUnlocked)
-            {
-                var nextItemLevel = armory.GetResolvedItemLevel(data, level + 1);
-
-                InitDoubleLevel(itemLevel.Stats, nextItemLevel.Stats);
-            }
-            else
-            {
-                InitSingleLevel(itemLevel.Stats);
-            }
+            if (next != null) InitDoubleLevel(current.Stats, next.Stats);
+            else InitSingleLevel(current.Stats);
 
             RecalculateSize();
         }

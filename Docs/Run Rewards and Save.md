@@ -8,7 +8,7 @@ Cập nhật 19/10/2026. Các đường dẫn dưới đây tính từ gốc d�
 - Trong run, vật phẩm chỉ vào danh sách **đã nhặt, chờ tổng kết**; không mở khóa trang bị hoặc cộng mảnh vào kho lâu dài ngay lúc đó.
 - Khi thắng, chết hẳn hoặc chọn bỏ trận qua Pause, hệ thống gộp phần thưởng, cấp gold/trang bị/mảnh và ghi save cùng trạng thái kết thúc run. Màn kết quả hiện tiền và các món đã nhặt; cùng loại mảnh được gộp số lượng.
 - Tiếp tục từ màn kết quả hoặc gọi kết thúc lặp không cấp lại thưởng. Hồi sinh chưa được xem là kết thúc run.
-- Rương chưa nhặt không được tính thưởng. Túi đầy dùng hàng chờ trang bị hiện có; thẻ kết quả ghi Bag pending. Đồ trùng theo quy tắc tăng level cũ; món MAX có bồi thường vàng theo cấu hình.
+- Rương chưa nhặt không được tính thưởng. Túi đầy dùng hàng chờ trang bị hiện có; thẻ kết quả ghi Bag pending. Mỗi món đã nhặt được giữ thành một bản riêng với chỉ số và cường hóa riêng.
 
 ### Vàng theo room và wave trong chiến dịch
 

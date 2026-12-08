@@ -317,8 +317,7 @@ namespace MrX
                     if (string.IsNullOrEmpty(itemId)) continue;
                     var item = ArmoryManager.GetItemData(itemId);
                     if (item == null) continue;
-                    if (ArmoryManager.IsItemUnlocked(item)) ArmoryManager.IncreaseItemLevel(item);
-                    else ArmoryManager.UnlockItem(item.Id, drop.EquipmentRollSeed);
+                    ArmoryManager.AddEquipmentLootToBag(item, drop.EquipmentRollSeed);
                 }
             }
 

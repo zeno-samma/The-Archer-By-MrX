@@ -26,11 +26,10 @@ Chọn `Assets/The Archer/Scriptables/Boss Chest Rewards/*.asset` để chỉnh:
 | Item | ItemData đã đăng ký trong Armory Database |
 | Weight | Trọng số; xác suất = weight / tổng weight đang bật. Không bắt buộc tổng 100 |
 | Minimum / Maximum Amount | Equipment luôn 1; Fragments chọn số nguyên trong khoảng, gồm hai đầu |
-| Max Level Duplicate Gold | Bồi thường vàng khi trang bị trùng đã đạt cấp tối đa |
 
 Ưu tiên bảng: **Stage Creator → Enemy Overrides → Boss Chest Rewards**, sau đó **Enemies Database → boss → Boss Chest Rewards**, cuối cùng **Crafting Database → Default Boss Rewards**. Bảng riêng từng wave được chuyển từ item pool override cũ; các bảng khởi tạo dùng trọng số tương đối của item cũ, chia 70% đồ nguyên chiếc / 30% mảnh (1–3). Đây là cấu hình ban đầu, chỉnh trực tiếp trong Inspector để cân bằng.
 
-Mỗi rương chọn một phần thưởng. Đồ mới mở khóa Lv.1; đồ trùng chưa tối đa theo cơ chế tăng level cũ. Túi đầy thì đồ mới vào hàng chờ an toàn; mở rộng túi để nhận. Mảnh cộng vào kho riêng và không chiếm sức chứa trang bị.
+Mỗi rương chọn một phần thưởng. Mỗi trang bị nhận được là một bản riêng ở Lv.1. Túi đầy thì món đó vào hàng chờ và được nhận khi có chỗ trống. Mảnh cộng vào kho riêng và không chiếm sức chứa trang bị.
 
 Save **Boss Chests** giữ phần thưởng đã chọn, danh tính boss trong run và trạng thái nhận. Gọi lại callback hoặc tải lại cùng boss không roll/nhận thêm. Khi về menu hoặc khởi động lại, phần thưởng đã ghi nhưng chưa nhặt được phục hồi một lần. Lượt chơi mới có token riêng nên tiếp tục farm được. Đây là lưu offline theo cơ chế JSON hiện có, không bảo đảm giao dịch khi mất điện giữa lúc ghi file.
 

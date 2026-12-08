@@ -138,7 +138,7 @@ namespace MrX.Rewards
                 if (p.weight == 0) continue;
                 if (!p.item || string.IsNullOrEmpty(p.id) || !ids.Add(p.id) || p.minimumAmount < 1 || p.maximumAmount < p.minimumAmount || p.maximumAmount > 1000000) return false;
                 if (p.kind != LuckyRewardKind.Equipment && p.kind != LuckyRewardKind.Fragments) return false;
-                if (p.kind == LuckyRewardKind.Equipment && (p.minimumAmount != 1 || p.maximumAmount != 1 || p.maxLevelDuplicateGold < 1)) return false;
+                if (p.kind == LuckyRewardKind.Equipment && (p.minimumAmount != 1 || p.maximumAmount != 1)) return false;
                 total += p.weight;
             }
             return total > 0 && !double.IsInfinity(total);

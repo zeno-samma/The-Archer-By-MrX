@@ -189,15 +189,21 @@ namespace MrX.EditorTools
         private static int VerifyDelivery()
         {
             int checks = 0; Action<bool, string> check = (ok, message) => { if (!ok) throw new Exception(message); checks++; };
-            var source = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory.Items
-                .First(item => item != null && item.Crafting != null && item.Crafting.enabled &&
-                    item.Crafting.requiredFragments > 0 && item.Crafting.IsValid());
             var achievements = typeof(GameController).GetProperty("AchievementsManager"); var previous = achievements.GetValue(null); achievements.SetValue(null, null);
-            var data = ScriptableObject.CreateInstance<ArmoryDatabase>(); var a = UnityEngine.Object.Instantiate(source);
-            var b = UnityEngine.Object.Instantiate(a); var root = new GameObject("Isolated Reward Delivery"); var config = ScriptableObject.CreateInstance<ArmoryDashboardDatabase>();
+            var data = ScriptableObject.CreateInstance<ArmoryDatabase>();
+            var a = ScriptableObject.CreateInstance<ItemData>();
+            var b = ScriptableObject.CreateInstance<ItemData>();
+            var root = new GameObject("Isolated Reward Delivery");
+            var config = ScriptableObject.CreateInstance<ArmoryDashboardDatabase>();
             try
             {
-                JsonUtility.FromJsonOverwrite("{\"guid\":\"reward-test-a\"}", a); JsonUtility.FromJsonOverwrite("{\"guid\":\"reward-test-b\"}", b);
+                const string equipment = "{\"itemType\":1,\"itemLevels\":[{\"stats\":[{\"statType\":1,\"hasRollRange\":true,\"minValue\":10,\"maxValue\":20}]},{\"stats\":[{\"statType\":1,\"value\":22}]}]}";
+                JsonUtility.FromJsonOverwrite(equipment, a);
+                JsonUtility.FromJsonOverwrite(equipment, b);
+                a.Crafting.enabled = true;
+                b.Crafting.enabled = true;
+                JsonUtility.FromJsonOverwrite("{\"guid\":\"reward-test-a\"}", a);
+                JsonUtility.FromJsonOverwrite("{\"guid\":\"reward-test-b\"}", b);
                 typeof(ArmoryDatabase).GetField("items", Flags).SetValue(data, new List<ItemData> { a, b });
                 var armory = root.AddComponent<ArmoryManager>(); var save = new ArmorySave(); save.Init();
                 typeof(ArmoryManager).GetField("database", Flags).SetValue(armory, data); typeof(ArmoryManager).GetField("save", Flags).SetValue(armory, save);
@@ -214,10 +220,18 @@ namespace MrX.EditorTools
                 prize.kind = LuckyRewardKind.Equipment; prize.item = a;
                 check(delivery.Resolve(prize, 1, 10, out grant), "Registered equipment resolves"); delivery.Grant(grant);
                 check(save.GetItem(a.Id) != null && save.GetItem(a.Id).Level == 0 && !save.GetItem(a.Id).IsEquipped, "Equipment unlocks level one without auto-equip");
-                delivery.Resolve(prize, 1, 10, out grant); delivery.Grant(grant); check(save.GetItem(a.Id).Level == 1, "Existing duplicate follows legacy level upgrade");
-                JsonUtility.FromJsonOverwrite("{\"level\":" + (a.ItemLevelCount - 1) + "}", save.GetItem(a.Id));
-                check(delivery.Resolve(prize, 1, 10, out grant) && grant.kind == LuckyRewardKind.Currency && grant.amount == 100, "Max-level duplicate converts to configurable gold");
-                delivery.Grant(grant); check(wallets.Gold.Amount == 150, "Compensation granted once");
+                var original = save.GetItem(a.Id);
+                delivery.Resolve(prize, 1, 10, out grant);
+                delivery.Grant(grant);
+                check(save.GetItems().Count(item => item.Id == a.Id && item.Level == 0) == 2,
+                    "Duplicate reward creates a separate bag item without leveling the original");
+                original.Level = a.ItemLevelCount - 1;
+                check(delivery.Resolve(prize, 1, 10, out grant) && grant.kind == LuckyRewardKind.Equipment,
+                    "Max-level duplicates resolve as equipment");
+                delivery.Grant(grant);
+                check(save.GetItems().Count(item => item.Id == a.Id && item.Level == 0) == 2 &&
+                    original.Level == a.ItemLevelCount - 1 && wallets.Gold.Amount == 50,
+                    "Max-level duplicates add a new item and preserve equipment level and gold");
                 prize.kind = LuckyRewardKind.Fragments; check(delivery.Resolve(prize, 8, 10, out grant), "Item-specific fragments resolve"); delivery.Grant(grant);
                 check(crafting.Service.Inventory.Count(CraftingInventorySave.FragmentKey(a.Id)) == 8, "Fragments stored under equipment ID");
                 prize.kind = LuckyRewardKind.Material; prize.material = CraftingMaterial.Wood; check(delivery.Resolve(prize, 7, 10, out grant), "Material resolves"); delivery.Grant(grant);
@@ -226,15 +240,32 @@ namespace MrX.EditorTools
                 prize.kind = LuckyRewardKind.Equipment; prize.item = b;
                 check(delivery.Resolve(prize, 1, 10, out grant) && grant.queuedEquipment, "Full bag resolves equipment as pending"); delivery.Grant(grant);
                 check(save.UsedSlots == 40 && save.GetItem(b.Id) == null && save.PendingEquipment.Count == 1 && save.PendingEquipment[0].id == b.Id, "Full bag never discards purchased equipment");
+                prize.item = a;
+                check(delivery.Resolve(prize, 1, 10, out grant) && grant.queuedEquipment &&
+                    grant.kind == LuckyRewardKind.Equipment, "Full bag queues existing equipment even at max level");
+                grant.equipmentRollSeed = 1234;
+                delivery.Grant(grant);
+                check(save.PendingEquipment.Count == 2 && save.PendingEquipment[1].rollSeed == 1234 &&
+                    save.GetItems().Count(item => item.Id == a.Id) == 3, "Duplicate loot keeps its individual pending roll seed");
                 int pendingSeed = save.PendingEquipment[0].rollSeed;
                 var firstStat = b.ItemLevels[0].Stats[0];
                 var expected = EquipmentStatData.FromWholeUnits(firstStat.StatType, EquipmentStatData.WholeUnits(firstStat.StatType,
                     firstStat.GetRolledValue((float)new System.Random(pendingSeed).NextDouble())));
                 save.RemoveItem("full-39");
                 armory.ClaimPendingEquipment();
-                check(pendingSeed > 0 && save.PendingEquipment.Count == 0 && save.GetItem(b.Id) != null &&
+                check(pendingSeed > 0 && save.PendingEquipment.Count == 1 && save.GetItem(b.Id) != null &&
                     armory.GetResolvedItemLevel(b, 0).GetStatValue(firstStat.StatType) == expected,
                     "Claim uses the original pending roll when a bag slot opens");
+                save.RemoveItem("full-38");
+                armory.ClaimPendingEquipment();
+                check(save.PendingEquipment.Count == 0 && save.GetItems().Count(item => item.Id == a.Id) == 4 &&
+                    original.Level == a.ItemLevelCount - 1, "Pending duplicate uses the next slot as a separate copy");
+                save.Flush();
+                var reloaded = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(save));
+                reloaded.Init();
+                check(reloaded.GetItems().Count(item => item.Id == a.Id) == 4 &&
+                    reloaded.GetItems().Count(item => item.Id == a.Id && item.Level == 0) == 3,
+                    "Save round-trip preserves each copy and its enhancement level");
                 return checks;
             }
             finally { achievements.SetValue(null, previous); UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(a); UnityEngine.Object.DestroyImmediate(b); UnityEngine.Object.DestroyImmediate(data); UnityEngine.Object.DestroyImmediate(config); }

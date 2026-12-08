@@ -48,8 +48,8 @@ namespace MrX.UI
             bool showDeltas = false, bool showSetUpgrade = false, bool useCompactSetPieces = false)
         {
             if (item == null || owned == null) return false;
-            var level = armory.GetResolvedItemLevel(item, owned.Level);
-            var next = armory.GetResolvedItemLevel(item, owned.Level + 1);
+            var level = owned.ResolveLevel(item, owned.Level);
+            var next = owned.ResolveLevel(item, owned.Level + 1);
             return BindDetails(item, owned, armory, level, next, comparedLevel, showDeltas, showSetUpgrade,
                 upgradePreview: false, useCompactSetPieces: useCompactSetPieces);
         }

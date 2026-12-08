@@ -34,7 +34,7 @@ Các công cụ authoring cũ chỉ dùng để dựng dữ liệu ban đầu tr
 
 Cấu hình tại `Assets/The Archer/Resources/Armory Dashboard Database.asset`:
 
-- Khởi đầu **40 ô**. Đồ đang mặc cũng chiếm ô; mỗi ItemData chỉ có một bản sở hữu theo cấu trúc save hiện có. Bản trùng tiếp tục dùng cơ chế tăng level cũ.
+- Khởi đầu **40 ô**. Mỗi trang bị trong túi chiếm một ô, kể cả các bản trùng. Trang bị đang mặc được tính riêng.
 - Nút **+** mở hộp thoại mua **10 ô bằng vàng**. Giá ban đầu **100 gold/lần**, chỉnh bằng `Expansion Price`; số ô và giới hạn ban đầu 200 cũng chỉnh được trong Inspector.
 - Inventory tái sử dụng 36 ô đã vẽ trong prefab khi cuộn, không tạo GameObject mới theo dung lượng túi. Ô trống có ảnh và không mở popup trang bị. Bộ lọc không làm thay đổi số ô thực tế.
 - Save Armory lưu thêm `bagCapacity` và `pendingEquipment`. Save cũ thiếu field bắt đầu ở 40; save đã có hơn 40 món giữ đầy đủ và nâng sức chứa tối thiểu cho phù hợp.

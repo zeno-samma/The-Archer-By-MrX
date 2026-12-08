@@ -110,7 +110,7 @@ namespace MrX.UI
             {
                 foreach (var owned in armory.GetItemSaveList())
                 {
-                    int amount = armory.GetItemSalvageYield(owned.Id);
+                    int amount = armory.GetItemSalvageYield(owned);
                     var item = amount > 0 ? armory.GetItemData(owned.Id) : null;
                     var level = item?.GetItemLevel(owned.Level);
                     if (level == null) continue;
@@ -166,7 +166,7 @@ namespace MrX.UI
             bool select = !AllAvailableSelected();
             foreach (var entry in entries) entry.Selected = select;
             // Quick selection leaves the highest-level carried weapon when one must stay.
-            if (select && !fusing && armory.GetSalvageBlockReason(SelectedIds()) == "Last weapon protected")
+            if (select && !fusing && armory.GetSalvageBlockReason(SelectedEquipment()) == "Last weapon protected")
             {
                 var reserve = entries.Where(entry => armory.GetItemData(entry.Equipment.Id)?.ItemType == ItemType.Weapon)
                     .OrderByDescending(entry => entry.Level).ThenByDescending(entry => entry.Amount).FirstOrDefault();
@@ -182,11 +182,11 @@ namespace MrX.UI
             if (fusing || entries.Count(entry => !entry.Selected) != 1) return false;
             var excluded = entries.First(entry => !entry.Selected);
             return armory.GetItemData(excluded.Equipment.Id)?.ItemType == ItemType.Weapon &&
-                armory.GetSalvageBlockReason(entries.Select(entry => entry.Equipment.Id).ToArray()) == "Last weapon protected";
+                armory.GetSalvageBlockReason(entries.Select(entry => entry.Equipment).ToArray()) == "Last weapon protected";
         }
 
-        private string[] SelectedIds() => entries.Where(entry => entry.Selected)
-            .Select(entry => entry.Equipment.Id).ToArray();
+        private ItemSaveData[] SelectedEquipment() => entries.Where(entry => entry.Selected)
+            .Select(entry => entry.Equipment).ToArray();
 
         private void RefreshSelection()
         {
@@ -197,7 +197,7 @@ namespace MrX.UI
             {
                 int count = entries.Count(entry => entry.Selected);
                 long amount = entries.Where(entry => entry.Selected).Sum(entry => (long)entry.Amount);
-                string block = !fusing && count > 0 ? armory.GetSalvageBlockReason(SelectedIds()) : null;
+                string block = !fusing && count > 0 ? armory.GetSalvageBlockReason(SelectedEquipment()) : null;
                 confirmButton.interactable = count > 0 && block == null;
                 summaryText.text = fusing
                     ? $"{amount:N0} runes from {count:N0} groups"
@@ -256,10 +256,10 @@ namespace MrX.UI
         private void CommitSalvage()
         {
             var chosen = entries.Where(entry => entry.Selected).ToArray();
-            var ids = chosen.Select(entry => entry.Equipment.Id).ToArray();
+            var equipment = chosen.Select(entry => entry.Equipment).ToArray();
             if (chosen.Any(entry => entry.Equipment.Level != entry.Level ||
-                    armory.GetItemSalvageYield(entry.Equipment.Id) != entry.Amount) ||
-                !armory.TrySalvageItems(ids, out int amount))
+                    armory.GetItemSalvageYield(entry.Equipment) != entry.Amount) ||
+                !armory.TrySalvageItems(equipment, out int amount))
             {
                 RejectChangedSelection();
                 return;

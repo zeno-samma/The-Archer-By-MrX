@@ -130,7 +130,7 @@ namespace MrX.UI
         private void Equip()
         {
             if (!equipButton.interactable || candidate == null || owned == null || owned.IsEquipped) return;
-            if (armory.TrySetItemEquipped(candidate.Id, true))
+            if (armory.TrySetItemEquipped(owned, true))
             {
                 GameController.AudioManager.PlayButtonClick();
                 Close();
@@ -159,8 +159,8 @@ namespace MrX.UI
                 return;
             }
 
-            var before = armory.GetResolvedItemLevel(current, currentSave.Level);
-            var after = armory.GetResolvedItemLevel(candidate, owned.Level);
+            var before = currentSave.ResolveLevel(current, currentSave.Level);
+            var after = owned.ResolveLevel(candidate, owned.Level);
 
             equipmentType.text = candidate.ItemType.ToString();
             if (equippedSave != currentSave)
@@ -172,7 +172,7 @@ namespace MrX.UI
             bool available = selectedBody.Bind(candidate, owned, armory, before, showDeltas: true);
             equippedBody.Bind(current, currentSave, armory, after);
             FitPanel();
-            string blockReason = armory.GetItemEquipBlockReason(candidate.Id);
+            string blockReason = armory.GetItemEquipBlockReason(owned);
             equipLabel.text = blockReason ?? "Replace";
             equipButton.interactable = available && !owned.IsEquipped && blockReason == null;
             var closeNavigation = closeButton.navigation;

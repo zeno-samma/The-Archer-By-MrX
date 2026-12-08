@@ -6,7 +6,7 @@ Trong Play Mode, mở trang **Hành trình** rồi bấm **DEV**. Tab **Tài ngu
 
 Trong tab **Vật phẩm**, chọn trực tiếp **Trang bị**, **Thẻ hero** hoặc **Rune**. Gõ một phần tên để lọc, dùng hai mũi tên để chuyển giữa kết quả rồi bấm **Cấp**. Trang bị cấp từng món. Nút X hoặc Cancel đóng bảng.
 
-Thao tác trên bảng thật lưu vào hồ sơ người chơi ngay. Vàng, ngọc và búa vào ví lâu dài, còn rune xuất hiện trong túi Armory. Danh sách rune lấy từ Rune Inventory và cho chọn đúng loại cần thử. Trang bị đi qua đường cấp thưởng đang có: mở khóa Lv.1, không tự equip; đồ trùng tăng level; đồ MAX bù 100 gold theo mặc định delivery; đầy túi lưu vào hàng chờ để nhận khi có chỗ.
+Thao tác trên bảng thật lưu vào hồ sơ người chơi ngay. Vàng, ngọc và búa vào ví lâu dài, còn rune xuất hiện trong túi Armory. Danh sách rune lấy từ Rune Inventory và cho chọn đúng loại cần thử. Trang bị đi qua đường cấp thưởng đang có: mỗi món là một bản riêng ở Lv.1. Túi đầy lưu vào hàng chờ để nhận khi có chỗ.
 
 **Tài nguyên → Đặt lại hồ sơ** có bước xác nhận. Khi xác nhận, game đặt lại tiến trình, lượt đang dở, kỷ lục, các mở khóa DEV và PlayerPrefs của hồ sơ cục bộ. Game đóng để phiên hiện tại không ghi lại dữ liệu cũ. Khi mở lại, hồ sơ dùng dữ liệu khởi đầu của dự án. Trong Unity Editor, nút này kết thúc Play Mode.
 

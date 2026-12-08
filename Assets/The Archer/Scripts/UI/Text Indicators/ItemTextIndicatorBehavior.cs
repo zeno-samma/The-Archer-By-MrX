@@ -39,7 +39,7 @@ namespace MrX.UI
 
         public void SetReward(ItemData item, string label)
         {
-            var level = GameController.ArmoryManager.GetNextItemLevel(item.Id);
+            var level = item.GetItemLevel(0);
             var color = defaultGradientColor;
             if (level != null)
             {

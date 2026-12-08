@@ -133,12 +133,18 @@ namespace MrX.Armory
         private static string StoneKey(int index) =>
             CraftingInventorySave.MaterialKey(EquipmentEnhancementRules.Stones[index].Material);
 
-        public ForgeQuote GetQuote(string id, IReadOnlyList<int> selectedStones = null)
+        public ForgeQuote GetQuote(string id, IReadOnlyList<int> selectedStones = null) =>
+            GetQuote(id, armory?.IsInitialized == true ? armory.GetItem(id) : null, selectedStones);
+
+        internal ForgeQuote GetQuoteForItem(ItemSaveData item, IReadOnlyList<int> selectedStones = null) =>
+            GetQuote(item?.Id, item, selectedStones);
+
+        private ForgeQuote GetQuote(string id, ItemSaveData owned, IReadOnlyList<int> selectedStones)
         {
             var quote = new ForgeQuote { result = ForgeResult.InvalidData };
-            if (string.IsNullOrEmpty(id) || !items.TryGetValue(id, out quote.item) || armory == null || !armory.IsInitialized) return quote;
-            quote.save = armory.GetItem(id);
-            if (quote.save == null) { quote.result = ForgeResult.Locked; return quote; }
+            if (string.IsNullOrEmpty(id) || !items.TryGetValue(id, out quote.item) || armory?.IsInitialized != true) return quote;
+            if (owned == null || !armory.GetItems().Contains(owned)) { quote.result = ForgeResult.Locked; return quote; }
+            quote.save = owned;
             quote.level = quote.save.Level;
             if (quote.level < 0 || quote.item.ItemLevels == null || quote.level >= quote.item.ItemLevelCount) return quote;
             quote.current = quote.save.ResolveLevel(quote.item, quote.level);
@@ -181,7 +187,13 @@ namespace MrX.Armory
             return quote;
         }
 
-        public ForgeResult TryUpgrade(string id, int expectedLevel, IReadOnlyList<int> selectedStones = null)
+        public ForgeResult TryUpgrade(string id, int expectedLevel, IReadOnlyList<int> selectedStones = null) =>
+            TryUpgrade(id, armory?.IsInitialized == true ? armory.GetItem(id) : null, expectedLevel, selectedStones);
+
+        internal ForgeResult TryUpgradeItem(ItemSaveData item, int expectedLevel, IReadOnlyList<int> selectedStones) =>
+            TryUpgrade(item?.Id, item, expectedLevel, selectedStones);
+
+        private ForgeResult TryUpgrade(string id, ItemSaveData owned, int expectedLevel, IReadOnlyList<int> selectedStones)
         {
             if (upgrading || (saves as SaveManager)?.IsGameplayWriteDeferred == true) return ForgeResult.Busy;
             int[] selection = null;
@@ -191,7 +203,7 @@ namespace MrX.Armory
                 for (int i = 0; i < selection.Length; i++) selection[i] = selectedStones[i];
                 selectedStones = selection;
             }
-            var quote = GetQuote(id, selectedStones);
+            var quote = GetQuote(id, owned, selectedStones);
             if (quote.save != null && quote.level != expectedLevel) return ForgeResult.StaleLevel;
             if (quote.result != ForgeResult.Ready) return quote.result;
             upgrading = true;

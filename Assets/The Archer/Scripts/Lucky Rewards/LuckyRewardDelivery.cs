@@ -44,14 +44,7 @@ namespace MrX.Rewards
                     else
                     {
                         if (amount != 1) return false;
-                        var owned = armory.GetItemSaveList().Find(entry => entry.Id == item.Id);
-                        if (owned != null && owned.Level >= item.ItemLevelCount - 1)
-                        {
-                            var gold = wallets.GetCurrency("gold", false);
-                            if (prize.maxLevelDuplicateGold < 1 || gold == null || (long)gold.Amount + prize.maxLevelDuplicateGold > int.MaxValue) return false;
-                            output.kind = LuckyRewardKind.Currency; output.currencyId = "gold"; output.amount = prize.maxLevelDuplicateGold; output.title = "Gold (max-level equipment compensation)";
-                        }
-                        else output.queuedEquipment = owned == null && !armory.Bag.Save.HasBagSpace;
+                        output.queuedEquipment = !armory.Bag.Save.HasBagSpace;
                     }
                     break;
                 case LuckyRewardKind.Material:
@@ -134,8 +127,9 @@ namespace MrX.Rewards
             {
                 case LuckyRewardKind.Currency: wallets.GetCurrency(grant.currencyId, false).Deposit(grant.amount); break;
                 case LuckyRewardKind.Equipment:
-                    if (armory.IsItemUnlocked(grant.itemId)) armory.IncreaseItemLevel(grant.itemId);
-                    else armory.UnlockItem(grant.itemId, grant.equipmentRollSeed);
+                    var item = armory.GetItemData(grant.itemId);
+                    if (item != null)
+                        grant.queuedEquipment = !armory.AddEquipmentLootToBag(item, grant.equipmentRollSeed);
                     break;
                 case LuckyRewardKind.Fragments: armory.Crafting.Service.AddLoot(new CraftingLoot { isFragment = true, itemId = grant.itemId, amount = grant.amount }); break;
                 case LuckyRewardKind.Material: armory.Crafting.Service.AddLoot(new CraftingLoot { material = grant.material, amount = grant.amount }); break;

@@ -215,7 +215,7 @@ namespace MrX.UI
             upgradeButton.interactable = quote.next != null && openEnhancement != null;
             upgradeText.text = MenuLanguage.Text(quote.result == ForgeResult.MaxLevel ? "Max level" : "Enhance");
 
-            string block = itemSave == null ? null : armory.GetItemUnequipBlockReason(item.Id);
+            string block = itemSave == null ? null : armory.GetItemUnequipBlockReason(itemSave);
             unequipButton.interactable = itemSave != null && block == null;
             statusText.text = itemSave == null ? "Rune bonuses activate when this slot has equipment." :
                 block ?? string.Empty;
@@ -244,7 +244,7 @@ namespace MrX.UI
         private void Unequip()
         {
             if (itemSave == null) return;
-            if (!armory.TrySetItemEquipped(item.Id, false)) { Refresh(); return; }
+            if (!armory.TrySetItemEquipped(itemSave, false)) { Refresh(); return; }
             GameController.AudioManager?.PlayButtonClick();
             Close();
         }

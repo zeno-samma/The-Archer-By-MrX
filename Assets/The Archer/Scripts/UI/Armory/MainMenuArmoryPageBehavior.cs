@@ -77,7 +77,7 @@ namespace MrX.UI
             if (screen == null || screen.CurrentPage != this || !screen.IsDockEnabled ||
                 armory == null || item == null || saved == null || saved.Id != item.Id ||
                 saved.IsEquipped || !armory.GetItemSaveList().Contains(saved) ||
-                armory.GetResolvedItemLevel(item, saved.Level) == null) return;
+                saved.ResolveLevel(item, saved.Level) == null) return;
 
             if (armory.GetEquippedItemSave(item.RuneTargetSlot) != null)
             {

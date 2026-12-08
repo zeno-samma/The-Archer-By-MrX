@@ -23,7 +23,7 @@ namespace MrX.EditorTools
                     var label = Object.Instantiate((TMP_Text)so.FindProperty("amountText").objectReferenceValue, root.transform);
                     label.name = "Reward Name"; Place(label.rectTransform, -.1f, -.30f, 1.1f, -.02f);
                     label.fontSize = label.fontSizeMax = 24; label.fontSizeMin = 16; label.enableAutoSizing = true; label.text = "Equipment / Fragments";
-                    label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false;
+                    label.alignment = TextAlignmentOptions.Center; label.raycastTarget = false; label.richText = true;
                     so.FindProperty("rewardName").objectReferenceValue = label; so.ApplyModifiedPropertiesWithoutUndo();
                     PrefabUtility.SaveAsPrefabAsset(root, LootCard);
                 }

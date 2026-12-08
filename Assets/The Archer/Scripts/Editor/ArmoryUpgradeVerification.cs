@@ -41,8 +41,11 @@ namespace MrX.EditorTools
                 check(wallets.Meta.Amount == 0 && save.BagCapacity == 50 && persistence.Calls == 1 && wallets.Gameplay.Amount == 0, "Exactly ten slots purchased once using permanent wallet");
                 check(bag.TryExpand(40) == BagExpansionResult.Stale, "Old confirmation cannot buy another tier");
                 save.QueueEquipment("overflow"); save.QueueEquipment("overflow"); save.Flush();
+                var rolls = save.PendingEquipment.Select(entry => entry.rollSeed).ToArray();
                 var restored = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(save)); restored.Init();
-                check(restored.BagCapacity == 50 && restored.UsedSlots == 40 && restored.PendingEquipment[0].amount == 2, "Bag and pending rewards survive save roundtrip");
+                check(restored.BagCapacity == 50 && restored.UsedSlots == 40 && rolls.Length == 2 &&
+                    restored.PendingEquipment.Select(entry => entry.rollSeed).SequenceEqual(rolls),
+                    "Bag and each pending roll survive save roundtrip");
                 config.maximumCapacity = 50; check(bag.GetState() == BagExpansionResult.Maximum, "Maximum capacity is enforced without payment");
                 var old = new ArmorySave(); old.Init(); for (int i = 0; i < 47; i++) old.AddItem("old" + i); old.Flush();
                 var migrated = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(old)); migrated.Init();
@@ -229,6 +232,7 @@ namespace MrX.EditorTools
             void Load(ArmorySave inventory)
             {
                 typeof(ArmoryManager).GetField("save", fields).SetValue(manager, inventory);
+                typeof(ArmoryManager).GetMethod("InitHeroes", fields).Invoke(manager, null);
                 typeof(ArmoryManager).GetMethod("InitItems", fields).Invoke(manager, null);
             }
         }
@@ -533,11 +537,11 @@ namespace MrX.EditorTools
             const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
             var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
             var armorItems = database.Items.Where(item => item.RuneTargetSlot == EquipmentSlot.Armor &&
-                !item.IsDefaultItem && !item.IsUnlockedByDefault && item.ItemLevelCount > 0).Take(2).ToArray();
+                !item.IsDefaultItem && !item.IsUnlockedByDefault && item.ItemLevelCount > 0 && item.MeetsPlayerLevelRequirement(1)).Take(2).ToArray();
             var helmet = database.Items.Find(item => item.RuneTargetSlot == EquipmentSlot.Helmet &&
                 !item.IsDefaultItem && !item.IsUnlockedByDefault && item.ItemLevelCount > 0);
             var defaultWeapon = database.Items.Find(item => item.RuneTargetSlot == EquipmentSlot.Weapon && item.IsDefaultItem);
-            var backupWeapon = database.Items.Find(item => item is WeaponData && !item.IsDefaultItem && item.ItemLevelCount > 0);
+            var backupWeapon = database.Items.Find(item => item is WeaponData && !item.IsDefaultItem && item.ItemLevelCount > 0 && item.MeetsPlayerLevelRequirement(1));
             var damageRune = RuneInventory.Available.First(rune => rune.TargetSlot == EquipmentSlot.Armor &&
                 rune.BonusType == RuneBonusType.AttackDamage && rune.BonusAmount > 0);
             var otherRunes = RuneInventory.Available.Where(rune => rune.TargetSlot == EquipmentSlot.Armor &&
@@ -627,6 +631,23 @@ namespace MrX.EditorTools
                     "Rune actions validate the expected rune and its target slot, and support empty equipment slots");
                 check(manager.TrySetItemEquipped(bagArmor.Id, true) && Mathf.Approximately(Damage(), Baseline() * runeMultiplier),
                     "Re-equipping restores the retained rune bonus");
+                var firstArmor = manager.GetEquippedItemSave(slot);
+                var addCopy = typeof(ArmoryManager).GetMethod("AddEquipmentLootToBag", fields);
+                var equipCopy = typeof(ArmoryManager).GetMethod("TrySetItemEquipped", fields);
+                var deleteCopy = typeof(ArmoryManager).GetMethod("TryDeleteItem", fields);
+                check((bool)addCopy.Invoke(manager, new object[] { armorItems[0], 321 }), "Duplicate armor fits in the bag");
+                var duplicate = save.GetItems().Last(item => item.Id == bagArmor.Id);
+                firstArmor.Level = Math.Min(1, armorItems[0].ItemLevelCount - 1);
+                check(duplicate != firstArmor && !duplicate.IsEquipped && duplicate.Level == 0 &&
+                    (bool)equipCopy.Invoke(manager, new object[] { duplicate, true }) && manager.GetEquippedItemSave(slot) == duplicate &&
+                    !firstArmor.IsEquipped && manager.GetEquippedRunes().Contains(damageRune),
+                    "Equipping a copy of the same armor updates the selected instance and retains the slot rune");
+                Load(RoundTrip(save));
+                var equippedCopy = manager.GetEquippedItemSave(slot);
+                var olderCopy = save.GetItems().First(item => item.Id == bagArmor.Id);
+                check(equippedCopy != olderCopy && equippedCopy.Level == 0 && (bool)deleteCopy.Invoke(manager, new object[] { olderCopy }) &&
+                    manager.IsItemUnlocked(bagArmor.Id) && manager.GetEquippedItemSave(slot) == equippedCopy,
+                    "Reload and deletion preserve the intended equipped copy");
 
                 wallets.Hammers.Deposit(EquipmentRuneSockets.HammerCost);
                 int before = persistence.Calls;

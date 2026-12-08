@@ -84,16 +84,12 @@ namespace MrX.Drop
                 var itemData = PickedUpItems[i];
                 var item = GameController.ArmoryManager.GetItemData(itemData.ItemId);
                 if (item == null) continue;
-                AddResult(new LuckyGrant { kind = LuckyRewardKind.Equipment, itemId = item.Id, title = item.ItemName, amount = 1 });
-
-                if (GameController.ArmoryManager.IsItemUnlocked(itemData.ItemId))
+                bool queued = !GameController.ArmoryManager.AddEquipmentLootToBag(item, itemData.EquipmentRollSeed);
+                AddResult(new LuckyGrant
                 {
-                    GameController.ArmoryManager.IncreaseItemLevel(itemData.ItemId);
-                }
-                else
-                {
-                    GameController.ArmoryManager.UnlockItem(item.Id, itemData.EquipmentRollSeed);
-                }
+                    kind = LuckyRewardKind.Equipment, itemId = item.Id, title = item.ItemName,
+                    amount = 1, queuedEquipment = queued
+                });
             }
 
             StageSave.AddDropData(PickedUpItems);
@@ -120,6 +116,8 @@ namespace MrX.Drop
         {
             var row = ResultItems.Find(g => g.kind == grant.kind && (grant.kind switch
             {
+                LuckyRewardKind.Equipment => g.itemId == grant.itemId &&
+                    g.queuedEquipment == grant.queuedEquipment && g.pendingDelivery == grant.pendingDelivery,
                 LuckyRewardKind.HeroShard => g.heroId == grant.heroId,
                 LuckyRewardKind.Material => g.material == grant.material,
                 _ => g.itemId == grant.itemId && g.currencyId == grant.currencyId &&

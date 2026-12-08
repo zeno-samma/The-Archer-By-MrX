@@ -18,7 +18,6 @@ namespace MrX.Rewards
         // claimed is the old persisted grant flag. Never re-grant legacy receipts.
         public bool claimed, collected;
         public bool settlementRequested;
-        public int maxLevelDuplicateGold = 100;
         public bool hasDropPosition;
         public Vector3 dropPosition;
 
@@ -252,8 +251,8 @@ namespace MrX.Rewards
             if (!IsRegisteredEquipment(prize.item)) return null;
             if (prize.kind == LuckyRewardKind.Equipment && (prize.minimumAmount != 1 || prize.maximumAmount != 1)) return null;
             int amount = prize.minimumAmount + Math.Min(prize.maximumAmount - prize.minimumAmount, (int)(quantity * ((long)prize.maximumAmount - prize.minimumAmount + 1)));
-            // Selection is run-local. Ownership/full-bag/MAX compensation is resolved
-            // at settlement, not when the chest drops or is picked up.
+            // Selection and the roll seed are fixed when the chest drops.
+            // Bag space is checked when the collected reward is settled.
             var grant = new LuckyGrant
             {
                 kind = prize.kind,
@@ -274,8 +273,7 @@ namespace MrX.Rewards
                 key = key,
                 runToken = token,
                 grant = grant,
-                bonuses = bonuses,
-                maxLevelDuplicateGold = prize.maxLevelDuplicateGold
+                bonuses = bonuses
             };
             AddReceipt(receipt);
             return receipt;
@@ -407,17 +405,17 @@ namespace MrX.Rewards
                 {
                     if (receipt == null || receipt.missedDrop || receipt.runToken != token || !receipt.collected || !receipt.HasPendingGrants) continue;
                     receipt.settlementRequested = true;
-                    changed |= SettleGrant(ref receipt.grant, ref receipt.claimed, receipt.maxLevelDuplicateGold);
+                    changed |= SettleGrant(ref receipt.grant, ref receipt.claimed);
                     if (receipt.bonuses == null) continue;
                     foreach (var bonus in receipt.bonuses)
-                        if (bonus != null) changed |= SettleGrant(ref bonus.grant, ref bonus.claimed, receipt.maxLevelDuplicateGold);
+                        if (bonus != null) changed |= SettleGrant(ref bonus.grant, ref bonus.claimed);
                 }
             }
             finally { busy = false; }
             return changed;
         }
 
-        private bool SettleGrant(ref LuckyGrant grant, ref bool claimed, int maxLevelDuplicateGold)
+        private bool SettleGrant(ref LuckyGrant grant, ref bool claimed)
         {
             if (claimed || grant == null) return false;
             var prize = new LuckyPrize
@@ -429,8 +427,7 @@ namespace MrX.Rewards
                 heroShard = grant.kind == LuckyRewardKind.HeroShard && !string.IsNullOrEmpty(grant.heroId)
                     ? armory?.GetHeroData(grant.heroId)?.Shard
                     : null,
-                rune = grant.kind == LuckyRewardKind.Rune ? RuneInventory.Find(grant.runeId) : null,
-                maxLevelDuplicateGold = maxLevelDuplicateGold
+                rune = grant.kind == LuckyRewardKind.Rune ? RuneInventory.Find(grant.runeId) : null
             };
             if (!delivery.Resolve(prize, grant.amount, 0, out var actual))
             {

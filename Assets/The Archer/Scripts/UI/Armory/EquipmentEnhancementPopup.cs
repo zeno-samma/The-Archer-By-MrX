@@ -157,7 +157,7 @@ namespace MrX.UI
             if (stockedTypes > 0 && armory.Forge.GetStoneCount(stoneIndex) == 0)
                 stoneIndex = FindStockedStone(stoneIndex, 1);
 
-            var quote = armory.Forge.GetQuote(item.Id, selectedStones);
+            var quote = armory.Forge.GetQuoteForItem(owned, selectedStones);
             displayedLevel = quote.level;
             WatchWallet(quote.wallet);
             details.gameObject.SetActive(details.BindUpgrade(item, owned, armory, quote.current, quote.next));
@@ -236,7 +236,7 @@ namespace MrX.UI
         private void FillSelection()
         {
             if (armory == null || !fillStones.interactable) return;
-            int added = AdditionalStonesForGuarantee(armory.Forge.GetQuote(item.Id, selectedStones));
+            int added = AdditionalStonesForGuarantee(armory.Forge.GetQuoteForItem(owned, selectedStones));
             if (added == 0) return;
 
             selectedStones[stoneIndex] += added;
@@ -258,8 +258,8 @@ namespace MrX.UI
             applying = true;
             try
             {
-                var quote = armory.Forge.GetQuote(item.Id, selectedStones);
-                lastResult = armory.Forge.TryUpgrade(item.Id, displayedLevel, selectedStones);
+                var quote = armory.Forge.GetQuoteForItem(owned, selectedStones);
+                lastResult = armory.Forge.TryUpgradeItem(owned, displayedLevel, selectedStones);
                 if (lastResult is ForgeResult.Success or ForgeResult.RollFailed)
                 {
                     spentGold = quote.price.Amount;
