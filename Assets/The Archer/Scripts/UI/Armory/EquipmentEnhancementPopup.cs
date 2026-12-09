@@ -38,6 +38,7 @@ namespace MrX.UI
         private void Awake()
         {
             backdrop.onClick.AddListener(Close);
+            var canvas = GetComponent<Canvas>();
             closeButton.onClick.AddListener(Close);
             confirmButton.onClick.AddListener(Enhance);
             previousStone.onClick.AddListener(() => ChangeStone(-1));
@@ -55,6 +56,7 @@ namespace MrX.UI
             navigation[6] = fillStones;
             navigation[7] = clearStones;
             navigation[8] = confirmButton;
+            canvas.overrideSorting = true;
         }
 
         public void Open(ItemData data, ItemSaveData saved, Button source)
