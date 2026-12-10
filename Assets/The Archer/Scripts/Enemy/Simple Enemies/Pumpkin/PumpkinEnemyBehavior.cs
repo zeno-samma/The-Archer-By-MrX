@@ -155,7 +155,7 @@ namespace MrX.Enemy
 
             projectile.transform.forward = direction;
 
-            projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy);
+            projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy, Element);
 
             GameController.AudioManager.PlayAudio(shootingSound);
         }

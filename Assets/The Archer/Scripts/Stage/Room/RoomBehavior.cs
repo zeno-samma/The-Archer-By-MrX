@@ -21,6 +21,8 @@ namespace MrX
 
         protected List<RoomExitBehavior> exits = new List<RoomExitBehavior>();
         protected List<EnemyBehavior> aliveEnemies = new List<EnemyBehavior>();
+        // The summoner owns the wave rewards and completion. Its summons also participate in combat targeting.
+        private readonly HashSet<EnemyBehavior> summonedTargets = new HashSet<EnemyBehavior>();
         protected List<ChestBehavior> chests = new List<ChestBehavior>();
         private int dailyEnemiesDefeatedThisLoad;
         private int dailyBossesDefeatedThisLoad;
@@ -63,7 +65,15 @@ namespace MrX
             ContinuePlayingSave = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
         }
 
-        private void OnDisable() => nightmarePressure?.Stop();
+        private void OnDisable()
+        {
+            nightmarePressure?.Stop();
+            foreach (var target in summonedTargets)
+            {
+                if (target != null) target.UnsubscribeOnDefeat(OnSummonedTargetDefeated);
+            }
+            summonedTargets.Clear();
+        }
 
         #region Init
 
@@ -742,6 +752,26 @@ namespace MrX
             pendingEnemySpawns--;
         }
 
+        internal void RegisterSummonedTarget(EnemyBehavior target)
+        {
+            if (!isActiveAndEnabled || target == null || aliveEnemies.Contains(target) || !summonedTargets.Add(target)) return;
+            target.SubscribeOnDefeat(OnSummonedTargetDefeated);
+        }
+
+        internal void UnregisterSummonedTarget(EnemyBehavior target)
+        {
+            if (target is null || !summonedTargets.Remove(target)) return;
+            if (target != null) target.UnsubscribeOnDefeat(OnSummonedTargetDefeated);
+        }
+
+        private void OnSummonedTargetDefeated(IDefeatable defeatable)
+        {
+            if (defeatable is EnemyBehavior target) UnregisterSummonedTarget(target);
+        }
+
+        private static bool IsTargetableSummon(EnemyBehavior target) =>
+            target != null && target.isActiveAndEnabled && target.IsAlive && target.IsColliderEnabled;
+
         public virtual EnemyBehavior GetClosestEnemy(Vector3 position, Func<EnemyBehavior, bool> validateFunc = null)
         {
             EnemyBehavior closestEnemy = null;
@@ -758,11 +788,30 @@ namespace MrX
                 }
             }
 
+            foreach (var target in summonedTargets)
+            {
+                if (!IsTargetableSummon(target)) continue;
+                var distance = (target.Position - position).sqrMagnitude;
+                if (distance < closestDistance && (validateFunc == null || validateFunc(target)))
+                {
+                    closestEnemy = target;
+                    closestDistance = distance;
+                }
+            }
             return closestEnemy;
         }
 
         public virtual EnemyBehavior GetRandomEnemy()
         {
+            int candidateCount = aliveEnemies.Count;
+            EnemyBehavior summonedTarget = null;
+            foreach (var target in summonedTargets)
+            {
+                if (!IsTargetableSummon(target)) continue;
+                candidateCount++;
+                if (UnityEngine.Random.Range(0, candidateCount) == 0) summonedTarget = target;
+            }
+            if (summonedTarget != null) return summonedTarget;
             if (aliveEnemies.Count == 0) return null;
 
             var enemy = aliveEnemies.Random();
@@ -780,6 +829,11 @@ namespace MrX
                 {
                     return true;
                 }
+            }
+            foreach (var target in summonedTargets)
+            {
+                if (target == enemy || !IsTargetableSummon(target)) continue;
+                if ((target.Destination - position).sqrMagnitude < minDistanceSqr) return true;
             }
             return false;
         }

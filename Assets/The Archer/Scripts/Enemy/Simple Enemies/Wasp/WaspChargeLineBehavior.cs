@@ -14,6 +14,10 @@ namespace MrX.Enemy
 
         public Vector3 EndPosition { get; protected set; }
         protected float width;
+        private bool useFixedOrigin;
+        private Vector3 fixedOrigin;
+        private Vector3 fixedForward;
+        private float shownWidth;
 
         protected virtual void Awake()
         {
@@ -29,8 +33,19 @@ namespace MrX.Enemy
 
             time = 0;
             isGrowing = true;
+            useFixedOrigin = false;
+            shownWidth = width;
 
             chargeLineSprite.size = new Vector2(width, 0);
+        }
+
+        public void ShowFixed(float distance, float duration, float laneWidth)
+        {
+            Show(distance, duration);
+            fixedOrigin = transform.position;
+            fixedForward = transform.forward;
+            shownWidth = laneWidth;
+            useFixedOrigin = true;
         }
 
         protected virtual void Update()
@@ -47,16 +62,18 @@ namespace MrX.Enemy
 
             var t = time / duration;
 
-            EndPosition = transform.position + transform.forward * t * distance;
-            if (!StageController.NavigationManager.IsStraightPathAvailable(transform.position, EndPosition, out var obstaclePosition, out var hitNormal))
+            var origin = useFixedOrigin ? fixedOrigin : transform.position;
+            var forward = useFixedOrigin ? fixedForward : transform.forward;
+            EndPosition = origin + forward * t * distance;
+            if (!StageController.NavigationManager.IsStraightPathAvailable(origin, EndPosition, out var obstaclePosition, out var hitNormal))
             {
                 EndPosition = obstaclePosition;
             }
 
-            var localDistance = Vector3.Distance(transform.position, EndPosition);
+            var localDistance = Vector3.Distance(origin, EndPosition);
 
-            chargeLineSprite.size = new Vector2(width, localDistance);
-            chargeLineSprite.transform.position = transform.position + transform.forward * localDistance / 2;
+            chargeLineSprite.size = new Vector2(shownWidth, localDistance);
+            chargeLineSprite.transform.position = origin + forward * localDistance / 2;
         }
 
         public void Hide()

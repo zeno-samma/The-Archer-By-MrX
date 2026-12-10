@@ -121,7 +121,8 @@ namespace MrX.UI
             page = 0;
             title.text = Format("Open rune slot {0}", index + 1);
             currentRune.text = index == opened ? MenuLanguage.Text(slot.ToString()) : Format("Drill rune slot {0} first", opened + 1);
-            currentBonus.text = Format("Hammers owned {0} / {1} needed", EquipmentRuneSockets.GetHammerBalance(), EquipmentRuneSockets.HammerCost);
+            currentBonus.text = Format("Hammers owned {0} / {1} needed", EquipmentRuneSockets.GetHammerBalance(),
+                EquipmentRuneSockets.GetUnlockHammerCost(index));
             ShowIcon(GameController.CurrenciesManager?.GetCurrency(EquipmentRuneSockets.HammerCurrencyId, false)?.Data?.Icon);
             removeButton.gameObject.SetActive(true);
             removeButton.interactable = index == opened && EquipmentRuneSockets.CanUnlockNext(slot);

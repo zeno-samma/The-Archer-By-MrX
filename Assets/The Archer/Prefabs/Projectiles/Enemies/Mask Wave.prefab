@@ -44,11 +44,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 5725726316170809583}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 09a4d3ac54378a24798bbac751ebaff1, type: 3}
+  m_Script: {fileID: 11500000, guid: ce72c1169aac47e5ac72b99d809c48e6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   lifetime: 10
-  speed: 15
+  speed: 21
   ignoreGround: 1
   useYAxisInCalculations: 0
   magnetism: 0
@@ -57,6 +57,8 @@ MonoBehaviour:
   onDeathParticlePrefab: {fileID: 6935828024166083332, guid: 045bf3845cba374458f03035492cde02, type: 3}
   splitProjectilePrefab: {fileID: 0}
   trailsToDisableOnHit: []
+  turnDegreesPerSecond: 80
+  turnDuration: 0.9
 --- !u!65 &3480709994271818687
 BoxCollider:
   m_ObjectHideFlags: 0

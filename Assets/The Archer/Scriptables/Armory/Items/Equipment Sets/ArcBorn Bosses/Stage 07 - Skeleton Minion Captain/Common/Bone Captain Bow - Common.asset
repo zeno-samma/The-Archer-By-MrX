@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
-  m_Name: "Bone Captain Bow - Common"
+  m_Name: Bone Captain Bow - Common
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 1479b65712d05ea983d49cb6a53cfdff
   itemType: 0
-  itemName: "Bone Captain Bow"
+  itemName: Bone Captain Bow
   icon: {fileID: 21300000, guid: 158bd72117e45c3b836c1acf1d1c1ea2, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,6 +39,10 @@ MonoBehaviour:
     bonusStatType: 24
     bonusMin: 201
     bonusMax: 300
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 100
+      maximumLevel: 12
     bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
@@ -280,7 +284,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 10000
     price:
@@ -290,7 +294,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 20000
     price:
@@ -300,7 +304,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 84000
     price:
@@ -315,7 +319,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 106000
     price:
@@ -325,7 +329,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 160000
     price:
@@ -340,7 +344,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 320000
     price:
@@ -350,7 +354,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 1280000
     price:
@@ -363,9 +367,9 @@ MonoBehaviour:
     - statType: 43
       value: 50
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

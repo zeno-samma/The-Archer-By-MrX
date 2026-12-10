@@ -221,6 +221,7 @@ namespace MrX.Armory
                         inventory.SpendValidated(StoneKey(i), selection[i]);
                         usesBoundStone |= EquipmentEnhancementRules.Stones[i].IsBound;
                     }
+                    quote.save.RecordEnhancementSpend(quote.price.Amount, selection);
                     charged = true;
                     succeeded = rollPercent() <= quote.successChance;
                     if (succeeded)

@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Amber Queen Helm - Rare"
+  m_Name: Amber Queen Helm - Rare
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: a5af7703e6235446979210343a101115
   itemType: 2
-  itemName: "Amber Queen Helm"
+  itemName: Amber Queen Helm
   icon: {fileID: 21300000, guid: b24c22abb3a557c68309d00e7e278fe1, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,28 +39,20 @@ MonoBehaviour:
     bonusStatType: 16
     bonusMin: 6
     bonusMax: 10
-    bonusEnhancementSteps:
-    - level: 1
-      amount: 2
-    - level: 2
-      amount: 2
-    - level: 3
-      amount: 2
-    - level: 4
-      amount: 2
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 4
+    bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 32
       min: 6
       max: 10
-      enhancementSteps:
-      - level: 1
-        amount: 2
-      - level: 2
-        amount: 2
-      - level: 3
-        amount: 2
-      - level: 4
-        amount: 2
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 4
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1

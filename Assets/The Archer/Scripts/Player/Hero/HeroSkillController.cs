@@ -84,7 +84,7 @@ namespace MrX.Player
         }
 
         private bool CanUseControls =>
-            player != null && player.IsPlaying && player.IsAlive && player.IsMovingAlowed && Time.timeScale > 0f &&
+            player != null && player.IsPlaying && player.IsAlive && player.IsMovingAlowed && !player.IsElementStunned && Time.timeScale > 0f &&
             StageController.CanUseHeroSkillInput && !WuxingEncounter.IsPreviewing &&
             StageController.GameScreen != null && !StageController.GameScreen.HasAnyOpenedPage();
 

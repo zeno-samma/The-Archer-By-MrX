@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using MrX.Armory;
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -24,9 +25,11 @@ namespace MrX.UI
         {
             internal RuneFusionQuote Fusion;
             internal ItemSaveData Equipment;
+            internal EquipmentSalvageRewards Salvage;
             internal Sprite Icon;
             internal string Title, Description;
-            internal int Amount, Level;
+            internal long Amount;
+            internal int Level;
             internal bool Selected;
         }
 
@@ -110,23 +113,26 @@ namespace MrX.UI
             {
                 foreach (var owned in armory.GetItemSaveList())
                 {
-                    int amount = armory.GetItemSalvageYield(owned);
-                    var item = amount > 0 ? armory.GetItemData(owned.Id) : null;
+                    var reward = armory.GetItemSalvageRewards(owned);
+                    var item = reward != null ? armory.GetItemData(owned.Id) : null;
                     var level = item?.GetItemLevel(owned.Level);
                     if (level == null) continue;
+                    string description = $"Lv. {owned.Level + 1} · {level.ItemRarity}";
+                    if (reward.Gold > 0) description += $" · +{GoldAmount(reward.Gold)}";
                     entries.Add(new Entry
                     {
                         Equipment = owned,
+                        Salvage = reward,
                         Icon = item.Icon,
                         Title = item.ItemName,
-                        Description = $"Lv. {owned.Level + 1} · {level.ItemRarity}",
-                        Amount = amount,
+                        Description = description,
+                        Amount = reward.MaterialAmount,
                         Level = owned.Level
                     });
                 }
             }
 
-            titleText.text = fusing ? "Quick Fusion" : "Equipment Salvage";
+            titleText.text = fusing ? "Quick Fusion" : MenuLanguage.Text("Equipment Salvage");
             summaryIcon.sprite = fusing ? entries.FirstOrDefault()?.Icon : armory.GetSalvageMaterialIcon();
             summaryIcon.enabled = summaryIcon.sprite != null;
             BindRows();
@@ -142,8 +148,8 @@ namespace MrX.UI
                 var entry = entries[index];
                 view.gameObject.SetActive(true);
                 string amount = completed ? $"×{entry.Amount:N0}"
-                    : fusing ? $"{(long)entry.Amount * RuneFusion.CopiesPerFusion:N0} → {entry.Amount:N0}"
-                    : $"+{entry.Amount:N0}";
+                    : fusing ? $"{entry.Amount * RuneFusion.CopiesPerFusion:N0} → {entry.Amount:N0}"
+                    : $"+{TotalStones(entry.Salvage):N0}";
                 view.Bind(entry.Icon, entry.Title, entry.Description, amount, entry.Selected,
                     completed ? null : () => Toggle(entry, view), RevealRow);
             }
@@ -196,16 +202,17 @@ namespace MrX.UI
             if (!completed)
             {
                 int count = entries.Count(entry => entry.Selected);
-                long amount = entries.Where(entry => entry.Selected).Sum(entry => (long)entry.Amount);
-                string block = !fusing && count > 0 ? armory.GetSalvageBlockReason(SelectedEquipment()) : null;
+                EquipmentSalvageRewards reward = null;
+                string block = !fusing && count > 0 ? armory.GetSalvageBlockReason(SelectedEquipment(), out reward) : null;
                 confirmButton.interactable = count > 0 && block == null;
                 summaryText.text = fusing
-                    ? $"{amount:N0} runes from {count:N0} groups"
-                    : $"{count:N0} selected · +{amount:N0} Enhancement Stone";
-                statusText.text = block ?? (fusing
+                    ? $"{entries.Where(entry => entry.Selected).Sum(entry => entry.Amount):N0} runes from {count:N0} groups"
+                    : SalvageSummary(count, reward);
+                statusText.text = fusing
                     ? entries.Count > 0 ? $"Fuse {RuneFusion.CopiesPerFusion} identical runes into one higher-tier rune for the same slot."
                         : "No identical rune groups can be fused."
-                    : entries.Count > 0 ? "Salvaged equipment is permanently consumed." : "No equipment can be salvaged.");
+                    : MenuLanguage.Text(block ?? (entries.Count > 0
+                        ? "Salvaged equipment is permanently consumed." : "No equipment can be salvaged."));
             }
             else
             {
@@ -248,7 +255,7 @@ namespace MrX.UI
                 });
             }
             titleText.text = "Fusion Rewards";
-            summaryText.text = $"{entries.Sum(entry => (long)entry.Amount):N0} new runes";
+            summaryText.text = $"{entries.Sum(entry => entry.Amount):N0} new runes";
             summaryIcon.sprite = entries.FirstOrDefault()?.Icon;
             Finish();
         }
@@ -257,9 +264,7 @@ namespace MrX.UI
         {
             var chosen = entries.Where(entry => entry.Selected).ToArray();
             var equipment = chosen.Select(entry => entry.Equipment).ToArray();
-            if (chosen.Any(entry => entry.Equipment.Level != entry.Level ||
-                    armory.GetItemSalvageYield(entry.Equipment) != entry.Amount) ||
-                !armory.TrySalvageItems(equipment, out int amount))
+            if (chosen.Any(SalvageQuoteChanged) || !armory.TrySalvageItemsWithRewards(equipment, out var rewards))
             {
                 RejectChangedSelection();
                 return;
@@ -267,11 +272,44 @@ namespace MrX.UI
             completed = true;
             entries.Clear();
             summaryIcon.sprite = null;
-            entries.Add(new Entry { Icon = armory.GetSalvageMaterialIcon(), Title = "Enhancement Stone", Amount = amount });
-            titleText.text = "Salvage Rewards";
-            summaryText.text = $"{chosen.Length:N0} items salvaged";
+            if (rewards.Gold > 0)
+            {
+                var gold = GameController.CurrenciesManager?.GetCurrency(EquipmentEnhancementSettings.CurrencyId, false)?.Data;
+                entries.Add(new Entry { Icon = gold?.Icon, Title = MenuLanguage.Text(gold?.Name ?? "Gold"), Amount = rewards.Gold });
+            }
+            foreach (var stone in EquipmentEnhancementRules.Stones)
+            {
+                if (!rewards.Stones.TryGetValue(stone.Material, out long amount) || amount <= 0) continue;
+                var material = armory.Crafting?.Database?.Material(stone.Material);
+                entries.Add(new Entry
+                {
+                    Icon = material?.icon,
+                    Title = string.Format(MenuLanguage.Text(stone.IsBound ? "Bound Huyen Tinh {0}" : "Huyen Tinh {0}"), stone.Grade),
+                    Amount = amount
+                });
+            }
+            titleText.text = MenuLanguage.Text("Salvage Rewards");
+            summaryText.text = string.Format(MenuLanguage.Text("{0} items salvaged"), chosen.Length.ToString("N0"));
             Finish();
         }
+
+        private bool SalvageQuoteChanged(Entry entry)
+        {
+            if (entry.Equipment.Level != entry.Level) return true;
+            var reward = armory.GetItemSalvageRewards(entry.Equipment);
+            return reward == null || !entry.Salvage.Matches(reward);
+        }
+
+        private static string SalvageSummary(int count, EquipmentSalvageRewards reward)
+        {
+            if (reward == null) return $"{MenuLanguage.Text("Selected")} {count:N0}";
+            string summary = $"{MenuLanguage.Text("Selected")} {count:N0} · +{TotalStones(reward):N0} {MenuLanguage.Text("Huyen Tinh")}";
+            return reward.Gold > 0 ? $"{summary}\n+{GoldAmount(reward.Gold)}" : summary;
+        }
+
+        private static decimal TotalStones(EquipmentSalvageRewards reward) => reward.Stones.Values.Sum(amount => (decimal)amount);
+
+        private static string GoldAmount(long amount) => string.Format(MenuLanguage.Text("{0} Gold"), amount.ToString("N0"));
 
         private void RejectChangedSelection()
         {

@@ -326,7 +326,7 @@ namespace MrX.Enemy
                 laser.transform.localPosition = Vector3.zero;
                 laser.transform.localRotation = Quaternion.identity;
 
-                laser.LaunchFromEnemy(ScaleDamageAgainstPlayer(LaserAttackDamage), Accuracy);
+                laser.LaunchFromEnemy(ScaleDamageAgainstPlayer(LaserAttackDamage), Accuracy, Element);
 
                 lasers.Add(laser);
             }
@@ -374,7 +374,7 @@ namespace MrX.Enemy
                             tornado.transform.position = transform.position + rotation * Vector3.forward * tornadoSpawnRadius;
                             tornado.transform.rotation = rotation;
 
-                            tornado.LaunchFromEnemy(ScaleDamageAgainstPlayer(TornadoAttackDamage), Accuracy);
+                            tornado.LaunchFromEnemy(ScaleDamageAgainstPlayer(TornadoAttackDamage), Accuracy, Element);
 
                             tornado.onProjectileHidden += OnTornadoHidden;
                             tornados.Add(tornado);
@@ -408,7 +408,7 @@ namespace MrX.Enemy
             var fist = StageController.ProjectilesManager.GetProjectile(fistPrefab);
             fist.transform.position = targetPosition;
 
-            fist.LaunchFromEnemy(ScaleDamageAgainstPlayer(FistAttackDamage), Accuracy);
+            fist.LaunchFromEnemy(ScaleDamageAgainstPlayer(FistAttackDamage), Accuracy, Element);
 
             fist.onProjectileHidden += OnFistHidden;
             fists.Add(fist);

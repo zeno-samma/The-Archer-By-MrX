@@ -20,6 +20,7 @@
         Spike = 15,
         SkeletonMinion = 16,
         SpriteDuelist = 17,
+        MageSoulLantern = 18,
         QueenWasp = 100,
 		Cactus = 101,
 		Totem = 102,

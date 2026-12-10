@@ -63,7 +63,7 @@ namespace MrX.Projectile
                 projectile.transform.position = transform.position;
                 projectile.transform.forward = direction;
 
-                projectile.LaunchFromEnemy(Damage * secondaryProjectileDamageMultiplier, EnemyAccuracy);
+                projectile.LaunchFromEnemy(Damage * secondaryProjectileDamageMultiplier, EnemyAccuracy, EnemyElement);
 
                 onSecondaryProjectileSpawned?.Invoke(projectile);
             }

@@ -491,6 +491,11 @@ namespace MrX.UI
                 StatType.SlowDurationReduction => "Slow duration",
                 StatType.HurtDurationReduction => "Hurt duration",
                 StatType.StunDurationReduction => "Stun duration",
+                StatType.HurtChanceReduction => "Chance to be wounded",
+                StatType.SlowChanceReduction => "Chance to be slowed",
+                StatType.BurnChanceReduction => "Chance to be burned",
+                StatType.StunChanceReduction => "Chance to be stunned",
+                StatType.WeakenChanceReduction => "Chance to be weakened",
                 StatType.HP => "Maximum life",
                 StatType.MaxLifePercent => "Maximum Life Bonus",
                 StatType.MaxMana => "Max Mana",
@@ -532,13 +537,18 @@ namespace MrX.UI
         private static string Text(string value) => MenuLanguage.Text(value);
         private static string Number(float value) => value.ToString("0.###");
 
-        // Duration stats store reduction points. Display their effect on the duration.
+        // Show the effect of each reduction on the value it modifies.
         private static float ToDisplayedStatValue(StatType type, float value) => type switch
         {
             StatType.BurnDurationReduction or StatType.WeakenDurationReduction or StatType.SlowDurationReduction
                 or StatType.HurtDurationReduction or StatType.StunDurationReduction or StatType.CriticalDamageTakenReductionPercent => -value,
+            _ when IsStatusChanceReduction(type) => -value,
             _ => value
         };
+
+        private static bool IsStatusChanceReduction(StatType type) => type is
+            StatType.HurtChanceReduction or StatType.SlowChanceReduction or StatType.BurnChanceReduction
+            or StatType.StunChanceReduction or StatType.WeakenChanceReduction;
 
         internal static string FormatEquipmentStat(StatType type, float value, bool signed = false, bool isDelta = false)
         {
@@ -553,7 +563,10 @@ namespace MrX.UI
         internal static string FormatRange(StatType type, float min, float max)
         {
             string unit = EquipmentStatData.UsesPercentUnits(type) ? "%" : "";
-            return $"{EquipmentStatData.ToDisplayUnits(type, min):0}–{EquipmentStatData.ToDisplayUnits(type, max):0}{unit}";
+            float displayMin = EquipmentStatData.ToDisplayUnits(type, min);
+            float displayMax = EquipmentStatData.ToDisplayUnits(type, max);
+            if (IsStatusChanceReduction(type)) (displayMin, displayMax) = (-displayMax, -displayMin);
+            return $"{displayMin:0}–{displayMax:0}{unit}";
         }
 
         [Serializable]

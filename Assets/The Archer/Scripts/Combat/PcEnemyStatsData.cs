@@ -11,6 +11,11 @@ namespace MrX.Combat
         public const string BossProfileKey = "cangbaotuboss2";
         public const int ReferenceLevel = 10;
 
+        private const int CampaignEnemyLevelOffset = 20;
+        private const int CampaignBossLevelOffset = 40;
+        private const int CampaignEnemyGrowthAnchor = 1;
+        private const int CampaignBossGrowthAnchor = 6;
+
         [SerializeField] private PcNpcTables tables = new();
         [SerializeField, Min(1f)] private float enemyHealthAtReferenceLevel = 21f;
         [SerializeField, Min(0f)] private float enemyDamageAtReferenceLevel = 4f;
@@ -65,8 +70,11 @@ namespace MrX.Combat
         public bool TryGetStageUnityBase(StageData stage, StageDifficulty difficulty, EnemyType enemyType, bool isBoss,
             int level, WuxingElement element, out Baseline baseline)
         {
-            if (stage.CampaignNumber > 0 && stage.ScaleEnemiesToPlayerLevel &&
-                TryGetCampaignBaseline(stage, enemyType, isBoss, level, element, out baseline)) return true;
+            if (stage.CampaignNumber > 0 && stage.ScaleEnemiesToPlayerLevel)
+            {
+                level = GetCampaignEnemyLevel(level, isBoss);
+                if (TryGetCampaignBaseline(stage, enemyType, isBoss, level, element, out baseline)) return true;
+            }
 
             if (isBoss && difficulty == StageDifficulty.Nightmare && nightmareBossNpcId > 0 &&
                 TryGetGrowthBaseline(nightmareBossNpcId, true, false, level, element, out baseline)) return true;
@@ -79,11 +87,11 @@ namespace MrX.Combat
         public static int GetCampaignEnemyLevel(int accountLevel, bool isBoss)
         {
             int level = Mathf.Clamp(accountLevel, 1, PlayerXpCurve.MaxLevel);
-            return isBoss ? Mathf.Min(level + 5, PlayerXpCurve.MaxLevel) : level;
+            return level + (isBoss ? CampaignBossLevelOffset : CampaignEnemyLevelOffset);
         }
 
         private bool TryGetCampaignBaseline(StageData stage, EnemyType enemyType, bool isBoss,
-            int accountLevel, WuxingElement element, out Baseline baseline)
+            int level, WuxingElement element, out Baseline baseline)
         {
             baseline = default;
             if (npcGrowthTable == null) return false;
@@ -97,10 +105,10 @@ namespace MrX.Combat
             var reference = isBoss ? npcGrowth.Find(campaignReferenceBossNpcId) : normal;
             if (normal == null || profile == null || profile.boss != isBoss || reference == null) return false;
 
-            int level = GetCampaignEnemyLevel(accountLevel, isBoss);
             int stageLevel = isBoss ? profile.spawnLevel : stage.EnemyPcLevel;
-            int startingLevel = GetCampaignEnemyLevel(1, isBoss);
-            var growth = npcGrowth.GetCampaignGrowth(profile, normal, reference, stageLevel, level, startingLevel, element);
+            // Keep the original reference levels so the offset increases the actual baseline.
+            int growthAnchor = isBoss ? CampaignBossGrowthAnchor : CampaignEnemyGrowthAnchor;
+            var growth = npcGrowth.GetCampaignGrowth(profile, normal, reference, stageLevel, level, growthAnchor, element);
             float health = isBoss ? scaledBossHealthAtLevelOne : scaledEnemyHealthAtLevelOne;
             float damage = isBoss ? scaledBossAttackAtLevelOne : scaledEnemyAttackAtLevelOne;
             baseline = new Baseline(health * growth.Health, damage * growth.Attack, npcGrowth.Evaluate(profile, level, element));

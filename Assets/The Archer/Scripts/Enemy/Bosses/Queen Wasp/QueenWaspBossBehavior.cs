@@ -301,7 +301,7 @@ namespace MrX.Enemy
                     minePosition = GetRandomPositionInRadius(minesRadius, 0, true);
                 }
 
-                mine.SetAttack(ScaleDamageAgainstPlayer(MineDamage), Accuracy);
+                mine.SetAttack(ScaleDamageAgainstPlayer(MineDamage), Accuracy, Element);
                 mine.transform.position = minePosition;
 
                 yield return new WaitForSeconds(delayBetweenMines);
@@ -344,7 +344,7 @@ namespace MrX.Enemy
                 projectile.onProjectileHidden += OnProjectileHidden;
                 launchedProjectiles.Add(projectile);
 
-                projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy);
+                projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy, Element);
             }
 
             if (projectilesAttackCounter == projectilesCountInLine)

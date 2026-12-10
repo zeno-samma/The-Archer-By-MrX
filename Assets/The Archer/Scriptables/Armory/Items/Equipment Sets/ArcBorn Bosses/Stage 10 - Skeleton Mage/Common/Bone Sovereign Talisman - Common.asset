@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Bone Sovereign Talisman - Common"
+  m_Name: Bone Sovereign Talisman - Common
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: c7013c7ef25d59f1b31079ce038aa70d
   itemType: 6
-  itemName: "Bone Sovereign Talisman"
+  itemName: Bone Sovereign Talisman
   icon: {fileID: 21300000, guid: 568091bfac545deebeef0c3153a9eacd, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,11 +39,19 @@ MonoBehaviour:
     bonusStatType: 14
     bonusMin: 21
     bonusMax: 25
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 16
     bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 37
       min: 16
       max: 20
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 16
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -155,7 +163,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 3750
     price:
@@ -165,7 +173,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 7500
     price:
@@ -175,7 +183,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 31500
     price:
@@ -190,7 +198,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 39750
     price:
@@ -200,7 +208,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 60000
     price:
@@ -215,7 +223,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 120000
     price:
@@ -225,7 +233,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 480000
     price:
@@ -238,9 +246,9 @@ MonoBehaviour:
     - statType: 45
       value: 24
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 600000
     price:
@@ -250,7 +258,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 900000
     price:
@@ -263,9 +271,9 @@ MonoBehaviour:
     - statType: 46
       value: 20
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 1800000
     price:
@@ -275,7 +283,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 7200000
     price:
@@ -290,7 +298,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

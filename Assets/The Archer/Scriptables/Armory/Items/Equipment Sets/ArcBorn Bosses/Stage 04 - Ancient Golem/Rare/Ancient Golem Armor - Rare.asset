@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Ancient Golem Armor - Rare"
+  m_Name: Ancient Golem Armor - Rare
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: bc32afa49ba25153a51d3afe1e8cca4c
   itemType: 1
-  itemName: "Ancient Golem Armor"
+  itemName: Ancient Golem Armor
   icon: {fileID: 21300000, guid: 638cb37503245b978b8b1ef571cad76a, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,28 +39,20 @@ MonoBehaviour:
     bonusStatType: 15
     bonusMin: 11
     bonusMax: 15
-    bonusEnhancementSteps:
-    - level: 1
-      amount: 2
-    - level: 2
-      amount: 2
-    - level: 3
-      amount: 2
-    - level: 4
-      amount: 2
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 8
+    bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 33
       min: 11
       max: 15
-      enhancementSteps:
-      - level: 1
-        amount: 2
-      - level: 2
-        amount: 2
-      - level: 3
-        amount: 2
-      - level: 4
-        amount: 2
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 8
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
@@ -171,7 +163,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 2500
     price:
@@ -181,7 +173,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 5000
     price:
@@ -191,7 +183,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 21000
     price:
@@ -204,9 +196,9 @@ MonoBehaviour:
     - statType: 38
       value: 5
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

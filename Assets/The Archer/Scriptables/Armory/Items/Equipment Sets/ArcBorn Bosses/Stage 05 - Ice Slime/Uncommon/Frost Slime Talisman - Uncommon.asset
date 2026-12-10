@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Frost Slime Talisman - Uncommon"
+  m_Name: Frost Slime Talisman - Uncommon
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 59d5b569c05a548c81254270181430cc
   itemType: 6
-  itemName: "Frost Slime Talisman"
+  itemName: Frost Slime Talisman
   icon: {fileID: 21300000, guid: 0d18da5b94865c25a233b9fd78c8e10a, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,15 +39,27 @@ MonoBehaviour:
     bonusStatType: 14
     bonusMin: 11
     bonusMax: 15
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 8
     bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 36
       min: 6
       max: 10
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 8
       enhancementSteps: []
     - statType: 37
       min: 6
       max: 10
+      perLevelEnhancement:
+        enabled: 0
+        amount: 0
+        maximumLevel: 0
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -159,7 +171,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 3750
     price:
@@ -169,7 +181,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 7500
     price:
@@ -179,7 +191,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 31500
     price:
@@ -194,7 +206,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

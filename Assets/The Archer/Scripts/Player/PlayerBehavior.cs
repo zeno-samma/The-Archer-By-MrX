@@ -13,6 +13,7 @@ namespace MrX
 {
     public class PlayerBehavior : MonoBehaviour, IProjectileTarget
     {
+        private const float ElementStatusBaseChance = 0.20f;
         public virtual Vector3 Position => transform.position;
         public virtual int Layer => gameObject.layer;
         public virtual Transform Transform => transform;
@@ -108,6 +109,12 @@ namespace MrX
         public bool IsPlaying { get; protected set; } = false;
 
         protected StatMultiplier PoisonedDamageMultiplier { get; set; } = 1;
+        private readonly StatMultiplier elementSlowMultiplier = 1f;
+        private readonly StatMultiplier elementWeakenMultiplier = 1f;
+        private float elementHurtUntil, elementSlowUntil, elementStunUntil, elementWeakenUntil;
+        private IgniteStatusEffect elementBurn;
+        internal bool IsElementStunned => Time.time < elementStunUntil;
+        internal bool IsElementAttackInterrupted => IsElementStunned || Time.time < elementHurtUntil;
 
         protected bool isWaitingForRevive = false;
 
@@ -149,6 +156,8 @@ namespace MrX
                 maxHpStat.ChangeInitialValue(maxHpStat.InitialValue * ContinuePlayingSave.EvilChestMaxHpMultiplier);
             }
             Stats.AttackDamageStat.AddMultiplier(PoisonedDamageMultiplier);
+            Stats.MovementSpeedStat.AddMultiplier(elementSlowMultiplier);
+            Stats.AttackDamageStat.AddMultiplier(elementWeakenMultiplier);
 
 
             healthbar.ResetHP();
@@ -308,6 +317,7 @@ namespace MrX
         protected virtual void Update()
         {
             if (healthbar.IsZero) return;
+            UpdateElementStatus();
             UpdateEquipmentLifeRegeneration();
             UpdateHeroResources();
 
@@ -323,7 +333,7 @@ namespace MrX
 
             if (!IsMovingAlowed) return;
 
-            var input = WuxingEncounter.IsPreviewing ? Vector3.zero : GameController.InputManager.MovementValue.X0Y();
+            var input = WuxingEncounter.IsPreviewing || IsElementStunned ? Vector3.zero : GameController.InputManager.MovementValue.X0Y();
             var joystickPower = input.magnitude;
 
             float movementBlend = IsExhausted ? Mathf.Min(joystickPower, HeroRunResources.WalkBlend) : joystickPower;
@@ -437,11 +447,13 @@ namespace MrX
         }
 
         internal bool TakeEnemyDamage(float damage, DamageType damageType, int accuracy, bool isCrit = false,
-            bool disableSound = false, EnemyBehavior meleeSource = null) =>
-            ApplyDamage(damage, damageType, accuracy, isCrit, disableSound, meleeSource);
+            bool disableSound = false, EnemyBehavior meleeSource = null, WuxingElement element = WuxingElement.None,
+            bool applyElementStatus = true) =>
+            ApplyDamage(damage, damageType, accuracy, isCrit, disableSound, meleeSource,
+                applyElementStatus ? element : WuxingElement.None);
 
         private bool ApplyDamage(float damage, DamageType damageType, int accuracy, bool isCritical, bool disableSound,
-            EnemyBehavior meleeSource = null)
+            EnemyBehavior meleeSource = null, WuxingElement element = WuxingElement.None)
         {
             if (HP <= 0) return false;
             if (StageController.Room.AliveEnemiesCount == 0) return false;
@@ -477,6 +489,7 @@ namespace MrX
 
             if (healthbar.HP <= 0)
             {
+                ClearElementStatus();
                 healthbar.Hide();
 
                 Hero.OnDefeat();
@@ -484,12 +497,68 @@ namespace MrX
 
                 onDefeated?.Invoke(this);
             }
-            else if (meleeSource != null && hpLost > 0f && Stats.MeleeReflectPercent > 0f)
+            else if (hpLost > 0f)
             {
-                meleeSource.TakeReflectedDamage(hpLost * (Stats.MeleeReflectPercent / 100f));
+                if (CanReceiveElementStatus(element, ElementStatusBaseChance)) ApplyElementStatus(element, hpLost);
+                if (meleeSource != null && Stats.MeleeReflectPercent > 0f)
+                    meleeSource.TakeReflectedDamage(hpLost * (Stats.MeleeReflectPercent / 100f));
             }
 
             return true;
+        }
+
+        internal bool CanReceiveElementStatus(WuxingElement element, float baseChance)
+        {
+            if (!IsAlive || StageController.IsResultFinalized) return false;
+            float chance = Stats.GetIncomingElementStatusChance(element, baseChance);
+            return chance >= 1f || (chance > 0f && Random.value < chance);
+        }
+
+        private void ApplyElementStatus(WuxingElement element, float hpLost)
+        {
+            float now = Time.time;
+            switch (element)
+            {
+                case WuxingElement.Metal when elementHurtUntil <= now:
+                    elementHurtUntil = now + 0.25f * Stats.GetDurationMultiplier(StatType.HurtDurationReduction);
+                    break;
+                case WuxingElement.Water when elementSlowUntil <= now:
+                    elementSlowUntil = now + Stats.GetDurationMultiplier(StatType.SlowDurationReduction);
+                    if (elementSlowUntil > now) elementSlowMultiplier.Value = 0.7f;
+                    break;
+                case WuxingElement.Fire when GetStatusEffectDurationMultiplier(StatusEffectType.Ignite) > 0f:
+                    if (elementBurn == null)
+                    {
+                        elementBurn = gameObject.AddComponent<IgniteStatusEffect>();
+                        elementBurn.IsEnemyOwned = true;
+                        elementBurn.Duration = 2.5f;
+                        elementBurn.DamageInterval = 0.5f;
+                        elementBurn.EffectDamageMultiplier = 0.1f;
+                    }
+                    elementBurn.ApplyToTarget(this, hpLost);
+                    break;
+                case WuxingElement.Earth when elementStunUntil <= now:
+                    elementStunUntil = now + 0.4f * Stats.GetDurationMultiplier(StatType.StunDurationReduction);
+                    break;
+                case WuxingElement.Wood when elementWeakenUntil <= now:
+                    elementWeakenUntil = now + 1.5f * Stats.GetDurationMultiplier(StatType.WeakenDurationReduction);
+                    if (elementWeakenUntil > now) elementWeakenMultiplier.Value = 0.8f;
+                    break;
+            }
+        }
+
+        private void UpdateElementStatus()
+        {
+            if (elementSlowMultiplier.Value != 1f && Time.time >= elementSlowUntil) elementSlowMultiplier.Value = 1f;
+            if (elementWeakenMultiplier.Value != 1f && Time.time >= elementWeakenUntil) elementWeakenMultiplier.Value = 1f;
+        }
+
+        private void ClearElementStatus()
+        {
+            elementHurtUntil = elementSlowUntil = elementStunUntil = elementWeakenUntil = 0f;
+            elementSlowMultiplier.Value = 1f;
+            elementWeakenMultiplier.Value = 1f;
+            if (elementBurn != null) elementBurn.Clear();
         }
 
         public bool TryPayHealthCost(int cost)

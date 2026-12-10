@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
-  m_Name: "Frost Slime Bow - Rare"
+  m_Name: Frost Slime Bow - Rare
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 2d18dcfc20215c6f80e58a32739c52f6
   itemType: 0
-  itemName: "Frost Slime Bow"
+  itemName: Frost Slime Bow
   icon: {fileID: 21300000, guid: ec4d4e0dfde1550080bb1ea697537348, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,19 +39,19 @@ MonoBehaviour:
     bonusStatType: 24
     bonusMin: 301
     bonusMax: 400
-    bonusEnhancementSteps:
-    - level: 1
+    bonusPerLevelEnhancement:
+      enabled: 1
       amount: 100
-    - level: 2
-      amount: 100
-    - level: 3
-      amount: 100
-    - level: 4
-      amount: 100
+      maximumLevel: 8
+    bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 16
       min: 16
       max: 20
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 8
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -187,7 +187,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 10000
     price:
@@ -197,7 +197,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 20000
     price:
@@ -207,7 +207,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 84000
     price:
@@ -222,7 +222,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

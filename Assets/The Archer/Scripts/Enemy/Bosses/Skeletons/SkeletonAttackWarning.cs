@@ -15,6 +15,7 @@ namespace MrX.Enemy
         public void ShowCircle(Vector3 center, float radius, float floorHeight = 0f)
         {
             var line = AddOutline(ArcSegments);
+            if (line == null) return;
             for (int i = 0; i < ArcSegments; i++)
             {
                 float angle = i * 360f / ArcSegments;
@@ -28,6 +29,7 @@ namespace MrX.Enemy
         public void ShowSector(Vector3 origin, Vector3 direction, float radius, float halfAngle, float floorHeight)
         {
             var line = AddOutline(ArcSegments + 2);
+            if (line == null) return;
             line.SetPosition(0, OnFloor(origin, floorHeight));
             for (int i = 0; i <= ArcSegments; i++)
             {
@@ -40,6 +42,7 @@ namespace MrX.Enemy
         {
             var side = Vector3.Cross(Vector3.up, (end - origin).normalized) * halfWidth;
             var line = AddOutline(4);
+            if (line == null) return;
             line.SetPosition(0, OnFloor(origin - side, floorHeight));
             line.SetPosition(1, OnFloor(origin + side, floorHeight));
             line.SetPosition(2, OnFloor(end + side, floorHeight));
@@ -59,12 +62,18 @@ namespace MrX.Enemy
         public void Hide()
         {
             while (visibleCount > 0)
-                outlines[--visibleCount].enabled = false;
+            {
+                var line = outlines[--visibleCount];
+                if (line != null) line.enabled = false;
+            }
         }
 
         private LineRenderer AddOutline(int pointCount)
         {
-            var line = outlines[visibleCount++];
+            if (outlines == null || visibleCount >= outlines.Length) return null;
+            var line = outlines[visibleCount];
+            if (line == null) return null;
+            visibleCount++;
             line.positionCount = pointCount;
             line.startColor = color;
             line.endColor = new Color(color.r, color.g, color.b, color.a * 0.68f);

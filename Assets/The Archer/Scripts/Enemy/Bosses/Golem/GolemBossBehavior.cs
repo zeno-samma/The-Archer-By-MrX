@@ -240,7 +240,7 @@ namespace MrX.Enemy
                             projectile.transform.position = chargeAttackParticleSpawnPosition.position;
                             projectile.transform.forward = Random.insideUnitSphere.SetY(0).normalized;
 
-                            projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ChargeProjectileDamage), Accuracy);
+                            projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ChargeProjectileDamage), Accuracy, Element);
 
                             projectile.onProjectileHidden += OnChargeProjectileHidden;
                             launchedChargeProjectiles.Add(projectile);
@@ -379,7 +379,7 @@ namespace MrX.Enemy
                 projectile.onProjectileHidden += OnLightningProjectileHidden;
                 launchedLightningProjectiles.Add(projectile);
 
-                projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(LightningDamage), Accuracy);
+                projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(LightningDamage), Accuracy, Element);
             }
 
             GraphicsEffectsSettings.PlayEffect(lightningAttackParticle);
@@ -411,7 +411,7 @@ namespace MrX.Enemy
 
                 projectile.IgnoresObstacles = true; // Ensure the projectile ignores obstacles during the jump attack
                 projectile.IsPiercingEnabled = true; // Allow the projectile to pierce through enemies
-                projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(JumpDamage), Accuracy);
+                projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(JumpDamage), Accuracy, Element);
 
                 projectile.onProjectileHidden += OnJumpProjectileHidden;
                 launchedJumpProjectiles.Add(projectile);

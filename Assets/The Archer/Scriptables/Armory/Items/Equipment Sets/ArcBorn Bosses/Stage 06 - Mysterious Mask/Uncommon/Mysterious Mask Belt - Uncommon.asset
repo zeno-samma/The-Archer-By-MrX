@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Mysterious Mask Belt - Uncommon"
+  m_Name: Mysterious Mask Belt - Uncommon
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 31b51ccf6be1544ebbb8a76b5b43ec8b
   itemType: 9
-  itemName: "Mysterious Mask Belt"
+  itemName: Mysterious Mask Belt
   icon: {fileID: 21300000, guid: 90b6afe694c55460a94e2dce9e6cd62a, type: 3}
   qualityDisplay:
     nameColor:
@@ -37,9 +37,22 @@ MonoBehaviour:
     firstSlot: 9
     secondSlot: 8
     bonusStatType: 18
-    bonusMin: 2
-    bonusMax: 5
-    additionalBonuses: []
+    bonusMin: 11
+    bonusMax: 15
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 8
+    bonusEnhancementSteps: []
+    additionalBonuses:
+    - statType: 34
+      min: 11
+      max: 15
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 8
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
@@ -155,7 +168,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 2500
     price:
@@ -165,7 +178,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 5000
     price:
@@ -175,7 +188,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 21000
     price:
@@ -188,9 +201,9 @@ MonoBehaviour:
     - statType: 38
       value: 5
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

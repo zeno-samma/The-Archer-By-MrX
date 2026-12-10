@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Ancient Golem Talisman - Uncommon"
+  m_Name: Ancient Golem Talisman - Uncommon
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 0444a61bfbb7550196b9933f54b2dc74
   itemType: 6
-  itemName: "Ancient Golem Talisman"
+  itemName: Ancient Golem Talisman
   icon: {fileID: 21300000, guid: f084755bcc8c59b395de7b45bfd614a9, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,11 +39,19 @@ MonoBehaviour:
     bonusStatType: 14
     bonusMin: 6
     bonusMax: 10
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 8
     bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 36
       min: 6
       max: 10
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 8
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -155,7 +163,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 3750
     price:
@@ -165,7 +173,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 7500
     price:
@@ -175,7 +183,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 31500
     price:
@@ -190,7 +198,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

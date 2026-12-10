@@ -230,7 +230,7 @@ MonoBehaviour:
   spawnSound: {fileID: 0}
   getHitSound: {fileID: 11400000, guid: e3ea49d3b11197d4ebc3f56f2bad7580, type: 2}
   deathSound: {fileID: 11400000, guid: 4ba236d02542ce54cba95650ed7ccce3, type: 2}
-  attacksSequence: 000000000200000001000000
+  attacksSequence: 02000000030000000000000001000000
   idleDuration: 1.5
   maxAngleDeviation: 20
   projectilePrefab: {fileID: 5253515809448787882, guid: 196d6fcea08feed43a63a69b8844ef92, type: 3}
@@ -271,21 +271,23 @@ MonoBehaviour:
   wavePrefab: {fileID: 5725726316170809583, guid: a435694f29739e34b8eeb4d02f445403, type: 3}
   waveSpawnPosition: {fileID: 331144138881576925}
   wavesCount:
-    value: 5
+    value: 10
     min: 0
     max: 1
     propertyType: 0
-  wavesAttackCount:
-    value: 3
-    min: 0
-    max: 1
-    propertyType: 0
+  waveVolleyInterval: 0.55
   waveDamageMultiplier:
     value: 0
     min: 0.6
     max: 0.8
     propertyType: 1
   wavesAttackSound: {fileID: 11400000, guid: e1019f146ba28c244ab192d0087a2e3f, type: 2}
+  crossfirePairInterval: 0.24
+  crossfireCenterDelay: 0.48
+  crossfireSideSpread: 2.2
+  crossfireLeadTime: 0.36
+  crossfireSideDamageMultiplier: 0.65
+  crossfireCenterDamageMultiplier: 0.9
 --- !u!54 &7357819002693959003
 Rigidbody:
   m_ObjectHideFlags: 0

@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Amber Queen Armor - Rare"
+  m_Name: Amber Queen Armor - Rare
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: cb5b6e8b997754d7951665387ec04d7c
   itemType: 1
-  itemName: "Amber Queen Armor"
+  itemName: Amber Queen Armor
   icon: {fileID: 21300000, guid: 27d2480c09ee5d6da002a78df00e9ea9, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,28 +39,20 @@ MonoBehaviour:
     bonusStatType: 15
     bonusMin: 6
     bonusMax: 10
-    bonusEnhancementSteps:
-    - level: 1
-      amount: 2
-    - level: 2
-      amount: 2
-    - level: 3
-      amount: 2
-    - level: 4
-      amount: 2
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 4
+    bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 33
       min: 6
       max: 10
-      enhancementSteps:
-      - level: 1
-        amount: 2
-      - level: 2
-        amount: 2
-      - level: 3
-        amount: 2
-      - level: 4
-        amount: 2
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 4
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1

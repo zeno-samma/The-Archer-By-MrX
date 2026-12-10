@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Frost Slime Belt - Common"
+  m_Name: Frost Slime Belt - Common
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 4724e31b627650dcadfcdb504db530ff
   itemType: 9
-  itemName: "Frost Slime Belt"
+  itemName: Frost Slime Belt
   icon: {fileID: 21300000, guid: c268e3a1515f5b0f91246a48f4858349, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,6 +39,10 @@ MonoBehaviour:
     bonusStatType: 18
     bonusMin: 2
     bonusMax: 5
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 8
     bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
@@ -151,7 +155,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 2500
     price:
@@ -161,7 +165,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 5000
     price:
@@ -171,7 +175,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 21000
     price:
@@ -184,9 +188,9 @@ MonoBehaviour:
     - statType: 38
       value: 5
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

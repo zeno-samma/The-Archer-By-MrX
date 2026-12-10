@@ -69,6 +69,12 @@ namespace MrX.Enemy
 
         public EnemyData Data { get; protected set; }
         public WuxingElement Element { get; private set; }
+
+        protected void SetSummonedElement(WuxingElement element)
+        {
+            Element = element;
+            healthbar.SetElement(element);
+        }
         private PcEnemyCombatStats.Profile combatProfile;
         private float recoveryTime;
         public int Accuracy => combatProfile?.GetAccuracy(Data.StatBonuses.Accuracy) ?? 0;
@@ -847,7 +853,8 @@ namespace MrX.Enemy
             damage * WuxingEncounter.GetDamageMultiplier(Element, WuxingEncounter.CombatElement);
 
         protected bool DealDamageToPlayer(PlayerBehavior player, float damage, DamageType type, bool isMelee = false) =>
-            player.TakeEnemyDamage(ScaleDamageAgainstPlayer(damage), type, Accuracy, meleeSource: isMelee ? this : null);
+            player.TakeEnemyDamage(ScaleDamageAgainstPlayer(damage), type, Accuracy,
+                meleeSource: isMelee ? this : null, element: Element);
 
         protected virtual void OnTriggerEnter(Collider other)
         {

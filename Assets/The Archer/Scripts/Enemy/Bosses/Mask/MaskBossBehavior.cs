@@ -6,6 +6,7 @@ using MrX.StatusEffects;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 
 namespace MrX.Enemy
@@ -14,8 +15,9 @@ namespace MrX.Enemy
     {
         [SerializeField] protected List<MaskAttackType> attacksSequence = new List<MaskAttackType>
         {
-            MaskAttackType.Projectiles,
             MaskAttackType.Waves,
+            MaskAttackType.Crossfire,
+            MaskAttackType.Projectiles,
             MaskAttackType.Hands,
         };
 
@@ -42,15 +44,23 @@ namespace MrX.Enemy
         [Space]
         [SerializeField] protected AudioData handsAttackSound;
 
-        [Header("Waves Attack")]
+        [Header("Spinning Waves / Sóng xoáy")]
         [SerializeField] protected GameObject wavePrefab;
         [SerializeField] protected Transform waveSpawnPosition;
-        [SerializeField] protected Int wavesCount = 5;
-        [SerializeField] protected Int wavesAttackCount = 3;
+        [SerializeField] protected Int wavesCount = 10;
+        [SerializeField, FormerlySerializedAs("waveSpinStepDuration"), Min(0.25f)] private float waveVolleyInterval = 0.55f;
         [SerializeField] protected Float waveDamageMultiplier = (0.9f, 1.1f);
 
         [Space]
         [SerializeField] protected AudioData wavesAttackSound;
+
+        [Header("Crossfire / Gọng kìm")]
+        [SerializeField, Min(0.1f)] private float crossfirePairInterval = 0.24f;
+        [SerializeField, Min(0.2f)] private float crossfireCenterDelay = 0.48f;
+        [SerializeField, Min(0.5f)] private float crossfireSideSpread = 2.2f;
+        [SerializeField, Min(0f)] private float crossfireLeadTime = 0.36f;
+        [SerializeField, Min(0f)] private float crossfireSideDamageMultiplier = 0.65f;
+        [SerializeField, Min(0f)] private float crossfireCenterDamageMultiplier = 0.9f;
 
         protected List<SimpleProjectile> spawnedProjectiles = new List<SimpleProjectile>();
         protected List<SimpleProjectile> launchedProjectiles = new List<SimpleProjectile>();
@@ -63,9 +73,12 @@ namespace MrX.Enemy
         public MaskAttackType CurrentAttackType { get; protected set; }
 
         protected int handsCounter = 0;
-        private int waveVolleyIndex;
-        private Vector3 waveAim;
+        private const int WaveVolleyCount = 5;
+        private bool waveAnimationReleased;
+        private bool isFiringWaves;
         private bool UsesChallengePatterns => StageController.CurrentRoomStage.UseChallengeBossPatterns;
+        private bool IsSecondPhase => healthbar.HP <= healthbar.MaxHP * 0.5f;
+        private bool CanFire => IsAlive && StageController.Player != null && StageController.Player.IsAlive && !StageController.IsResultFinalized;
 
         public float WaveDamage => Damage * waveDamageMultiplier;
         public float ProjectileDamage => Damage * projectileDamageMultiplier;
@@ -91,11 +104,12 @@ namespace MrX.Enemy
 
             int firstWave = UsesChallengePatterns ? attacksSequence.IndexOf(MaskAttackType.Waves) : -1;
             int i = Mathf.Max(0, firstWave);
-            while (IsAlive)
+            while (IsAlive && !StageController.IsResultFinalized)
             {
                 LookAtPlayer = true;
-                bool secondPhase = UsesChallengePatterns && healthbar.HP <= healthbar.MaxHP * 0.5f;
+                bool secondPhase = IsSecondPhase;
                 yield return new WaitForSeconds(idleDuration * (secondPhase ? 0.7f : 1f));
+                if (!CanFire) continue;
 
                 if (attacksSequence[i % attacksSequence.Count] == MaskAttackType.Hands && spawnedHands.Count > 0) i++;
 
@@ -106,15 +120,17 @@ namespace MrX.Enemy
                         break;
                     case MaskAttackType.Hands:
                         yield return HandsAttackCoroutine();
-                        if (secondPhase && IsAlive)
+                        if (UsesChallengePatterns && secondPhase && CanFire)
                         {
                             yield return new WaitForSeconds(0.45f);
-                            waveVolleyIndex = 0;
-                            yield return PlayWaveVolley();
+                            if (CanFire) yield return WavesAttackCoroutine();
                         }
                         break;
                     case MaskAttackType.Waves:
                         yield return WavesAttackCoroutine();
+                        break;
+                    case MaskAttackType.Crossfire:
+                        yield return CrossfireCoroutine();
                         break;
                 }
 
@@ -124,56 +140,50 @@ namespace MrX.Enemy
 
         protected virtual IEnumerator ProjectilesAttackCoroutine()
         {
-            LookAtPlayer = true;
-
-            CurrentAttackType = MaskAttackType.Projectiles;
-
-            for(int i = 0; i < projectilesAttackCount; i++)
+            int bursts = projectilesAttackCount;
+            for (int i = 0; i < bursts && CanFire; i++)
             {
-                animator.SetInteger(ATTACK_TYPE_INT, (int)CurrentAttackType);
-                animator.SetTrigger(ATTACK_TRIGGER);
-                waitForAttackToEnd.Reset();
-
-                yield return waitForAttackToEnd;
-
-                TryFindTarget();
-
-                for (int j = 0; j < spawnedProjectiles.Count; j++)
+                yield return ChargeOrbs(MaskAttackType.Projectiles);
+                float delay = projectileAttackDelay;
+                while (spawnedProjectiles.Count > 0 && CanFire)
                 {
-                    var projectile = spawnedProjectiles[j];
-                    if (Target != null)
-                    {
-                        var direction = projectile.transform.position.DirectionTo(Target.Position).normalized;
-                        var directionXZ = direction.X0Z().normalized;
-
-                        projectile.transform.forward = projectile.transform.position.DirectionTo(Target.Position + directionXZ * 0.5f).normalized;
-                    }
-                    else
-                    {
-                        projectile.transform.forward = Vector3.back;
-                    }
-
-                    projectile.Target = Target?.Transform;
-                    projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy);
-
-                    GameController.AudioManager.PlayAudio(projectilesLaunchedSound);
-
-                    launchedProjectiles.Add(projectile);
-                    projectile.onProjectileHidden += OnProjectileHidden;
-                    spawnedProjectiles.RemoveAt(j);
-                    j--; // Adjust index since we removed an item from the list
-
-                    if (j != spawnedProjectiles.Count - 1)
-                    {
-                        yield return new WaitForSeconds(projectileAttackDelay);
-
-                        if(animator.speed < 0.1f)
-                        {
-                            yield return new WaitUntil(() => animator.speed > 0.1f);
-                        }
-                    }
+                    var player = StageController.Player;
+                    var direction = (player.Position - spawnedProjectiles[0].transform.position).NormalizeXZ();
+                    LaunchOrb(player.Position + direction * 0.5f, 1f, player);
+                    if (spawnedProjectiles.Count > 0) yield return WaitForAttackBeat(delay);
                 }
             }
+        }
+
+        private IEnumerator ChargeOrbs(MaskAttackType attack)
+        {
+            LookAtPlayer = true;
+            CurrentAttackType = attack;
+            animator.SetInteger(ATTACK_TYPE_INT, (int)MaskAttackType.Projectiles);
+            waitForAttackToEnd.Reset();
+            animator.SetTrigger(ATTACK_TRIGGER);
+            yield return waitForAttackToEnd;
+            while (CanFire && (projectilesSpawnEasingCoroutines.Count > 0 || animator.speed < 0.1f))
+                yield return null;
+        }
+
+        private IEnumerator WaitForAttackBeat(float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            while (CanFire && animator.speed < 0.1f) yield return null;
+        }
+
+        private void LaunchOrb(Vector3 destination, float damageMultiplier, PlayerBehavior homingTarget = null)
+        {
+            var orb = spawnedProjectiles[0];
+            spawnedProjectiles.RemoveAt(0);
+            orb.transform.forward = (destination - orb.transform.position).normalized;
+            orb.Target = homingTarget != null ? homingTarget.Transform : null;
+            if (homingTarget == null) orb.Magnetism = 0f;
+            orb.onProjectileHidden += OnProjectileHidden;
+            launchedProjectiles.Add(orb);
+            orb.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage * damageMultiplier), Accuracy, Element);
+            GameController.AudioManager.PlayAudio(projectilesLaunchedSound);
         }
 
         protected virtual void OnProjectileHidden(AbstractProjectile projectile)
@@ -206,20 +216,79 @@ namespace MrX.Enemy
 
         protected virtual IEnumerator WavesAttackCoroutine()
         {
-            waveVolleyIndex = 0;
-            int volleys = wavesAttackCount;
-            for (int i = 0; i < volleys; i++)
-                yield return PlayWaveVolley();
-        }
-
-        private IEnumerator PlayWaveVolley()
-        {
             LookAtPlayer = false;
             CurrentAttackType = MaskAttackType.Waves;
-            animator.SetInteger(ATTACK_TYPE_INT, (int)CurrentAttackType);
+            waveAnimationReleased = false;
+            isFiringWaves = true;
+            animator.SetInteger(ATTACK_TYPE_INT, (int)MaskAttackType.Waves);
             waitForAttackToEnd.Reset();
             animator.SetTrigger(ATTACK_TRIGGER);
-            yield return waitForAttackToEnd;
+            while (!waveAnimationReleased && waitForAttackToEnd.IsActive && CanFire && isFiringWaves)
+                yield return null;
+
+            if (waveAnimationReleased && isFiringWaves)
+            {
+                Vector3 initialHeading = transform.forward;
+                int count = Mathf.Clamp((int)wavesCount, 6, 16);
+                float angleStep = 360f / count;
+                for (int i = 0; i < WaveVolleyCount && CanFire && isFiringWaves; i++)
+                {
+                    float phase = i * angleStep / WaveVolleyCount;
+                    SpawnWaves(Quaternion.Euler(0f, phase, 0f) * initialHeading, count, angleStep);
+                    if (i + 1 < WaveVolleyCount) yield return WaitForAttackBeat(waveVolleyInterval);
+                }
+            }
+            if (CanFire) yield return waitForAttackToEnd;
+            isFiringWaves = false;
+            waveAnimationReleased = false;
+        }
+
+        private IEnumerator CrossfireCoroutine()
+        {
+            yield return ChargeOrbs(MaskAttackType.Crossfire);
+            if (!CanFire || spawnedProjectiles.Count == 0) yield break;
+
+            LookAtPlayer = false;
+            var player = StageController.Player;
+            const float aimSampleTime = 0.16f;
+            Vector3 sample = player.Position;
+            float sampledAt = Time.time;
+            yield return WaitForAttackBeat(aimSampleTime);
+            if (!CanFire) yield break;
+
+            Vector3 position = player.Position;
+            Vector3 heading = (position - projectileSpawnPosition.position).NormalizeXZ();
+            if (heading == Vector3.zero) heading = transform.forward;
+            Vector3 lateral = Vector3.Cross(Vector3.up, heading);
+            Vector3 velocity = (position - sample).X0Z() / Mathf.Max(aimSampleTime, Time.time - sampledAt);
+            Vector3 aim = position + Vector3.up * 0.65f + Vector3.ClampMagnitude(velocity * crossfireLeadTime, 2.4f);
+            Vector3 origin = projectileSpawnPosition.position;
+
+            // Keep the orb closest to the center in reserve while the outer pairs cross.
+            spawnedProjectiles.Sort((left, right) =>
+                Mathf.Abs(Vector3.Dot(right.transform.position - origin, lateral))
+                    .CompareTo(Mathf.Abs(Vector3.Dot(left.transform.position - origin, lateral))));
+
+            while (spawnedProjectiles.Count > 1 && CanFire)
+            {
+                int pairSize = Mathf.Min(2, spawnedProjectiles.Count - 1);
+                for (int j = 0; j < pairSize; j++)
+                {
+                    float sourceSide = Vector3.Dot(spawnedProjectiles[0].transform.position - origin, lateral);
+                    LaunchOrb(aim - lateral * (sourceSide * crossfireSideSpread), crossfireSideDamageMultiplier);
+                }
+                if (spawnedProjectiles.Count > 1) yield return WaitForAttackBeat(crossfirePairInterval);
+            }
+            yield return WaitForAttackBeat(crossfireCenterDelay);
+            if (!CanFire || spawnedProjectiles.Count == 0) yield break;
+
+            LaunchOrb(player.Position + Vector3.up * 0.65f, crossfireCenterDamageMultiplier, player);
+            if (IsSecondPhase)
+            {
+                yield return WaitForAttackBeat(0.35f);
+                if (!CanFire) yield break;
+                yield return WavesAttackCoroutine();
+            }
         }
 
         public override void OnSpawnEndedEventFired()
@@ -240,11 +309,12 @@ namespace MrX.Enemy
         {
             base.OnAttackEventFired();
 
-            if (!IsAlive) return;
+            if (!CanFire) return;
 
             switch (CurrentAttackType)
             {
                 case MaskAttackType.Projectiles:
+                case MaskAttackType.Crossfire:
                     SpawnProjectiles();
                     break;
 
@@ -253,7 +323,7 @@ namespace MrX.Enemy
                     break;
 
                 case MaskAttackType.Waves:
-                    SpawnWaves();
+                    waveAnimationReleased = true;
                     break;
             }
         }
@@ -277,18 +347,20 @@ namespace MrX.Enemy
             spawnedHands.Remove(hand as HandEnemyBehavior);
         }
 
-        protected virtual void SpawnProjectiles() {
-        
-            for(int i = 0; i < projectileLaunchPositions.Count; i++)
+        protected virtual void SpawnProjectiles()
+        {
+            float spawnDuration = projectileSpawnDuration;
+            for (int i = 0; i < projectileLaunchPositions.Count; i++)
             {
                 var projectile = StageController.ProjectilesManager.GetProjectile<SimpleProjectile>(projectilePrefab);
+                projectile.ResetOverrides();
                 projectile.transform.position = projectileSpawnPosition.position;
                 spawnedProjectiles.Add(projectile);
 
                 var spawnPoint = projectileLaunchPositions[i];
 
                 IEasingCoroutine easingCoroutine = null;
-                easingCoroutine = projectile.transform.DoPosition(spawnPoint.position, projectileSpawnDuration).SetEasing(EasingType.SineOut).SetOnFinish(() => OnProjectileSpawnEnded(easingCoroutine));
+                easingCoroutine = projectile.transform.DoPosition(spawnPoint.position, spawnDuration).SetEasing(EasingType.SineOut).SetOnFinish(() => OnProjectileSpawnEnded(easingCoroutine));
                 projectilesSpawnEasingCoroutines.Add(easingCoroutine);
             }
 
@@ -300,35 +372,20 @@ namespace MrX.Enemy
             projectilesSpawnEasingCoroutines.Remove(coroutine);
         }
 
-        protected virtual void SpawnWaves()
+        protected virtual void SpawnWaves(Vector3 heading, int count, float angleStep)
         {
-            int count = Mathf.Max(2, (int)wavesCount);
-            float angleStep = 180f / (count - 1);
-            float startAngle = -90f;
-            TryFindTarget();
-            var toTarget = Target != null ? waveSpawnPosition.DirectionToXZ(Target.Position) : Vector3.back;
-            if (UsesChallengePatterns)
-            {
-                if (waveVolleyIndex == 0) waveAim = toTarget;
-                toTarget = waveAim;
-                if (waveVolleyIndex % 2 != 0)
-                {
-                    startAngle += angleStep * 0.5f;
-                    count--;
-                }
-                waveVolleyIndex++;
-            }
             float damage = WaveDamage;
             for (int i = 0; i < count; i++)
             {
                 var wave = StageController.ProjectilesManager.GetProjectile<SimpleProjectile>(wavePrefab);
-                wave.transform.position = waveSpawnPosition.position;
-                wave.transform.forward = Quaternion.Euler(0f, startAngle + angleStep * i, 0f) * toTarget;
+                wave.ResetOverrides();
+                var direction = Quaternion.Euler(0f, angleStep * i, 0f) * heading;
+                wave.transform.SetPositionAndRotation(waveSpawnPosition.position + direction, Quaternion.LookRotation(direction));
 
                 wave.onProjectileHidden += OnWaveHidden;
                 launchedWaves.Add(wave);
 
-                wave.LaunchFromEnemy(ScaleDamageAgainstPlayer(damage), Accuracy);
+                wave.LaunchFromEnemy(ScaleDamageAgainstPlayer(damage), Accuracy, Element);
             }
 
             GameController.AudioManager.PlayAudio(wavesAttackSound);
@@ -342,6 +399,7 @@ namespace MrX.Enemy
 
         protected override void LookAtPlayerUpdate()
         {
+            if (isFiringWaves) return;
             if (LookAtPlayer)
             {
                 if (TargetDetector == null)
@@ -400,42 +458,46 @@ namespace MrX.Enemy
             }
 
             StopCoroutine(behaviorCoroutine);
+            ClearOwnedProjectiles();
 
-            for(int i = 0; i < spawnedProjectiles.Count; i++)
-            {
-                spawnedProjectiles[i].Clear();
-            }
-            spawnedProjectiles.Clear();
-
-            for (int i = 0; i < projectilesSpawnEasingCoroutines.Count; i++)
-            {
-                projectilesSpawnEasingCoroutines[i].StopIfExists();
-            }
-            projectilesSpawnEasingCoroutines.Clear();
-
-            for(int i = 0; i < launchedProjectiles.Count; i++)
-            {
-                launchedProjectiles[i].onProjectileHidden -= OnProjectileHidden;
-                launchedProjectiles[i].Clear();
-            }
-            launchedProjectiles.Clear();
-
-            for (int i = 0; i < launchedWaves.Count; i++)
-            {
-                launchedWaves[i].onProjectileHidden -= OnWaveHidden;
-                launchedWaves[i].Clear();
-            }
-            launchedWaves.Clear();
-
-            if(handsAttackAudioSource != null && handsAttackAudioSource.gameObject.activeSelf)
+            if (handsAttackAudioSource != null && handsAttackAudioSource.gameObject.activeSelf)
             {
                 var data = GameController.AudioManager.GetAudioData(handsAttackAudioSource);
-                if(data == handsAttackSound)
+                if (data == handsAttackSound)
                 {
                     handsAttackAudioSource.Stop();
                     handsAttackAudioSource = null;
                 }
             }
+        }
+
+        private void ClearOwnedProjectiles()
+        {
+            isFiringWaves = false;
+            waveAnimationReleased = false;
+            for (int i = projectilesSpawnEasingCoroutines.Count - 1; i >= 0; i--)
+                projectilesSpawnEasingCoroutines[i].StopIfExists();
+            projectilesSpawnEasingCoroutines.Clear();
+
+            foreach (var orb in spawnedProjectiles)
+                if (orb != null) orb.Clear();
+            spawnedProjectiles.Clear();
+
+            foreach (var orb in launchedProjectiles)
+            {
+                if (orb == null) continue;
+                orb.onProjectileHidden -= OnProjectileHidden;
+                orb.Clear();
+            }
+            launchedProjectiles.Clear();
+
+            foreach (var wave in launchedWaves)
+            {
+                if (wave == null) continue;
+                wave.onProjectileHidden -= OnWaveHidden;
+                wave.Clear();
+            }
+            launchedWaves.Clear();
         }
 
         public override bool ApplyStatusEffect(StatusEffectType type, float multiplier)
@@ -483,6 +545,7 @@ namespace MrX.Enemy
 
         protected override void OnDisable()
         {
+            ClearOwnedProjectiles();
             base.OnDisable();
 
             StageController.onDefeat -= OnPlayerDefeated;
@@ -490,6 +553,7 @@ namespace MrX.Enemy
 
         protected virtual void OnPlayerDefeated()
         {
+            ClearOwnedProjectiles();
             if (handsAttackAudioSource != null && handsAttackAudioSource.gameObject.activeSelf)
             {
                 var data = GameController.AudioManager.GetAudioData(handsAttackAudioSource);
@@ -505,7 +569,8 @@ namespace MrX.Enemy
         {
             Projectiles = 0,
             Hands = 1,
-            Waves = 2
+            Waves = 2,
+            Crossfire = 3
         }
     }
 }

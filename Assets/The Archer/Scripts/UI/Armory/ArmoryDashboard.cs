@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MrX.Armory;
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -36,12 +37,14 @@ namespace MrX.UI
         private RuneArmoryPopup runePopup;
         private InventoryWorkshopPopup workshopPopup;
         private CharacterStatsPopup characterStats;
-        private bool showCapacity, showExpand, showFilter;
-        private IReadOnlyList<RuneData> visibleRunes = Array.Empty<RuneData>();
+        private bool showCapacity, showExpand;
+        private readonly List<RuneData> visibleRunes = new List<RuneData>();
         private Cell hoveredCell;
         [SerializeField, Range(1, 5)] private int columns = 5;
         public void SetColumns(int value) { value = Mathf.Clamp(value, 1, 5); if (columns == value) return; columns = value; MarkDirty(); }
-        private ItemType? filter;
+        private static readonly ItemType[] FilterTypes = (ItemType[])Enum.GetValues(typeof(ItemType));
+        private ItemType? equipmentFilter, runeFilter;
+        private TMP_Text filterLabel;
         private readonly List<ItemSaveData> visibleItems = new List<ItemSaveData>();
         private readonly List<InventoryStack> visibleStacks = new List<InventoryStack>();
         private sealed class InventoryStack { public string key, title; public Sprite icon; public long amount; }
@@ -89,7 +92,6 @@ namespace MrX.UI
             capacity = Text(inventory, "Capacity", "", 21, .54f, .85f, .76f, .99f);
             expand = Button(inventory, "Expand Bag", "+", .78f, .85f, .87f, .98f, ShowExpansion);
             filterButton = Button(inventory, "Filter", "ALL", .88f, .85f, .98f, .98f, null);
-            filterButton.onClick.AddListener(CycleEquipmentFilter);
             viewport = Rect(inventory, "Inventory Viewport", .035f, .07f, .965f, .81f);
             viewport.gameObject.AddComponent<RectMask2D>();
             scroll = viewport.gameObject.AddComponent<ScrollRect>(); scroll.horizontal = false;
@@ -129,7 +131,8 @@ namespace MrX.UI
         {
             if (wired) return; wired = true;
             details.onClick.AddListener(ShowDetails); expand.onClick.AddListener(ShowExpansion);
-            filterButton.onClick.AddListener(CycleEquipmentFilter);
+            filterLabel = filterButton.GetComponentInChildren<TMP_Text>(true);
+            filterButton.onClick.AddListener(CycleInventoryFilter);
             scroll.onValueChanged.AddListener(OnScroll);
             inventoryTabs = inventory.GetComponentInChildren<ArmoryInventoryTabs>(true);
             if (inventoryTabs != null)
@@ -139,7 +142,6 @@ namespace MrX.UI
             }
             showCapacity = capacity.gameObject.activeSelf;
             showExpand = expand.gameObject.activeSelf;
-            showFilter = filterButton.gameObject.activeSelf;
             foreach (var cell in cells)
             {
                 cell.CaptureDefaultFrame();
@@ -157,6 +159,7 @@ namespace MrX.UI
                 listening = true; Armory.OnInventoryChanged += MarkDirty; Armory.OnItemEquipmentChanged += MarkDirty;
                 Armory.OnSelectedHeroChanged += MarkDirty; Armory.Bag.Changed += MarkDirty;
                 EquipmentRuneSockets.Changed += OnRuneSocketsChanged;
+                MenuLanguage.Changed += RefreshFilterLabel;
                 if (Armory.Crafting != null) Armory.Crafting.Changed += MarkDirty;
                 foreach (var upgrade in GameController.UpgradesManager.GetAllUpgrades()) upgrade.onUpgradeLevelChanged += OnUpgrade;
             }
@@ -173,6 +176,7 @@ namespace MrX.UI
                 listening = false; Armory.OnInventoryChanged -= MarkDirty; Armory.OnItemEquipmentChanged -= MarkDirty;
                 Armory.OnSelectedHeroChanged -= MarkDirty; Armory.Bag.Changed -= MarkDirty;
                 EquipmentRuneSockets.Changed -= OnRuneSocketsChanged;
+                MenuLanguage.Changed -= RefreshFilterLabel;
                 if (Armory.Crafting != null) Armory.Crafting.Changed -= MarkDirty;
                 foreach (var upgrade in GameController.UpgradesManager.GetAllUpgrades()) upgrade.onUpgradeLevelChanged -= OnUpgrade;
             }
@@ -211,6 +215,12 @@ namespace MrX.UI
         {
             if (!listening || showingRunes == runes) return;
             showingRunes = runes;
+            RefreshInventoryFromTop();
+        }
+
+        private void RefreshInventoryFromTop()
+        {
+            ClearCellHover();
             scroll.StopMovement();
             content.anchoredPosition = Vector2.zero;
             RefreshInventory();
@@ -229,13 +239,21 @@ namespace MrX.UI
             workshopPopup.Open(runes, source);
         }
 
-        private void CycleEquipmentFilter()
+        private void CycleInventoryFilter()
         {
-            var types = (ItemType[])Enum.GetValues(typeof(ItemType));
-            int next = filter == null ? 0 : Array.IndexOf(types, filter.Value) + 1;
-            filter = next < types.Length ? types[next] : (ItemType?)null;
-            filterButton.GetComponentInChildren<TMP_Text>().text = filter?.ToString().ToUpperInvariant() ?? "ALL";
-            Refresh();
+            if (!listening) return;
+            var current = showingRunes ? runeFilter : equipmentFilter;
+            int index = current.HasValue ? Array.IndexOf(FilterTypes, current.Value) + 1 : 0;
+            ItemType? next = index < FilterTypes.Length ? FilterTypes[index] : null;
+            if (showingRunes) runeFilter = next;
+            else equipmentFilter = next;
+            RefreshInventoryFromTop();
+        }
+
+        private void RefreshFilterLabel()
+        {
+            var filter = showingRunes ? runeFilter : equipmentFilter;
+            if (filterLabel != null) filterLabel.text = MenuLanguage.Text(filter?.ToString() ?? "ALL");
         }
 
         private void OpenCell(Cell cell)
@@ -305,15 +323,23 @@ namespace MrX.UI
         {
             capacity.gameObject.SetActive(showCapacity);
             expand.gameObject.SetActive(showExpand && !showingRunes);
-            filterButton.gameObject.SetActive(showFilter && !showingRunes);
-            visibleRunes = showingRunes ? new List<RuneData>(RuneInventory.InBag(Armory.Bag.Save)) : Array.Empty<RuneData>();
+            RefreshFilterLabel();
+            visibleRunes.Clear();
             visibleItems.Clear();
             visibleStacks.Clear();
 
             if (showingRunes)
             {
-                entryCount = Mathf.Max(ArmorySave.DefaultBagCapacity, visibleRunes.Count);
-                capacity.text = $"{visibleRunes.Count} / {entryCount}";
+                int owned = 0;
+                var targetSlot = runeFilter?.ToEquipmentSlot();
+                foreach (var rune in RuneInventory.InBag(Armory.Bag.Save))
+                {
+                    owned++;
+                    if (!targetSlot.HasValue || EquipmentRuneSockets.IsCompatible(targetSlot.Value, rune))
+                        visibleRunes.Add(rune);
+                }
+                entryCount = Mathf.Max(ArmorySave.DefaultBagCapacity, owned);
+                capacity.text = $"{owned} / {entryCount}";
             }
             else
             {
@@ -342,10 +368,10 @@ namespace MrX.UI
             {
                 if (item.IsEquipped) continue;
                 var data = Armory.GetItemData(item.Id);
-                if (data != null && (filter == null || data.ItemType == filter)) visibleItems.Add(item);
+                if (data != null && (equipmentFilter == null || data.ItemType == equipmentFilter)) visibleItems.Add(item);
             }
             visibleItems.Sort((left, right) => string.CompareOrdinal(left.Id, right.Id));
-            if (filter == null && Armory.Crafting != null)
+            if (equipmentFilter == null && Armory.Crafting != null)
             {
                 var warehouse = Armory.Crafting.Service.Inventory;
                 foreach (var item in Armory.Crafting.Service.Recipes)
@@ -438,7 +464,7 @@ namespace MrX.UI
                     cell.label.text += $"\nT{(int)cell.rune.Quality + 1} · ×{Armory.Bag.Save.AvailableRuneAmount(cell.rune.Id):N0}";
                 Place(cell.label.rectTransform, .05f, .02f, .95f, cell.rune != null ? .32f : .25f);
             }
-            if (inventoryTabs != null) inventoryTabs.Render(showingRunes, FirstCell());
+            if (inventoryTabs != null) inventoryTabs.Render(showingRunes, FirstCell(), filterButton);
         }
 
         private static ItemRarityType? GetRuneFrameRarity(RuneQuality quality) => quality switch

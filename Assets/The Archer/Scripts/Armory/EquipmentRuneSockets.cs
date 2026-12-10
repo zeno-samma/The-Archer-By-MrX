@@ -7,7 +7,7 @@ namespace MrX.Armory
     {
         public const int MaxSockets = 5;
         public const string HammerCurrencyId = "socket_hammer";
-        public const int HammerCost = 10;
+        private const int FirstUnlockHammerCost = 10;
         public static event Action<EquipmentSlot> Changed;
         private static bool changingSockets;
         private static ArmorySave Save => GameController.ArmoryManager?.EquipmentSlotsSave;
@@ -49,27 +49,32 @@ namespace MrX.Armory
         public static int GetHammerBalance() =>
             GameController.CurrenciesManager?.GetCurrency(HammerCurrencyId, false)?.Amount ?? 0;
 
+        // Socket index 0 starts open. Each paid opening doubles the previous cost.
+        public static int GetUnlockHammerCost(int socketIndex) =>
+            socketIndex > 0 && socketIndex < MaxSockets ? FirstUnlockHammerCost << (socketIndex - 1) : 0;
+
         public static bool CanUnlockNext(EquipmentSlot slot)
         {
-            int unlocked = GetUnlockedCount(slot);
-            return unlocked > 0 && unlocked < MaxSockets && GetHammerBalance() >= HammerCost;
+            int cost = GetUnlockHammerCost(GetUnlockedCount(slot));
+            return cost > 0 && GetHammerBalance() >= cost;
         }
 
         public static bool TryUnlockNext(EquipmentSlot slot, int expectedUnlockedCount = -1)
         {
-            if (changingSockets || !CanUnlockNext(slot) ||
-                (expectedUnlockedCount >= 0 && expectedUnlockedCount != GetUnlockedCount(slot)))
+            var save = Save;
+            int unlocked = save?.GetUnlockedRuneSocketCount(slot) ?? 0;
+            int cost = GetUnlockHammerCost(unlocked);
+            if (changingSockets || cost == 0 || (expectedUnlockedCount >= 0 && expectedUnlockedCount != unlocked))
                 return false;
 
-            var save = Save;
             var persistence = GameController.SaveManager;
-            if (persistence == null) return false;
-            var wallet = GameController.CurrenciesManager.GetCurrency(HammerCurrencyId, false);
+            var wallet = GameController.CurrenciesManager?.GetCurrency(HammerCurrencyId, false);
+            if (persistence == null || wallet == null) return false;
             changingSockets = true;
             bool committed = false;
             try
             {
-                return wallet.TryWithdrawAndCommit(HammerCost, () =>
+                return wallet.TryWithdrawAndCommit(cost, () =>
                 {
                     save.OpenNextRuneSocket(slot);
                     committed = true;

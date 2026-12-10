@@ -32,15 +32,17 @@ namespace MrX.UI
             if (workshopButton != null) workshopButton.onClick.RemoveListener(OpenWorkshop);
         }
 
-        public void Render(bool runes, Selectable firstCell)
+        public void Render(bool runes, Selectable firstCell, Button filter)
         {
             showRunes = runes;
             equipmentSelected.SetActive(!runes);
             runeSelected.SetActive(runes);
             if (workshopLabel != null) workshopLabel.text = runes ? "Fuse" : "Salvage";
-            SetNavigation(equipmentTab, workshopButton ?? runeTab, runeTab, firstCell);
-            SetNavigation(runeTab, equipmentTab, workshopButton ?? equipmentTab, firstCell);
-            if (workshopButton != null) SetNavigation(workshopButton, runeTab, equipmentTab, firstCell);
+            if (filter != null && (!filter.isActiveAndEnabled || !filter.IsInteractable())) filter = null;
+            SetNavigation(equipmentTab, filter ?? workshopButton ?? runeTab, runeTab, firstCell);
+            SetNavigation(runeTab, equipmentTab, workshopButton ?? filter ?? equipmentTab, firstCell);
+            if (workshopButton != null) SetNavigation(workshopButton, runeTab, filter ?? equipmentTab, firstCell);
+            if (filter != null) SetNavigation(filter, workshopButton ?? runeTab, equipmentTab, firstCell);
         }
 
         private void SelectEquipment() => SelectionChanged?.Invoke(false);

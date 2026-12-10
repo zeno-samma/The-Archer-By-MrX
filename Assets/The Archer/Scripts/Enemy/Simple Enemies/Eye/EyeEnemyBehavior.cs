@@ -188,7 +188,7 @@ namespace MrX.Enemy
             projectile.transform.position = lasetOrigin.position;
             projectile.transform.forward = nightmare && nightmareLaserLocked ? nightmareLaserDirection : transform.forward;
 
-            projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy);
+            projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy, Element);
             projectile.transform.localScale = Vector3.zero;
             projectile.transform.DoLocalScale(Vector3.one, 0.05f);
 

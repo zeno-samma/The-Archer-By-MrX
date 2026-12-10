@@ -280,7 +280,12 @@ MonoBehaviour:
     runeSocketsUnlocked: 1
     itemRarity: 0
     stats: []
-    enhancementStats: []
+    enhancementStats:
+    - statType: 47
+      value: 175
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
     attachedAbilities:
     attachedAbilityLevels: []
   crafting:

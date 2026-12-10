@@ -12,6 +12,7 @@ namespace MrX.Projectile
         public float Lifetime { get; set; }
         protected float Damage { get; set; }
         protected int EnemyAccuracy { get; private set; }
+        protected WuxingElement EnemyElement { get; private set; }
 
         public bool IsPiercingEnabled { get; set; }
         public bool IgnoresObstacles { get; set; }
@@ -32,22 +33,25 @@ namespace MrX.Projectile
 
         public abstract void Launch(float damage);
 
-        public void LaunchFromEnemy(float damage, int accuracy)
+        public void LaunchFromEnemy(float damage, int accuracy, WuxingElement element = WuxingElement.None)
         {
             EnemyAccuracy = accuracy;
+            EnemyElement = element;
             Launch(damage);
         }
 
-        protected bool TryDamageTarget(IProjectileTarget target, float damage, DamageType damageType, bool isCrit = false)
+        protected bool TryDamageTarget(IProjectileTarget target, float damage, DamageType damageType, bool isCrit = false,
+            bool applyElementStatus = true)
         {
-            return TryDamageTarget(target, damage, damageType, EnemyAccuracy, isCrit);
+            return TryDamageTarget(target, damage, damageType, EnemyAccuracy, isCrit, EnemyElement, applyElementStatus);
         }
 
         internal static bool TryDamageTarget(IProjectileTarget target, float damage, DamageType damageType,
-            int enemyAccuracy, bool isCrit = false)
+            int enemyAccuracy, bool isCrit = false, WuxingElement element = WuxingElement.None, bool applyElementStatus = true)
         {
-            if (enemyAccuracy > 0 && target is PlayerBehavior player)
-                return player.TakeEnemyDamage(damage, damageType, enemyAccuracy, isCrit);
+            if (target is PlayerBehavior player && (enemyAccuracy > 0 || WuxingEncounter.IsElement(element)))
+                return player.TakeEnemyDamage(damage, damageType, enemyAccuracy, isCrit,
+                    element: element, applyElementStatus: applyElementStatus);
 
             target.TakeDamage(damage, damageType, isCrit);
             return true;
@@ -127,6 +131,7 @@ namespace MrX.Projectile
         public virtual void Clear()
         {
             EnemyAccuracy = 0;
+            EnemyElement = WuxingElement.None;
             appliedStatusEffects.Clear();
         }
 
@@ -175,6 +180,7 @@ namespace MrX.Projectile
         {
             GraphicsEffectsSettings.Changed -= RefreshProjectileGraphics;
             EnemyAccuracy = 0;
+            EnemyElement = WuxingElement.None;
             pendingHide?.Stop();
             pendingHide = null;
             if (subscribedRoom != null)

@@ -993,6 +993,31 @@ MonoBehaviour:
       coldResistance: 0
       fireResistance: 0
       shockResistance: 0
+  - name: Mage Soul Lantern
+    prefab: {fileID: 810110000000000001, guid: 4b1d16a440f64b19a207f4fdc17b034f, type: 3}
+    enemyType: 18
+    isBoss: 0
+    bossChestRewards: {fileID: 0}
+    drops: []
+    statBonuses:
+      maxHealth:
+        value: 0
+        min: 0
+        max: 1
+        propertyType: 0
+      damage:
+        value: 0
+        min: 0
+        max: 1
+        propertyType: 0
+      recoveryPerTick: 0
+      accuracy: 0
+      defence: 0
+      physicalResistance: 0
+      poisonResistance: 0
+      coldResistance: 0
+      fireResistance: 0
+      shockResistance: 0
   - name: Skeleton Minion Captain
     prefab: {fileID: 3242762988774943110, guid: 8912e8f2f996cec42b90930b40be1f04, type: 3}
     enemyType: 110

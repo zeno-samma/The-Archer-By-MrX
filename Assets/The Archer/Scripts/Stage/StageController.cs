@@ -298,10 +298,13 @@ namespace MrX
                 pcCombat = StageData.PcCombatProfile.CreateCombat();
             else if (GameController.EnemyStatCurves != null)
             {
-                int enemyLevel = StageData.ScaleEnemiesToPlayerLevel
+                // Older campaign checkpoints can use a room snapshot without campaign stat settings.
+                var statStage = StageData.CampaignNumber == 0 && registeredStage.CampaignNumber > 0
+                    ? registeredStage : StageData;
+                int enemyLevel = statStage.ScaleEnemiesToPlayerLevel
                     ? ContinuePlayingSave.GetOrCaptureEnemyScalingLevel(Progression.PlayerProgression.Current.Level)
-                    : StageData.EnemyPcLevel;
-                enemyCombatStats = new PcEnemyCombatStats(GameController.EnemyStatCurves, StageData, CurrentDifficulty, enemyLevel);
+                    : statStage.EnemyPcLevel;
+                enemyCombatStats = new PcEnemyCombatStats(GameController.EnemyStatCurves, statStage, CurrentDifficulty, enemyLevel);
                 if (StageData.CampaignNumber > 0 && StageData.ScaleEnemiesToPlayerLevel && !IsTowerRun)
                 {
                     if (!ContinuePlayingSave.HasUnfinishedStageData)

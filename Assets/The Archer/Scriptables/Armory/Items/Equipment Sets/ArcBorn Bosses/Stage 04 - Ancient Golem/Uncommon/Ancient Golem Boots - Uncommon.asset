@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Ancient Golem Boots - Uncommon"
+  m_Name: Ancient Golem Boots - Uncommon
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 5bdca92f07e15614bee3dc79c6731e66
   itemType: 5
-  itemName: "Ancient Golem Boots"
+  itemName: Ancient Golem Boots
   icon: {fileID: 21300000, guid: 1233b8037288504aa05207ebf523086b, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,11 +39,19 @@ MonoBehaviour:
     bonusStatType: 14
     bonusMin: 6
     bonusMax: 10
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 8
     bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 36
       min: 6
       max: 10
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 8
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -150,7 +158,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 2500
     price:
@@ -160,7 +168,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 5000
     price:
@@ -170,7 +178,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 21000
     price:
@@ -183,9 +191,9 @@ MonoBehaviour:
     - statType: 39
       value: 15
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

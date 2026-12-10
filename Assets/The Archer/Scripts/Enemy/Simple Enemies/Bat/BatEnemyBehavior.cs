@@ -121,7 +121,7 @@ namespace MrX.Enemy
 
             projectile.Target = Target != null ? Target.transform : null;
 
-            projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy);
+            projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy, Element);
         }
     }
 }

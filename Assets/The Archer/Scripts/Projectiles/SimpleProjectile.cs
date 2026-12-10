@@ -10,8 +10,14 @@ namespace MrX.Projectile
     public class SimpleProjectile : AbstractProjectile
     {
         private const float MetalKnockbackMultiplier = 1.4f;
+        private const float BounceSurfaceClearance = 0.01f;
         private WuxingElement weaponSealElement;
         private StatusEffect weaponSealEffect;
+        private Collider projectileCollider;
+        private Vector3 previousPhysicsPosition;
+        private Vector3 bounceSweepOrigin;
+        private Collider lastBouncedCollider;
+        private float lastBounceFixedTime;
 
         public IProjectileTarget TargetToIgnore { get; set; }
 
@@ -63,6 +69,7 @@ namespace MrX.Projectile
 
         protected virtual void Awake()
         {
+            projectileCollider = GetComponent<Collider>();
             ResetOverrides();
 
             for (int i = 0; i < trailsToDisableOnHit.Count; i++)
@@ -85,6 +92,8 @@ namespace MrX.Projectile
 
             BouncesCount = 0;
             RicochetCount = 0;
+            previousPhysicsPosition = transform.position;
+            bounceSweepOrigin = previousPhysicsPosition;
 
             IsLaunched = true;
             bool showTrails = ShowExtraProjectileEffects;
@@ -153,6 +162,7 @@ namespace MrX.Projectile
 
             MaxBouncesCount = 0;
             BounceDamageMultiplier = 0;
+            lastBouncedCollider = null;
 
             MaxRicochetCount = 0;
             RicochetDamageMultiplier = 0;
@@ -207,32 +217,67 @@ namespace MrX.Projectile
             }
         }
 
-        protected virtual void TryBounce()
+        protected virtual void TryBounce(Collider obstacle)
         {
-            if (BouncesCount < MaxBouncesCount)
-            {
-                if (Physics.Raycast(transform.position - transform.forward * 2, transform.forward, out var hit, 10f, 4096))
-                {
-                    transform.forward = Vector3.Reflect(transform.forward, hit.normal).SetY(0).normalized;
-                    BouncesCount++;
-                    Damage *= BounceDamageMultiplier;
+            if (lastBouncedCollider == obstacle && lastBounceFixedTime == Time.fixedTime) return;
 
-                    if (ShowExtraProjectileEffects && onDeathParticlePrefab != null)
-                    {
-                        StageController.ParticlesManager.PlayParticle(onDeathParticlePrefab, transform.position);
-                    }
-                }
-                else
-                {
-                    TrySplitArrow(transform.position - transform.forward * 0.1f, null);
-                    Hide();
-                }
-            }
-            else
+            var incoming = transform.forward.SetY(0).normalized;
+            var normal = Vector3.zero;
+            float separation = 0f;
+            bool hasSurface = MaxBouncesCount > 0 && TryGetBounceSurface(obstacle, incoming, out normal, out separation);
+            if (hasSurface && Vector3.Dot(incoming, normal) >= 0f) return;
+
+            GameController.AudioManager.PlayAudio(projectileHitObstacleSound);
+
+            if (!hasSurface || BouncesCount >= MaxBouncesCount)
             {
                 TrySplitArrow(transform.position - transform.forward * 0.1f, null);
                 Hide();
+                return;
             }
+
+            var impactPosition = transform.position;
+            transform.forward = Vector3.Reflect(incoming, normal);
+            transform.position += normal * Mathf.Max(0f, separation);
+            lastBouncedCollider = obstacle;
+            lastBounceFixedTime = Time.fixedTime;
+            BouncesCount++;
+            Damage *= BounceDamageMultiplier;
+
+            if (ShowExtraProjectileEffects && onDeathParticlePrefab != null)
+            {
+                StageController.ParticlesManager.PlayParticle(onDeathParticlePrefab, impactPosition);
+            }
+        }
+
+        private bool TryGetBounceSurface(Collider obstacle, Vector3 incoming, out Vector3 normal, out float separation)
+        {
+            var position = transform.position;
+            var sweep = (previousPhysicsPosition - bounceSweepOrigin).SetY(0);
+            float traveled = sweep.magnitude;
+            var direction = traveled > 0f ? sweep / traveled : incoming;
+            float reach = projectileCollider != null ? projectileCollider.bounds.extents.magnitude : 0f;
+
+            // The collider can touch the wall before the projectile's center reaches its surface.
+            var ray = new Ray(bounceSweepOrigin.SetY(position.y), direction);
+            if (obstacle.Raycast(ray, out var hit, traveled + reach + BounceSurfaceClearance))
+            {
+                normal = hit.normal.SetY(0).normalized;
+                separation = Vector3.Dot(hit.point - position, normal) + reach + BounceSurfaceClearance;
+                if (normal != Vector3.zero) return true;
+            }
+
+            if (projectileCollider != null && Physics.ComputePenetration(projectileCollider, position, transform.rotation,
+                obstacle, obstacle.transform.position, obstacle.transform.rotation, out var directionOut, out float depth))
+            {
+                normal = directionOut.SetY(0).normalized;
+                separation = depth + reach + BounceSurfaceClearance;
+                return normal != Vector3.zero;
+            }
+
+            normal = Vector3.zero;
+            separation = 0f;
+            return false;
         }
 
         protected virtual void OnTriggerEnter(Collider other)
@@ -261,7 +306,10 @@ namespace MrX.Projectile
                     return;
                 }
 
-                if (!TryDamageTarget(target, directDamage, GetDamageType(), IsCriticalHit))
+                var incomingFirePlayer = EnemyElement == WuxingElement.Fire ? target as PlayerBehavior : null;
+                bool hasAuthoredBurn = incomingFirePlayer != null &&
+                    appliedStatusEffects.Exists(effect => effect.Type == StatusEffectType.Ignite);
+                if (!TryDamageTarget(target, directDamage, GetDamageType(), IsCriticalHit, applyElementStatus: !hasAuthoredBurn))
                 {
                     Hide();
                     return;
@@ -280,6 +328,9 @@ namespace MrX.Projectile
                     for (int i = 0; i < appliedStatusEffects.Count; i++)
                     {
                         var effect = appliedStatusEffects[i];
+                        if (hasAuthoredBurn && effect.Type == StatusEffectType.Ignite &&
+                            !incomingFirePlayer.CanReceiveElementStatus(WuxingElement.Fire, 1f))
+                            continue;
                         effect.ApplyToTarget(target, directDamage);
                         if (useSealEffect && effect.Type == sealEffect.Type)
                         {
@@ -302,23 +353,14 @@ namespace MrX.Projectile
             }
             else
             {
-                if (!IgnoresObstacles)
+                if (other.CompareTag("Wall") || (!IgnoresObstacles && other.CompareTag("Obstacle")))
                 {
-                    if (other.tag == "Wall" || other.tag == "Obstacle")
-                    {
-                        GameController.AudioManager.PlayAudio(projectileHitObstacleSound);
-                        TryBounce();
-                    }
-                    else if (!(other.CompareTag("Ground") && ignoreGround))
-                    {
-                        GameController.AudioManager.PlayAudio(projectileHitObstacleSound);
-                        Hide();
-                    }
+                    TryBounce(other);
                 }
-                else if (other.tag == "Wall")
+                else if (!IgnoresObstacles && !(other.CompareTag("Ground") && ignoreGround))
                 {
                     GameController.AudioManager.PlayAudio(projectileHitObstacleSound);
-                    TryBounce();
+                    Hide();
                 }
             }
         }
@@ -333,6 +375,14 @@ namespace MrX.Projectile
 
                 CreateSplitShotProjectile(position, direction, target);
             }
+        }
+
+        protected virtual void FixedUpdate()
+        {
+            if (!IsLaunched || MaxBouncesCount <= 0) return;
+
+            bounceSweepOrigin = previousPhysicsPosition;
+            previousPhysicsPosition = transform.position;
         }
 
         protected virtual void Update()
@@ -384,7 +434,7 @@ namespace MrX.Projectile
             projectile.TargetToIgnore = targetToIgnore;
             projectile.WeaponDamageType = WeaponDamageType;
 
-            projectile.LaunchFromEnemy(GetDamage() * SplitDamageMultiplier, EnemyAccuracy);
+            projectile.LaunchFromEnemy(GetDamage() * SplitDamageMultiplier, EnemyAccuracy, EnemyElement);
         }
 
         protected virtual bool CheckLifetime()

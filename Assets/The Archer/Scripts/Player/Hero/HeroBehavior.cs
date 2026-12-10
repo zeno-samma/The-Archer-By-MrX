@@ -241,8 +241,9 @@ namespace MrX.Player
 
         internal bool TryShootFuryVolley()
         {
+            var player = StageController.Player;
             if (!furyShooting || movementBlend >= 0.01f || Weapon == null || Weapon.IsDetached ||
-                StageController.Player.ClosestEnemy == null || !StageController.Player.ClosestEnemy.IsAlive)
+                player.IsElementAttackInterrupted || player.ClosestEnemy == null || !player.ClosestEnemy.IsAlive)
                 return false;
 
             StartCoroutine(ShootCoroutine(StageController.Player.Stats.MultishotStat + 1));
@@ -251,7 +252,7 @@ namespace MrX.Player
 
         public virtual void OnShootAnimationEventFired()
         {
-            if (!furyShooting && movementBlend < 0.01f)
+            if (!furyShooting && movementBlend < 0.01f && !StageController.Player.IsElementAttackInterrupted)
             {
                 var multishotCount = StageController.Player.Stats.MultishotStat + 1;
                 StartCoroutine(ShootCoroutine(multishotCount));
@@ -263,7 +264,7 @@ namespace MrX.Player
             int version = shootingVersion;
             for (int i = 0; i < multiShotCount; i++)
             {
-                if (version != shootingVersion ||
+                if (version != shootingVersion || StageController.Player.IsElementAttackInterrupted ||
                     (furyShooting && (movementBlend >= 0.01f || Weapon == null || Weapon.IsDetached)))
                     yield break;
 

@@ -121,6 +121,8 @@ namespace MrX.Player
         private float allResistancePoints;
         private readonly float[] durationReductionPoints =
             new float[(int)StatType.StunDurationReduction - (int)StatType.BurnDurationReduction + 1];
+        private readonly float[] statusChanceReductionPoints =
+            new float[(int)StatType.WeakenChanceReduction - (int)StatType.HurtChanceReduction + 1];
         public float MaxMana => Mathf.Max(0f, maxMana * Mathf.Max(0f, 1f + maxManaPercent / 100f));
         public float MaxStamina => Mathf.Max(0f, maxStamina);
         public MultiplicativeStat AttackSpeedStat { get; protected set; } = 1;
@@ -157,6 +159,22 @@ namespace MrX.Player
             int index = (int)reductionType - (int)StatType.BurnDurationReduction;
             return (uint)index < durationReductionPoints.Length
                 ? 1f - Mathf.Clamp01(durationReductionPoints[index] / 100f) : 1f;
+        }
+
+        internal float GetIncomingElementStatusChance(WuxingElement element, float baseChance)
+        {
+            var reductionType = element switch
+            {
+                WuxingElement.Metal => StatType.HurtChanceReduction,
+                WuxingElement.Water => StatType.SlowChanceReduction,
+                WuxingElement.Fire => StatType.BurnChanceReduction,
+                WuxingElement.Earth => StatType.StunChanceReduction,
+                WuxingElement.Wood => StatType.WeakenChanceReduction,
+                _ => (StatType)(-1)
+            };
+            int index = (int)reductionType - (int)StatType.HurtChanceReduction;
+            if ((uint)index >= statusChanceReductionPoints.Length) return 0f;
+            return Mathf.Clamp01(baseChance - statusChanceReductionPoints[index] / 1000f);
         }
         public float AccuracySpreadFactor => 100f / (100f + Mathf.Max(0, Accuracy));
 
@@ -269,6 +287,13 @@ namespace MrX.Player
                     case StatType.StunDurationReduction:
                         durationReductionPoints[(int)bonus.StatType - (int)StatType.BurnDurationReduction] += bonus.Amount;
                         break;
+                    case StatType.HurtChanceReduction:
+                    case StatType.SlowChanceReduction:
+                    case StatType.BurnChanceReduction:
+                    case StatType.StunChanceReduction:
+                    case StatType.WeakenChanceReduction:
+                        statusChanceReductionPoints[(int)bonus.StatType - (int)StatType.HurtChanceReduction] += bonus.Amount;
+                        break;
                 }
             }
             AttackDamageStat.ChangeInitialValue(baseDamage + EquipmentAttackDamage);
@@ -342,6 +367,7 @@ namespace MrX.Player
             equipmentRecoveries.Clear();
             System.Array.Clear(resistancePoints, 0, resistancePoints.Length);
             System.Array.Clear(durationReductionPoints, 0, durationReductionPoints.Length);
+            System.Array.Clear(statusChanceReductionPoints, 0, statusChanceReductionPoints.Length);
 
             for (int i = 0; i < itemLevels.Count; i++)
             {
@@ -399,6 +425,8 @@ namespace MrX.Player
                 allResistancePoints += itemLevel.GetCombatStatValue(StatType.AllResistance);
                 for (int j = 0; j < durationReductionPoints.Length; j++)
                     durationReductionPoints[j] += itemLevel.GetCombatStatValue((StatType)((int)StatType.BurnDurationReduction + j));
+                for (int j = 0; j < statusChanceReductionPoints.Length; j++)
+                    statusChanceReductionPoints[j] += itemLevel.GetCombatStatValue((StatType)((int)StatType.HurtChanceReduction + j));
 
                 float itemCriticalChance = itemLevel.GetCombatStatValue(StatType.CriticalChance, out bool preciseCriticalChance);
                 if (preciseCriticalChance) rolledCriticalChance += itemCriticalChance;

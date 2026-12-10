@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
-  m_Name: "Bone Vanguard Bow - Rare"
+  m_Name: Bone Vanguard Bow - Rare
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 82f0b3c5519a597e86ea26ee7cda0c57
   itemType: 0
-  itemName: "Bone Vanguard Bow"
+  itemName: Bone Vanguard Bow
   icon: {fileID: 21300000, guid: 5bd6ddb4521e5a169a04e803ff47712a, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,19 +39,19 @@ MonoBehaviour:
     bonusStatType: 24
     bonusMin: 601
     bonusMax: 700
-    bonusEnhancementSteps:
-    - level: 1
+    bonusPerLevelEnhancement:
+      enabled: 1
       amount: 100
-    - level: 2
-      amount: 100
-    - level: 3
-      amount: 100
-    - level: 4
-      amount: 100
+      maximumLevel: 12
+    bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 16
       min: 26
       max: 30
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 12
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -187,7 +187,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 10000
     price:
@@ -197,7 +197,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 20000
     price:
@@ -207,7 +207,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 84000
     price:
@@ -222,7 +222,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 106000
     price:
@@ -232,7 +232,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 160000
     price:
@@ -247,7 +247,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 320000
     price:
@@ -257,7 +257,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 1280000
     price:
@@ -270,9 +270,9 @@ MonoBehaviour:
     - statType: 43
       value: 55
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

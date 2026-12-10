@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Bone Captain Talisman - Rare"
+  m_Name: Bone Captain Talisman - Rare
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: ff99ca33e2065c9fa70c7778c3cd9f3c
   itemType: 6
-  itemName: "Bone Captain Talisman"
+  itemName: Bone Captain Talisman
   icon: {fileID: 21300000, guid: 8d6d5b0d6aa957eaa9c1668425615cdc, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,31 +39,27 @@ MonoBehaviour:
     bonusStatType: 14
     bonusMin: 26
     bonusMax: 30
-    bonusEnhancementSteps:
-    - level: 1
-      amount: 2
-    - level: 2
-      amount: 2
-    - level: 3
-      amount: 2
-    - level: 4
-      amount: 2
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 12
+    bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 36
       min: 21
       max: 25
-      enhancementSteps:
-      - level: 1
-        amount: 2
-      - level: 2
-        amount: 2
-      - level: 3
-        amount: 2
-      - level: 4
-        amount: 2
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 12
+      enhancementSteps: []
     - statType: 37
       min: 16
       max: 20
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 12
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -175,7 +171,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 3750
     price:
@@ -185,7 +181,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 7500
     price:
@@ -195,7 +191,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 31500
     price:
@@ -210,7 +206,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 39750
     price:
@@ -220,7 +216,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 60000
     price:
@@ -235,7 +231,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 120000
     price:
@@ -245,7 +241,7 @@ MonoBehaviour:
     itemRarity: 2
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 480000
     price:
@@ -258,9 +254,9 @@ MonoBehaviour:
     - statType: 45
       value: 20
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Mysterious Mask Boots - Uncommon"
+  m_Name: Mysterious Mask Boots - Uncommon
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 4ea4a58e881d50c78752eea0c48d5ced
   itemType: 5
-  itemName: "Mysterious Mask Boots"
+  itemName: Mysterious Mask Boots
   icon: {fileID: 21300000, guid: 4a2611423102564f8d6c91e886b594be, type: 3}
   qualityDisplay:
     nameColor:
@@ -37,9 +37,30 @@ MonoBehaviour:
     firstSlot: 0
     secondSlot: 2
     bonusStatType: 14
-    bonusMin: 2
-    bonusMax: 5
-    additionalBonuses: []
+    bonusMin: 16
+    bonusMax: 20
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 8
+    bonusEnhancementSteps: []
+    additionalBonuses:
+    - statType: 36
+      min: 11
+      max: 15
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 8
+      enhancementSteps: []
+    - statType: 40
+      min: 2
+      max: 2
+      perLevelEnhancement:
+        enabled: 0
+        amount: 1
+        maximumLevel: 8
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
@@ -155,7 +176,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 2500
     price:
@@ -165,7 +186,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 5000
     price:
@@ -175,7 +196,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 21000
     price:
@@ -188,9 +209,9 @@ MonoBehaviour:
     - statType: 39
       value: 15
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

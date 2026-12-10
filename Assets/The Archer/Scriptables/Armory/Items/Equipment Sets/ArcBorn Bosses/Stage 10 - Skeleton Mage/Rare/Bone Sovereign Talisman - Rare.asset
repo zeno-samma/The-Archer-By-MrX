@@ -39,28 +39,20 @@ MonoBehaviour:
     bonusStatType: 14
     bonusMin: 36
     bonusMax: 40
-    bonusEnhancementSteps:
-    - level: 1
+    bonusPerLevelEnhancement:
+      enabled: 1
       amount: 2
-    - level: 2
-      amount: 2
-    - level: 3
-      amount: 2
-    - level: 4
-      amount: 2
+      maximumLevel: 4
+    bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 36
       min: 31
       max: 35
-      enhancementSteps:
-      - level: 1
+      perLevelEnhancement:
+        enabled: 1
         amount: 2
-      - level: 2
-        amount: 2
-      - level: 3
-        amount: 2
-      - level: 4
-        amount: 2
+        maximumLevel: 4
+      enhancementSteps: []
     - statType: 37
       min: 26
       max: 30

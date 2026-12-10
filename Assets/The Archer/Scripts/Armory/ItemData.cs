@@ -369,6 +369,8 @@ namespace MrX.Armory
         private int bonusMin;
         [SerializeField, InspectorName("Điểm tối đa (bonusMax)")]
         private int bonusMax;
+        [SerializeField]
+        private EquipmentElementPerLevelEnhancement bonusPerLevelEnhancement;
         [SerializeField, InspectorName("Mức tăng theo mốc (bonusEnhancementSteps)")]
         [Tooltip("Cộng vào giá trị đã quay khi đạt mốc. Số điểm đã cộng được giữ ở các cấp sau.")]
         private List<EquipmentElementEnhancementStep> bonusEnhancementSteps;
@@ -399,12 +401,12 @@ namespace MrX.Armory
             List<FixedEquipmentStat> enhanced = null;
             for (int i = 0; i < rolledBonuses.Count; i++)
             {
-                var steps = i == 0 ? bonusEnhancementSteps : additionalBonuses[i - 1].EnhancementSteps;
-                if (steps == null) continue;
-
-                float points = 0f;
-                foreach (var step in steps)
-                    if (step.Level > 0 && step.Level <= level) points += step.Amount;
+                var perLevel = i == 0 ? bonusPerLevelEnhancement : additionalBonuses[i - 1].PerLevelEnhancement;
+                var milestones = i == 0 ? bonusEnhancementSteps : additionalBonuses[i - 1].EnhancementSteps;
+                float points = perLevel.GetPoints(level);
+                if (milestones != null)
+                    foreach (var step in milestones)
+                        if (step.Level > 0 && step.Level <= level) points += step.Amount;
 
                 if (points == 0f) continue;
                 enhanced ??= new List<FixedEquipmentStat>(rolledBonuses);
@@ -423,14 +425,32 @@ namespace MrX.Armory
         private int min;
         [SerializeField, InspectorName("Điểm tối đa (max)")]
         private int max;
+        [SerializeField]
+        private EquipmentElementPerLevelEnhancement perLevelEnhancement;
         [SerializeField, InspectorName("Mức tăng theo mốc (enhancementSteps)")]
         [Tooltip("Cộng vào giá trị đã quay khi đạt mốc. Số điểm đã cộng được giữ ở các cấp sau.")]
         private List<EquipmentElementEnhancementStep> enhancementSteps;
 
+        internal EquipmentElementPerLevelEnhancement PerLevelEnhancement => perLevelEnhancement;
         internal IReadOnlyList<EquipmentElementEnhancementStep> EnhancementSteps => enhancementSteps;
 
         internal FixedEquipmentStat CreateBonus() =>
             FixedEquipmentStat.RollRange(statType, min, max, "additionalElementActivation");
+    }
+
+    [Serializable]
+    public struct EquipmentElementPerLevelEnhancement
+    {
+        [SerializeField] private bool enabled;
+        [SerializeField] private int amount;
+        [SerializeField, Min(0)] private int maximumLevel;
+
+        internal float GetPoints(int level)
+        {
+            if (!enabled) return 0f;
+            int rewardedLevels = maximumLevel > 0 ? Mathf.Min(level, maximumLevel) : level;
+            return amount * (float)rewardedLevels;
+        }
     }
 
     [Serializable]

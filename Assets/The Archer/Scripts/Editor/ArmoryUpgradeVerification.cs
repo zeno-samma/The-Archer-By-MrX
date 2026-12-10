@@ -649,20 +649,55 @@ namespace MrX.EditorTools
                     manager.IsItemUnlocked(bagArmor.Id) && manager.GetEquippedItemSave(slot) == equippedCopy,
                     "Reload and deletion preserve the intended equipped copy");
 
-                wallets.Hammers.Deposit(EquipmentRuneSockets.HammerCost);
+                int[] hammerCosts = { 10, 20, 40, 80 };
+                check(hammerCosts.Length == capacity - 1 && EquipmentRuneSockets.GetUnlockHammerCost(0) == 0 &&
+                    EquipmentRuneSockets.GetUnlockHammerCost(-1) == 0 && EquipmentRuneSockets.GetUnlockHammerCost(capacity) == 0,
+                    "The initial socket is free and out-of-range indices have no unlock cost");
+                for (int index = 1; index < capacity; index++)
+                {
+                    int cost = hammerCosts[index - 1];
+                    check(EquipmentRuneSockets.GetUnlockHammerCost(index) == cost,
+                        $"Socket {index + 1} costs {cost} hammers");
+
+                    wallets.Hammers.Deposit(cost - 1);
+                    int beforePurchase = persistence.Calls;
+                    check(!EquipmentRuneSockets.CanUnlockNext(EquipmentSlot.Boots) &&
+                        !EquipmentRuneSockets.TryUnlockNext(EquipmentSlot.Boots, index) &&
+                        wallets.Hammers.Amount == cost - 1 && persistence.Calls == beforePurchase &&
+                        EquipmentRuneSockets.GetUnlockedCount(EquipmentSlot.Boots) == index,
+                        $"Socket {index + 1} cannot open when one hammer short");
+
+                    wallets.Hammers.Deposit(1);
+                    check(EquipmentRuneSockets.CanUnlockNext(EquipmentSlot.Boots) &&
+                        EquipmentRuneSockets.TryUnlockNext(EquipmentSlot.Boots, index) &&
+                        EquipmentRuneSockets.GetUnlockedCount(EquipmentSlot.Boots) == index + 1 &&
+                        wallets.Hammers.Amount == 0 && persistence.Calls == beforePurchase + 1,
+                        $"Socket {index + 1} consumes exactly {cost} hammers and persists once");
+                }
+
+                check(EquipmentRuneSockets.GetUnlockedCount(EquipmentSlot.Helmet) == 3,
+                    "Drilling the boots leaves the helmet's previous openings intact");
+                wallets.Hammers.Deposit(40);
                 int before = persistence.Calls;
                 check(EquipmentRuneSockets.TryUnlockNext(EquipmentSlot.Helmet, 3) &&
                     EquipmentRuneSockets.GetUnlockedCount(EquipmentSlot.Helmet) == 4 &&
                     wallets.Hammers.Amount == 0 && persistence.Calls == before + 1,
-                    "Drilling an empty slot consumes the hammer cost and persists immediately");
-                wallets.Hammers.Deposit(EquipmentRuneSockets.HammerCost);
-                check(!EquipmentRuneSockets.TryUnlockNext(EquipmentSlot.Helmet, 3) &&
-                    wallets.Hammers.Amount == EquipmentRuneSockets.HammerCost && persistence.Calls == before + 1,
+                    "A migrated empty helmet slot can open its fourth socket for forty hammers");
+                wallets.Hammers.Deposit(80);
+                check(EquipmentRuneSockets.CanUnlockNext(EquipmentSlot.Helmet) &&
+                    !EquipmentRuneSockets.TryUnlockNext(EquipmentSlot.Helmet, 3) &&
+                    wallets.Hammers.Amount == 80 && persistence.Calls == before + 1 &&
+                    EquipmentRuneSockets.GetUnlockedCount(EquipmentSlot.Helmet) == 4,
                     "A stale drilling confirmation spends nothing even when there are enough hammers");
+                check(!EquipmentRuneSockets.CanUnlockNext(EquipmentSlot.Boots) &&
+                    !EquipmentRuneSockets.TryUnlockNext(EquipmentSlot.Boots, capacity) &&
+                    wallets.Hammers.Amount == 80 && persistence.Calls == before + 1,
+                    "A fully opened slot rejects extra drilling without payment or persistence");
                 check(manager.TrySetItemEquipped(backupWeapon.Id, true) && manager.IsItemUnlocked(defaultWeapon.Id) &&
                     manager.TryDeleteItem(defaultWeapon.Id), "An unequipped starter weapon can be deleted from the bag");
                 Load(RoundTrip(save));
                 check(EquipmentRuneSockets.GetUnlockedCount(EquipmentSlot.Helmet) == 4 &&
+                    EquipmentRuneSockets.GetUnlockedCount(EquipmentSlot.Boots) == capacity &&
                     EquipmentRuneSockets.GetRuneId(slot, 0) == damageRune.Id &&
                     manager.GetEquippedRunes().Contains(damageRune),
                     "Round-trip keeps drilled openings, rune assignments, and the occupied slot's bonus");

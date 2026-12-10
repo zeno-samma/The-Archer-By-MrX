@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Ancient Golem Belt - Uncommon"
+  m_Name: Ancient Golem Belt - Uncommon
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 64e4dceb3c1f582595e89952c0870ba3
   itemType: 9
-  itemName: "Ancient Golem Belt"
+  itemName: Ancient Golem Belt
   icon: {fileID: 21300000, guid: 91f9f20815e256d8a6ad155ef5eb82c6, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,11 +39,19 @@ MonoBehaviour:
     bonusStatType: 18
     bonusMin: 2
     bonusMax: 5
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 8
     bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 34
       min: 6
       max: 10
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 8
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -155,7 +163,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 2500
     price:
@@ -165,7 +173,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 5000
     price:
@@ -175,7 +183,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 21000
     price:
@@ -188,9 +196,9 @@ MonoBehaviour:
     - statType: 38
       value: 5
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

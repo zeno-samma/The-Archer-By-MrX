@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Mysterious Mask Necklace - Common"
+  m_Name: Mysterious Mask Necklace - Common
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 796456592d8857638fb61e3c7429de8e
   itemType: 4
-  itemName: "Mysterious Mask Necklace"
+  itemName: Mysterious Mask Necklace
   icon: {fileID: 21300000, guid: ccb5e0f4b12d5ffd9a23318ac83d0887, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,6 +39,10 @@ MonoBehaviour:
     bonusStatType: 15
     bonusMin: 6
     bonusMax: 10
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 8
     bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
@@ -151,7 +155,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 3750
     price:
@@ -161,7 +165,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 7500
     price:
@@ -171,7 +175,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 31500
     price:
@@ -186,7 +190,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

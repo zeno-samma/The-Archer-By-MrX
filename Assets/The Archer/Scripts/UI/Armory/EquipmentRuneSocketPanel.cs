@@ -107,15 +107,16 @@ namespace MrX.UI
             if (!equipmentSlot.HasValue) return;
             EquipmentSlot slot = equipmentSlot.Value;
             int unlocked = EquipmentRuneSockets.GetUnlockedCount(slot);
+            int nextHammerCost = EquipmentRuneSockets.GetUnlockHammerCost(unlocked);
             title.text = $"Rune sockets {unlocked}/{EquipmentRuneSockets.MaxSockets}";
 
             for (int index = 0; index < sockets.Length; index++)
             {
                 string runeId = EquipmentRuneSockets.GetRuneId(slot, index);
-                bool nextSocket = onSocketSelected == null && unlocked > 0 && index == unlocked;
+                bool nextSocket = onSocketSelected == null && nextHammerCost > 0 && index == unlocked;
                 bool available = onSocketSelected == null ? index < unlocked || nextSocket || previewLocked
                     : EquipmentRuneSockets.CanSocket(slot, index, rune);
-                sockets[index].Bind(index < unlocked, available, index == selected, nextSocket, runeId, previewLocked);
+                sockets[index].Bind(index < unlocked, available, index == selected, nextSocket ? nextHammerCost : 0, runeId, previewLocked);
             }
         }
 
@@ -137,18 +138,18 @@ namespace MrX.UI
                 button.onClick.AddListener(onClick);
             }
 
-            public void Bind(bool unlocked, bool available, bool selected, bool nextSocket, string runeId, bool previewLocked)
+            public void Bind(bool unlocked, bool available, bool selected, int hammerCost, string runeId, bool previewLocked)
             {
                 button.interactable = available;
                 button.image.color = selected ? new Color(1f, .79f, .35f) :
-                    previewLocked && !unlocked && !nextSocket ? new Color32(91, 116, 143, 255) : originalColor;
+                    previewLocked && !unlocked && hammerCost == 0 ? new Color32(91, 116, 143, 255) : originalColor;
                 locked.SetActive(!unlocked && runeId == null);
                 var rune = RuneInventory.Find(runeId);
                 icon.sprite = rune?.Icon;
                 icon.gameObject.SetActive(icon.sprite != null);
-                bool showHammerCost = nextSocket && !previewLocked;
+                bool showHammerCost = hammerCost > 0 && !previewLocked;
                 level.gameObject.SetActive(showHammerCost || (runeId != null && icon.sprite == null));
-                level.text = showHammerCost ? EquipmentRuneSockets.HammerCost.ToString() : "?";
+                level.text = showHammerCost ? hammerCost.ToString("N0") : "?";
 
                 if (bonus != null)
                 {

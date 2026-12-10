@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
-  m_Name: "Ancient Golem Bow - Common"
+  m_Name: Ancient Golem Bow - Common
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 2cfaeaf742e259398cbcb4d10853a38e
   itemType: 0
-  itemName: "Ancient Golem Bow"
+  itemName: Ancient Golem Bow
   icon: {fileID: 21300000, guid: 87d02818940d58f19b2cd2629057188c, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,6 +39,10 @@ MonoBehaviour:
     bonusStatType: 24
     bonusMin: 1
     bonusMax: 100
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 100
+      maximumLevel: 8
     bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
@@ -280,7 +284,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 10000
     price:
@@ -290,7 +294,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 20000
     price:
@@ -300,7 +304,7 @@ MonoBehaviour:
     itemRarity: 0
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 84000
     price:
@@ -315,7 +319,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

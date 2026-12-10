@@ -8,8 +8,11 @@ namespace MrX.Projectile
 
         protected override bool DamageTarget(IProjectileTarget target)
         {
-            if (!base.DamageTarget(target)) return false;
-            target.SlowDown(slowDownMultiplier);
+            var incomingWaterPlayer = EnemyElement == WuxingElement.Water ? target as PlayerBehavior : null;
+            if (!TryDamageTarget(target, Damage, DamageType.Physical, applyElementStatus: incomingWaterPlayer == null))
+                return false;
+            if (incomingWaterPlayer == null || incomingWaterPlayer.CanReceiveElementStatus(WuxingElement.Water, 1f))
+                target.SlowDown(slowDownMultiplier);
             return true;
         }
     }

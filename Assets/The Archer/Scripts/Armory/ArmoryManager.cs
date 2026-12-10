@@ -661,6 +661,12 @@ namespace MrX
         internal int GetItemSalvageYield(ItemSaveData item) =>
             GetItemDeletionBlockReason(item) == null ? GetSalvageYield(database.GetItem(item.Id), item) : 0;
 
+        internal EquipmentSalvageRewards GetItemSalvageRewards(ItemSaveData item)
+        {
+            int amount = GetItemSalvageYield(item);
+            return amount > 0 ? GetSalvageRewards(item, amount) : null;
+        }
+
         public long GetSalvageMaterialAmount() => Crafting?.Service?.Inventory.Count(
             CraftingInventorySave.MaterialKey(CraftingMaterial.RefinementEssence)) ?? 0;
 
@@ -671,7 +677,10 @@ namespace MrX
             GetSalvageBlockReason(ResolveSalvageIds(ids));
 
         internal string GetSalvageBlockReason(IReadOnlyCollection<ItemSaveData> items) =>
-            EvaluateSalvage(items, null, out _);
+            GetSalvageBlockReason(items, out _);
+
+        internal string GetSalvageBlockReason(IReadOnlyCollection<ItemSaveData> items, out EquipmentSalvageRewards rewards) =>
+            EvaluateSalvage(items, null, out rewards);
 
         public bool TrySalvageItems(IReadOnlyCollection<string> ids, out int materialAmount) =>
             TrySalvageItems(ResolveSalvageIds(ids), out materialAmount);
@@ -686,22 +695,42 @@ namespace MrX
 
         internal bool TrySalvageItems(IReadOnlyCollection<ItemSaveData> items, out int materialAmount)
         {
-            materialAmount = 0;
+            bool salvaged = TrySalvageItemsWithRewards(items, out var rewards);
+            materialAmount = salvaged ? rewards.MaterialAmount : 0;
+            return salvaged;
+        }
+
+        internal bool TrySalvageItemsWithRewards(IReadOnlyCollection<ItemSaveData> items, out EquipmentSalvageRewards rewards)
+        {
+            rewards = null;
             var selected = new List<(ItemData Item, ItemSaveData Owned)>();
-            if (EvaluateSalvage(items, selected, out int total) != null) return false;
+            if (EvaluateSalvage(items, selected, out var total) != null) return false;
 
             var crafting = Crafting.Service;
             var persistence = GameController.SaveManager;
-            var key = CraftingInventorySave.MaterialKey(CraftingMaterial.RefinementEssence);
+            var wallets = new Dictionary<CurrencySave, int>();
+            if (total.Gold > 0)
+            {
+                var wallet = GameController.CurrenciesManager?.GetCurrency(EquipmentEnhancementSettings.CurrencyId, false);
+                if (wallet == null) return false;
+                wallets.Add(wallet, (int)total.Gold);
+            }
+
             salvaging = true;
             bool committed = false;
             try
             {
-                // No callbacks run until both the material and the whole selection are committed.
-                if (!crafting.Inventory.Add(key, total)) return false;
-                foreach (var entry in selected) RemoveEquipmentFromBag(entry.Item, entry.Owned);
-                materialAmount = total;
-                committed = true;
+                // Commit the stone rewards and remove the selection before publishing the gold refund.
+                if (!CurrencySave.TryDepositRewards(wallets, () =>
+                {
+                    foreach (var stone in total.Stones)
+                        crafting.Inventory.Add(CraftingInventorySave.MaterialKey(stone.Key), stone.Value);
+                    foreach (var entry in selected) RemoveEquipmentFromBag(entry.Item, entry.Owned);
+                    committed = true;
+                    return true;
+                })) return false;
+
+                rewards = total;
                 ClaimPendingEquipment();
                 return true;
             }
@@ -720,9 +749,9 @@ namespace MrX
         }
 
         private string EvaluateSalvage(IReadOnlyCollection<ItemSaveData> items,
-            List<(ItemData Item, ItemSaveData Owned)> selected, out int materialAmount)
+            List<(ItemData Item, ItemSaveData Owned)> selected, out EquipmentSalvageRewards rewards)
         {
-            materialAmount = 0;
+            rewards = null;
             var persistence = GameController.SaveManager;
             if (salvaging || save?.IsInitialized != true || database == null || Crafting?.Service?.Inventory == null ||
                 Crafting.Database?.Material(CraftingMaterial.RefinementEssence) == null ||
@@ -734,6 +763,7 @@ namespace MrX
             int selectedEligibleWeapons = 0;
             int playerLevel = PlayerProgression.Current.Level;
             var unique = new HashSet<ItemSaveData>();
+            var total = new EquipmentSalvageRewards();
             foreach (var owned in items)
             {
                 if (owned == null || !unique.Add(owned)) return "Invalid equipment selection";
@@ -743,8 +773,7 @@ namespace MrX
 
                 int amount = GetSalvageYield(item, owned);
                 if (amount == 0) return "Item unavailable";
-                if (materialAmount > int.MaxValue - amount) return "Enhancement Stone storage full";
-                materialAmount += amount;
+                if (!total.TryAdd(GetSalvageRewards(owned, amount))) return "Salvage reward storage full";
                 if (item.ItemType == ItemType.Weapon)
                 {
                     selectedWeapons++;
@@ -753,11 +782,34 @@ namespace MrX
                 selected?.Add((item, owned));
             }
 
+            rewards = total;
             if ((selectedWeapons > 0 && selectedWeapons >= OwnedWeaponCount()) ||
                 (selectedEligibleWeapons > 0 && selectedEligibleWeapons >= OwnedWeaponCount(playerLevel)))
                 return "Last weapon protected";
-            return GetSalvageMaterialAmount() > long.MaxValue - materialAmount
-                ? "Enhancement Stone storage full" : null;
+
+            if (total.Gold > 0)
+            {
+                var wallet = GameController.CurrenciesManager?.GetCurrency(EquipmentEnhancementSettings.CurrencyId, false);
+                if (wallet == null) return "Salvage unavailable";
+                if (total.Gold > int.MaxValue || wallet.Amount > int.MaxValue - total.Gold) return "Gold storage full";
+            }
+
+            var inventory = Crafting.Service.Inventory;
+            foreach (var stone in total.Stones)
+                if (inventory.Count(CraftingInventorySave.MaterialKey(stone.Key)) > long.MaxValue - stone.Value)
+                    return "Enhancement Stone storage full";
+            return null;
+        }
+
+        private static EquipmentSalvageRewards GetSalvageRewards(ItemSaveData item, int materialAmount)
+        {
+            if (item.Level <= 0) return new EquipmentSalvageRewards(materialAmount);
+
+            // Round down each kind of resource on each item, regardless of batch size.
+            var rewards = new EquipmentSalvageRewards(materialAmount, item.EnhancementGoldSpent / 2);
+            foreach (var stone in EquipmentEnhancementRules.Stones)
+                rewards.AddStone(stone.Material, item.GetEnhancementStoneSpent(stone.Material) / 2);
+            return rewards;
         }
 
         private static int GetSalvageYield(ItemData item, ItemSaveData owned)

@@ -546,6 +546,11 @@ namespace MrX.EditorTools
                     EquipmentCraftingField.Draw(property);
                     continue;
                 }
+                if (property.name == "elementActivation")
+                {
+                    DrawElementActivation(property, (ItemData)target);
+                    continue;
+                }
 
                 using (new EditorGUI.DisabledScope(property.name == "m_Script"))
                 {
@@ -569,6 +574,37 @@ namespace MrX.EditorTools
                     else EditorGUILayout.PropertyField(property, label, true);
                 }
             }
+        }
+
+        private static void DrawElementActivation(SerializedProperty activation, ItemData item)
+        {
+            EditorGUILayout.PropertyField(activation, WithCode("Kích hoạt Ngũ Hành", activation.name), true);
+            if (!activation.isExpanded || !activation.FindPropertyRelative("enabled").boolValue) return;
+
+            int maximum = EquipmentEnhancementRules.MaximumLevel(item);
+            if (HasInvalidElementSteps(activation.FindPropertyRelative("bonusEnhancementSteps"), maximum))
+                EditorGUILayout.HelpBox($"Thưởng chính có mốc trùng hoặc nằm ngoài +1 đến +{maximum}. Các dòng trùng sẽ cộng dồn cùng lúc.", MessageType.Warning);
+
+            var additional = activation.FindPropertyRelative("additionalBonuses");
+            for (int i = 0; i < additional.arraySize; i++)
+            {
+                var bonus = additional.GetArrayElementAtIndex(i);
+                if (HasInvalidElementSteps(bonus.FindPropertyRelative("enhancementSteps"), maximum))
+                    EditorGUILayout.HelpBox($"Thưởng bổ sung #{i + 1} có mốc trùng hoặc nằm ngoài +1 đến +{maximum}. Các dòng trùng sẽ cộng dồn cùng lúc.", MessageType.Warning);
+            }
+        }
+
+        private static bool HasInvalidElementSteps(SerializedProperty steps, int maximum)
+        {
+            if (steps.arraySize == 0) return false;
+
+            var levels = new HashSet<int>();
+            for (int i = 0; i < steps.arraySize; i++)
+            {
+                int level = steps.GetArrayElementAtIndex(i).FindPropertyRelative("level").intValue;
+                if (level < 1 || level > maximum || !levels.Add(level)) return true;
+            }
+            return false;
         }
 
         private static void DrawRequiredAccountLevel(SerializedProperty threshold)
@@ -741,6 +777,11 @@ namespace MrX.EditorTools
         {
             StatType.MovementSpeed => "StatType.MovementSpeed. Nhập 10 để tăng tốc độ 10%. Nhập 0 để giữ tốc độ gốc.",
             StatType.PhysicalAttackSpeedRating => "StatType.PhysicalAttackSpeedRating. Mỗi điểm tăng 1% tốc độ đánh của hero dùng ngoại công.",
+            StatType.HurtChanceReduction => "StatType.HurtChanceReduction. Điểm dương giảm xác suất bị thương do hệ Kim.",
+            StatType.SlowChanceReduction => "StatType.SlowChanceReduction. Điểm dương giảm xác suất bị làm chậm do hệ Thủy.",
+            StatType.BurnChanceReduction => "StatType.BurnChanceReduction. Điểm dương giảm xác suất bị bỏng do hệ Hỏa.",
+            StatType.StunChanceReduction => "StatType.StunChanceReduction. Điểm dương giảm xác suất bị choáng do hệ Thổ.",
+            StatType.WeakenChanceReduction => "StatType.WeakenChanceReduction. Điểm dương giảm xác suất bị suy yếu do hệ Mộc.",
             _ => $"StatType.{type}"
         });
 
@@ -772,6 +813,11 @@ namespace MrX.EditorTools
             StatType.SlowDurationReduction => "Giảm thời gian bị làm chậm",
             StatType.HurtDurationReduction => "Giảm thời gian bị thương",
             StatType.StunDurationReduction => "Giảm thời gian bị choáng",
+            StatType.HurtChanceReduction => "Xác suất bị thương",
+            StatType.SlowChanceReduction => "Xác suất bị làm chậm",
+            StatType.BurnChanceReduction => "Xác suất bị bỏng",
+            StatType.StunChanceReduction => "Xác suất bị choáng",
+            StatType.WeakenChanceReduction => "Xác suất bị suy yếu",
             StatType.PhysicalResistance => "Kháng vật công",
             StatType.MaxMana => "Nội lực tối đa",
             StatType.MaxStamina => "Thể lực tối đa",
@@ -974,6 +1020,43 @@ namespace MrX.EditorTools
             }
 
             if (DrawDefaultInspector()) Repaint();
+        }
+    }
+
+    [CustomPropertyDrawer(typeof(EquipmentElementPerLevelEnhancement))]
+    internal sealed class EquipmentElementPerLevelEnhancementDrawer : PropertyDrawer
+    {
+        private static readonly GUIContent Amount = new("Mức cộng mỗi cấp (amount)",
+            "Giá trị này nhân với số cấp được tính thưởng và cộng vào chỉ số đã quay ở +0. Với chỉ số theo %, nhập điểm phần trăm.");
+        private static readonly GUIContent MaximumLevel = new("Cấp cuối tính thưởng (maximumLevel)",
+            "Nhập 0 để cộng đến trần cường hóa của món. Ví dụ nhập 4 để cộng đều từ +1 đến +4 và giữ phần đã cộng ở các cấp sau.");
+
+        public override float GetPropertyHeight(SerializedProperty property, GUIContent label) =>
+            property.FindPropertyRelative("enabled").boolValue
+                ? 3f * EditorGUIUtility.singleLineHeight + 2f * EditorGUIUtility.standardVerticalSpacing
+                : EditorGUIUtility.singleLineHeight;
+
+        public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
+        {
+            var toggleLabel = new GUIContent($"Tăng đều mỗi cấp ({property.name})",
+                "Bật để cộng một mức cố định mỗi cấp. Có thể đặt thưởng riêng ở danh sách mốc bên dưới.");
+            var enabled = property.FindPropertyRelative("enabled");
+            bool showValues = enabled.boolValue;
+            var row = new Rect(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
+            using (new EditorGUI.PropertyScope(position, label, property))
+            {
+                EditorGUI.PropertyField(row, enabled, toggleLabel);
+                if (!showValues) return;
+
+                using (new EditorGUI.IndentLevelScope())
+                {
+                    float step = row.height + EditorGUIUtility.standardVerticalSpacing;
+                    row.y += step;
+                    EditorGUI.PropertyField(row, property.FindPropertyRelative("amount"), Amount);
+                    row.y += step;
+                    EditorGUI.PropertyField(row, property.FindPropertyRelative("maximumLevel"), MaximumLevel);
+                }
+            }
         }
     }
 

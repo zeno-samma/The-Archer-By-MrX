@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
-  m_Name: "Mysterious Mask Bow - Uncommon"
+  m_Name: Mysterious Mask Bow - Uncommon
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: ba8322bc1c5051be83da4fe310bf9ade
   itemType: 0
-  itemName: "Mysterious Mask Bow"
+  itemName: Mysterious Mask Bow
   icon: {fileID: 21300000, guid: bfb50b30ac2954a7989193104c350d65, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,11 +39,19 @@ MonoBehaviour:
     bonusStatType: 24
     bonusMin: 301
     bonusMax: 400
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 100
+      maximumLevel: 8
     bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 16
       min: 11
       max: 15
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 8
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -179,7 +187,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 10000
     price:
@@ -189,7 +197,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 20000
     price:
@@ -199,7 +207,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 84000
     price:
@@ -214,7 +222,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

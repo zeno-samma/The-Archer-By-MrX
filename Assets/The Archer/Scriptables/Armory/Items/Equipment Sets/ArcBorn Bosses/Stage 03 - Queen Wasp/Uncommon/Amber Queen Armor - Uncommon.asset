@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Amber Queen Armor - Uncommon"
+  m_Name: Amber Queen Armor - Uncommon
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: b2ce5e92d9b9535db6a32fc67e151f69
   itemType: 1
-  itemName: "Amber Queen Armor"
+  itemName: Amber Queen Armor
   icon: {fileID: 21300000, guid: f50f215748d45ddd87274f4445552a17, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,6 +39,11 @@ MonoBehaviour:
     bonusStatType: 15
     bonusMin: 2
     bonusMax: 5
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 4
+    bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0

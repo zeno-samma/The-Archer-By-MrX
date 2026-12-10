@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Bone Stalker Talisman - Uncommon"
+  m_Name: Bone Stalker Talisman - Uncommon
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 1d1db02a99465e05b6f918b92b61f062
   itemType: 6
-  itemName: "Bone Stalker Talisman"
+  itemName: Bone Stalker Talisman
   icon: {fileID: 21300000, guid: d1e320e38d125d119e99766941b66270, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,15 +39,27 @@ MonoBehaviour:
     bonusStatType: 14
     bonusMin: 26
     bonusMax: 30
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 12
     bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 36
       min: 21
       max: 25
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 12
       enhancementSteps: []
     - statType: 37
       min: 16
       max: 20
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 12
       enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
@@ -159,7 +171,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 3750
     price:
@@ -169,7 +181,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 7500
     price:
@@ -179,7 +191,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 31500
     price:
@@ -194,7 +206,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 39750
     price:
@@ -204,7 +216,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 60000
     price:
@@ -219,7 +231,7 @@ MonoBehaviour:
       isVisibleOnUI: 1
       mode: 1
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 120000
     price:
@@ -229,7 +241,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 480000
     price:
@@ -242,9 +254,9 @@ MonoBehaviour:
     - statType: 45
       value: 22
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 600000
     price:
@@ -254,7 +266,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 900000
     price:
@@ -264,7 +276,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

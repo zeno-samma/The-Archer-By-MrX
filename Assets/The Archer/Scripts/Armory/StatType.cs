@@ -87,5 +87,15 @@ namespace MrX
         ManaRecoveryEfficiencyPercent = 45,
         [UnityEngine.InspectorName("Giảm sát thương chí mạng nhận vào (%)")]
         CriticalDamageTakenReductionPercent = 46,
+        [UnityEngine.InspectorName("Xác suất bị thương (HurtChanceReduction)")]
+        HurtChanceReduction = 47,
+        [UnityEngine.InspectorName("Xác suất bị làm chậm (SlowChanceReduction)")]
+        SlowChanceReduction = 48,
+        [UnityEngine.InspectorName("Xác suất bị bỏng (BurnChanceReduction)")]
+        BurnChanceReduction = 49,
+        [UnityEngine.InspectorName("Xác suất bị choáng (StunChanceReduction)")]
+        StunChanceReduction = 50,
+        [UnityEngine.InspectorName("Xác suất bị suy yếu (WeakenChanceReduction)")]
+        WeakenChanceReduction = 51,
     }
 }

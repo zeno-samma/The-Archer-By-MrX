@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Amber Queen Bracers - Rare"
+  m_Name: Amber Queen Bracers - Rare
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 1a9e4c738f545e72aa6b2283dd95d570
   itemType: 7
-  itemName: "Amber Queen Bracers"
+  itemName: Amber Queen Bracers
   icon: {fileID: 21300000, guid: 164f2b6d72e559218a1dfd0db88b22f6, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,28 +39,20 @@ MonoBehaviour:
     bonusStatType: 17
     bonusMin: 6
     bonusMax: 10
-    bonusEnhancementSteps:
-    - level: 1
-      amount: 2
-    - level: 2
-      amount: 2
-    - level: 3
-      amount: 2
-    - level: 4
-      amount: 2
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 4
+    bonusEnhancementSteps: []
     additionalBonuses:
     - statType: 35
       min: 6
       max: 10
-      enhancementSteps:
-      - level: 1
-        amount: 2
-      - level: 2
-        amount: 2
-      - level: 3
-        amount: 2
-      - level: 4
-        amount: 2
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 4
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1

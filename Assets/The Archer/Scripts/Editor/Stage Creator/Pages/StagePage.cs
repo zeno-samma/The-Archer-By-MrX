@@ -382,8 +382,9 @@ namespace MrX.StageCreator
                 EnemyPreviewLevel = EditorGUILayout.IntSlider("Cấp tài khoản", EnemyPreviewLevel, 1, maxLevel);
                 if (campaign)
                 {
+                    int enemyLevel = MrX.Combat.PcEnemyStatsData.GetCampaignEnemyLevel(EnemyPreviewLevel, false);
                     int bossLevel = MrX.Combat.PcEnemyStatsData.GetCampaignEnemyLevel(EnemyPreviewLevel, true);
-                    EditorGUILayout.LabelField("Cấp khi vào lượt", $"Quái {EnemyPreviewLevel}  ·  Boss {bossLevel}");
+                    EditorGUILayout.LabelField("Cấp khi vào lượt", $"Quái {enemyLevel}  ·  Boss {bossLevel}");
                 }
                 if (stage.UsesDifficulties)
                     EnemyPreviewDifficulty = (StageDifficulty)EditorGUILayout.EnumPopup("Độ khó", EnemyPreviewDifficulty);

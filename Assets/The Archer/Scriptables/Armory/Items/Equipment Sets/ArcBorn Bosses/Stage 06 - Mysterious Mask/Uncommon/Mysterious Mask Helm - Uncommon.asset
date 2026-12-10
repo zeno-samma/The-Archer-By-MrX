@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Mysterious Mask Helm - Uncommon"
+  m_Name: Mysterious Mask Helm - Uncommon
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 5a3fcc4bb0875fe7b9a30da86fbecf5e
   itemType: 2
-  itemName: "Mysterious Mask Helm"
+  itemName: Mysterious Mask Helm
   icon: {fileID: 21300000, guid: 91ccc346f66058c9bb3e4002be481c58, type: 3}
   qualityDisplay:
     nameColor:
@@ -37,9 +37,22 @@ MonoBehaviour:
     firstSlot: 1
     secondSlot: 4
     bonusStatType: 16
-    bonusMin: 1
-    bonusMax: 5
-    additionalBonuses: []
+    bonusMin: 16
+    bonusMax: 20
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 8
+    bonusEnhancementSteps: []
+    additionalBonuses:
+    - statType: 32
+      min: 11
+      max: 15
+      perLevelEnhancement:
+        enabled: 1
+        amount: 5
+        maximumLevel: 8
+      enhancementSteps: []
   isDefaultItem: 0
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
@@ -155,7 +168,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 2500
     price:
@@ -165,7 +178,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 5000
     price:
@@ -175,7 +188,7 @@ MonoBehaviour:
     itemRarity: 1
     stats: []
     enhancementStats: []
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   - cost: 21000
     price:
@@ -188,9 +201,9 @@ MonoBehaviour:
     - statType: 38
       value: 5
       isVisibleOnUI: 1
-      mode: 1
+      mode: 2
       recoveryIntervalSeconds: 0
-    attachedAbilities:
+    attachedAbilities: 
     attachedAbilityLevels: []
   crafting:
     enabled: 1

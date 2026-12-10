@@ -10,12 +10,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 1e523208fd44ad647bddfecb68286329, type: 3}
-  m_Name: "Amber Queen Boots - Uncommon"
+  m_Name: Amber Queen Boots - Uncommon
   m_EditorClassIdentifier: 
   dataVersion: 1
   guid: 1482f5c6b31051dd84ac1fd439ca495c
   itemType: 5
-  itemName: "Amber Queen Boots"
+  itemName: Amber Queen Boots
   icon: {fileID: 21300000, guid: 6b9ddc25dfc95e5fbbe1c4adb3f4ee12, type: 3}
   qualityDisplay:
     nameColor:
@@ -39,6 +39,11 @@ MonoBehaviour:
     bonusStatType: 14
     bonusMin: 2
     bonusMax: 5
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 5
+      maximumLevel: 4
+    bonusEnhancementSteps: []
     additionalBonuses: []
   isDefaultItem: 0
   isUnlockedByDefault: 0

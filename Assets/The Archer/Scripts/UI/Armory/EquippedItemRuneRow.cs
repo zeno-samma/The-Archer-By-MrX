@@ -27,7 +27,7 @@ namespace MrX.UI
             actionText.text = occupied ? "Remove" : unlocked ? "Inlay" : nextSocket ? "Unlock" : "Locked";
             effectText.text = occupied ? rune?.BonusDescription ?? string.Empty :
                 unlocked ? "Choose a compatible rune" :
-                nextSocket ? $"{EquipmentRuneSockets.GetHammerBalance():N0}/{EquipmentRuneSockets.HammerCost} hammers" :
+                nextSocket ? $"{EquipmentRuneSockets.GetHammerBalance():N0}/{EquipmentRuneSockets.GetUnlockHammerCost(index):N0} hammers" :
                 "Unlock the previous socket first";
         }
     }

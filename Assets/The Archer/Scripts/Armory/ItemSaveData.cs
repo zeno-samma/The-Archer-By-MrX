@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MrX.Crafting;
 using MrX.Weapon;
 using UnityEngine;
 using UnityEngine.Events;
@@ -18,6 +19,8 @@ namespace MrX.Armory
         [SerializeField] private string[] socketedRuneIds;
         [SerializeField] private int openedRuneSocketCount;
         [SerializeField] private bool boundByEnhancement;
+        [SerializeField] private long enhancementGoldSpent;
+        [SerializeField] private List<CraftingStack> enhancementStonesSpent;
         [SerializeField] private RolledLevel[] rolledLevels;
         [SerializeField] private RolledStat[] weaponBaseRolls;
         [SerializeField] private FixedStatRoll[] fixedStatRolls;
@@ -47,6 +50,41 @@ namespace MrX.Armory
         public string Id => id;
         public bool IsBound => boundByEnhancement;
         internal void BindFromEnhancement() => boundByEnhancement = true;
+
+        internal long EnhancementGoldSpent => Math.Max(0, enhancementGoldSpent);
+
+        internal long GetEnhancementStoneSpent(CraftingMaterial material) =>
+            Math.Max(0, FindEnhancementStoneSpend(material)?.amount ?? 0);
+
+        internal void RecordEnhancementSpend(long gold, IReadOnlyList<int> selectedStones)
+        {
+            enhancementGoldSpent = AddSpend(EnhancementGoldSpent, gold);
+            var stones = EquipmentEnhancementRules.Stones;
+            for (int i = 0; i < selectedStones.Count; i++)
+            {
+                int amount = selectedStones[i];
+                if (amount <= 0) continue;
+
+                var material = stones[i].Material;
+                var stack = FindEnhancementStoneSpend(material);
+                if (stack == null)
+                {
+                    stack = new CraftingStack { id = CraftingInventorySave.MaterialKey(material) };
+                    enhancementStonesSpent ??= new List<CraftingStack>();
+                    enhancementStonesSpent.Add(stack);
+                }
+                stack.amount = AddSpend(Math.Max(0, stack.amount), amount);
+            }
+        }
+
+        private CraftingStack FindEnhancementStoneSpend(CraftingMaterial material)
+        {
+            string key = CraftingInventorySave.MaterialKey(material);
+            return key == null ? null : enhancementStonesSpent?.Find(stack => stack?.id == key);
+        }
+
+        private static long AddSpend(long current, long amount) => current + Math.Min(long.MaxValue - current, amount);
+
         public bool IsEquipped
         {
             get => isEquipped; 

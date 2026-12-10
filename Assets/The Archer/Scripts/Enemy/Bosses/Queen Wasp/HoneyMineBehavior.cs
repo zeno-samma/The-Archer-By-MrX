@@ -25,13 +25,15 @@ namespace MrX.Enemy
 
         protected bool isCharging = false;
         private int enemyAccuracy;
+        private WuxingElement enemyElement;
 
         public float Damage { get; set; }
 
-        internal void SetAttack(float damage, int accuracy)
+        internal void SetAttack(float damage, int accuracy, WuxingElement element)
         {
             Damage = damage;
             enemyAccuracy = accuracy;
+            enemyElement = element;
         }
 
         protected virtual void Awake()
@@ -96,7 +98,7 @@ namespace MrX.Enemy
             for (int i = 0; i < targets.Count; i++)
             {
                 var target = targets[i];
-                if (AbstractProjectile.TryDamageTarget(target, Damage, DamageType.Physical, enemyAccuracy))
+                if (AbstractProjectile.TryDamageTarget(target, Damage, DamageType.Physical, enemyAccuracy, element: enemyElement))
                     target.ShowHitEffect(Vector3.zero, false);
             }
 
@@ -115,6 +117,7 @@ namespace MrX.Enemy
             autoExplodeCoroutine.StopIfExists();
             autoExplodeCoroutine = null;
             enemyAccuracy = 0;
+            enemyElement = WuxingElement.None;
             isCharging = false;
             trigger.enabled = false;
             targets.Clear();
