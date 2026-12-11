@@ -14,6 +14,22 @@ namespace MrX.Particles
             StageController.RegisterParticlesManager(this);
         }
 
+        private void OnEnable()
+        {
+            GraphicsEffectsSettings.Changed += RefreshEffects;
+        }
+
+        private void OnDisable()
+        {
+            GraphicsEffectsSettings.Changed -= RefreshEffects;
+        }
+
+        private void RefreshEffects()
+        {
+            if (GraphicsEffectsSettings.IsHigh) return;
+            foreach (var pool in particlesPools.Values) pool?.DisableAllEntities();
+        }
+
         public virtual void RegisterParticle(GameObject particlePrefab)
         {
             if (particlePrefab == null || particlesPools.ContainsKey(particlePrefab)) return;

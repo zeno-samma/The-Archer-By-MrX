@@ -1,4 +1,5 @@
 using MrX.Armory;
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -25,7 +26,8 @@ namespace MrX.UI
 
             actionButton.interactable = unlocked || nextSocket;
             actionText.text = occupied ? "Remove" : unlocked ? "Inlay" : nextSocket ? "Unlock" : "Locked";
-            effectText.text = occupied ? rune?.BonusDescription ?? string.Empty :
+            effectText.text = occupied ? RuneAvailabilitySettings.IsBanned(rune)
+                ? MenuLanguage.Text("Rune unavailable") : rune?.BonusDescription ?? string.Empty :
                 unlocked ? "Choose a compatible rune" :
                 nextSocket ? $"{EquipmentRuneSockets.GetHammerBalance():N0}/{EquipmentRuneSockets.GetUnlockHammerCost(index):N0} hammers" :
                 "Unlock the previous socket first";

@@ -11,7 +11,11 @@ namespace MrX.Development
         [Tooltip("Áp dụng bộ khởi đầu và ghi tiến độ thật cho các lượt Alpha Test. Quyền mở bảng DEV do Tools Enabled điều khiển.")]
         public bool alphaTest;
 
-        [Header("Tính năng Main Menu (Menu Features)")]
+        [InspectorName("Open · Phát hành mở")]
+        [Tooltip("Dùng bộ khởi đầu và các tính năng Open. Khi cả hai ô được bật, Open được ưu tiên và các ải mở theo tiến độ.")]
+        public bool open;
+
+        [Header("Tính năng Main Menu mặc định và Alpha")]
         [InspectorName("showShop · Hiện Cửa hàng")]
         [Tooltip("Hiện nút Cửa hàng và cho phép mở trang Shop.")]
         public bool showShop;
@@ -44,6 +48,16 @@ namespace MrX.Development
         [Tooltip("Mở mọi độ khó được cấu hình của tất cả stage khi bật Alpha Test.")]
         public bool alphaUnlockAllStages;
 
+        [Header("Tính năng Main Menu · Open")]
+        [InspectorName("openShowShop · Hiện Cửa hàng")] public bool openShowShop;
+        [InspectorName("openShowHeavenlyTower · Hiện Thiên Tầng Tháp")] public bool openShowHeavenlyTower;
+        [InspectorName("openShowForge · Hiện Lò Rèn")] public bool openShowForge;
+
+        [Header("Bộ khởi đầu · Open")]
+        [InspectorName("openStarterProfile · Trang bị và tài nguyên")]
+        [Tooltip("Bộ khởi đầu Open áp dụng một lần cho mỗi hồ sơ, độc lập với Alpha Test.")]
+        public StarterLoadout openStarterProfile = new();
+
         [Space]
         public bool allowInDevelopmentBuilds = true;
         public bool allowInReleaseBuilds;
@@ -54,6 +68,27 @@ namespace MrX.Development
         public bool Allows(bool editor, bool developmentBuild) => toolsEnabled &&
             (editor || (developmentBuild ? allowInDevelopmentBuilds : allowInReleaseBuilds));
         public bool IsAvailable => Allows(Application.isEditor, Debug.isDebugBuild);
+        internal bool IsAlphaTest => alphaTest && !open;
+        public bool ShowShop => open ? openShowShop : showShop;
+        public bool ShowHeavenlyTower => open ? openShowHeavenlyTower : showHeavenlyTower;
+        public bool ShowForge => open ? openShowForge : showForge;
+
+        internal StarterLoadout GetStarterLoadout()
+        {
+            if (open) return openStarterProfile;
+            if (!IsAlphaTest) return null;
+            return new StarterLoadout
+            {
+                heroLevel = alphaHeroLevel,
+                gold = alphaGold,
+                gems = alphaGems,
+                heroCardType = alphaHeroCardType,
+                heroCards = alphaHeroCards,
+                socketHammers = alphaSocketHammers,
+                startingRunes = alphaStartingRunes,
+                startingEquipment = alphaStartingEquipment
+            };
+        }
 
         public bool ShouldResetMobileProfile(RuntimePlatform platform, string buildId, string lastResetBuildId) =>
             resetMobileProfileOnStartup && (platform == RuntimePlatform.Android || platform == RuntimePlatform.IPhonePlayer) &&
@@ -64,6 +99,19 @@ namespace MrX.Development
         {
             public RuneData rune;
             [InspectorName("Số lượng"), Min(1)] public int quantity = 1;
+        }
+
+        [System.Serializable]
+        public sealed class StarterLoadout
+        {
+            [InspectorName("heroLevel · Cấp độ nhân vật"), Min(0)] public int heroLevel;
+            [InspectorName("gold · Vàng"), Min(0)] public int gold;
+            [InspectorName("gems · Đá quý"), Min(0)] public int gems;
+            [InspectorName("heroCardType · Loại thẻ hero")] public HeroShardDefinition heroCardType;
+            [InspectorName("heroCards · Số thẻ hero"), Min(0)] public int heroCards;
+            [InspectorName("socketHammers · Số búa đục lỗ"), Min(0)] public int socketHammers;
+            [InspectorName("startingRunes · Rune khởi đầu")] public AlphaRuneEntry[] startingRunes;
+            [InspectorName("startingEquipment · Trang bị khởi đầu")] public ItemData[] startingEquipment;
         }
 
         private void OnValidate() => Changed?.Invoke();

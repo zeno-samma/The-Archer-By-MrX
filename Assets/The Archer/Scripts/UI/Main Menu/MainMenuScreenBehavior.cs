@@ -88,6 +88,7 @@ namespace MrX.UI
         {
             if (!featureVisibilityDirty) return;
             featureVisibilityDirty = false;
+            GameController.ApplyConfiguredStarterProfile();
             RefreshFeatureVisibility();
         }
 

@@ -161,7 +161,7 @@ namespace MrX
         [SerializeField, Min(0f)] private float nightmareCycleDamageStep = 0.08f;
         [SerializeField, Min(0f)] private float nightmareBossHpFactor;
         [SerializeField, Min(0f)] private float nightmareBossDamageFactor;
-        [SerializeField, InspectorName("Huyền Tinh mỗi boss Ác Mộng")]
+        [SerializeField, InspectorName("Đá cường hoá mỗi boss Ác Mộng")]
         [Tooltip("Dùng cấu hình của ải được chọn để bắt đầu lượt Ác Mộng, kể cả khi gặp boss từ ải khác.")]
         private BossStoneReward nightmareBossStoneReward;
         public BossStoneReward NightmareBossStoneReward => nightmareBossStoneReward;

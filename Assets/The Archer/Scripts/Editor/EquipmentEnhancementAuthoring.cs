@@ -54,7 +54,7 @@ namespace MrX.EditorTools
                     var crafting = AssetDatabase.LoadAssetAtPath<CraftingDatabase>("Assets/The Archer/Scriptables/Resources/Crafting Database.asset");
                     stoneIcon.sprite = crafting?.Material(CraftingMaterial.RefinementEssence)?.icon;
                 }
-                stoneName.text = "Huyen Tinh";
+                stoneName.text = "Enhancement Stone";
                 Link(props, "stoneName", stoneName);
 
                 Link(props, "previousStone", StoneButton(footer, "Previous stone type", "‹", 0f, .10f, font));

@@ -453,7 +453,7 @@ namespace MrX
                 for (int index = 0; index < unlocked; index++)
                 {
                     var rune = RuneInventory.Find(save.GetSocketedRuneId(slot, index));
-                    if (EquipmentRuneSockets.IsCompatible(slot, rune)) yield return rune;
+                    if (EquipmentRuneSockets.IsCompatible(slot, rune) && !RuneAvailabilitySettings.IsBanned(rune)) yield return rune;
                 }
             }
         }
@@ -723,8 +723,8 @@ namespace MrX
                 // Commit the stone rewards and remove the selection before publishing the gold refund.
                 if (!CurrencySave.TryDepositRewards(wallets, () =>
                 {
-                    foreach (var stone in total.Stones)
-                        crafting.Inventory.Add(CraftingInventorySave.MaterialKey(stone.Key), stone.Value);
+                    if (!crafting.Inventory.Add(CraftingInventorySave.MaterialKey(CraftingMaterial.RefinementEssence), total.StoneAmount))
+                        return false;
                     foreach (var entry in selected) RemoveEquipmentFromBag(entry.Item, entry.Owned);
                     committed = true;
                     return true;
@@ -795,9 +795,8 @@ namespace MrX
             }
 
             var inventory = Crafting.Service.Inventory;
-            foreach (var stone in total.Stones)
-                if (inventory.Count(CraftingInventorySave.MaterialKey(stone.Key)) > long.MaxValue - stone.Value)
-                    return "Enhancement Stone storage full";
+            if (inventory.Count(CraftingInventorySave.MaterialKey(CraftingMaterial.RefinementEssence)) > long.MaxValue - total.StoneAmount)
+                return "Enhancement Stone storage full";
             return null;
         }
 
@@ -805,19 +804,33 @@ namespace MrX
         {
             if (item.Level <= 0) return new EquipmentSalvageRewards(materialAmount);
 
-            // Round down each kind of resource on each item, regardless of batch size.
-            var rewards = new EquipmentSalvageRewards(materialAmount, item.EnhancementGoldSpent / 2);
+            // Return half the actual stone count per item, all in ordinary grade 1.
+            decimal spentStones = 0;
             foreach (var stone in EquipmentEnhancementRules.Stones)
-                rewards.AddStone(stone.Material, item.GetEnhancementStoneSpent(stone.Material) / 2);
-            return rewards;
+                spentStones += item.GetEnhancementStoneSpent(stone.Material);
+            decimal refundedStones = decimal.Floor(spentStones / 2);
+            if (refundedStones > long.MaxValue - materialAmount) return null;
+            return new EquipmentSalvageRewards(materialAmount, item.EnhancementGoldSpent / 2, (long)refundedStones);
         }
 
         private static int GetSalvageYield(ItemData item, ItemSaveData owned)
         {
-            var level = item.GetItemLevel(owned.Level);
-            if (level == null) return 0;
-            int rarity = (int)level.ItemRarity;
-            return rarity >= (int)ItemRarityType.Common && rarity <= (int)ItemRarityType.Mythic ? 1 << rarity : 0;
+            var rarity = GetSalvageRarity(item, owned.Level);
+            return rarity.HasValue ? 1 << (int)rarity.Value : 0;
+        }
+
+        internal static ItemRarityType? GetSalvageRarity(ItemData item, int enhancementLevel)
+        {
+            if (item == null || enhancementLevel < 0) return null;
+            // Older inventories can retain enhancement levels beyond the current authored tiers.
+            for (int i = Mathf.Min(enhancementLevel, item.ItemLevelCount - 1); i >= 0; i--)
+            {
+                var level = item.ItemLevels[i];
+                if (level == null) continue;
+                var rarity = level.ItemRarity;
+                return rarity >= ItemRarityType.Common && rarity <= ItemRarityType.Mythic ? rarity : null;
+            }
+            return null;
         }
 
         private int OwnedWeaponCount(int? playerLevel = null)

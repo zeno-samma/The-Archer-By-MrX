@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MrX.Armory;
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -101,7 +102,8 @@ namespace MrX.UI
             LayoutRebuilder.ForceRebuildLayoutImmediate(equipmentList);
             equipmentScroll.StopMovement();
             equipmentScroll.verticalNormalizedPosition = 1;
-            EventSystem.current?.SetSelectedGameObject((target != null ? target.Button : refineButton).gameObject);
+            var firstAction = target != null ? target.Button : refineButton.interactable ? refineButton : closeButton;
+            EventSystem.current?.SetSelectedGameObject(firstAction.gameObject);
         }
 
         private void RevealRow(RuneEquipmentOption row)
@@ -139,7 +141,10 @@ namespace MrX.UI
 
             socketButton.interactable = target != null &&
                 EquipmentRuneSockets.CanSocket(slot, selectedSocket, rune);
-            status.text = target == null ? "No compatible equipment slot."
+            bool banned = RuneAvailabilitySettings.IsBanned(rune);
+            refineButton.interactable = !banned;
+            status.text = banned ? MenuLanguage.Text("Rune unavailable")
+                : target == null ? "No compatible equipment slot."
                 : !RuneInventory.HasAvailableCopy(rune, armory.Bag.Save) ? "No copies of this rune in the bag."
                 : selectedSocket < 0 ? EquipmentRuneSockets.GetUnlockedCount(slot) < EquipmentRuneSockets.MaxSockets
                     ? "Open a socket from the hero's equipment slot." : "All rune sockets are occupied."
@@ -163,6 +168,7 @@ namespace MrX.UI
 
         private void Refine()
         {
+            if (RuneAvailabilitySettings.IsBanned(rune)) return;
             if (RefineRequested != null) RefineRequested(rune);
             else status.text = "Refinement is coming soon.";
         }
@@ -184,7 +190,7 @@ namespace MrX.UI
                 navigation.Add(target.Button);
                 socketPanel.CollectAvailableButtons(navigation);
             }
-            navigation.Add(refineButton);
+            if (refineButton.interactable) navigation.Add(refineButton);
             if (socketButton.interactable) navigation.Add(socketButton);
 
             for (int index = 0; index < navigation.Count; index++)

@@ -39,12 +39,12 @@ namespace MrX
         [SerializeField] protected SceneSettings sceneSettings;
         private DeveloperToolsSettings developerTools;
         internal static DeveloperToolsSettings DeveloperSettings => instance != null ? instance.developerTools : null;
-        internal static bool IsTowerEnabled => DeveloperSettings?.showHeavenlyTower == true;
+        internal static bool IsTowerEnabled => DeveloperSettings?.ShowHeavenlyTower == true;
 
         internal static bool? GetOptionalMenuPageAvailability(MainMenuPageType pageType) => pageType switch
         {
-            MainMenuPageType.Shop => DeveloperSettings?.showShop == true,
-            MainMenuPageType.Forge => DeveloperSettings?.showForge == true,
+            MainMenuPageType.Shop => DeveloperSettings?.ShowShop == true,
+            MainMenuPageType.Forge => DeveloperSettings?.ShowForge == true,
             _ => null
         };
 
@@ -185,7 +185,7 @@ namespace MrX
 
             EasingManager.DoNextFrame(() =>
             {
-                ApplyAlphaStarterProfile();
+                ApplyConfiguredStarterProfile();
                 ChechForTesting();
             });
             var achievementsDatabase = Resources.Load<Achievements.AchievementsDatabase>(Achievements.AchievementsDatabase.ResourcePath);
@@ -205,8 +205,8 @@ namespace MrX
 #endif
         }
 
-        private void ApplyAlphaStarterProfile() =>
-            AlphaStarterProfile.Apply(developerTools, ArmoryManager, CurrenciesManager, SaveManager);
+        internal static void ApplyConfiguredStarterProfile() =>
+            StarterProfile.Apply(DeveloperSettings, ArmoryManager, CurrenciesManager, SaveManager);
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         protected virtual void MusicStartWebGL(UnityEngine.InputSystem.InputAction.CallbackContext context)
@@ -423,7 +423,7 @@ namespace MrX
 
                 if (destination == SceneSettings.MainMenuScene.SceneName)
                 {
-                    instance.ApplyAlphaStarterProfile();
+                    ApplyConfiguredStarterProfile();
                     AudioManager.PlayMainMusic();
                 }
             }

@@ -21,10 +21,16 @@ namespace MrX.Enemy
             Owner = null;
         }
 
-        protected override void Awake()
+        protected override void RefreshProjectileGraphics()
         {
-            base.Awake();
+            base.RefreshProjectileGraphics();
+            bool showFlame = GraphicsEffectsSettings.IsHigh;
+            if (showFlame && flame == null) CreateFlameVisual();
+            if (flame != null) flame.gameObject.SetActive(showFlame);
+        }
 
+        private void CreateFlameVisual()
+        {
             var shader = FindVisualShader();
             if (shader == null) return;
 
@@ -45,7 +51,7 @@ namespace MrX.Enemy
 
         protected override void Update()
         {
-            if (IsLaunched && flame != null)
+            if (IsLaunched && GraphicsEffectsSettings.IsHigh && flame != null)
             {
                 float flicker = Mathf.Sin((Time.time - launchTime) * 19f);
                 flame.localRotation = Quaternion.Euler(0f, 0f, flicker * 9f);

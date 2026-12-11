@@ -38,19 +38,19 @@ namespace MrX.EditorTools
 
             var rates = serializedObject.FindProperty("itemTypeRates");
             if (OpenTable(rates, "Hệ số loại trang bị (%)", ItemTypeLabels.Length,
-                "100 = ×1, 150 = ×1,5 và 400 = ×4. Hệ số nhân vào giá trị làm căn cứ tính cả phí vàng và chuẩn Huyền Tinh."))
+                "100 = ×1, 150 = ×1,5 và 400 = ×4. Hệ số nhân vào giá trị làm căn cứ tính cả phí vàng và chuẩn Đá cường hoá."))
                 for (int i = 0; i < rates.arraySize; i++)
                     EditorGUILayout.PropertyField(rates.GetArrayElementAtIndex(i),
                         WithCode(ItemTypeLabels[i], ((ItemType)i).ToString()));
 
             var stones = serializedObject.FindProperty("stoneValues");
-            if (OpenTable(stones, "Giá trị Huyền Tinh", 12,
+            if (OpenTable(stones, "Giá trị Đá cường hoá", 12,
                 "GetStoneValue lấy số điểm của một viên. Tổng giá trị bằng số lượng từng loại nhân giá trị từng viên rồi cộng lại."))
             {
-                var normal = WithCode("Thường", "normal", "Giá trị của một viên Huyền Tinh thường.");
+                var normal = WithCode("Thường", "normal", "Giá trị của một viên Đá cường hoá thường.");
                 var bound = WithCode("Khóa", "bound",
-                    "Giá trị của một viên Huyền Tinh khóa. Thành công có dùng loại này sẽ khóa trang bị.");
-                DrawColumnHeadings("Cấp Huyền Tinh", normal, bound);
+                    "Giá trị của một viên Đá cường hoá khóa. Thành công có dùng loại này sẽ khóa trang bị.");
+                DrawColumnHeadings("Cấp Đá cường hoá", normal, bound);
                 for (int i = 0; i < stones.arraySize; i++)
                 {
                     var row = stones.GetArrayElementAtIndex(i);
@@ -75,9 +75,9 @@ namespace MrX.EditorTools
 
             EditorGUILayout.HelpBox(
                 "Cost lấy giá trị mốc đích (enhanceValue), trừ giá trị gia công của mốc đang có (strengthenValue) nếu đã gia công, rồi nhân hệ số loại (itemTypeRates). Luồng cường hóa hiện tại dùng strengthened = false.\n\n" +
-                "Phí vàng = làm tròn xuống (giá trị sau hệ số × phần trăm tính phí × tỷ giá). Chuẩn Huyền Tinh = phần giá trị còn lại sau khi tách phần tính phí, trước khi áp dụng tỷ giá.\n\n" +
-                "CheckChance lấy tổng giá trị Huyền Tinh × 100 / chuẩn Huyền Tinh, làm tròn xuống thành tỷ lệ thô (rawChance). Tỷ lệ dùng để quay (chance) tối đa 100%. TryUpgrade trừ phí và đá khi thực hiện lượt hợp lệ. Khi trượt, trang bị giữ cấp hiện tại.\n\n" +
-                "Ở cấu hình gốc, áo +0 → +1 có giá trị 400, phí 40 vàng và chuẩn Huyền Tinh 360. Một Huyền Tinh cấp 1 có giá trị 100 nên tỷ lệ thành công là 27%.",
+                "Phí vàng = làm tròn xuống (giá trị sau hệ số × phần trăm tính phí × tỷ giá). Chuẩn Đá cường hoá = phần giá trị còn lại sau khi tách phần tính phí, trước khi áp dụng tỷ giá.\n\n" +
+                "CheckChance lấy tổng giá trị Đá cường hoá × 100 / chuẩn Đá cường hoá, làm tròn xuống thành tỷ lệ thô (rawChance). Tỷ lệ dùng để quay (chance) tối đa 100%. TryUpgrade trừ phí và đá khi thực hiện lượt hợp lệ. Khi trượt, trang bị giữ cấp hiện tại.\n\n" +
+                "Ở cấu hình gốc, áo +0 → +1 có giá trị 400, phí 40 vàng và chuẩn Đá cường hoá 360. Một Đá cường hoá cấp 1 có giá trị 100 nên tỷ lệ thành công là 27%.",
                 MessageType.Info);
         }
 
@@ -88,7 +88,7 @@ namespace MrX.EditorTools
             try
             {
                 DrawField("feePercent", "Phần trăm tính phí",
-                    "10 tách 10% giá trị sau hệ số để tính phí vàng và giữ 90% làm chuẩn Huyền Tinh.");
+                    "10 tách 10% giá trị sau hệ số để tính phí vàng và giữ 90% làm chuẩn Đá cường hoá.");
                 DrawField("exchangeRatePercent", "Tỷ giá phí (%)",
                     "100 = ×1. Tỷ giá chỉ nhân vào phần tính phí vàng.");
                 DrawField("minimumExchangeRatePercent", "Tỷ giá thấp nhất (%)",
@@ -96,13 +96,13 @@ namespace MrX.EditorTools
                 DrawField("maximumExchangeRatePercent", "Tỷ giá cao nhất (%)",
                     "200 = ×2. Nếu tỷ giá phí cao hơn mức này, dùng mức cao nhất.");
                 DrawField("minimumChance", "Tỷ lệ tối thiểu để thử (%)",
-                    "Chặn lượt có tỷ lệ thành công thấp hơn mức này trước khi trừ vàng và Huyền Tinh.");
+                    "Chặn lượt có tỷ lệ thành công thấp hơn mức này trước khi trừ vàng và Đá cường hoá.");
                 DrawField("guaranteedFromLevel", "Mốc đích cần 100%",
                     "12 yêu cầu đủ 100% khi nâng từ +11 lên +12 và ở mọi mốc đích cao hơn.");
                 DrawField("excessChance", "Ngưỡng tỷ lệ thô dư đá (%)",
                     "So sánh với tỷ lệ chưa giới hạn ở 100%. Chỉ chặn nếu vượt cả ngưỡng này lẫn ngưỡng tổng giá trị dư đá.");
                 DrawField("excessStoneValue", "Ngưỡng giá trị dư đá",
-                    "So sánh với tổng giá trị Huyền Tinh đã chọn. Nếu bằng ngưỡng này, lượt thử không bị chặn vì dư đá.");
+                    "So sánh với tổng giá trị Đá cường hoá đã chọn. Nếu bằng ngưỡng này, lượt thử không bị chặn vì dư đá.");
             }
             finally { EditorGUIUtility.labelWidth = previousWidth; }
         }

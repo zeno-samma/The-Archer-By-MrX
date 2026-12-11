@@ -27,6 +27,7 @@ namespace MrX.Projectile
         protected IEasingCoroutine scaleEasingCoroutine;
 
         protected float launchTime;
+        protected override Transform AttackWarning => damageWarning;
 
         protected virtual void Start()
         {

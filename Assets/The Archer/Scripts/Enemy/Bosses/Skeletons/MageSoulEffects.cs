@@ -11,11 +11,11 @@ namespace MrX.Enemy
         private readonly Transform parent;
         private readonly GameObject skullModel;
         private readonly Material soul;
-        private readonly Material soulCore;
         private readonly Material ringLink;
-        private readonly Material fireCore;
-        private readonly Material fireShell;
-        private readonly Mesh fireMesh;
+        private Material soulCore;
+        private Material fireCore;
+        private Material fireShell;
+        private Mesh fireMesh;
         private readonly Dictionary<Transform, GameObject> fireCharges = new(2);
 
         public MageSoulEffects(Transform parent, GameObject skullModel)
@@ -23,11 +23,7 @@ namespace MrX.Enemy
             this.parent = parent;
             this.skullModel = skullModel;
             soul = CreateUnlit(new Color(0.16f, 0.92f, 1f));
-            soulCore = CreateUnlit(new Color(0.85f, 1f, 1f));
             ringLink = CreateUnlit(new Color(0.61f, 0.32f, 0.82f));
-            fireCore = CreateUnlit(new Color(0.93f, 0.57f, 1f));
-            fireShell = CreateUnlit(new Color(0.66f, 0.11f, 0.96f));
-            fireMesh = MageSoulFireProjectile.CreateFlameMesh();
         }
 
         public Transform CreateTravelOrb(Vector3 origin)
@@ -36,6 +32,9 @@ namespace MrX.Enemy
             orb.transform.SetParent(parent, false);
             orb.transform.position = origin;
             AddOrbSphere(orb.transform, Vector3.zero, 0.48f, soul);
+            if (GraphicsEffectsSettings.ReduceEffects) return orb.transform;
+
+            soulCore ??= CreateUnlit(new Color(0.85f, 1f, 1f));
             AddOrbSphere(orb.transform, Vector3.up * 0.16f, 0.30f, soulCore);
             var trail = orb.AddComponent<TrailRenderer>();
             trail.sharedMaterial = soul;
@@ -53,8 +52,18 @@ namespace MrX.Enemy
         public void SetFireCharge(Transform muzzle, float strength)
         {
             if (muzzle == null) return;
+            if (GraphicsEffectsSettings.ReduceEffects)
+            {
+                if (fireCharges.TryGetValue(muzzle, out var previousCharge) && previousCharge != null)
+                    previousCharge.SetActive(false);
+                return;
+            }
+
             if (!fireCharges.TryGetValue(muzzle, out var fireCharge) || fireCharge == null)
             {
+                fireCore ??= CreateUnlit(new Color(0.93f, 0.57f, 1f));
+                fireShell ??= CreateUnlit(new Color(0.66f, 0.11f, 0.96f));
+                fireMesh ??= MageSoulFireProjectile.CreateFlameMesh();
                 fireCharge = new GameObject("Hỏa Hồn – gathering flame");
                 fireCharge.transform.SetParent(muzzle, false);
                 fireCharge.AddComponent<MeshFilter>().sharedMesh = fireMesh;
@@ -121,6 +130,7 @@ namespace MrX.Enemy
             private const float Height = 0.43f;
             private const float LinkWidth = 0.11f;
             private readonly GameObject root;
+            private readonly GameObject skullModel;
             private readonly Transform[] skulls = new Transform[SkullCount];
             private readonly LineRenderer[] links = new LineRenderer[MaxClippedArcs];
             private readonly List<Vector3> segment = new(LinkVertices + 1);
@@ -132,16 +142,10 @@ namespace MrX.Enemy
             public Ring(Transform parent, Vector3 center, Rect arena, GameObject model, Material material)
             {
                 this.arena = arena;
+                skullModel = model;
                 root = new GameObject("Vòng Tang – open skull ring");
                 root.transform.SetParent(parent, false);
                 root.transform.position = center;
-                for (int i = 0; i < skulls.Length; i++)
-                {
-                    var skull = Object.Instantiate(model, root.transform, false);
-                    skulls[i] = skull.transform;
-                    foreach (var renderer in skull.GetComponentsInChildren<Renderer>())
-                        renderer.shadowCastingMode = ShadowCastingMode.Off;
-                }
                 for (int i = 0; i < links.Length; i++)
                 {
                     var strand = new GameObject($"Vòng Tang arc {i + 1}");
@@ -160,12 +164,28 @@ namespace MrX.Enemy
             {
                 float first = gapCenter + gapHalf;
                 float arc = 360f - gapHalf * 2f;
+                if (GraphicsEffectsSettings.IsHigh) DrawSkulls(radius, first, arc);
+                else HideSkulls();
+                DrawLinks(radius, first, arc);
+            }
+
+            private void DrawSkulls(float radius, float first, float arc)
+            {
+                if (skullModel == null) return;
                 skullScale = Mathf.Lerp(0.49f, 0.78f, Mathf.InverseLerp(2.1f, 6.8f, radius));
                 for (int i = 0; i < skulls.Length; i++)
                 {
+                    var skull = skulls[i];
+                    if (skull == null)
+                    {
+                        skull = Object.Instantiate(skullModel, root.transform, false).transform;
+                        skulls[i] = skull;
+                        foreach (var renderer in skull.GetComponentsInChildren<Renderer>())
+                            renderer.shadowCastingMode = ShadowCastingMode.Off;
+                    }
+
                     float angle = first + arc * i / (skulls.Length - 1);
                     var direction = AtAngle(angle);
-                    var skull = skulls[i];
                     var position = direction * radius;
                     float clearance = skullScale * 0.43f;
                     bool withinWalls = position.x - clearance >= arena.xMin && position.x + clearance <= arena.xMax &&
@@ -175,12 +195,22 @@ namespace MrX.Enemy
                     skull.SetLocalPositionAndRotation(position + Vector3.up * Height, Quaternion.LookRotation(direction));
                     skull.localScale = Vector3.one * skullScale;
                 }
-                DrawLinks(radius, first, arc);
+            }
+
+            private void HideSkulls()
+            {
+                foreach (var skull in skulls)
+                    if (skull != null && skull.gameObject.activeSelf) skull.gameObject.SetActive(false);
             }
 
             public void Dissolve(float progress)
             {
-                foreach (var skull in skulls) skull.localScale = Vector3.one * (skullScale * (1f - progress));
+                if (GraphicsEffectsSettings.IsHigh)
+                {
+                    foreach (var skull in skulls)
+                        if (skull != null) skull.localScale = Vector3.one * (skullScale * (1f - progress));
+                }
+                else HideSkulls();
                 foreach (var line in links) line.widthMultiplier = LinkWidth * (1f - progress);
             }
 

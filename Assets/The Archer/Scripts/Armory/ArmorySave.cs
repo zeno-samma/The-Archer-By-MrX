@@ -25,11 +25,17 @@ namespace MrX
         [SerializeField] private bool migratedEquipmentSlotRunes;
         [SerializeField] private List<string> deletedStarterItems = new List<string>();
         [SerializeField] private bool alphaStarterProfileApplied;
+        [SerializeField] private bool openStarterProfileApplied;
         private ArmoryDatabase equipmentCatalog;
         internal bool AlphaStarterProfileApplied
         {
             get => alphaStarterProfileApplied;
             set => alphaStarterProfileApplied = value;
+        }
+        internal bool OpenStarterProfileApplied
+        {
+            get => openStarterProfileApplied;
+            set => openStarterProfileApplied = value;
         }
         internal long RuneInventoryRevision { get; private set; }
         public int BagCapacity => System.Math.Max(DefaultBagCapacity, bagCapacity);
@@ -182,7 +188,8 @@ namespace MrX
         public bool CanReceiveRune(RuneData rune, int amount)
         {
             return rune != null && amount > 0 &&
-                RuneInventory.Find(rune.Id) == rune && RuneAmount(rune.Id) <= int.MaxValue - amount;
+                RuneInventory.Find(rune.Id) == rune && !RuneAvailabilitySettings.IsBanned(rune) &&
+                RuneAmount(rune.Id) <= int.MaxValue - amount;
         }
 
         internal int RuneFusionCreditCapacity(RuneData rune, int consumed) => int.MaxValue - (RuneAmount(rune.Id) - consumed);
@@ -200,11 +207,13 @@ namespace MrX
         {
             if (RuneInventoryRevision != expectedRevision) return false;
             foreach (var entry in consumed)
-                if (entry.Value <= 0 || AvailableRuneAmount(entry.Key.Id) < entry.Value) return false;
+                if (entry.Value <= 0 || RuneAvailabilitySettings.IsBanned(entry.Key) ||
+                    AvailableRuneAmount(entry.Key.Id) < entry.Value) return false;
             foreach (var entry in rewards)
             {
                 consumed.TryGetValue(entry.Key, out int outgoing);
-                if (entry.Value <= 0 || RuneAmount(entry.Key.Id) - outgoing > int.MaxValue - entry.Value) return false;
+                if (entry.Value <= 0 || RuneAvailabilitySettings.IsBanned(entry.Key) ||
+                    RuneAmount(entry.Key.Id) - outgoing > int.MaxValue - entry.Value) return false;
             }
 
             foreach (var entry in consumed) FindRuneStack(entry.Key.Id).amount -= entry.Value;
@@ -358,7 +367,7 @@ namespace MrX
             foreach (var entry in socketedCounts)
             {
                 int missing = entry.Value - RuneAmount(entry.Key.Id);
-                if (missing > 0) TryReceiveRune(entry.Key, missing);
+                if (missing > 0) CreditRune(entry.Key.Id, missing);
             }
 
             migratedStandardRuneOwnership = true;

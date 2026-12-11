@@ -7,7 +7,7 @@ namespace MrX.Crafting
     public enum CraftingMaterial
     {
         Iron = 0, Crystal = 1, Scroll = 2, Leather = 3, Wood = 4,
-        [InspectorName("Huyền Tinh 1 (RefinementEssence)")] RefinementEssence = 5,
+        [InspectorName("Đá cường hoá cấp 1 (RefinementEssence)")] RefinementEssence = 5,
         EnhancementStone2 = 6, EnhancementStone3, EnhancementStone4, EnhancementStone5, EnhancementStone6,
         EnhancementStone7, EnhancementStone8, EnhancementStone9, EnhancementStone10, EnhancementStone11, EnhancementStone12,
         BoundEnhancementStone1 = 17, BoundEnhancementStone2, BoundEnhancementStone3, BoundEnhancementStone4,

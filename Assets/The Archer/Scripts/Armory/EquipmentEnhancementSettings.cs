@@ -31,7 +31,7 @@ namespace MrX.Armory
         [SerializeField] private int[] tierCaps = new int[10];
 
         [SerializeField, Range(0, 99), InspectorName("Phần trăm tính phí")]
-        [Tooltip("Phần lấy từ giá trị sau hệ số loại để tính phí vàng. Phần còn lại là chuẩn Huyền Tinh.")]
+        [Tooltip("Phần lấy từ giá trị sau hệ số loại để tính phí vàng. Phần còn lại là chuẩn Đá cường hoá.")]
         private int feePercent;
         [SerializeField, Min(1), InspectorName("Tỷ giá phí (%)")]
         [Tooltip("100 là tỷ giá 1 lần. Tỷ giá được giới hạn giữa mức tối thiểu và tối đa bên dưới.")]

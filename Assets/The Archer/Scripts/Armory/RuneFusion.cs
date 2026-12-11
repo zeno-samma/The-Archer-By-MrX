@@ -54,7 +54,7 @@ namespace MrX.Armory
         internal static RuneFusionQuote GetQuote(ArmorySave inventory, RuneData rune)
         {
             if (rune == null || inventory?.IsInitialized != true || RuneInventory.Find(rune.Id) != rune ||
-                !Enum.IsDefined(typeof(RuneQuality), rune.Quality))
+                RuneAvailabilitySettings.IsBanned(rune) || !Enum.IsDefined(typeof(RuneQuality), rune.Quality))
                 return new RuneFusionQuote(rune, inventory, 0, default, RuneFusionResult.InvalidSelection);
 
             int copies = inventory.AvailableRuneAmount(rune.Id);
@@ -88,6 +88,7 @@ namespace MrX.Armory
             foreach (var quote in quotes)
             {
                 if (quote.Result != RuneFusionResult.Ready || quote.Rune == null || quote.BatchCount <= 0 ||
+                    RuneAvailabilitySettings.IsBanned(quote.Rune) ||
                     !consumed.TryAdd(quote.Rune, quote.BatchCount * CopiesPerFusion)) return RuneFusionResult.InvalidSelection;
                 if (quote.Inventory != inventory || quote.Revision != revision ||
                     quote.AvailableCopies != inventory.AvailableRuneAmount(quote.Rune.Id)) return RuneFusionResult.Stale;
@@ -139,7 +140,8 @@ namespace MrX.Armory
         {
             var slot = source.TargetSlot.ToItemType().ToEquipmentSlot();
             return RuneInventory.Available.Where(rune => rune.Quality == quality &&
-                rune.BonusType != RuneBonusType.None && rune.BonusAmount > 0f && EquipmentRuneSockets.IsCompatible(slot, rune));
+                rune.BonusType != RuneBonusType.None && rune.BonusAmount > 0f && EquipmentRuneSockets.IsCompatible(slot, rune) &&
+                !RuneAvailabilitySettings.IsBanned(rune));
         }
     }
 }

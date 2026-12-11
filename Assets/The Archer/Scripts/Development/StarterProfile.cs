@@ -7,49 +7,54 @@ using UnityEngine;
 
 namespace MrX.Development
 {
-    internal static class AlphaStarterProfile
+    internal static class StarterProfile
     {
         internal static bool Apply(DeveloperToolsSettings settings, ArmoryManager armory, ICurrenciesManager wallets, ISaveManager saves)
         {
-            if (!settings || !settings.alphaTest || StageDifficultyTrial.IsActive ||
-                !armory || armory.Bag?.Save is not ArmorySave inventory || inventory.AlphaStarterProfileApplied ||
+            if (!settings || StageDifficultyTrial.IsActive ||
+                !armory || armory.Bag?.Save is not ArmorySave inventory ||
                 wallets == null || saves == null)
                 return false;
 
+            bool open = settings.open;
+            if (open ? inventory.OpenStarterProfileApplied : inventory.AlphaStarterProfileApplied) return false;
+            var loadout = settings.GetStarterLoadout();
+            if (loadout == null) return false;
+
             var currencyRewards = new Dictionary<CurrencySave, int>();
-            if (!PlanCurrency(wallets, currencyRewards, "gold", settings.alphaGold) ||
-                !PlanCurrency(wallets, currencyRewards, "gem", settings.alphaGems) ||
-                !PlanCurrency(wallets, currencyRewards, EquipmentRuneSockets.HammerCurrencyId, settings.alphaSocketHammers))
+            if (!PlanCurrency(wallets, currencyRewards, "gold", loadout.gold) ||
+                !PlanCurrency(wallets, currencyRewards, "gem", loadout.gems) ||
+                !PlanCurrency(wallets, currencyRewards, EquipmentRuneSockets.HammerCurrencyId, loadout.socketHammers))
                 return Invalid(settings, "a configured wallet is unavailable");
 
             var hero = armory.EquippedHero;
             HeroSaveData levelSave = null;
             int targetLevel = 0;
-            if (settings.alphaHeroLevel > 0)
+            if (loadout.heroLevel > 0)
             {
                 levelSave = hero ? armory.GetHeroSave(hero.Id) : null;
                 if (levelSave?.IsUnlocked != true || hero.HeroLevelCount == 0)
                     return Invalid(settings, "the selected hero has no level progression");
-                targetLevel = Mathf.Min(settings.alphaHeroLevel, hero.HeroLevelCount) - 1;
+                targetLevel = Mathf.Min(loadout.heroLevel, hero.HeroLevelCount) - 1;
             }
 
             HeroSaveData cardSave = null;
             int missingCards = 0;
-            if (settings.alphaHeroCards > 0)
+            if (loadout.heroCards > 0)
             {
-                var cards = settings.alphaHeroCardType ? settings.alphaHeroCardType : hero?.Shard;
+                var cards = loadout.heroCardType ? loadout.heroCardType : hero?.Shard;
                 var cardHero = cards ? cards.Hero : null;
                 if (!cardHero || string.IsNullOrEmpty(cardHero.Id) || cardHero.Shard != cards ||
                     armory.GetHeroData(cardHero.Id) != cardHero)
                     return Invalid(settings, "the hero card type is not registered");
                 cardSave = armory.GetHeroSave(cardHero.Id);
-                missingCards = MissingAmount(settings.alphaHeroCards, cardSave.Shards);
+                missingCards = MissingAmount(loadout.heroCards, cardSave.Shards);
             }
 
             var runes = new Dictionary<RuneData, int>();
-            foreach (var entry in settings.alphaStartingRunes ?? Array.Empty<DeveloperToolsSettings.AlphaRuneEntry>())
+            foreach (var entry in loadout.startingRunes ?? Array.Empty<DeveloperToolsSettings.AlphaRuneEntry>())
             {
-                if (entry == null || !entry.rune || entry.quantity <= 0) continue;
+                if (entry == null || !entry.rune || entry.quantity <= 0 || RuneAvailabilitySettings.IsBanned(entry.rune)) continue;
                 if (RuneInventory.Find(entry.rune.Id) != entry.rune)
                     return Invalid(settings, "rune is not registered: " + entry.rune.name);
                 runes.TryGetValue(entry.rune, out int amount);
@@ -58,7 +63,7 @@ namespace MrX.Development
 
             var items = new List<ItemData>();
             var selectedItems = new HashSet<string>();
-            foreach (var item in settings.alphaStartingEquipment ?? Array.Empty<ItemData>())
+            foreach (var item in loadout.startingEquipment ?? Array.Empty<ItemData>())
             {
                 if (!item) continue;
                 if (string.IsNullOrEmpty(item.Id) || armory.GetItemData(item.Id) != item || item.ItemLevelCount == 0)
@@ -68,8 +73,8 @@ namespace MrX.Development
                     items.Add(item);
             }
 
-            bool configured = levelSave != null || cardSave != null || settings.alphaGold > 0 ||
-                settings.alphaGems > 0 || settings.alphaSocketHammers > 0 || runes.Count > 0 || selectedItems.Count > 0;
+            bool configured = levelSave != null || cardSave != null || loadout.gold > 0 ||
+                loadout.gems > 0 || loadout.socketHammers > 0 || runes.Count > 0 || selectedItems.Count > 0;
             if (!configured || saves.GetSave<ContinuePlayingSave>("Continue Playing").HasUnfinishedStageData)
                 return false;
 
@@ -87,7 +92,8 @@ namespace MrX.Development
                         int missing = MissingAmount(rune.Value, inventory.RuneAmount(rune.Key.Id));
                         if (missing > 0 && inventory.TryReceiveRune(rune.Key, missing)) changedRunes = true;
                     }
-                    inventory.AlphaStarterProfileApplied = true;
+                    if (open) inventory.OpenStarterProfileApplied = true;
+                    else inventory.AlphaStarterProfileApplied = true;
                     return true;
                 })) return;
 
@@ -95,7 +101,7 @@ namespace MrX.Development
             });
             if (changedLevel) levelSave.NotifyStartingLevelChanged();
             if (changedRunes && items.Count == 0) armory.NotifyRuneInventoryChanged();
-            return inventory.AlphaStarterProfileApplied;
+            return open ? inventory.OpenStarterProfileApplied : inventory.AlphaStarterProfileApplied;
         }
 
         private static int MissingAmount(int target, int owned) => Mathf.Max(0, target - Mathf.Max(0, owned));
@@ -111,7 +117,8 @@ namespace MrX.Development
 
         private static bool Invalid(DeveloperToolsSettings settings, string reason)
         {
-            Debug.LogWarning("Alpha Test starter profile was skipped because " + reason + ".", settings);
+            Debug.LogWarning((settings.open ? "Open" : "Alpha Test") +
+                " starter profile was skipped because " + reason + ".", settings);
             return false;
         }
     }

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MrX.Armory;
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -153,7 +154,9 @@ namespace MrX.UI
 
                 if (bonus != null)
                 {
-                    bonus.text = previewLocked && unlocked ? rune?.BonusDescription ?? string.Empty : string.Empty;
+                    bonus.text = previewLocked && unlocked
+                        ? RuneAvailabilitySettings.IsBanned(rune) ? MenuLanguage.Text("Rune unavailable") : rune?.BonusDescription ?? string.Empty
+                        : string.Empty;
                     bonus.gameObject.SetActive(bonus.text.Length > 0);
                 }
             }

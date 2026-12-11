@@ -35,6 +35,8 @@ namespace MrX.EditorTools
             var config = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<DeveloperToolsSettings>(StagePresentationAuthoring.SettingsPath));
             try
             {
+                VerifyOpenStarterProfile(config, check);
+                config.open = false;
                 VerifyConfiguredAlphaStarterProfile(config, check);
                 VerifyMobileProfileResetPolicy(config, check);
                 config.alphaTest = false;
@@ -63,7 +65,7 @@ namespace MrX.EditorTools
                 VerifyHammersAndRunes(config, check);
                 VerifyAlphaStarterProfile(config, check);
                 VerifyAlphaStageAccess(config, check);
-                return "Developer tools: " + checks + " policy, grant, Alpha Test profile and stage checks passed; real player save untouched.";
+                return "Developer tools: " + checks + " policy, grant, starter profile and stage checks passed; real player save untouched.";
             }
             finally { UnityEngine.Object.DestroyImmediate(config); }
         }
@@ -234,6 +236,8 @@ namespace MrX.EditorTools
                 !(bool)isDeveloperRun.Invoke(progress, new object[] { stages[0], StageDifficulty.Basic, database }) &&
                 progress.IsDifficultyCompleted(stages[0], StageDifficulty.Basic) && progress.GetStageAttempts(stages[0]) == 0,
                 "A DEV-only source affects mixed Nightmare classification without changing ordinary campaign progress");
+            progress.CompleteDifficulty(stages[0], StageDifficulty.Intermediate);
+            progress.CompleteDifficulty(stages[0], StageDifficulty.Hard);
             progress.UnlockStage(stages[1]);
             check(!(bool)isDeveloperRun.Invoke(progress, new object[] { stages[0], StageDifficulty.Nightmare, database }) &&
                 (bool)isDeveloperRun.Invoke(progress, new object[] { stages[1], StageDifficulty.Nightmare, database }),
@@ -298,11 +302,11 @@ namespace MrX.EditorTools
                 progress.Flush();
                 var restored = JsonUtility.FromJson<StageSave>(JsonUtility.ToJson(progress));
                 restored.Init();
-                check(restored.IsStageUnlocked(skippedStage) && restored.IsDifficultyCompleted(skippedStage, StageDifficulty.Hard) &&
+                check(!restored.IsStageUnlocked(skippedStage) && restored.IsDifficultyCompleted(skippedStage, StageDifficulty.Hard) &&
                     restored.GetBestStars(skippedStage, StageDifficulty.Hard) == 3 &&
                     !restored.IsDifficultyCompleted(skippedStage, StageDifficulty.Basic) &&
                     !restored.IsDifficultyCompleted(skippedStage, StageDifficulty.Intermediate),
-                    "An Alpha win persists its actual difficulty and stars without crediting unplayed difficulties");
+                    "An Alpha win persists its difficulty and stars while normal access still requires the campaign prerequisite");
 
                 checkpoint.Disable();
                 config.toolsEnabled = true;
@@ -453,9 +457,60 @@ namespace MrX.EditorTools
         }
 
         private static bool ApplyStarterProfile(DeveloperToolsSettings config, ArmoryManager armory, Wallets wallets, Saves saves) =>
-            (bool)typeof(DeveloperToolsSettings).Assembly.GetType("MrX.Development.AlphaStarterProfile")
+            (bool)typeof(DeveloperToolsSettings).Assembly.GetType("MrX.Development.StarterProfile")
                 .GetMethod("Apply", BindingFlags.Static | BindingFlags.NonPublic)
                 .Invoke(null, new object[] { config, armory, wallets, saves });
+
+        private static void VerifyOpenStarterProfile(DeveloperToolsSettings source, Action<bool, string> check)
+        {
+            var config = UnityEngine.Object.Instantiate(source);
+            var root = new GameObject("Isolated Open starter profile");
+            root.SetActive(false);
+            try
+            {
+                var inventory = new ArmorySave();
+                inventory.Init();
+                var hero = config.armory.GetDefaultHero();
+                inventory.GetHeroSave(hero.Id).IsUnlocked = true;
+                var item = config.armory.Items.First(item => item && item.ItemLevelCount > 0);
+                var wallets = new Wallets();
+                var saves = new Saves();
+                saves.Progress.Init();
+                typeof(StageSave).GetMethod("SetDeveloperToolsSettings", Flags).Invoke(saves.Progress, new object[] { config });
+                var armory = ConfigureStarterArmory(root, config, hero, inventory, wallets, saves);
+                config.alphaTest = true;
+                config.alphaUnlockAllStages = true;
+                config.alphaGold = 1700;
+                config.open = true;
+                config.showForge = false;
+                config.openShowForge = true;
+                config.openStarterProfile = new DeveloperToolsSettings.StarterLoadout
+                {
+                    gold = 120,
+                    startingEquipment = new[] { item }
+                };
+                check(config.ShowForge &&
+                    !(bool)typeof(StageSave).GetProperty("HasConfiguredAlphaStageAccess", Flags).GetValue(saves.Progress),
+                    "Open uses its menu options and bypasses the Alpha Test unlock override");
+                check(ApplyStarterProfile(config, armory, wallets, saves) && wallets.Gold.Amount == 120 &&
+                    inventory.GetItem(item.Id) != null && saves.Calls == 1,
+                    "Open applies its own equipment and wallet amounts");
+                inventory.Flush();
+                var reloaded = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(inventory));
+                reloaded.Init();
+                typeof(ArmoryManager).GetField("save", Flags).SetValue(armory, reloaded);
+                typeof(ArmoryManager).GetProperty(nameof(ArmoryManager.Bag)).SetValue(armory,
+                    new InventoryBagService(reloaded, null, wallets, saves));
+                wallets.Gold.Withdraw(60);
+                check(!ApplyStarterProfile(config, armory, wallets, saves) && wallets.Gold.Amount == 60 && saves.Calls == 1,
+                    "Open starter resources are not restored on a later load");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                UnityEngine.Object.DestroyImmediate(config);
+            }
+        }
 
         private static void VerifyAlphaStarterProfile(DeveloperToolsSettings config, Action<bool, string> check)
         {

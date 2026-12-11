@@ -37,7 +37,7 @@ namespace MrX.Armory
 
         private static bool CanSetRune(EquipmentSlot slot, int index, RuneData rune) =>
             IsCompatible(slot, rune) && index >= 0 && index < GetUnlockedCount(slot) &&
-            RuneInventory.Find(rune.Id) == rune &&
+            RuneInventory.Find(rune.Id) == rune && !RuneAvailabilitySettings.IsBanned(rune) &&
             RuneInventory.HasAvailableCopy(rune, Save);
 
         public static int GetUnlockedCount(EquipmentSlot slot) =>

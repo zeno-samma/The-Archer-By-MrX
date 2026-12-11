@@ -57,7 +57,7 @@ namespace MrX
 
         internal void SetDeveloperToolsSettings(DeveloperToolsSettings settings) => developerTools = settings;
 
-        internal bool RecordsAlphaProgress => developerTools != null && developerTools.alphaTest;
+        internal bool RecordsAlphaProgress => developerTools != null && developerTools.IsAlphaTest;
 
         internal bool HasConfiguredAlphaStageAccess => RecordsAlphaProgress && developerTools.alphaUnlockAllStages;
 

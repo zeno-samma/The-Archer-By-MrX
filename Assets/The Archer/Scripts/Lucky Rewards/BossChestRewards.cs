@@ -28,7 +28,7 @@ namespace MrX.Rewards
     public struct BossStoneReward
     {
         [SerializeField, Range(0, 100), InspectorName("Tỷ lệ rơi (%)")] private float chance;
-        [SerializeField, InspectorName("Số lượng Huyền Tinh cấp 1")] private BossStoneQuantity quantity;
+        [SerializeField, InspectorName("Số lượng Đá cường hoá cấp 1")] private BossStoneQuantity quantity;
 
         public float ChancePercent => chance >= 0f ? Mathf.Min(chance, 100f) : 0f;
         public BossStoneQuantity Quantity => quantity;
@@ -90,13 +90,16 @@ namespace MrX.Rewards
                 _ => null
             };
 
+        internal RuneData GetFixedBonusRune() =>
+            !randomBonusRuneByDifficulty && !RuneAvailabilitySettings.IsBanned(bonusRune) ? bonusRune : null;
+
         public static IEnumerable<RuneData> GetRandomBonusRunes(RuneQuality quality)
         {
             // Rare boss rewards can draw from the registered fusion variants.
             var catalog = quality == RuneQuality.Rare ? RuneInventory.Available : RuneInventory.RewardCandidates;
             return catalog.Where(rune => rune.Quality == quality &&
                 EquipmentRuneSockets.IsValidSlot(rune.TargetSlot) && rune.BonusType != RuneBonusType.None &&
-                rune.BonusAmount > 0f && !float.IsInfinity(rune.BonusAmount));
+                rune.BonusAmount > 0f && !float.IsInfinity(rune.BonusAmount) && !RuneAvailabilitySettings.IsBanned(rune));
         }
 
         public IReadOnlyList<LuckyPrize> GetPrizes(StageDifficulty difficulty)

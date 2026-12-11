@@ -145,7 +145,7 @@ namespace MrX.Enemy
 
             LookAtPlayer = false;
 
-            if (chargeIndicatorParticle != null) chargeIndicatorParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(chargeIndicatorParticle);
 
             animator.SetTrigger(ATTACK_TRIGGER);
 
@@ -198,7 +198,7 @@ namespace MrX.Enemy
                 chargeLine.transform.SetParent(null);
                 chargeLine.transform.forward = direction;
                 chargeLine.Show(distance, 0.2f);
-                if (chargeIndicatorParticle != null) chargeIndicatorParticle.Play();
+                GraphicsEffectsSettings.PlayEffect(chargeIndicatorParticle);
                 GameController.AudioManager.PlayAudio(warningSound);
 
                 waitForChargeToEnd.Reset();

@@ -85,7 +85,8 @@ namespace MrX.UI
             available = Array.Empty<RuneData>();
             page = 0;
             currentRune.text = current?.Name ?? MenuLanguage.Text("Rune unavailable");
-            currentBonus.text = current?.BonusDescription ?? string.Empty;
+            currentBonus.text = RuneAvailabilitySettings.IsBanned(current)
+                ? MenuLanguage.Text("Rune unavailable") : current?.BonusDescription ?? string.Empty;
             ShowIcon(current?.Icon);
             removeButton.gameObject.SetActive(true);
             removeButton.interactable = true;

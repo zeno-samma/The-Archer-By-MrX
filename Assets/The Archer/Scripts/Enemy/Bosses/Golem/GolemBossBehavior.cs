@@ -202,7 +202,7 @@ namespace MrX.Enemy
 
             for(int i = 0; i < chargeAttackHandsParticles.Count; i++)
             {
-                chargeAttackHandsParticles[i].Play();
+                GraphicsEffectsSettings.PlayEffect(chargeAttackHandsParticles[i]);
             }
 
             TryFindTarget();

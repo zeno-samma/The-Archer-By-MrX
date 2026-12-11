@@ -171,7 +171,7 @@ namespace MrX.Enemy
 
                     yield return new WaitForSeconds(chargeWarningDelay);
 
-                    if (chargeIndicatorParticle != null) chargeIndicatorParticle.Play();
+                    GraphicsEffectsSettings.PlayEffect(chargeIndicatorParticle);
 
                     animator.SetTrigger(ATTACK_TRIGGER);
 

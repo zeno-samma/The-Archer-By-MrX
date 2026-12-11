@@ -26,7 +26,7 @@ namespace MrX.Development
 
         public bool GrantRune(RuneData rune, int amount, out string message)
         {
-            if (!rune || RuneInventory.Find(rune.Id) != rune)
+            if (!rune || RuneAvailabilitySettings.IsBanned(rune) || RuneInventory.Find(rune.Id) != rune)
             { message = "Select registered rune."; return false; }
             return Grant(new LuckyPrize { kind = LuckyRewardKind.Rune, rune = rune }, amount, out message);
         }
@@ -59,7 +59,7 @@ namespace MrX.Development
         {
             message = "Developer tools disabled.";
             if (!settings || !settings.Allows(editor, developmentBuild) || saves == null || busy) return false;
-            if (settings.alphaTest && settings.alphaUnlockAllStages)
+            if (settings.IsAlphaTest && settings.alphaUnlockAllStages)
             {
                 message = "All stages are unlocked by the Alpha Test settings.";
                 return false;
@@ -97,7 +97,7 @@ namespace MrX.Development
         {
             message = "Developer tools disabled.";
             if (!settings || !settings.Allows(editor, developmentBuild) || saves == null || busy) return false;
-            if (settings.alphaTest && settings.alphaUnlockAllStages)
+            if (settings.IsAlphaTest && settings.alphaUnlockAllStages)
             {
                 message = "All stages are unlocked by the Alpha Test settings.";
                 return false;

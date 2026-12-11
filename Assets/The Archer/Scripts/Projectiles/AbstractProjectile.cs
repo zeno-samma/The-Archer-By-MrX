@@ -62,7 +62,6 @@ namespace MrX.Projectile
         private IEasingCoroutine pendingHide;
         private CombatVisualEffects visualEffects;
         private ReducedProjectileBody reducedBody;
-        private bool checkedForBody;
         protected virtual Transform AttackWarning => null;
         protected virtual bool UsesGroundMarker => false;
         protected virtual bool UsesBeamBody => false;
@@ -78,13 +77,11 @@ namespace MrX.Projectile
             bool reduced = GraphicsEffectsSettings.ReduceEffects;
             if (reduced)
             {
-                visualEffects ??= new CombatVisualEffects(gameObject, warning: AttackWarning);
-                if (!checkedForBody)
-                {
-                    checkedForBody = true;
-                    if (AttackWarning == null && !ReducedProjectileBody.HasModel(gameObject))
-                        reducedBody = new ReducedProjectileBody(gameObject, UsesGroundMarker, UsesBeamBody);
-                }
+                var warning = AttackWarning;
+                bool useSimpleBody = warning == null;
+                visualEffects ??= new CombatVisualEffects(gameObject, hideModels: useSimpleBody, warning: warning);
+                if (useSimpleBody)
+                    reducedBody ??= new ReducedProjectileBody(gameObject, UsesGroundMarker, UsesBeamBody);
             }
 
             visualEffects?.SetReduced(reduced);

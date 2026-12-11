@@ -25,6 +25,7 @@ namespace MrX.UI
         [SerializeField] private ScrollRect scroll;
         internal ScrollRect InventoryScroll => scroll;
         [SerializeField] private Button expand, details, confirm, firstHero, filterButton;
+        [SerializeField] private InventoryTypeFilters inventoryTypeFilters;
         [SerializeField] private List<Button> heroButtons = new List<Button>();
         [SerializeField] private List<string> heroIds = new List<string>();
         private bool wired;
@@ -131,8 +132,16 @@ namespace MrX.UI
         {
             if (wired) return; wired = true;
             details.onClick.AddListener(ShowDetails); expand.onClick.AddListener(ShowExpansion);
-            filterLabel = filterButton.GetComponentInChildren<TMP_Text>(true);
-            filterButton.onClick.AddListener(CycleInventoryFilter);
+            if (inventoryTypeFilters != null)
+            {
+                inventoryTypeFilters.SelectionChanged += SelectInventoryFilter;
+                if (filterButton != null) filterButton.gameObject.SetActive(false);
+            }
+            else if (filterButton != null)
+            {
+                filterLabel = filterButton.GetComponentInChildren<TMP_Text>(true);
+                filterButton.onClick.AddListener(CycleInventoryFilter);
+            }
             scroll.onValueChanged.AddListener(OnScroll);
             inventoryTabs = inventory.GetComponentInChildren<ArmoryInventoryTabs>(true);
             if (inventoryTabs != null)
@@ -241,10 +250,14 @@ namespace MrX.UI
 
         private void CycleInventoryFilter()
         {
-            if (!listening) return;
             var current = showingRunes ? runeFilter : equipmentFilter;
             int index = current.HasValue ? Array.IndexOf(FilterTypes, current.Value) + 1 : 0;
-            ItemType? next = index < FilterTypes.Length ? FilterTypes[index] : null;
+            SelectInventoryFilter(index < FilterTypes.Length ? FilterTypes[index] : null);
+        }
+
+        private void SelectInventoryFilter(ItemType? next)
+        {
+            if (!listening || next == (showingRunes ? runeFilter : equipmentFilter)) return;
             if (showingRunes) runeFilter = next;
             else equipmentFilter = next;
             RefreshInventoryFromTop();
@@ -253,6 +266,7 @@ namespace MrX.UI
         private void RefreshFilterLabel()
         {
             var filter = showingRunes ? runeFilter : equipmentFilter;
+            if (inventoryTypeFilters != null) inventoryTypeFilters.Render(filter);
             if (filterLabel != null) filterLabel.text = MenuLanguage.Text(filter?.ToString() ?? "ALL");
         }
 
@@ -394,7 +408,7 @@ namespace MrX.UI
                     visibleStacks.Add(new InventoryStack
                     {
                         key = key,
-                        title = stone.IsBound ? $"Bound Huyen Tinh {stone.Grade}" : $"Huyen Tinh {stone.Grade}",
+                        title = string.Format(MenuLanguage.Text(stone.IsBound ? "Bound Huyen Tinh {0}" : "Huyen Tinh {0}"), stone.Grade),
                         icon = material?.icon,
                         amount = amount
                     });
@@ -464,7 +478,12 @@ namespace MrX.UI
                     cell.label.text += $"\nT{(int)cell.rune.Quality + 1} · ×{Armory.Bag.Save.AvailableRuneAmount(cell.rune.Id):N0}";
                 Place(cell.label.rectTransform, .05f, .02f, .95f, cell.rune != null ? .32f : .25f);
             }
-            if (inventoryTabs != null) inventoryTabs.Render(showingRunes, FirstCell(), filterButton);
+            var firstCell = FirstCell();
+            var filter = inventoryTypeFilters != null ? inventoryTypeFilters.SelectedButton : filterButton;
+            if (inventoryTabs != null)
+                inventoryTabs.Render(showingRunes, firstCell, filter, inventoryTypeFilters != null);
+            if (inventoryTypeFilters != null)
+                inventoryTypeFilters.UpdateNavigation(firstCell, inventoryTabs?.WorkshopButton ?? inventoryTabs?.SelectedButton);
         }
 
         private static ItemRarityType? GetRuneFrameRarity(RuneQuality quality) => quality switch
@@ -556,6 +575,8 @@ namespace MrX.UI
         private void OnCancel(UnityEngine.InputSystem.InputAction.CallbackContext context) => CloseModal();
         private void OnDestroy()
         {
+            if (inventoryTypeFilters != null)
+                inventoryTypeFilters.SelectionChanged -= SelectInventoryFilter;
             if (inventoryTabs != null)
             {
                 inventoryTabs.SelectionChanged -= SelectInventoryTab;

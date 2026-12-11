@@ -68,6 +68,7 @@ namespace MrX.Armory
         public EquipmentSlot TargetSlot => targetSlot;
         public RuneBonusType BonusType => bonusType;
         public float BonusAmount => bonusAmount;
+        internal RuneData FusionSource { get; private set; }
 
         internal RuneData CreateFusionVariant(string variantId, RuneQuality tier, float amount)
         {
@@ -77,6 +78,7 @@ namespace MrX.Armory
             variant.quality = tier;
             variant.bonusAmount = amount;
             variant.isUnlockedByDefault = false;
+            variant.FusionSource = FusionSource ?? this;
             return variant;
         }
 

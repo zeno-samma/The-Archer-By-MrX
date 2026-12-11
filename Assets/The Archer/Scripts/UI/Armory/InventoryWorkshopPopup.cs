@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using MrX.Armory;
 using MrX.Localization;
+using MrX.Progression;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -111,13 +112,15 @@ namespace MrX.UI
             }
             else
             {
-                foreach (var owned in armory.GetItemSaveList())
+                foreach (var owned in armory.GetItemSaveList().Where(owned => owned != null)
+                    .OrderByDescending(owned => owned.Level > 0))
                 {
                     var reward = armory.GetItemSalvageRewards(owned);
-                    var item = reward != null ? armory.GetItemData(owned.Id) : null;
-                    var level = item?.GetItemLevel(owned.Level);
-                    if (level == null) continue;
-                    string description = $"Lv. {owned.Level + 1} · {level.ItemRarity}";
+                    if (reward == null) continue;
+                    var item = armory.GetItemData(owned.Id);
+                    var rarity = ArmoryManager.GetSalvageRarity(item, owned.Level);
+                    if (!rarity.HasValue) continue;
+                    string description = $"+{owned.Level} · {MenuLanguage.Text(rarity.Value.ToString())}";
                     if (reward.Gold > 0) description += $" · +{GoldAmount(reward.Gold)}";
                     entries.Add(new Entry
                     {
@@ -149,7 +152,7 @@ namespace MrX.UI
                 view.gameObject.SetActive(true);
                 string amount = completed ? $"×{entry.Amount:N0}"
                     : fusing ? $"{entry.Amount * RuneFusion.CopiesPerFusion:N0} → {entry.Amount:N0}"
-                    : $"+{TotalStones(entry.Salvage):N0}";
+                    : $"+{entry.Salvage.StoneAmount:N0}";
                 view.Bind(entry.Icon, entry.Title, entry.Description, amount, entry.Selected,
                     completed ? null : () => Toggle(entry, view), RevealRow);
             }
@@ -174,8 +177,10 @@ namespace MrX.UI
             // Quick selection leaves the highest-level carried weapon when one must stay.
             if (select && !fusing && armory.GetSalvageBlockReason(SelectedEquipment()) == "Last weapon protected")
             {
-                var reserve = entries.Where(entry => armory.GetItemData(entry.Equipment.Id)?.ItemType == ItemType.Weapon)
-                    .OrderByDescending(entry => entry.Level).ThenByDescending(entry => entry.Amount).FirstOrDefault();
+                int playerLevel = PlayerProgression.Current.Level;
+                var reserve = entries.Where(entry => entry.Selected && armory.GetItemData(entry.Equipment.Id)?.ItemType == ItemType.Weapon)
+                    .OrderByDescending(entry => armory.GetItemData(entry.Equipment.Id).MeetsPlayerLevelRequirement(playerLevel))
+                    .ThenByDescending(entry => entry.Level).ThenByDescending(entry => entry.Amount).FirstOrDefault();
                 if (reserve != null) reserve.Selected = false;
             }
             BindRows();
@@ -277,15 +282,13 @@ namespace MrX.UI
                 var gold = GameController.CurrenciesManager?.GetCurrency(EquipmentEnhancementSettings.CurrencyId, false)?.Data;
                 entries.Add(new Entry { Icon = gold?.Icon, Title = MenuLanguage.Text(gold?.Name ?? "Gold"), Amount = rewards.Gold });
             }
-            foreach (var stone in EquipmentEnhancementRules.Stones)
+            if (rewards.StoneAmount > 0)
             {
-                if (!rewards.Stones.TryGetValue(stone.Material, out long amount) || amount <= 0) continue;
-                var material = armory.Crafting?.Database?.Material(stone.Material);
                 entries.Add(new Entry
                 {
-                    Icon = material?.icon,
-                    Title = string.Format(MenuLanguage.Text(stone.IsBound ? "Bound Huyen Tinh {0}" : "Huyen Tinh {0}"), stone.Grade),
-                    Amount = amount
+                    Icon = armory.GetSalvageMaterialIcon(),
+                    Title = MenuLanguage.Text("Enhancement Stone"),
+                    Amount = rewards.StoneAmount
                 });
             }
             titleText.text = MenuLanguage.Text("Salvage Rewards");
@@ -303,11 +306,9 @@ namespace MrX.UI
         private static string SalvageSummary(int count, EquipmentSalvageRewards reward)
         {
             if (reward == null) return $"{MenuLanguage.Text("Selected")} {count:N0}";
-            string summary = $"{MenuLanguage.Text("Selected")} {count:N0} · +{TotalStones(reward):N0} {MenuLanguage.Text("Huyen Tinh")}";
+            string summary = $"{MenuLanguage.Text("Selected")} {count:N0} · +{reward.StoneAmount:N0} {MenuLanguage.Text("Enhancement Stone")}";
             return reward.Gold > 0 ? $"{summary}\n+{GoldAmount(reward.Gold)}" : summary;
         }
-
-        private static decimal TotalStones(EquipmentSalvageRewards reward) => reward.Stones.Values.Sum(amount => (decimal)amount);
 
         private static string GoldAmount(long amount) => string.Format(MenuLanguage.Text("{0} Gold"), amount.ToString("N0"));
 

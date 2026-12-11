@@ -64,7 +64,7 @@ namespace MrX.UI
                     BindRow(rowIndex++, randomRuneIcon, MenuLanguage.Text($"{quality.DisplayName()} · Random"),
                         $"×1 · {Format("1/{0} per rune", runeCount)}", 100, culture);
             }
-            else if (!encounter.Table.randomBonusRuneByDifficulty && encounter.Table.bonusRune is RuneData rune)
+            else if (encounter.Table.GetFixedBonusRune() is RuneData rune)
                 BindRow(rowIndex++, rune.Icon, MenuLanguage.Text(rune.Name),
                     $"×1 · {MenuLanguage.Text(rune.TargetSlot.ToString())}", 100, culture);
 

@@ -15,6 +15,7 @@ namespace MrX.UI
         public event Action<bool> SelectionChanged;
         public event Action<bool, Button> WorkshopRequested;
         public Button SelectedButton => showRunes ? runeTab : equipmentTab;
+        internal Button WorkshopButton => workshopButton;
 
         private bool showRunes;
 
@@ -32,7 +33,7 @@ namespace MrX.UI
             if (workshopButton != null) workshopButton.onClick.RemoveListener(OpenWorkshop);
         }
 
-        public void Render(bool runes, Selectable firstCell, Button filter)
+        public void Render(bool runes, Selectable firstCell, Button filter, bool externalFilterNavigation = false)
         {
             showRunes = runes;
             equipmentSelected.SetActive(!runes);
@@ -42,7 +43,8 @@ namespace MrX.UI
             SetNavigation(equipmentTab, filter ?? workshopButton ?? runeTab, runeTab, firstCell);
             SetNavigation(runeTab, equipmentTab, workshopButton ?? filter ?? equipmentTab, firstCell);
             if (workshopButton != null) SetNavigation(workshopButton, runeTab, filter ?? equipmentTab, firstCell);
-            if (filter != null) SetNavigation(filter, workshopButton ?? runeTab, equipmentTab, firstCell);
+            if (filter != null && !externalFilterNavigation)
+                SetNavigation(filter, workshopButton ?? runeTab, equipmentTab, firstCell);
         }
 
         private void SelectEquipment() => SelectionChanged?.Invoke(false);

@@ -317,7 +317,7 @@ namespace MrX.Rewards
 
         private static RuneData RollBonusRune(BossChestRewards table, StageDifficulty difficulty)
         {
-            if (!table.randomBonusRuneByDifficulty) return table.bonusRune;
+            if (!table.randomBonusRuneByDifficulty) return table.GetFixedBonusRune();
             if (table.GetRandomBonusRuneQuality(difficulty) is not RuneQuality quality) return null;
 
             var candidates = BossChestRewards.GetRandomBonusRunes(quality).ToArray();

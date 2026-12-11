@@ -87,9 +87,21 @@ namespace MrX
             if (inventory == null) return false;
 
             var candidates = new List<RuneData>();
+            bool hasBannedRune = false;
+            bool hasAllowedRune = false;
             foreach (var rune in RuneInventory.Available)
-                if (rune.Quality == RuneQuality.Standard && rune.BonusType != RuneBonusType.None && rune.BonusAmount > 0f &&
-                    inventory.CanReceiveRune(rune, 1)) candidates.Add(rune);
+            {
+                if (rune.Quality != RuneQuality.Standard || rune.BonusType == RuneBonusType.None || !(rune.BonusAmount > 0f)) continue;
+                if (RuneAvailabilitySettings.IsBanned(rune))
+                {
+                    hasBannedRune = true;
+                    continue;
+                }
+                hasAllowedRune = true;
+                if (inventory.CanReceiveRune(rune, 1)) candidates.Add(rune);
+            }
+            // Keep other stage-clear rewards available when settings ban the entire rune pool.
+            if (hasBannedRune && !hasAllowedRune) return true;
 
             for (int i = 0; i < amount; i++)
             {

@@ -117,7 +117,7 @@ namespace MrX.Enemy
             yield return new WaitForSeconds(warningDuration);
 
             animator.SetTrigger(ATTACK_TRIGGER);
-            if (chargeParticle != null) chargeParticle.Play();
+            GraphicsEffectsSettings.PlayEffect(chargeParticle);
 
             waitForAttackToEnd.Reset();
             yield return waitForAttackToEnd;
@@ -151,10 +151,7 @@ namespace MrX.Enemy
                 waitForAttackToEnd.Reset();
                 animator.SetTrigger(ATTACK_TRIGGER);
 
-                if (chargeParticle != null)
-                {
-                    chargeParticle.Play();
-                }
+                GraphicsEffectsSettings.PlayEffect(chargeParticle);
 
                 yield return waitForAttackToEnd;
                 if (i + 1 < shots)

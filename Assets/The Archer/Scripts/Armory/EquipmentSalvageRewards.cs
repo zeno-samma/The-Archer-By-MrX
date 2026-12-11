@@ -1,50 +1,31 @@
-using System.Collections.Generic;
-using MrX.Crafting;
-
 namespace MrX.Armory
 {
     internal sealed class EquipmentSalvageRewards
     {
-        private readonly Dictionary<CraftingMaterial, long> stones = new();
-
         internal int MaterialAmount { get; private set; }
+        internal long StoneAmount { get; private set; }
         internal long Gold { get; private set; }
-        internal IReadOnlyDictionary<CraftingMaterial, long> Stones => stones;
 
-        internal EquipmentSalvageRewards(int materialAmount = 0, long gold = 0)
+        internal EquipmentSalvageRewards(int materialAmount = 0, long gold = 0, long refundedStones = 0)
         {
             MaterialAmount = materialAmount;
+            StoneAmount = materialAmount + refundedStones;
             Gold = gold;
-            AddStone(CraftingMaterial.RefinementEssence, materialAmount);
-        }
-
-        internal void AddStone(CraftingMaterial material, long amount)
-        {
-            if (amount > 0) stones[material] = StoneCount(material) + amount;
         }
 
         internal bool TryAdd(EquipmentSalvageRewards other)
         {
-            if (MaterialAmount > int.MaxValue - other.MaterialAmount || Gold > long.MaxValue - other.Gold)
+            if (other == null || MaterialAmount > int.MaxValue - other.MaterialAmount ||
+                Gold > long.MaxValue - other.Gold || StoneAmount > long.MaxValue - other.StoneAmount)
                 return false;
-            foreach (var stone in other.stones)
-                if (StoneCount(stone.Key) > long.MaxValue - stone.Value) return false;
 
             MaterialAmount += other.MaterialAmount;
             Gold += other.Gold;
-            foreach (var stone in other.stones) AddStone(stone.Key, stone.Value);
+            StoneAmount += other.StoneAmount;
             return true;
         }
 
-        internal bool Matches(EquipmentSalvageRewards other)
-        {
-            if (other == null || MaterialAmount != other.MaterialAmount || Gold != other.Gold || stones.Count != other.stones.Count)
-                return false;
-            foreach (var stone in stones)
-                if (other.StoneCount(stone.Key) != stone.Value) return false;
-            return true;
-        }
-
-        private long StoneCount(CraftingMaterial material) => stones.TryGetValue(material, out long count) ? count : 0;
+        internal bool Matches(EquipmentSalvageRewards other) =>
+            other != null && MaterialAmount == other.MaterialAmount && Gold == other.Gold && StoneAmount == other.StoneAmount;
     }
 }
