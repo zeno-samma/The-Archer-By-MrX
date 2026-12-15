@@ -3,6 +3,7 @@ using MrX.Easing;
 using MrX.Extensions;
 using MrX.Pool;
 using MrX.UI;
+using MrX.Localization;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -25,6 +26,11 @@ namespace MrX.Abilities.UI
         [SerializeField] protected Button skipButton;
         [SerializeField] protected CostButtonBehavior rerollButton;
         [SerializeField] protected RectTransform goldIndicator;
+        [SerializeField] private GameObject campaignCountdownPanel;
+        [SerializeField] private TMP_Text campaignCountdown;
+        [SerializeField] private GameObject availableRoll, lockedRoll;
+        [SerializeField] private TMP_Text availablePrice, lockedPrice, missingGold;
+        private int displayedCost;
 
         [Space]
         [SerializeField] AnimatedTitleUI title;
@@ -109,8 +115,14 @@ namespace MrX.Abilities.UI
 
         protected ContinuePlayingSave ContinuePlayingSave { get; set; }
 
+        internal void SetCampaignCountdown(string time)
+        {
+            if (campaignCountdown) campaignCountdown.text = time;
+        }
+
         public virtual void Init()
         {
+            if (campaignCountdownPanel) campaignCountdownPanel.SetActive(StageController.HasCampaignTimer);
             slotsPool = new PoolComponent<AbilitySelectorSlotBehavior>(abilitySlotPrefab, 3, slotsHolder, true);
             skipButton.onClick.AddListener(OnSkipButtonClicked);
 
@@ -125,6 +137,7 @@ namespace MrX.Abilities.UI
             ContinuePlayingSave = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
 
             rerollButton.SetOnClick(OnRerollButtonClicked);
+            if (availableRoll) rerollButton.UseAuthoredArtwork();
 
             ResetUI();
         }
@@ -409,7 +422,7 @@ namespace MrX.Abilities.UI
                     }
 
                     ContinuePlayingSave.RerollsCount++;
-
+                    InitRerollButton();
                     FinishReroll();
                     return;
                 }
@@ -484,6 +497,8 @@ namespace MrX.Abilities.UI
 
         protected virtual void InitRerollButton()
         {
+            if (rerollButton.Currency != null)
+                rerollButton.Currency.OnAmountChanged -= OnGoldAmountChanged;
             // var currencyId = StageController.StageData.AbilityRerollPrice.CurrencyId;
             // var currency = GameController.CurrenciesManager.GetCurrency(currencyId, true);
 
@@ -520,6 +535,8 @@ namespace MrX.Abilities.UI
                 cost = Mathf.RoundToInt(cost * StageController.StageData.NextAbilityRerollMultiplier);
 
             rerollButton.SetCost(cost);
+            displayedCost = cost;
+            UpdateRerollQuote();
 
             // Debug.Log($"RerollButton.Currency: {rerollButton.Currency}");
 
@@ -859,7 +876,22 @@ namespace MrX.Abilities.UI
 
         protected virtual void OnGoldAmountChanged(CurrencySave currency)
         {
-            EasingManager.DoNextFrame(InitNavigation);
+            UpdateRerollQuote();
+            EasingManager.DoNextFrame(() => {
+                if (this && IsOpen && isActiveAndEnabled && slots.Count > 0 && AllCardsEndedAnimations())
+                    InitNavigation();
+            });
+        }
+
+        private void UpdateRerollQuote()
+        {
+            if (!availableRoll || !lockedRoll || rerollButton.Currency == null) return;
+            int shortfall = Mathf.Max(0, displayedCost - rerollButton.Currency.Amount);
+            availableRoll.SetActive(shortfall == 0);
+            lockedRoll.SetActive(shortfall > 0);
+            availablePrice.text = lockedPrice.text = displayedCost.ToString("N0");
+            missingGold.text = MenuLanguage.Code == "vi" ? $"Thiếu {shortfall:N0} vàng" :
+                string.Format(MenuLanguage.Text("Need {0} more gold"), shortfall.ToString("N0"));
         }
 
         protected virtual void GamepadSkipClicked(UnityEngine.InputSystem.InputAction.CallbackContext obj)

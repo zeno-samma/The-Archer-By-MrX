@@ -8,8 +8,23 @@ namespace MrX.UI
     {
         [SerializeField] private Slider slider;
         [SerializeField] private TMP_Text progressText;
+        [SerializeField] private TMP_Text loadingTitle;
 
         private int displayedPercentage = -1;
+
+        private void OnEnable()
+        {
+            MrX.Localization.MenuLanguage.Changed += Localize;
+            Localize();
+        }
+
+        private void OnDisable() => MrX.Localization.MenuLanguage.Changed -= Localize;
+
+        private void Localize()
+        {
+            if (loadingTitle != null)
+                loadingTitle.text = MrX.Localization.MenuLanguage.Text("Loading...").TrimEnd('.', '…', ' ').ToUpperInvariant();
+        }
 
         private void Awake()
         {
@@ -26,7 +41,7 @@ namespace MrX.UI
             if (percentage == displayedPercentage) return;
 
             displayedPercentage = percentage;
-            progressText.text = $"Loading... {percentage}%";
+            progressText.text = loadingTitle != null ? $"{percentage}%" : $"Loading... {percentage}%";
         }
     }
 }

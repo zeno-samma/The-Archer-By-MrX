@@ -9,7 +9,7 @@ using UnityEngine.UI;
 
 namespace MrX.UI
 {
-    public sealed class EquipmentComparisonPopup : MonoBehaviour
+    public sealed partial class EquipmentComparisonPopup : MonoBehaviour
     {
         public const string ResourcePath = "Equipment/Equipment Comparison Popup";
 
@@ -18,6 +18,7 @@ namespace MrX.UI
         [SerializeField] private ScrollRect comparisonScroll;
         [SerializeField] private Button closeButton, equipButton;
         [SerializeField] private TMP_Text equipmentType, equipLabel;
+        [SerializeField] private TMP_Text lockedReason;
 
         private ItemData candidate;
         private ItemSaveData owned;
@@ -32,6 +33,44 @@ namespace MrX.UI
         {
             closeButton.onClick.AddListener(Close);
             equipButton.onClick.AddListener(Equip);
+            if (summary)
+            {
+                summaryClose.onClick.AddListener(Close);
+                replaceButton.onClick.AddListener(Equip);
+                detailsButton.onClick.AddListener(() => SwitchDetails(true));
+                backButton.onClick.AddListener(() => SwitchDetails(false));
+            }
+        }
+
+        private void RefreshDetailControls()
+        {
+            var bar = comparisonScroll.verticalScrollbar;
+            if (bar)
+            {
+                bool overflow = comparisonScroll.content.rect.height > comparisonScroll.viewport.rect.height + 1f;
+                bar.gameObject.SetActive(overflow);
+                // AutoHide also handles a resized viewport, so keep the thumb interactive.
+            }
+            Selectable last = closeButton;
+            void Add(Selectable next)
+            {
+                if (!next || !next.IsActive() || !next.IsInteractable()) return;
+                var links = last.navigation;
+                links.mode = Navigation.Mode.Explicit;
+                links.selectOnRight = next;
+                links.selectOnDown = last == bar ? null : next;
+                last.navigation = links;
+                links = next.navigation;
+                links.mode = Navigation.Mode.Explicit;
+                links.selectOnLeft = last;
+                links.selectOnUp = next == bar ? null : last;
+                next.navigation = links;
+                last = next;
+            }
+            Add(bar);
+            Add(backButton);
+            Add(equipButton);
+            Add(closeButton);
         }
 
         public bool Open(ItemData candidate, ItemSaveData owned, Button opener, Action onSlotEmptied = null)
@@ -53,6 +92,11 @@ namespace MrX.UI
             menu = currentMenu;
             transform.SetAsLastSibling();
             menu.DisableDock();
+            if (summary)
+            {
+                panel.gameObject.SetActive(false);
+                summary.SetActive(true);
+            }
             gameObject.SetActive(true);
             cancel = GameController.InputManager?.InputAsset.UI.Cancel;
             if (cancel != null) cancel.performed += Cancel;
@@ -63,6 +107,11 @@ namespace MrX.UI
             PlayerProgression.Changed += Refresh;
             Refresh();
             if (!isActiveAndEnabled) return true;
+            if (summary)
+            {
+                SwitchDetails(false);
+                return true;
+            }
             Canvas.ForceUpdateCanvases();
             comparisonScroll.verticalNormalizedPosition = 1f;
             EventSystem.current?.SetSelectedGameObject((equipButton.interactable ? equipButton : closeButton).gameObject);
@@ -100,7 +149,11 @@ namespace MrX.UI
             onSlotEmptied = null;
         }
 
-        private void Cancel(InputAction.CallbackContext _) => Close();
+        private void Cancel(InputAction.CallbackContext _)
+        {
+            if (summary && panel.gameObject.activeSelf) SwitchDetails(false);
+            else Close();
+        }
 
         private void OnLevelChanged(ItemSaveData _, int __) => Refresh();
 
@@ -111,6 +164,7 @@ namespace MrX.UI
 
         private void FitPanel()
         {
+            if (summary) return;
             var bounds = ((RectTransform)panel.parent).rect.size;
             if (bounds.x <= 0f || bounds.y <= 0f) return;
 
@@ -169,12 +223,34 @@ namespace MrX.UI
                 equippedSave = currentSave;
                 equippedSave.OnItemLevelChanged += OnLevelChanged;
             }
-            bool available = selectedBody.Bind(candidate, owned, armory, before, showDeltas: true);
-            equippedBody.Bind(current, currentSave, armory, after);
+            bool available = after != null;
+            if (!summary || panel.gameObject.activeSelf)
+            {
+                available = selectedBody.Bind(candidate, owned, armory, before, showDeltas: true);
+                equippedBody.Bind(current, currentSave, armory, after);
+            }
             FitPanel();
             string blockReason = armory.GetItemEquipBlockReason(owned);
             equipLabel.text = blockReason ?? "Replace";
             equipButton.interactable = available && !owned.IsEquipped && blockReason == null;
+            if (lockedReason)
+            {
+                bool blocked = !equipButton.interactable && !string.IsNullOrWhiteSpace(blockReason);
+                lockedReason.transform.parent.gameObject.SetActive(blocked);
+                equipLabel.gameObject.SetActive(!blocked);
+                if (blocked) lockedReason.text = MrX.Localization.MenuLanguage.Text(blockReason);
+            }
+            if (summary)
+            {
+                if (before == null || after == null) { Close(); return; }
+                RefreshSummary(current, before, after, blockReason);
+                if (panel.gameObject.activeSelf)
+                {
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(comparisonScroll.content);
+                    RefreshDetailControls();
+                }
+                return;
+            }
             var closeNavigation = closeButton.navigation;
             closeNavigation.selectOnUp = closeNavigation.selectOnDown = equipButton.interactable ? equipButton : null;
             closeButton.navigation = closeNavigation;

@@ -134,7 +134,9 @@ namespace MrX.UI
                     "dodgeRating" => Points(stats.DodgeRating),
                     "dodgeChance" => Percent(stats.DodgeChancePercent),
                     "damageReduction" => Percent((1f - stats.DamageReduction.Value) * 100f),
-                    "waveRecovery" => Points(stats.HPRecovery),
+                    "waveRecovery" => stats.RuneWaveRecoveryFraction > 0f
+                        ? $"{Points(stats.HPRecovery)} + {Percent(stats.RuneWaveRecoveryFraction * 100f)} HP"
+                        : Points(stats.HPRecovery),
                     "lifeRecovery" => Points(stats.LifeRegeneration),
                     "staminaRecovery" => Points(stats.StaminaRecoveryPerFiveSeconds),
                     "physicalResistance" => Resistance(stats, DamageType.Physical),
@@ -176,7 +178,7 @@ namespace MrX.UI
 
         private static string Attribute(int? value) => value?.ToString() ?? Unavailable;
         private static string Points(float value) => Math.Round(value, MidpointRounding.AwayFromZero).ToString("0");
-        private static string Percent(float value) => $"{Points(value)}%";
+        private static string Percent(float value) => $"{value:0.##}%";
         private static string Factor(float value) => $"{value:0.##}×";
     }
 }

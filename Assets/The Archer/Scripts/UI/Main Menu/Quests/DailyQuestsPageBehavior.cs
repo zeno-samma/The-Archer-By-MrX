@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using MrX.Quests;
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -13,11 +14,13 @@ namespace MrX.UI
         [SerializeField] private DailyQuestsDatabase database;
         [SerializeField] private TMP_Text resetText;
         [SerializeField] private TMP_Text completionText;
+        [SerializeField] private TMP_Text dailyLabel, energyLabel;
         [SerializeField] private TMP_Text feedbackText;
         [SerializeField] private TMP_Text walletText;
         [SerializeField] private RectTransform dailyFill;
         [SerializeField] private RectTransform viewport;
         [SerializeField] private Button settingsButton;
+        [SerializeField] private Button sharedSettings;
         [SerializeField] private List<QuestRow> rows = new List<QuestRow>();
         [SerializeField] private List<MilestoneView> chests = new List<MilestoneView>();
         [SerializeField] private List<TextStyle> typography = new List<TextStyle>();
@@ -40,6 +43,7 @@ namespace MrX.UI
             public TMP_Text reward;
             public TMP_Text title;
             public TMP_Text description;
+            public GameObject goView, claimView, claimedView, highlight;
             public Button button;
         }
         [Serializable] private class MilestoneView
@@ -47,6 +51,8 @@ namespace MrX.UI
             public string id;
             public Image icon;
             public TMP_Text state;
+            public TMP_Text amount;
+            public GameObject lockedView, claimView, claimedView;
             public Button button;
         }
 
@@ -61,6 +67,7 @@ namespace MrX.UI
             manager = GameController.DailyQuestsManager;
             if (manager == null || manager.Save == null) return;
             manager.Changed += Refresh;
+            if (dailyLabel) MenuLanguage.Changed += Refresh;
             wallet = GameController.CurrenciesManager.GetCurrency("gold", false);
             if (wallet != null) wallet.OnAmountChanged += OnWalletChanged;
             foreach (var row in rows)
@@ -83,8 +90,20 @@ namespace MrX.UI
             if (Time.unscaledTime < nextRefresh) return;
             nextRefresh = Time.unscaledTime + 1;
             manager.RefreshDay();
+            UpdateCounters();
+        }
+
+        private void UpdateCounters()
+        {
+            if (energyLabel && GameController.MenuEconomy?.Ready == true)
+            {
+                var economy = GameController.MenuEconomy;
+                energyLabel.text = $"{economy.Energy.Amount}/{economy.Settings.maximumEnergy}";
+            }
             var remaining = manager.TimeUntilReset;
-            resetText.text = $"Resets in {(int)remaining.TotalHours:00}h {remaining.Minutes:00}m";
+            resetText.text = dailyLabel && MenuLanguage.Code == "vi"
+                ? $"Làm mới sau {(int)remaining.TotalHours:00} giờ {remaining.Minutes:00} phút"
+                : $"Resets in {(int)remaining.TotalHours:00}h {remaining.Minutes:00}m";
         }
 
         private void ResizeRows()
@@ -115,7 +134,7 @@ namespace MrX.UI
         {
             canvasGroup.interactable = true;
             canvasGroup.blocksRaycasts = true;
-            feedbackText.text = "Complete quests to unlock the chest rewards above.";
+            feedbackText.text = dailyLabel ? "" : "Complete quests to unlock the chest rewards above.";
             base.MoveCenter();
             if (manager != null) { manager.RefreshDay(); Refresh(); }
         }
@@ -138,8 +157,22 @@ namespace MrX.UI
         {
             if (manager == null || manager.Save == null) return;
             var completed = manager.CompletedCount;
-            completionText.text = $"Daily Progress\n<size=150%>{completed} / {database.quests.Count}</size>";
-            Fill(dailyFill, completed / (float)database.quests.Count);
+            var vi = MenuLanguage.Code == "vi";
+            if (dailyLabel)
+            {
+                dailyLabel.text = MenuLanguage.Code switch
+                {
+                    "vi" => "Đã hoàn thành hôm nay", "es" => "Completadas hoy", "pt" => "Concluídas hoje",
+                    "fr" => "Terminées aujourd’hui", _ => "Completed today"
+                };
+                completionText.text = $"{completed} / {database.quests.Count}";
+                UpdateCounters();
+            }
+            else
+            {
+                completionText.text = $"Daily Progress\n<size=150%>{completed} / {database.quests.Count}</size>";
+                Fill(dailyFill, completed / (float)database.quests.Count);
+            }
             walletText.text = wallet == null ? "GOLD" : $"{wallet.Amount:N0}";
             foreach (var row in rows)
             {
@@ -148,6 +181,25 @@ namespace MrX.UI
                 var progress = manager.Save.GetProgress(quest);
                 var claimed = manager.Save.IsClaimed(quest.id);
                 var complete = manager.Save.IsComplete(quest);
+                if (row.goView)
+                {
+                    row.progress.text = $"{progress}/{quest.target}";
+                    row.reward.text = $"+{quest.reward.Amount}";
+                    row.title.text = !vi ? quest.title : quest.id switch
+                    {
+                        "clear_stages" => $"Vượt ải {quest.target} lần",
+                        "defeat_enemies" => $"Tiêu diệt {quest.target} quái",
+                        "collect_items" => $"Nhặt {quest.target} vật phẩm rơi",
+                        "upgrade_hero" when quest.target == 1 => "Nâng cấp anh hùng",
+                        _ => quest.title
+                    };
+                    row.goView.SetActive(!claimed && !complete);
+                    row.claimView.SetActive(!claimed && complete);
+                    row.claimedView.SetActive(claimed);
+                    row.highlight.SetActive(!claimed && complete);
+                    row.button.interactable = !claimed;
+                    continue;
+                }
                 Fill(row.fill, progress / (float)quest.target);
                 row.progress.text = $"{progress} / {quest.target}";
                 row.reward.text = $"x {quest.reward.Amount}";
@@ -166,6 +218,15 @@ namespace MrX.UI
                 var claimed = manager.Save.IsMilestoneClaimed(data.id);
                 var available = completed >= data.requiredCompletions;
                 chest.button.interactable = available && !claimed;
+                if (chest.lockedView)
+                {
+                    chest.state.text = data.requiredCompletions.ToString();
+                    chest.amount.text = $"+{data.reward.Amount}";
+                    chest.lockedView.SetActive(!available && !claimed);
+                    chest.claimView.SetActive(available && !claimed);
+                    chest.claimedView.SetActive(claimed);
+                    continue;
+                }
                 chest.icon.color = claimed ? new Color32(120, 210, 157, 255) : available ? Color.white : new Color32(140, 163, 199, 255);
                 chest.state.text = claimed ? "DONE" : $"{data.requiredCompletions}\n<size=70%>+{data.reward.Amount}</size>";
                 chest.state.color = claimed ? new Color32(29, 141, 100, 255) : Ink;
@@ -175,6 +236,7 @@ namespace MrX.UI
 
         private void UpdateNavigation()
         {
+            var settingsButton = sharedSettings ? sharedSettings : this.settingsButton;
             var actions = new List<Button>();
             foreach (var row in rows) if (row.button.interactable) actions.Add(row.button);
             var availableChests = new List<Button>();
@@ -185,7 +247,8 @@ namespace MrX.UI
                 actions[i].navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = i > 0 ? actions[i - 1] : firstChest, selectOnDown = i + 1 < actions.Count ? actions[i + 1] : settingsButton, selectOnLeft = firstChest };
             for (var i = 0; i < availableChests.Count; i++)
                 availableChests[i].navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = settingsButton, selectOnDown = firstAction, selectOnLeft = i > 0 ? availableChests[i - 1] : settingsButton, selectOnRight = i + 1 < availableChests.Count ? availableChests[i + 1] : firstAction };
-            settingsButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = availableChests.Count > 0 ? firstChest : firstAction };
+            if (!sharedSettings)
+                settingsButton.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnDown = availableChests.Count > 0 ? firstChest : firstAction };
             var screen = GameController.MainMenuScreenBehavior;
             if (EventSystem.current == null || screen == null || screen.CurrentPage != this || !screen.IsDockEnabled) return;
             var selected = EventSystem.current.currentSelectedGameObject;
@@ -244,6 +307,7 @@ namespace MrX.UI
 
         private void OnDestroy()
         {
+            MenuLanguage.Changed -= Refresh;
             if (manager != null) manager.Changed -= Refresh;
             if (wallet != null) wallet.OnAmountChanged -= OnWalletChanged;
             moveEasingCoroutine?.Stop(); alphaEasingCoroutine?.Stop();

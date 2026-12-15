@@ -220,6 +220,7 @@ namespace MrX.UI
 
         protected virtual void OnDestroy()
         {
+            if (GameController.InputManager == null) return;
             GameController.InputManager.onInputChanged -= OnInputChanged;
             GameController.InputManager.InputAsset.UI.Triggers.performed -= OnTriggersPerformed;
         }

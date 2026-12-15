@@ -46,6 +46,9 @@ namespace MrX.Shop
         [SerializeField] private RuneData rune;
 
         public string Id => id;
+        internal bool IsEquipment => rewardKind == LuckyRewardKind.Equipment;
+        internal ItemData Equipment => IsEquipment ? item : null;
+        internal int Grade => item == null ? 0 : (int)(item.GetItemLevel(0)?.ItemRarity ?? ItemRarityType.Common);
         public string Title => title;
         public Sprite Icon => icon != null ? icon : item != null ? item.Icon : rune != null ? rune.Icon : null;
         public ShopCategory Category => category;

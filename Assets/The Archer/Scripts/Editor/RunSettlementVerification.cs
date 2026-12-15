@@ -323,6 +323,8 @@ namespace MrX.EditorTools
                 var service = new BossChestService(armory, delivery, saves);
                 var rangerSave = armory.GetHeroSave(ranger.Id);
                 var mageSave = armory.GetHeroSave(mage.Id);
+                rangerSave.IsUnlocked = true;
+                mageSave.IsUnlocked = true;
                 var equipment = service.PrepareFromDrops("run", "boss", new List<EnemyDropData> { Drop(item, 100) }, 1, 0, 0);
                 var rangerDrop = service.PrepareHeroShard("run", "boss", ranger.Shard, 2);
                 check(equipment != null && rangerDrop != null && rangerDrop != equipment &&
@@ -356,6 +358,25 @@ namespace MrX.EditorTools
                 check(reloadedInventory.GetHeroSave(ranger.Id).Shards == 2 &&
                     reloadedInventory.GetHeroSave(mage.Id).Shards == 1,
                     "The permanent Armory save persists the awarded shards by hero ID");
+                rangerSave.IsUnlocked = false;
+                rangerSave.Level = ranger.HeroLevelCount - 1;
+                rangerSave.IsUnlocked = true;
+                var replacement = service.PrepareHeroShard("max", "boss", ranger.Shard, 5);
+                check(replacement?.grant.heroId == mage.Id && service.Claim(replacement) &&
+                    service.PrepareHeroShard("max", "boss", ranger.Shard, 9) == replacement,
+                    "A maxed hero's boss cards redirect once to a non-equipped eligible hero");
+                service.CommitRun("max");
+                service.CommitRun("max");
+                check(mageSave.Shards == 6 && rangerSave.Shards == 2, "The replacement preserves quantity and only pays once");
+                var randomCards = new LuckyPrize { kind = LuckyRewardKind.RandomHeroShard };
+                check(delivery.Resolve(randomCards, 5, 0, out var lucky) && lucky.heroId == mage.Id,
+                    "A wheel roll skips a maxed hero");
+                mageSave.IsUnlocked = false;
+                check(service.PrepareHeroShard("none", "boss", ranger.Shard, 3) == null &&
+                    !delivery.Resolve(randomCards, 5, 0, out _), "No cards for a locked or maxed roster");
+                mageSave.IsUnlocked = true;
+                check(service.PrepareHeroShard("none", "boss", ranger.Shard, 3) == null,
+                    "Resuming a missed drop never rerolls the receipt");
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }
@@ -482,7 +503,15 @@ namespace MrX.EditorTools
                     int mageBefore = mage.Shards;
                     int hammersBefore = wallets.Hammers.Amount;
                     if (scenario.Difficulty == StageDifficulty.Hard) mage.IsUnlocked = false;
-                    var reward = stages.GetClearReward(scenario.Difficulty);
+                    int first = RuneBalanceSettings.FirstBossRuneStage;
+                    if (first > 1)
+                    {
+                        var early = stages.GetClearReward(scenario.Difficulty, first - 1);
+                        check(early.CommonRunes == 0 && early.HeroCards == scenario.Cards && early.Hammers == scenario.Hammers,
+                            "Before the campaign rune threshold, keep only the other clear rewards");
+                    }
+                    var reward = stages.GetClearReward(scenario.Difficulty, first);
+                    check(reward.CommonRunes == scenario.Runes, "Unlock clear runes without modifying the shared reward");
                     grantClear.Invoke(manager, new object[] { reward });
                     int rangerGained = ranger.Shards - rangerBefore;
                     int mageGained = mage.Shards - mageBefore;
@@ -507,6 +536,22 @@ namespace MrX.EditorTools
                         RuneInventory.Available.Sum(rune => inventory.AvailableRuneAmount(rune.Id) - runeAmounts[rune.Id]) == scenario.Runes,
                         $"{scenario.Difficulty} clear cannot pay twice for the same run");
                 }
+                ranger.IsUnlocked = false;
+                ranger.Level = HeroData.MaxLevel - 1;
+                ranger.IsUnlocked = true;
+                int originalCards = ranger.Shards + mage.Shards;
+                int originalHammers = wallets.Hammers.Amount;
+                var noTarget = new object[] { armory, wallets, null };
+                check((bool)tryGrant.Invoke(basicReward, noTarget) &&
+                    ranger.Shards + mage.Shards == originalCards && wallets.Hammers.Amount == originalHammers + basicReward.Hammers &&
+                    ((List<LuckyGrant>)noTarget[2]).All(g => g.kind != LuckyRewardKind.HeroShard),
+                    "A maxed Ranger and locked Mage leave all other clear rewards available");
+                mage.IsUnlocked = true;
+                var onlyMage = new object[] { armory, wallets, null };
+                int mageCards = mage.Shards;
+                check((bool)tryGrant.Invoke(basicReward, onlyMage) && mage.Shards == mageCards + basicReward.HeroCards &&
+                    ((List<LuckyGrant>)onlyMage[2]).Single(g => g.kind == LuckyRewardKind.HeroShard).heroId == mage.Id,
+                    "The only eligible hero gets the entire clear card reward");
             }
             finally
             {
@@ -570,7 +615,8 @@ namespace MrX.EditorTools
             const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
             var testingData = typeof(StageController).GetProperty("TestingData", flags).GetValue(stage);
             var clearReward = victory && !StageController.IsEndlessRun && testingData == null && !StageDifficultyTrial.IsActive
-                ? stage.StageDatabase.GetClearReward(StageController.CurrentDifficulty)
+                ? stage.StageDatabase.GetClearReward(StageController.CurrentDifficulty,
+                    stage.StageDatabase.GetStageData(StageController.StageIndex).CampaignNumber)
                 : null;
             var heroAmounts = armory.GetAllHeroDataList().ToDictionary(hero => hero.Id, hero => armory.GetHeroSave(hero.Id).Shards);
             var hammers = GameController.CurrenciesManager.GetCurrency(EquipmentRuneSockets.HammerCurrencyId, false);

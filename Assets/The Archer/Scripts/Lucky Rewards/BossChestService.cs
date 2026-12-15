@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using MrX.Armory;
 using MrX.Crafting;
 using MrX.Development;
@@ -51,7 +50,8 @@ namespace MrX.Rewards
             foreach (var receipt in save.receipts) if (receipt != null && string.IsNullOrEmpty(receipt.runToken)) receipt.runToken = save.runToken;
         }
         public BossChestReceipt Prepare(string runToken, string key, BossChestRewards table, double roll, double quantity,
-            bool includeBonuses = true, StageDifficulty difficulty = StageDifficulty.Basic, BossStoneReward? stoneOverride = null)
+            bool includeBonuses = true, StageDifficulty difficulty = StageDifficulty.Basic, BossStoneReward? stoneOverride = null,
+            int campaignNumber = 0)
         {
             if (!CanPrepare(runToken, key, roll, quantity)) return null;
             var previous = FindReceipt(runToken, key);
@@ -77,15 +77,15 @@ namespace MrX.Rewards
             {
                 var stoneBonus = independentStone && dropsStone ? CreateStoneGrant(stone, stoneQuantity) : null;
                 return PreparePrize(runToken, key, table.Pick(roll / chestChance, difficulty, IsRegisteredEquipment), quantity,
-                    includeBonuses ? table : null, difficulty, stoneBonus);
+                    includeBonuses ? table : null, difficulty, stoneBonus, campaignNumber);
             }
 
             if (dropsStone)
-                return PrepareStone(runToken, key, stone, stoneQuantity, includeBonuses && hasTable ? table : null, difficulty);
+                return PrepareStone(runToken, key, stone, stoneQuantity, includeBonuses && hasTable ? table : null, difficulty, campaignNumber);
 
             if (includeBonuses && hasTable && table.useDifficultyPools)
             {
-                var bonuses = CreateBonuses(table, difficulty);
+                var bonuses = CreateBonuses(table, difficulty, campaignNumber);
                 if (bonuses != null)
                 {
                     // Supplies-only chests preserve the result under the same boss key.
@@ -155,14 +155,14 @@ namespace MrX.Rewards
         }
 
         private BossChestReceipt PrepareStone(string token, string key, BossStoneReward stone, double quantity,
-            BossChestRewards table = null, StageDifficulty difficulty = StageDifficulty.Basic)
+            BossChestRewards table = null, StageDifficulty difficulty = StageDifficulty.Basic, int campaignNumber = 0)
         {
             var receipt = new BossChestReceipt
             {
                 key = key,
                 runToken = token,
                 grant = CreateStoneGrant(stone, quantity),
-                bonuses = CreateBonuses(table, difficulty)
+                bonuses = CreateBonuses(table, difficulty, campaignNumber)
             };
             AddReceipt(receipt);
             return receipt;
@@ -181,11 +181,21 @@ namespace MrX.Rewards
             if (!CanPrepare(token, key, 0, 0)) return null;
             var shardKey = HeroShardKeyPrefix + key;
             var previous = FindReceipt(token, shardKey);
-            if (previous != null) return previous;
+            if (previous != null) return previous.missedDrop ? null : previous;
 
             var hero = shard != null ? shard.Hero : null;
             if (hero == null || string.IsNullOrEmpty(hero.Id) || hero.Shard != shard || amount < 1 || amount > 1000000) return null;
             if (armory != null && armory.GetHeroData(hero.Id) != hero) return null;
+            if (armory != null)
+            {
+                var targets = armory.GetHeroCardTargets(hero, amount);
+                if (targets.Count == 0)
+                {
+                    RecordMiss(token, shardKey);
+                    return null;
+                }
+                hero = targets.Count == 1 ? targets[0] : targets[UnityEngine.Random.Range(0, targets.Count)];
+            }
 
             var grant = new LuckyGrant { kind = LuckyRewardKind.HeroShard, heroId = hero.Id, amount = amount, title = hero.Name + " Hero Cards" };
             var receipt = new BossChestReceipt { key = shardKey, runToken = token, grant = grant };
@@ -244,7 +254,8 @@ namespace MrX.Rewards
         }
 
         private BossChestReceipt PreparePrize(string token, string key, LuckyPrize prize, double quantity,
-            BossChestRewards table = null, StageDifficulty difficulty = StageDifficulty.Basic, LuckyGrant stoneBonus = null)
+            BossChestRewards table = null, StageDifficulty difficulty = StageDifficulty.Basic, LuckyGrant stoneBonus = null,
+            int campaignNumber = 0)
         {
             if (prize == null || prize.item == null || prize.minimumAmount < 1 || prize.maximumAmount < prize.minimumAmount || prize.maximumAmount > 1000000) return null;
             if (prize.kind != LuckyRewardKind.Equipment && prize.kind != LuckyRewardKind.Fragments) return null;
@@ -261,7 +272,7 @@ namespace MrX.Rewards
                 title = prize.item.ItemName + (prize.kind == LuckyRewardKind.Fragments ? " fragments" : ""),
                 equipmentRollSeed = prize.kind == LuckyRewardKind.Equipment ? ItemSaveData.NewRollSeed() : 0
             };
-            var bonuses = CreateBonuses(table, difficulty);
+            var bonuses = CreateBonuses(table, difficulty, campaignNumber);
             if (stoneBonus != null)
             {
                 bonuses ??= new List<BossChestBonusReceipt>();
@@ -279,10 +290,10 @@ namespace MrX.Rewards
             return receipt;
         }
 
-        private static List<BossChestBonusReceipt> CreateBonuses(BossChestRewards table, StageDifficulty difficulty)
+        private static List<BossChestBonusReceipt> CreateBonuses(BossChestRewards table, StageDifficulty difficulty, int campaignNumber)
         {
             if (table == null) return null;
-            var rune = RollBonusRune(table, difficulty);
+            var rune = RollBonusRune(table, difficulty, campaignNumber);
             if (table.bonusHammers <= 0 && rune == null) return null;
 
             var bonuses = new List<BossChestBonusReceipt>(2);
@@ -315,13 +326,11 @@ namespace MrX.Rewards
             return bonuses;
         }
 
-        private static RuneData RollBonusRune(BossChestRewards table, StageDifficulty difficulty)
+        private static RuneData RollBonusRune(BossChestRewards table, StageDifficulty difficulty, int campaignNumber)
         {
-            if (!table.randomBonusRuneByDifficulty) return table.GetFixedBonusRune();
-            if (table.GetRandomBonusRuneQuality(difficulty) is not RuneQuality quality) return null;
-
-            var candidates = BossChestRewards.GetRandomBonusRunes(quality).ToArray();
-            return candidates.Length == 0 ? null : candidates[UnityEngine.Random.Range(0, candidates.Length)];
+            if (table.GetRandomBonusRuneQuality(difficulty, campaignNumber) is not RuneQuality quality)
+                return table.GetFixedBonusRune(difficulty, campaignNumber);
+            return RuneInventory.Roll(BossChestRewards.GetRandomBonusRunes(quality), max => UnityEngine.Random.Range(0, max));
         }
 
         private void AddReceipt(BossChestReceipt receipt)
@@ -344,12 +353,16 @@ namespace MrX.Rewards
             foreach (var receipt in save.receipts)
             {
                 if (receipt == null || receipt.missedDrop || receipt.runToken != token || !receipt.collected) continue;
-                if (receipt.grant != null) result.Add(receipt.grant);
+                if (CanDisplay(receipt.grant)) result.Add(receipt.grant);
                 if (receipt.bonuses == null) continue;
                 foreach (var bonus in receipt.bonuses)
-                    if (bonus?.grant != null) result.Add(bonus.grant);
+                    if (CanDisplay(bonus?.grant)) result.Add(bonus.grant);
             }
             return result;
+
+            // Old pending chests may contain a rune disabled since that run was saved.
+            static bool CanDisplay(LuckyGrant grant) => grant != null && (grant.kind != LuckyRewardKind.Rune ||
+                RuneInventory.Find(grant.runeId) is RuneData rune && !RuneAvailabilitySettings.IsBanned(rune));
         }
 
         public IEnumerable<(BossChestReceipt Receipt, Vector3 Position)> GetPendingDrops(ContinuePlayingSave run)

@@ -68,6 +68,8 @@ namespace MrX.Crafting
             new CraftingMaterialData { material = CraftingMaterial.Wood, title = "Wood" },
             new CraftingMaterialData { material = CraftingMaterial.Leather, title = "Leather" }
         };
+        [Tooltip("Icons for grades 2 through 12. Both binding states use the same art for a grade.")]
+        [SerializeField] private Sprite[] higherGradeStoneIcons = new Sprite[11];
         [SerializeField] private CraftingMaterialData refinementEssence = new CraftingMaterialData
         {
             material = CraftingMaterial.RefinementEssence,
@@ -85,11 +87,14 @@ namespace MrX.Crafting
             if (index > 0 && index < stones.Count)
             {
                 var stone = stones[index];
+                int spriteIndex = stone.Grade - 2;
+                var sprite = higherGradeStoneIcons != null && spriteIndex >= 0 && spriteIndex < higherGradeStoneIcons.Length
+                    ? higherGradeStoneIcons[spriteIndex] : null;
                 return new CraftingMaterialData
                 {
                     material = type,
                     title = stone.IsBound ? $"Bound Huyen Tinh {stone.Grade}" : $"Huyen Tinh {stone.Grade}",
-                    icon = refinementEssence?.icon
+                    icon = sprite != null ? sprite : refinementEssence?.icon
                 };
             }
             return null;

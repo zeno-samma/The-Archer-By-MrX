@@ -16,6 +16,8 @@ namespace MrX.UI
         [SerializeField] private TMP_Text currentRune;
         [SerializeField] private TMP_Text currentBonus, pageLabel;
         [SerializeField] private Image currentIcon;
+        [SerializeField] private Image currentRarityFrame;
+        [SerializeField] private GameObject emptyIcon;
         [SerializeField] private Button closeButton;
         [SerializeField] private Button removeButton, inlayButton;
         [SerializeField] private TMP_Text actionLabel;
@@ -55,7 +57,7 @@ namespace MrX.UI
         internal void OpenSlot(EquipmentSlot slot, int index, Button source, bool previewLocked = false)
         {
             int opened = EquipmentRuneSockets.GetUnlockedCount(slot);
-            if (index < 0 || opened == 0 || index >= EquipmentRuneSockets.MaxSockets || (index > opened && !previewLocked)) return;
+            if (index < 0 || opened == 0 || index >= RuneBalanceSettings.MaxSocketsPerSlot || (index > opened && !previewLocked)) return;
 
             if (index >= opened)
             {
@@ -87,11 +89,12 @@ namespace MrX.UI
             currentRune.text = current?.Name ?? MenuLanguage.Text("Rune unavailable");
             currentBonus.text = RuneAvailabilitySettings.IsBanned(current)
                 ? MenuLanguage.Text("Rune unavailable") : current?.BonusDescription ?? string.Empty;
-            ShowIcon(current?.Icon);
+            ShowIcon(current?.Icon, current);
             removeButton.gameObject.SetActive(true);
             removeButton.interactable = true;
             actionLabel.text = MenuLanguage.Text("Remove Rune");
-            inlayButton.gameObject.SetActive(previewLocked);
+            inlayButton.gameObject.SetActive(RuneInventory.InBag(GameController.ArmoryManager?.Bag?.Save)
+                .Any(candidate => EquipmentRuneSockets.CanReplace(slot, index, equippedId, candidate)));
 
             Show();
         }
@@ -132,16 +135,22 @@ namespace MrX.UI
             Show();
         }
 
-        private void ShowIcon(Sprite icon)
+        private void ShowIcon(Sprite icon, RuneData current = null)
         {
             currentIcon.sprite = icon;
             currentIcon.gameObject.SetActive(icon != null);
+            if (currentRarityFrame != null)
+            {
+                currentRarityFrame.overrideSprite = ArmoryDashboard.GetRuneFrame(current);
+                currentRarityFrame.gameObject.SetActive(current != null && icon != null);
+            }
         }
 
         private static string Format(string key, params object[] values) => string.Format(MenuLanguage.Text(key), values);
 
         private void Show()
         {
+            if (emptyIcon != null) emptyIcon.SetActive(equip != null && available.Length == 0);
             var first = RefreshChoices();
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
@@ -230,6 +239,7 @@ namespace MrX.UI
         {
             [SerializeField] private Button button;
             [SerializeField] private Image icon;
+            [SerializeField] private Image rarityFrame;
             [SerializeField] private TMP_Text label;
 
             public Button Button => button;
@@ -239,6 +249,7 @@ namespace MrX.UI
             {
                 Rune = rune;
                 bool available = rune != null;
+                if (rarityFrame != null) rarityFrame.overrideSprite = ArmoryDashboard.GetRuneFrame(rune);
                 button.gameObject.SetActive(available);
                 if (available)
                 {

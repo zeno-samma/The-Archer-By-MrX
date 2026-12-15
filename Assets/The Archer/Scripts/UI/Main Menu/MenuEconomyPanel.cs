@@ -23,7 +23,7 @@ namespace MrX.UI
         {
             service = GameController.MenuEconomy;
             if (service == null || !service.Ready) { enabled = false; return; }
-            energyPlus.onClick.AddListener(() => Open("energy")); goldPlus.onClick.AddListener(() => Open("gold"));
+            energyPlus.onClick.AddListener(ShowEnergyOffer); goldPlus.onClick.AddListener(() => Open("gold"));
             buyButton.onClick.AddListener(Buy); closeButton.onClick.AddListener(Close);
             service.Energy.OnAmountChanged += WalletChanged; service.Gold.OnAmountChanged += WalletChanged; service.Gems.OnAmountChanged += WalletChanged;
             Refresh();
@@ -58,6 +58,8 @@ namespace MrX.UI
             gemAmount.text = MenuWalletView.FormatAmount(service.Gems.Amount);
             RefreshTimer();
         }
+
+        internal void ShowEnergyOffer() => Open("energy");
 
         public void ShowInsufficientEnergy()
         {

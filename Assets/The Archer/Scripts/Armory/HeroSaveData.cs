@@ -20,6 +20,9 @@ namespace MrX
         public int Shards => shards;
         public int ShardsToUpgrade => GetUpgradeCardCost(level);
 
+        public bool CanReceiveCardDrop(HeroData hero) =>
+            hero != null && hero.Id == id && IsUnlocked && level >= 0 && level < hero.HeroLevelCount - 1;
+
         public static int GetUpgradeCardCost(int currentLevelIndex) =>
             currentLevelIndex >= HeroData.MaxLevel - 1 ? 0 : 75 * (Mathf.Max(0, currentLevelIndex) + 1);
 
@@ -49,7 +52,16 @@ namespace MrX
                 OnHeroSelected?.Invoke(this);
             }
         }
-        public bool IsUnlocked { get => isUlocked; set => isUlocked = value; }
+        // A temporary restriction must not erase ownership, levels or cards from an old save.
+        [field: System.NonSerialized] internal bool IsAccessLocked { get; private set; }
+        public bool IsUnlocked { get => isUlocked && !IsAccessLocked; set => isUlocked = value; }
+
+        internal void RefreshAccess(HeroData hero, int accountLevel)
+        {
+            IsAccessLocked = hero.IsLockedForAccount(accountLevel);
+            if (!IsAccessLocked && (hero.IsDefaultHero || hero.IsUnlockedByDefault || hero.UnlockAccountLevel > 0))
+                isUlocked = true;
+        }
         public int Level
         {
             get => level; 

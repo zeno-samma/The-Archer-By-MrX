@@ -1,9 +1,12 @@
 using MrX.Easing;
 using MrX.Extensions;
+using MrX.Localization;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Copy = MrX.UI.MayaDecision;
 
 namespace MrX.UI
 {
@@ -59,6 +62,15 @@ namespace MrX.UI
         [SerializeField] private SmallRewardCard goldReward;
         [SerializeField] private TMPro.TMP_Text goldAmount;
         [SerializeField] private SmallItemRewardCard itemRewardPrefab;
+        [Header("Run overview")]
+        [SerializeField] private TMP_Text pauseTitle, stageLabel, roomLabel, rewardsTitle, abilitiesTitle,
+            resumeLabel, quitLabel, quitWarning, xpTotal, goldTotal, emptySkills;
+        [SerializeField] private Image goldIcon;
+        [SerializeField] private Slider roomProgress;
+        [SerializeField] private GameObject currencySummary;
+        [SerializeField] private ScrollRect skillScroll;
+        [SerializeField] private MayaDecision decision = new();
+        private string quitContext;
         private readonly System.Collections.Generic.List<SmallItemRewardCard> itemRewardCards =
             new System.Collections.Generic.List<SmallItemRewardCard>();
 
@@ -79,6 +91,7 @@ namespace MrX.UI
 
             resumeButton.onClick.AddListener(OnResumeButtonClicked);
             quitButton.onClick.AddListener(OnQuitButtonClicked);
+            decision.Bind(OnResumeButtonClicked, ConfirmQuit);
 
             ContinuePlayingSave = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
 
@@ -97,7 +110,7 @@ namespace MrX.UI
         {
             if (newInput == Input.InputType.Gamepad)
             {
-                EventSystem.current.SetSelectedGameObject(soundToggle.gameObject);
+                EventSystem.current.SetSelectedGameObject(decision.Visible ? decision.DefaultFocus : resumeButton.gameObject);
             }
         }
 
@@ -111,6 +124,12 @@ namespace MrX.UI
 
         protected virtual void OnCancelGamepadButtonPerformed(UnityEngine.InputSystem.InputAction.CallbackContext obj)
         {
+            if (decision.Visible)
+            {
+                decision.Hide();
+                EventSystem.current?.SetSelectedGameObject(resumeButton.gameObject);
+                return;
+            }
             if (IsShowAnimationEnded)
             {
                 OnResumeButtonClicked();
@@ -119,6 +138,7 @@ namespace MrX.UI
 
         protected virtual void OnDisable()
         {
+            decision.Hide();
             GameController.InputManager.InputAsset.UI.Settings.performed -= OnSettingsGamepadButtonPressed;
             GameController.InputManager.InputAsset.UI.Cancel.performed -= OnCancelGamepadButtonPerformed;
             GameController.InputManager.onInputChanged -= OnInputChanged;
@@ -144,7 +164,10 @@ namespace MrX.UI
             quitButton.enabled = false;
             resumeButton.enabled = false;
 
-            EasingManager.DoTimeScale(0, 0.25f);
+            // Stop combat at the same instant as the clock, including during the panel animation.
+            if (StageController.HasCampaignTimer) Time.timeScale = 0f;
+            else
+                EasingManager.DoTimeScale(0, 0.25f);
 
             backgroundImage.SetAlpha(0);
             backgroundImage.DoAlpha(backgroundAlpha, 0.25f)
@@ -163,6 +186,7 @@ namespace MrX.UI
                 .SetEasingCurve(abilitiesRectScaleEasing);
 
             abilitiesGrid.Show();
+            RefreshOverview();
             StageController.PauseResultStatistics();
             RefreshRunRewards();
 
@@ -179,7 +203,7 @@ namespace MrX.UI
                 .SetEasingCurve(buttonsRectScaleEasing)
                 .SetOnFinish(() =>
                 {
-                    EventSystem.current.SetSelectedGameObject(soundToggle.gameObject);
+                    EventSystem.current.SetSelectedGameObject(resumeButton.gameObject);
                     IsShowAnimationEnded = true;
                 });
 
@@ -206,6 +230,50 @@ namespace MrX.UI
             IsOpen = true;
 
             EventSystem.current.SetSelectedGameObject(null);
+        }
+
+        private void RefreshOverview()
+        {
+            if (!pauseTitle) return;
+            var stage = StageController.StageData;
+            pauseTitle.text = Copy.Text("TẠM DỪNG", "PAUSED");
+            string stageCode;
+            if (StageController.IsTowerRun)
+            {
+                var floor = MayaTowerView.ActiveFloor;
+                stageCode = Copy.Text("Thiên Tầng Tháp", "Heavenly Tower");
+                stageLabel.text = stageCode;
+                roomLabel.text = floor.Label;
+                roomProgress.SetValueWithoutNotify(floor.Progress);
+            }
+            else
+            {
+                int current = StageController.CurrentRoomIndex + 1;
+                int total = Mathf.Max(current, ContinuePlayingSave.NightmareRooms?.Count ?? stage.RoomsCount);
+                string code = stage.CampaignNumber > 0 ? stage.GetCampaignCode(StageController.CurrentDifficulty)
+                    : (StageController.StageIndex + 1).ToString();
+                stageCode = Copy.Text($"Ải {code}", $"Stage {code}");
+                stageLabel.text = $"{stageCode}  ·  {MenuLanguage.Text(stage.StageName)}";
+                roomLabel.text = Copy.Text("Phòng", "Room") + $" {current}/{total}";
+                roomProgress.SetValueWithoutNotify(current / (float)total);
+            }
+            quitContext = $"{stageCode}  ·  {roomLabel.text}";
+            rewardsTitle.text = Copy.Text("Đã thu thập", "Collected");
+            abilitiesTitle.text = Copy.Text("Kỹ năng", "Abilities");
+            emptySkills.text = Copy.Text("Chưa có kỹ năng", "No abilities yet");
+            emptySkills.gameObject.SetActive(!HasActiveRow());
+            skillScroll.StopMovement();
+            skillScroll.verticalNormalizedPosition = 1f;
+            resumeLabel.text = Copy.Text("CHƠI TIẾP", "RESUME");
+            quitLabel.text = Copy.Text("BỎ LƯỢT", "QUIT RUN");
+            quitWarning.text = Copy.Text("Bỏ lượt sẽ tính thua.", "Quitting counts as a defeat.");
+        }
+
+        private bool HasActiveRow()
+        {
+            foreach (Transform row in abilitiesGrid.transform)
+                if (row.gameObject.activeSelf) return true;
+            return false;
         }
 
         private void RefreshRunRewards()
@@ -245,6 +313,17 @@ namespace MrX.UI
 
             for (int i = used; i < itemRewardCards.Count; i++)
                 itemRewardCards[i].gameObject.SetActive(false);
+
+            if (currencySummary)
+            {
+                currencySummary.SetActive(used == 0);
+                runRewards.gameObject.SetActive(used > 0);
+                // The star already shows XP. Let both totals keep the same size in every language.
+                xpTotal.text = experienceAmount.text;
+                goldTotal.text = $"+{goldAmount.text}";
+                if (gold != null) goldIcon.sprite = gold.Data.Icon;
+                if (used == 0) return;
+            }
 
             var rect = (RectTransform)runRewards.transform;
             int columns = Mathf.Min(7, used + 2);
@@ -294,6 +373,7 @@ namespace MrX.UI
 
         protected virtual void OnResumeButtonClicked()
         {
+            if (!IsOpen) return;
             GameController.AudioManager.PlayButtonClick();
 
             StageController.ResumeResultStatistics();
@@ -307,6 +387,17 @@ namespace MrX.UI
 
         protected virtual void OnQuitButtonClicked()
         {
+            if (!IsOpen || decision.Visible) return;
+            GameController.AudioManager.PlayButtonClick();
+            decision.Show(Copy.Text("BỎ LƯỢT?", "QUIT RUN?"), quitContext,
+                Copy.Text("Lượt chơi này sẽ tính là thua.", "This run will count as a defeat."),
+                Copy.Text("CHƠI TIẾP", "RESUME"), Copy.Text("XÁC NHẬN BỎ LƯỢT", "CONFIRM QUIT"));
+        }
+
+        private void ConfirmQuit()
+        {
+            if (!IsOpen || !decision.Visible) return;
+            IsOpen = false;
             GameController.AudioManager.PlayButtonClick();
 
             Time.timeScale = 1f;

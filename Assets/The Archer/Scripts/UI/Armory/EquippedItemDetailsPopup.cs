@@ -18,6 +18,7 @@ namespace MrX.UI
         [SerializeField] private Button closeButton, runeTabButton, equipmentTabButton, upgradeButton, unequipButton;
         [SerializeField] private TMP_Text titleText, levelText, statusText, upgradeText, runeCountText;
         [SerializeField] private Image itemIcon;
+        [SerializeField] private Image rarityFrame;
         [SerializeField] private GameObject runePanel, equipmentPanel, runeTabSelected, equipmentTabSelected;
         [SerializeField] private EquippedItemRuneRow[] runeRows;
         [SerializeField] private EquipmentDetailBody equipmentDetails;
@@ -152,14 +153,19 @@ namespace MrX.UI
             var quote = hasEquipment ? armory.Forge.GetQuote(item.Id) : default;
             if (!hasEquipment) showingRunes = true;
 
-            titleText.text = hasEquipment ? EquipmentQualityText.ColorName(item, item.ItemName) : slot.ToString();
+            titleText.text = hasEquipment ? EquipmentQualityText.ColorName(item, MenuLanguage.Text(item.ItemName)) : MenuLanguage.Text(slot.ToString());
             var current = quote.current;
             int cap = Mathf.Max(level, EquipmentEnhancementRules.MaximumLevel(item));
             string progress = item?.EquipmentSet != null ? $"+{level}/{cap}" : $"Lv. {level + 1}/{cap + 1}";
-            levelText.text = current != null ? EquipmentQualityText.WithStars(item, $"{progress} · {current.ItemRarity}")
+            levelText.text = current != null ? EquipmentQualityText.WithStars(item, $"{progress} · {MenuLanguage.Text(current.ItemRarity.ToString())}")
                 : hasEquipment ? "Level data unavailable" : "Empty equipment slot";
             itemIcon.sprite = hasEquipment ? item.Icon : armory.GetItemTypeData(slot.ToItemType())?.ItemTypeIcon;
             itemIcon.enabled = itemIcon.sprite != null;
+            if (rarityFrame != null)
+            {
+                var rarity = current != null ? armory.GetItemRarityData(current.ItemRarity) : null;
+                rarityFrame.overrideSprite = rarity?.WideBorderBackground ?? rarity?.NarrowBorderBackground;
+            }
             equipmentTabButton.interactable = hasEquipment;
             runePanel.SetActive(showingRunes);
             equipmentPanel.SetActive(!showingRunes);
@@ -182,12 +188,15 @@ namespace MrX.UI
         private void BindRunes()
         {
             int unlocked = EquipmentRuneSockets.GetUnlockedCount(slot);
-            if (runeCountText != null) runeCountText.text = $"Rune sockets {unlocked}/{EquipmentRuneSockets.MaxSockets}";
+            int max = RuneBalanceSettings.MaxSocketsPerSlot;
+            string access = EquipmentRuneSockets.GetAccessMessage(slot);
+            if (runeCountText != null)
+                runeCountText.text = access ?? string.Format(MenuLanguage.Text("Rune sockets {0}/{1}"), unlocked, max);
             for (int i = 0; i < runeRows.Length; i++)
             {
-                string runeId = EquipmentRuneSockets.GetRuneId(slot, i);
-                runeRows[i].Bind(i, i < unlocked, unlocked > 0 && i == unlocked,
-                    runeId, RuneInventory.Find(runeId));
+                string runeId = i < unlocked ? EquipmentRuneSockets.GetRuneId(slot, i) : null;
+                runeRows[i].Bind(i, i < unlocked, unlocked > 0 && i == unlocked && i < max,
+                    runeId, RuneInventory.Find(runeId), access ?? (i >= max ? MenuLanguage.Text("Rune unavailable") : null));
             }
         }
 

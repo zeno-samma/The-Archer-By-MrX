@@ -96,12 +96,26 @@ namespace MrX.Rewards
             }
             return true;
         }
-        public int Pick(double roll)
+        public int Pick(double roll) => Pick(roll, null);
+
+        internal int Pick(double roll, Predicate<LuckyPrize> accepts)
         {
             if (!IsValid(out var total) || double.IsNaN(roll) || double.IsInfinity(roll) || roll < 0 || roll > 1) return -1;
+            if (accepts != null)
+            {
+                total = 0;
+                foreach (var prize in prizes)
+                    if (prize != null && prize.enabled && prize.weight > 0 && accepts(prize)) total += prize.weight;
+            }
             double cumulative = 0, target = roll * total; int last = -1;
             for (int i = 0; i < prizes.Count; i++)
-            { var prize = prizes[i]; if (prize == null || !prize.enabled || prize.weight <= 0) continue; last = i; cumulative += prize.weight; if (target < cumulative) return i; }
+            {
+                var prize = prizes[i];
+                if (prize == null || !prize.enabled || prize.weight <= 0 || (accepts != null && !accepts(prize))) continue;
+                last = i;
+                cumulative += prize.weight;
+                if (target < cumulative) return i;
+            }
             return last; // Unity Random.value may equal 1.
         }
     }

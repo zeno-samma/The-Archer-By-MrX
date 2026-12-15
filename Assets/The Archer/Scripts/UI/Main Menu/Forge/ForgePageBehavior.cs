@@ -14,6 +14,8 @@ namespace MrX.UI
     public class ForgePageBehavior : MainMenuPageBehavior
     {
         [SerializeField] private ForgePageDatabase database;
+        [SerializeField] private MayaForgeView maya;
+        [SerializeField] private MayaForgePicker picker;
         [SerializeField] private Image showcaseIcon, detailIcon;
         [SerializeField] private TMP_Text itemName, levelLabel, enhancementLabel, selectionLabel, goldLabel, costLabel, statusLabel, resultLabel, forgeLabel, feedback;
         [SerializeField] private Button previousButton, nextButton, forgeButton, settingsButton;
@@ -49,6 +51,8 @@ namespace MrX.UI
             if (armory != null) armory.OnInventoryChanged += OnCraftingChanged;
             gold = GameController.CurrenciesManager.GetCurrency("gold", false);
             if (gold != null) gold.OnAmountChanged += OnWalletChanged;
+            if(maya) maya.back.onClick.AddListener(ClosePage);
+            if (picker) picker.open.onClick.AddListener(OpenRecipes);
             previousButton.onClick.AddListener(PreviousItem); nextButton.onClick.AddListener(NextItem);
             forgeButton.onClick.AddListener(Forge); settingsButton.onClick.AddListener(OpenSettings);
             if (closeButton != null) closeButton.onClick.AddListener(ClosePage);
@@ -102,6 +106,8 @@ namespace MrX.UI
         {
             canvasGroup.interactable = canvasGroup.blocksRaycasts = false;
             UnbindCancel();
+            if (picker) picker.Dismiss();
+            if(maya) maya.Dismiss();
         }
         public override void OnMoveFinished() { base.OnMoveFinished(); DisableInteraction(); enabled = false; }
         protected override void OnMoveCenterFinished()
@@ -130,7 +136,18 @@ namespace MrX.UI
             cancelAction = null;
         }
 
-        private void OnCancel(InputAction.CallbackContext _) => ClosePage();
+        private void OnCancel(InputAction.CallbackContext _)
+        {
+            if (picker && picker.Showing) picker.Dismiss();
+            else if (maya && maya.Showing) maya.Dismiss();
+            else ClosePage();
+        }
+
+        private void OpenRecipes()
+        {
+            if (CanInteract() && service != null && owned.Count > 0 && !maya.Showing)
+                picker.Show(service, selectedIndex, SelectRecipe);
+        }
 
         private void ClosePage()
         {
@@ -159,7 +176,13 @@ namespace MrX.UI
         private void ChangeItem(int direction)
         {
             if (service == null || owned.Count < 2 || !CanInteract()) return;
-            selectedIndex = (selectedIndex + direction + owned.Count) % owned.Count; BindSelected();
+            SelectRecipe((selectedIndex + direction + owned.Count) % owned.Count);
+        }
+        private void SelectRecipe(int index)
+        {
+            if (index < 0 || index >= owned.Count || !CanInteract()) return;
+            selectedIndex = index;
+            BindSelected();
             feedback.text = string.Empty;
             Refresh();
             dirty = false;
@@ -175,6 +198,14 @@ namespace MrX.UI
         private void Refresh()
         {
             var quote = service?.GetQuote(selectedId) ?? new CraftQuote { result = CraftResult.InvalidRecipe };
+            if(maya)
+            {
+                previousButton.interactable=nextButton.interactable=owned.Count>1;
+                forgeButton.interactable=quote.result==CraftResult.Ready&&nextForgeTime==0;
+                maya.Bind(quote,service,selectedIndex,owned.Count);
+                if (picker && picker.Showing) picker.RefreshMatches();
+                return;
+            }
             goldLabel.text = gold != null ? gold.Amount.ToString("N0") : "0";
             var valid = quote.output != null;
             var isOwned = quote.result == CraftResult.AlreadyOwned;
@@ -259,6 +290,7 @@ namespace MrX.UI
             if (result == CraftResult.Success)
             {
                 nextForgeTime = Time.unscaledTime + .35f; forgeButton.interactable = false;
+                if(maya) maya.ShowResult(service.GetQuote(selectedId));
                 feedback.text = "Crafted! Your new equipment is available in Armory.";
                 GameController.AudioManager.PlayButtonClick();
             }
@@ -279,9 +311,14 @@ namespace MrX.UI
         }
         private void SettingsClosed()
         { var screen = GameController.MainMenuScreenBehavior; screen.SettingsPopup.onPopupClosed -= SettingsClosed; screen.EnableDock(); OnMoveCenterFinished(); }
-        private void OnDisable() => UnbindCancel();
+        private void OnDisable()
+        {
+            UnbindCancel();
+            if (picker) picker.Dismiss();
+        }
         private void OnDestroy()
         {
+            if (picker && picker.open) picker.open.onClick.RemoveListener(OpenRecipes);
             if (closeButton != null) closeButton.onClick.RemoveListener(ClosePage);
             if (armory != null) armory.OnInventoryChanged -= OnCraftingChanged;
             if (craftingManager != null) craftingManager.Changed -= OnCraftingChanged;

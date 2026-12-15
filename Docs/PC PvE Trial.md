@@ -45,7 +45,13 @@ Lượt kiểm tra qua menu đã kết thúc trận với một quái bị hạ,
 
 ## Cấp quái trong chiến dịch
 
-Màn 1–10 lấy chỉ số nền quái ở các mốc Kiếm Thế 10, 20, 30, 40, 50, 60, 70, 80, 90 và 100. Khi bắt đầu lượt, quái dùng cấp tài khoản. Boss dùng cấp tài khoản cộng 5, tối đa 100. Ví dụ, tài khoản cấp 30 gặp quái cấp 30 và boss cấp 35. Checkpoint giữ cấp tài khoản đã chốt để dùng tiếp khi quay lại lượt.
+Màn 1–10 lấy chỉ số nền quái ở các mốc Kiếm Thế 10, 20, 30, 40, 50, 60, 70, 80, 90 và 100. Khi bắt đầu lượt, game chốt cấp tài khoản rồi cộng 20 cấp cho quái thường và 40 cấp cho boss ở mọi độ khó. Checkpoint giữ cấp tài khoản đã chốt khi quay lại lượt.
+
+| Cấp tài khoản | Quái thường | Boss |
+| ---: | ---: | ---: |
+| 1 | 21 | 41 |
+| 30 | 50 | 70 |
+| 100 | 120 | 140 |
 
 **PC Enemy Base Stats** dùng các hồ sơ boss thế giới từ `npc.txt` và `boss_schedule.ini`. Mỗi boss ArcBorn giữ tên, hành vi và hệ trong trận. Bảng dưới đây ghi NPC dùng làm nguồn chỉ số.
 

@@ -15,6 +15,10 @@ namespace MrX.UI
         private RewardedAdSession stageRewardPreload;
         private float nextStageRewardPreloadCheck;
 
+        [SerializeField] private GameObject campaignCountdownPanel;
+        [SerializeField] private TMPro.TMP_Text campaignCountdown;
+        private int shownSeconds = -1;
+
         [SerializeField] protected BossfightProgressbarBehavior bossProgressbar;
         [SerializeField] protected WorldSpaceTextManager worldSpaceTextManager;
         [SerializeField] protected AbilitySelectorBehavior abilitySelector;
@@ -82,6 +86,21 @@ namespace MrX.UI
 
         private void LateUpdate()
         {
+            if (StageController.HasCampaignTimer && !StageController.IsResultFinalized)
+            {
+                bool showHudClock = !abilitySelector.IsOpen;
+                if (campaignCountdownPanel && campaignCountdownPanel.activeSelf != showHudClock)
+                    campaignCountdownPanel.SetActive(showHudClock);
+                int seconds = Mathf.Max(0, Mathf.CeilToInt(StageController.CampaignSecondsRemaining));
+                if (seconds != shownSeconds)
+                {
+                    shownSeconds = seconds;
+                    string time = $"{seconds / 60:00}:{seconds % 60:00}";
+                    if (campaignCountdown) campaignCountdown.text = time;
+                    abilitySelector.SetCampaignCountdown(time);
+                }
+            }
+
             if (!lowHealthOverlay) return;
 
             var player = StageController.Player;
@@ -109,6 +128,7 @@ namespace MrX.UI
 
         public void PrepareForResult()
         {
+            if (campaignCountdownPanel != null) campaignCountdownPanel.SetActive(false);
             if (wuxingBanner != null) wuxingBanner.gameObject.SetActive(false);
             abilitySelector.CancelForResult();
             pauseWindow.gameObject.SetActive(false);
@@ -124,8 +144,6 @@ namespace MrX.UI
 
         protected virtual void OnSettingsButtonClicked(UnityEngine.InputSystem.InputAction.CallbackContext obj)
         {
-            if (pauseWindow.IsOpen || abilitySelector.IsOpen || evilChestUI.IsOpen || hpChestUI.IsOpen || stageFailedScreen.IsOpen || stageComleteScreen.IsOpen) return;
-
             OnPauseButtonClicked();
         }
 
@@ -154,11 +172,9 @@ namespace MrX.UI
             experienceUI.Hide();
             var element = WuxingEncounter.BossElement;
             var partner = StageController.Room.NightmarePartner;
-            string bosses = partner != null ? $"{bossData.Name} + {partner.Name}" : bossData.Name;
-            string name = element == WuxingElement.None
-                ? bosses
-                : $"{bosses} (Element: {WuxingUiText.Name(element)})";
-            bossfightProgressbar.Show(name);
+            var bosses = Localization.MenuLanguage.Text(bossData.Name);
+            if (partner != null) bosses += " + " + Localization.MenuLanguage.Text(partner.Name);
+            bossfightProgressbar.ShowEncounter(bosses, element);
         }
 
         public void ShowWuxingPreview()
@@ -184,7 +200,7 @@ namespace MrX.UI
 
         protected virtual void OnPauseButtonClicked()
         {
-            if (WuxingBannerOpen) return;
+            if (StageController.IsResultFinalized || HasAnyOpenedPage()) return;
             GameController.AudioManager.PlayButtonClick();
             pauseWindow.Show();
         }

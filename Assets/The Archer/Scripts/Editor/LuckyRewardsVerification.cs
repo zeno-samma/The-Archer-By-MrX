@@ -212,6 +212,7 @@ namespace MrX.EditorTools
                 var crafting = root.AddComponent<CraftingManager>(); crafting.Initialize(Resources.Load<CraftingDatabase>(CraftingDatabase.ResourcePath), data, save, saves, armory.UnlockItem);
                 typeof(ArmoryManager).GetProperty("Crafting").SetValue(armory, crafting);
                 var delivery = new LuckyRewardDelivery(armory, wallets);
+                VerifyMaxedHeroWheel(check, armory, data);
                 var prize = new LuckyPrize { kind = LuckyRewardKind.Currency, currencyId = "gold" };
                 check(delivery.Resolve(prize, 50, 10, out var grant), "Gold resolves"); delivery.Grant(grant); check(wallets.Gold.Amount == 50 && wallets.Gems.Amount == 0, "Gold delivery uses permanent correct wallet");
                 prize.currencyId = "missing"; check(!delivery.Resolve(prize, 1, 10, out _), "Unknown wallet rejected");
@@ -269,6 +270,36 @@ namespace MrX.EditorTools
                 return checks;
             }
             finally { achievements.SetValue(null, previous); UnityEngine.Object.DestroyImmediate(root); UnityEngine.Object.DestroyImmediate(a); UnityEngine.Object.DestroyImmediate(b); UnityEngine.Object.DestroyImmediate(data); UnityEngine.Object.DestroyImmediate(config); }
+        }
+
+        private static void VerifyMaxedHeroWheel(Action<bool, string> check, ArmoryManager armory, ArmoryDatabase data)
+        {
+            var ranger = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory.GetDefaultHero();
+            typeof(ArmoryDatabase).GetField("heroes", Flags).SetValue(data, new List<HeroData> { ranger });
+            var owned = armory.GetHeroSave(ranger.Id);
+            owned.Level = ranger.HeroLevelCount - 1;
+            owned.IsUnlocked = true;
+            var wallets = new Wallets();
+            var service = new LuckyRewardsService(wallets, new MemorySaves(), new LuckyRewardDelivery(armory, wallets));
+            var table = ScriptableObject.CreateInstance<LuckyRewardTable>();
+            try
+            {
+                table.id = "maxed-hero";
+                table.wheelEvent.enabled = true;
+                var cards = new LuckyPrize { id = "cards", kind = LuckyRewardKind.RandomHeroShard };
+                table.prizes.Add(cards);
+                check(service.AdSpinState(table) == LuckyPurchaseResult.RewardUnavailable &&
+                    service.WheelProgress(table).Spins == 0, "Do not consume a spin when only maxed cards remain");
+                table.prizes.Add(new LuckyPrize { id = "gold", kind = LuckyRewardKind.Currency, currencyId = "gold" });
+                table.wheelEvent.milestones.Add(new LuckyWheelMilestone { spins = 1, prize = cards });
+                var args = new object[] { table, 0d, 0d, null };
+                var result = (LuckyPurchaseResult)typeof(LuckyRewardsService).GetMethod("TryAdSpin", Flags).Invoke(service, args);
+                var receipt = args[3] as LuckyReceipt;
+                check(result == LuckyPurchaseResult.Success && receipt?.prizeIndex == 1 && receipt.milestoneGrant == null &&
+                    service.WheelProgress(table).Spins == 1 && wallets.Gold.Amount == 1 && owned.Shards == 0,
+                    "Excluded cards leave the gold sector, original index and spin count intact");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(table); }
         }
 
         public static int VerifyChestRunes()

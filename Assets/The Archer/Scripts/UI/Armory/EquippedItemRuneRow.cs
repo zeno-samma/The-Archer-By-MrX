@@ -15,7 +15,7 @@ namespace MrX.UI
 
         internal Button ActionButton => actionButton;
 
-        internal void Bind(int index, bool unlocked, bool nextSocket, string runeId, RuneData rune)
+        internal void Bind(int index, bool unlocked, bool nextSocket, string runeId, RuneData rune, string lockMessage)
         {
             bool occupied = unlocked && !string.IsNullOrEmpty(runeId);
             string name = occupied ? rune?.ShortName ?? "Rune unavailable" : unlocked ? "Empty" : "Locked";
@@ -26,7 +26,8 @@ namespace MrX.UI
 
             actionButton.interactable = unlocked || nextSocket;
             actionText.text = occupied ? "Remove" : unlocked ? "Inlay" : nextSocket ? "Unlock" : "Locked";
-            effectText.text = occupied ? RuneAvailabilitySettings.IsBanned(rune)
+            effectText.text = lockMessage != null ? (index == 0 ? lockMessage : string.Empty) :
+                occupied ? RuneAvailabilitySettings.IsBanned(rune)
                 ? MenuLanguage.Text("Rune unavailable") : rune?.BonusDescription ?? string.Empty :
                 unlocked ? "Choose a compatible rune" :
                 nextSocket ? $"{EquipmentRuneSockets.GetHammerBalance():N0}/{EquipmentRuneSockets.GetUnlockHammerCost(index):N0} hammers" :

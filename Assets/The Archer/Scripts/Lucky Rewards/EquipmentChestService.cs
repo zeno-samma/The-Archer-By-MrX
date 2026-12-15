@@ -240,10 +240,8 @@ namespace MrX.Rewards
                     amounts.TryGetValue(rune, out int planned);
                     if (bag.CanReceiveRune(rune, planned + 1)) eligible.Add(rune);
                 }
-                if (eligible.Count == 0) return EquipmentChestPurchaseResult.RewardUnavailable;
-                int index = roll(eligible.Count);
-                if (index < 0 || index >= eligible.Count) return EquipmentChestPurchaseResult.InvalidConfiguration;
-                var selected = eligible[index];
+                var selected = RuneInventory.Roll(eligible, roll);
+                if (selected == null) return EquipmentChestPurchaseResult.RewardUnavailable;
                 amounts.TryGetValue(selected, out int previous);
                 amounts[selected] = previous + 1;
                 rewards[i] = new EquipmentChestReward(selected, rarity);

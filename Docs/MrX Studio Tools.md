@@ -11,6 +11,7 @@ Tài liệu đối chiếu source ngày 19/10/2026. Các tên lệnh dưới đ�
 | Thử mua, quay, mở rương, nâng cấp bằng tiền | Nút **DEV** trên Stage, chọn mức rồi cấp Gold/Gems |
 | Cấp một trang bị để thử | **DEV → EQUIPMENT**, chọn món rồi **+ 1 ITEM** |
 | Chỉnh bố cục một trang menu | Mở prefab trong `Assets/The Archer/Prefabs/UI/Menu Pages` hoặc `UI/Stage`, chỉnh trong Prefab Mode |
+| Đổi chủ đề Maya hoặc trở lại giao diện thường | **Giao diện sự kiện → Mặc định / Noel / Tết Nguyên đán / Halloween** |
 | Chỉnh nhiệm vụ, thưởng, ngày reset | **Daily Quests → Select Database** |
 | Chỉnh phần quà/xác suất vòng quay và rương | Inspector của `Scriptables/Lucky Rewards/Lucky Wheel.asset` hoặc `Gem Chest.asset` |
 | Chỉnh mốc level và giá trang bị | Inspector của ItemData trong `Scriptables/Armory/Items` |
@@ -22,6 +23,12 @@ Tài liệu đối chiếu source ngày 19/10/2026. Các tên lệnh dưới đ�
 | Kiểm tra logic sau thay đổi | Các lệnh **Run ... Checks** hoặc **UI → Verify Bag Stats and Upgrades** khi không Play |
 
 Các đường dẫn rút gọn trong tài liệu đều nằm dưới `Assets/The Archer`, trừ thư mục `Docs` ở gốc repository.
+
+### Giao diện sự kiện
+
+Trong Edit Mode, lưu các thay đổi và đóng Prefab Mode của `MainMenu_Android`. Chọn **Tools → MrX Studio → Giao diện sự kiện** rồi chọn chủ đề. Dùng **Mặc định** để trở về Maya thường. Chủ đề chỉ đổi khi người thiết kế chọn lệnh, giữ nguyên sau khi đóng Unity và được đưa vào bản build tiếp theo.
+
+Lệnh cập nhật hình trên `MainMenu_Android.prefab` và trường `journeyMap` của `Stage Data 003.asset`. Khi chuyển sang hoặc rời Noel, lệnh còn thay nền và logo của `Loading Screen.unity`. Tên ứng dụng, biểu tượng ứng dụng, tính năng của hồ sơ Open và phần thưởng giữ nguyên. Nếu công cụ báo ảnh tùy chỉnh, hãy kiểm tra tham chiếu trong Inspector trước khi đổi chủ đề.
 
 ### VFX Sheet Preview
 
@@ -56,6 +63,10 @@ Thời gian theo giá nâng cấp giả định trang bị đã sở hữu. Ch�
 | `Scriptables/Lucky Rewards/Lucky Wheel.asset`, `Warrior Chest.asset`, `Glory Chest.asset` và `Scriptables/Pets/ArcBornPet.asset` | Giá lượt quay, vàng thưởng mốc vòng quay, giá mở rương, loại chìa và chi phí hồi phục Pet. |
 
 Trong Stage Data, bấm **Nạp lại telemetry** sau lượt test. Mục dự báo trong **Progression Balance** lấy số vàng mỗi lượt và thời gian chơi để quy đổi chi phí thành số lượt và giờ chơi. Hero cần đồng thời đủ vàng và thẻ dành riêng cho hero đó.
+
+Trong `Scriptables/Armory/Heroes/Mage.asset`, chỉnh **Cấp tài khoản mở hero (unlockAccountLevel)**. Giá trị `-1` tạm khóa Mage trên mọi tài khoản, kể cả save cũ. Nhập một số dương để tự mở khi đạt cấp đó. Giá trị `0` dùng lại quy tắc sở hữu và mở khóa mặc định. Hero khởi đầu luôn khả dụng. Khi Mage đang chọn bị khóa, hệ thống chuyển về Ranger và giữ nguyên cấp cùng thẻ Mage.
+
+Thẻ ngẫu nhiên từ thưởng qua ải, rương sao và vòng quay chỉ dành cho hero đã mở, còn cấp để nâng, kể cả hero đang nghỉ. Nếu boss chỉ định hero đã tối đa hoặc đang khóa, hệ thống chọn ngẫu nhiên một hero hợp lệ và giữ số thẻ của lần rơi. Khi mọi hero đã mở đều tối đa, các phần thưởng khác vẫn được nhận. Thẻ đã tích lũy không bị đổi hoặc xóa.
 
 ## 2. Các lệnh nhanh ở đầu menu
 

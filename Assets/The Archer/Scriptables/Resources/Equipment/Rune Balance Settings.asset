@@ -1,0 +1,141 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e8986c4232047faa5e75f1fd9b4f8eb, type: 3}
+  m_Name: Rune Balance Settings
+  m_EditorClassIdentifier:
+  enableRunes: 1
+  requiredAccountLevel: 40
+  maxSockets: 5
+  firstBossRuneStage: 7
+  availability: {fileID: 11400000, guid: 56d74f9711dd47db90ef994f681d0a9c, type: 2}
+  toGood: 3
+  toRare: 3
+  toMystic: 4
+  toLegendary: 4
+  toMythic: 5
+  attackDamage:
+    enabled: 1
+    weight: 10
+    slots: 95
+    perSlot: 1
+    maxCopies: 6
+    limit: 18
+    standard: 1
+    good: 1.4
+    rare: 1.8
+    mystic: 2.2
+    legendary: 2.6
+    mythic: 3
+  attackSpeed:
+    enabled: 1
+    weight: 10
+    slots: 95
+    perSlot: 1
+    maxCopies: 6
+    limit: 12
+    standard: 1
+    good: 1.2
+    rare: 1.4
+    mystic: 1.6
+    legendary: 1.8
+    mythic: 2
+  criticalChance:
+    enabled: 1
+    weight: 8
+    slots: 95
+    perSlot: 1
+    maxCopies: 6
+    limit: 12
+    standard: 0.5
+    good: 0.8
+    rare: 1.1
+    mystic: 1.4
+    legendary: 1.7
+    mythic: 2
+  criticalDamage:
+    enabled: 1
+    weight: 7
+    slots: 95
+    perSlot: 1
+    maxCopies: 6
+    limit: 24
+    standard: 1.5
+    good: 2
+    rare: 2.5
+    mystic: 3
+    legendary: 3.5
+    mythic: 4
+  maxHealth:
+    enabled: 1
+    weight: 15
+    slots: 95
+    perSlot: 1
+    maxCopies: 6
+    limit: 24
+    standard: 1.5
+    good: 2
+    rare: 2.5
+    mystic: 3
+    legendary: 3.5
+    mythic: 4
+  flatHPRecovery:
+    enabled: 1
+    weight: 12
+    slots: 95
+    perSlot: 1
+    maxCopies: 6
+    limit: 2.1
+    standard: 0.1
+    good: 0.15
+    rare: 0.2
+    mystic: 0.25
+    legendary: 0.3
+    mythic: 0.35
+  debuffDuration:
+    enabled: 1
+    weight: 11
+    slots: 95
+    perSlot: 1
+    maxCopies: 6
+    limit: 24
+    standard: 1.5
+    good: 2
+    rare: 2.5
+    mystic: 3
+    legendary: 3.5
+    mythic: 4
+  goldGain:
+    enabled: 1
+    weight: 12
+    slots: 95
+    perSlot: 1
+    maxCopies: 6
+    limit: 18
+    standard: 1
+    good: 1.4
+    rare: 1.8
+    mystic: 2.2
+    legendary: 2.6
+    mythic: 3
+  combatExperience:
+    enabled: 1
+    weight: 12
+    slots: 95
+    perSlot: 1
+    maxCopies: 6
+    limit: 12
+    standard: 0.5
+    good: 0.8
+    rare: 1.1
+    mystic: 1.4
+    legendary: 1.7
+    mythic: 2

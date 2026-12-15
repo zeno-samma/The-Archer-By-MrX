@@ -500,8 +500,8 @@ namespace MrX.EditorTools
         {
             var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
             var starter = database.GetDefaultHero();
-            var alternate = database.Heroes.Find(hero => hero != starter && hero.IsUnlockedByDefault);
-            check(alternate != null, "Armory has an unlocked alternate hero for loadout verification");
+            var alternate = database.Heroes.Find(hero => hero != starter);
+            check(alternate != null, "Armory has an alternate hero for loadout verification");
 
             var root = new GameObject("Isolated saved loadout");
             root.SetActive(false);
@@ -520,14 +520,30 @@ namespace MrX.EditorTools
                 check(manager.EquippedHero == starter && save.GetHeroSave(starter.Id).IsEquipped,
                     "A new save equips the default hero");
 
-                save.GetHeroSave(alternate.Id).IsEquipped = true;
+                var other = save.GetHeroSave(alternate.Id);
+                other.IsUnlocked = true;
+                other.TryAddShards(120);
+                other.IsEquipped = true;
+                bool locked = alternate.IsLockedForAccount(PlayerProgression.Current.Level);
+                if (locked)
+                {
+                    check(!other.IsUnlocked && !other.IsEquipped && manager.EquippedHero == starter &&
+                        !other.TryUpgradeWithShards(alternate.HeroLevelCount), "Restricted hero cannot be selected or upgraded");
+                    // Simulate a previously equipped hero in a legacy save.
+                    other = new HeroSaveData(alternate.Id) { IsUnlocked = true, IsEquipped = true };
+                    other.TryAddShards(120);
+                    save.GetHeroes()[save.GetHeroes().FindIndex(h => h.Id == alternate.Id)] = other;
+                    save.GetHeroSave(starter.Id).IsEquipped = false;
+                }
                 save.Flush();
                 var restored = JsonUtility.FromJson<ArmorySave>(JsonUtility.ToJson(save));
                 restored.Init();
                 saveField.SetValue(manager, restored);
                 initHeroes.Invoke(manager, null);
-                check(manager.EquippedHero == alternate && restored.GetHeroSave(alternate.Id).IsEquipped &&
-                    !restored.GetHeroSave(starter.Id).IsEquipped, "Reload retains the player's alternate hero");
+                var loaded = restored.GetHeroSave(alternate.Id);
+                check(manager.EquippedHero == (locked ? starter : alternate) && loaded.IsEquipped == !locked &&
+                    restored.GetHeroSave(starter.Id).IsEquipped == locked && loaded.Shards == 120 &&
+                    loaded.IsUnlocked == !locked, "Reload respects hero availability and preserves cards");
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }
@@ -557,7 +573,7 @@ namespace MrX.EditorTools
             var previousSaves = GameController.SaveManager;
             var previousWallets = GameController.CurrenciesManager;
             var wallets = new MemoryCurrencies();
-            var persistence = new MemorySaves();
+            var persistence = new MemorySaves { Profile = JsonUtility.FromJson<PlayerProgressionSave>($"{{\"totalXp\":{PlayerXpCurve.MaxTotalXp}}}") };
             var save = new ArmorySave();
             save.Init();
             var bagArmor = save.AddItem(armorItems[0].Id);

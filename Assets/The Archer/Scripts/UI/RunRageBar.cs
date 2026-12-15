@@ -83,8 +83,13 @@ namespace MrX.UI
             displayedCooldown = cooldownSeconds;
             displayedBuff = buffSeconds;
             countdownLabel.text = isCoolingDown ? cooldownSeconds.ToString() : string.Empty;
+            bool vi = Localization.MenuLanguage.Code == "vi";
             statusLabel.text = state switch
             {
+                DisplayState.Ready when vi && manaCost > 0 => $"{manaCost} nội lực",
+                DisplayState.NoMana when vi => $"Cần {manaCost} nội lực",
+                DisplayState.NoTarget when vi => "Ngoài tầm",
+                DisplayState.Cooldown when vi && buffSeconds > 0 => $"Còn {buffSeconds} giây",
                 DisplayState.Cooldown when buffSeconds > 0 => $"Buff {buffSeconds}s",
                 DisplayState.NoMana => $"Need {manaCost} MP",
                 DisplayState.NoTarget => "No target in range",

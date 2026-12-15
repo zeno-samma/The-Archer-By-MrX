@@ -40,6 +40,14 @@ namespace MrX.UI
             runeSelected.SetActive(runes);
             if (workshopLabel != null) workshopLabel.text = runes ? "Fuse" : "Salvage";
             if (filter != null && (!filter.isActiveAndEnabled || !filter.IsInteractable())) filter = null;
+            if (filter && !externalFilterNavigation && workshopButton)
+            {
+                SetNavigation(equipmentTab, workshopButton, runeTab, firstCell);
+                SetNavigation(runeTab, equipmentTab, filter, firstCell);
+                SetNavigation(filter, runeTab, workshopButton, firstCell);
+                SetNavigation(workshopButton, filter, equipmentTab, firstCell);
+                return;
+            }
             SetNavigation(equipmentTab, filter ?? workshopButton ?? runeTab, runeTab, firstCell);
             SetNavigation(runeTab, equipmentTab, workshopButton ?? filter ?? equipmentTab, firstCell);
             if (workshopButton != null) SetNavigation(workshopButton, runeTab, filter ?? equipmentTab, firstCell);

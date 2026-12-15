@@ -19,6 +19,7 @@ namespace MrX.UI
         {
             public EquipmentChestData data;
             public TMP_Text title, guarantee, status, singleLabel, tenLabel, singlePrice, tenPrice, walletAmount, keyWalletAmount;
+            public TMP_Text singleShortage, tenShortage;
             public Image singleCurrency, tenCurrency, walletCurrency, keyWalletIcon, guaranteeProgress;
             public Button single, ten, details;
             public PaymentSplit singlePayment, tenPayment;
@@ -174,24 +175,32 @@ namespace MrX.UI
             card.walletCurrency.sprite = currencyIcon;
             if (card.keyWalletAmount) card.keyWalletAmount.text = (card.KeyWallet?.Amount ?? 0).ToString("N0");
             if (card.keyWalletIcon && keyIcon) card.keyWalletIcon.sprite = keyIcon;
-            BindPayment(card, 1, card.singlePrice, card.singleCurrency, card.singlePayment);
-            BindPayment(card, 10, card.tenPrice, card.tenCurrency, card.tenPayment);
-
             var oneState = service.State(data, 1);
             var tenState = service.State(data, 10);
+            BindPayment(card, 1, card.singlePrice, card.singleCurrency, card.singlePayment, oneState, card.singleShortage);
+            BindPayment(card, 10, card.tenPrice, card.tenCurrency, card.tenPayment, tenState, card.tenShortage);
             card.single.interactable = !opening && oneState == EquipmentChestPurchaseResult.Ready;
             card.ten.interactable = !opening && tenState == EquipmentChestPurchaseResult.Ready;
             card.status.text = oneState switch
             {
-                EquipmentChestPurchaseResult.InsufficientFunds => Format("Not enough {0}.", CurrencyName(card)),
+                EquipmentChestPurchaseResult.InsufficientFunds when !card.singleShortage => Format("Not enough {0}.", CurrencyName(card)),
                 EquipmentChestPurchaseResult.InvalidConfiguration => Text("Chest unavailable."),
                 _ => string.Empty
             };
         }
 
-        private void BindPayment(ChestCard card, int count, TMP_Text price, Image icon, PaymentSplit split)
+        private void BindPayment(ChestCard card, int count, TMP_Text price, Image icon, PaymentSplit split,
+            EquipmentChestPurchaseResult state, TMP_Text shortage)
         {
             var payment = service.GetPayment(card.data, count);
+            if (shortage)
+            {
+                // CurrencyAmount already includes the batch discount and available keys.
+                shortage.text = state == EquipmentChestPurchaseResult.InsufficientFunds
+                    ? Format("Missing {0} {1}", (payment.CurrencyAmount - card.Wallet.Amount).ToString("N0"),
+                        CurrencyName(card).ToLowerInvariant())
+                    : string.Empty;
+            }
             bool useKeys = payment.Keys > 0;
             bool mixed = useKeys && payment.CurrencyAmount > 0 && split != null && split.root;
             var keyIcon = card.KeyWallet?.Data?.Icon ?? card.keyWalletIcon?.sprite;
@@ -236,12 +245,15 @@ namespace MrX.UI
             string threshold = Rarity(data.GuaranteeRarity);
             oddsTitle.text = Text(data.Title);
             oddsHeading.text = Text("Rune drop rates");
-            oddsGuarantee.text = Format("Guaranteed draws award a rune at {0} or higher.", threshold);
-            oddsReset.text = Format("A {0}+ rune resets the guarantee to {1} draws.", threshold, EquipmentChestData.GuaranteeDraws);
+            oddsGuarantee.text = Format("Guaranteed draws award a rune at {0} or higher.",
+                data.GetRuneQuality(data.GuaranteeRarity) is RuneQuality guaranteed ? RuneName(guaranteed) : threshold);
+            oddsReset.text = Format("A {0}+ draw resets the guarantee to {1} draws.", threshold, EquipmentChestData.GuaranteeDraws);
             foreach (var row in oddsRows)
             {
                 var probability = data.Probability(row.rarity);
-                row.name.text = Text($"{row.rarity} Rune");
+                // The chest roll rarity determines pity. Several rarities award the same rune tier.
+                row.name.text = data.GetRuneQuality(row.rarity) is RuneQuality tier
+                    ? $"{Rarity(row.rarity)} → {RuneName(tier)}" : Rarity(row.rarity);
                 row.name.color = TierColor(row.rarity);
                 row.percent.text = probability.ToString("0.00") + "%";
                 row.percent.color = probability > 0
@@ -272,7 +284,8 @@ namespace MrX.UI
             }
             else if (result == EquipmentChestPurchaseResult.InsufficientFunds)
             {
-                card.status.text = Format("Not enough {0}.", CurrencyName(card));
+                if (!(count == 1 ? card.singleShortage : card.tenShortage))
+                    card.status.text = Format("Not enough {0}.", CurrencyName(card));
                 Focus(card.details);
             }
             else if (result == EquipmentChestPurchaseResult.RewardUnavailable
@@ -351,7 +364,7 @@ namespace MrX.UI
             Text(card.data.CurrencyId == "gem" ? "Gems" : card.Wallet?.Data?.Name ?? card.data.CurrencyId);
 
         private static string Rarity(ItemRarityType rarity) => Text(rarity.ToString());
-        private static string RuneName(RuneQuality quality) => Text(quality == RuneQuality.Good ? "Good Rune" : "Standard Rune");
+        private static string RuneName(RuneQuality quality) => Text(quality.DisplayName());
         private static string Text(string value) => MenuLanguage.Text(value);
         private static string Format(string value, params object[] arguments) => string.Format(Text(value), arguments);
 

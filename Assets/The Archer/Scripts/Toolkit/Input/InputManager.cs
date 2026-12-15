@@ -41,7 +41,7 @@ namespace MrX.Input
 
         protected virtual void OnEnable()
         {
-            inputAsset.Enable();
+            inputAsset?.Enable();
         }
 
         protected virtual void OnDisable()

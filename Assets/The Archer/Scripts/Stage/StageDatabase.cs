@@ -50,6 +50,17 @@ namespace MrX
         [SerializeField] private StageClearReward intermediateClearReward = new StageClearReward(60, 5, 2);
         [SerializeField] private StageClearReward hardClearReward = new StageClearReward(80, 7, 3);
 
+        public StageClearReward GetClearReward(StageDifficulty difficulty, int campaignNumber)
+        {
+            var reward = GetClearReward(difficulty);
+            if (reward == null || reward.CommonRunes == 0 || campaignNumber <= 0 ||
+                campaignNumber >= Armory.RuneBalanceSettings.FirstBossRuneStage)
+                return reward;
+
+            // Never change the shared template. The next campaign may already grant runes.
+            return new StageClearReward(reward.HeroCards, reward.Hammers, 0);
+        }
+
         public StageClearReward GetClearReward(StageDifficulty difficulty) => difficulty switch
         {
             StageDifficulty.Basic => basicClearReward,

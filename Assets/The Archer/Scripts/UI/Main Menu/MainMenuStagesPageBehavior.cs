@@ -52,6 +52,7 @@ namespace MrX.UI
         [Header("Stage Reward Chests")]
         [SerializeField] private Button starRewardButton;
         [SerializeField] private Image starRewardIcon;
+        [SerializeField] private TMP_Text starRewardCaption;
         [SerializeField] private GameObject starRewardReadyIndicator;
         [SerializeField] private RewardChestIcons[] starRewardChestIcons;
         [SerializeField] private Sprite nightmareBossLootChestIcon;
@@ -618,6 +619,7 @@ namespace MrX.UI
             bool supported = StageStarRewards.Supports(selectedDifficulty);
             bool showBossLoot = ShowsNightmareBossLoot;
             starRewardButton.gameObject.SetActive(supported || showBossLoot);
+            if (starRewardCaption) starRewardCaption.text = showBossLoot ? "Boss loot" : "Stage chest";
             if (showBossLoot)
             {
                 starRewardIcon.sprite = nightmareBossLootChestIcon;
@@ -670,7 +672,9 @@ namespace MrX.UI
             starRewardTitle.text = string.Format(MenuLanguage.Text("{0} · Chest {1}"),
                 MenuLanguage.Text(openStarDifficulty.ToString()), openStarNumber);
             starRewardRequirement.text = MenuLanguage.Text("Clear this stage.");
-            SetStarRewardAmount(starRewardAmounts[0], reward?.HeroCards ?? 0);
+            var armory = GameController.ArmoryManager;
+            bool canReceiveCards = armory != null && armory.GetAllHeroDataList().Exists(hero => armory.CanDropHeroCards(hero));
+            SetStarRewardAmount(starRewardAmounts[0], canReceiveCards ? reward?.HeroCards ?? 0 : 0);
             SetStarRewardAmount(starRewardAmounts[1], reward?.Gold ?? 0);
             SetStarRewardAmount(starRewardAmounts[2], reward?.Gems ?? 0);
             SetStarRewardAmount(starRewardAmounts[3], reward?.Hammers ?? 0);
@@ -1016,6 +1020,7 @@ namespace MrX.UI
 
         protected virtual void UnsubscribeFromInputEvents()
         {
+            if (GameController.InputManager == null) return;
             GameController.InputManager.onInputChanged -= OnInputChanged;
             GameController.InputManager.InputAsset.UI.Settings.performed -= OnSettingsInputClicked;
             GameController.InputManager.InputAsset.UI.Y.performed -= OnInfoInputClicked;

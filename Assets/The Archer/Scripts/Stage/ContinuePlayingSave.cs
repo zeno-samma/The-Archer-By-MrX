@@ -19,6 +19,8 @@ namespace MrX
         [SerializeField] private int stageLayoutRevision;
         public int StageLayoutRevision => stageLayoutRevision;
         [SerializeField] private int enemyScalingLevel;
+        [SerializeField] private double campaignElapsed;
+        internal double CampaignElapsed { get => campaignElapsed; set => campaignElapsed = value; }
         internal int EnemyScalingLevel => enemyScalingLevel;
         [SerializeField] private Vector3 campaignEquipmentScale;
         internal Vector3 CampaignEquipmentScale => campaignEquipmentScale.x >= 1f ? campaignEquipmentScale : Vector3.one;
@@ -261,6 +263,7 @@ namespace MrX
             difficulty = StageDifficulty.Basic;
             stageLayoutRevision = 0;
             enemyScalingLevel = 0;
+            campaignElapsed = 0;
             campaignEquipmentScale = default;
             endlessRun = false;
             endlessCycle = 0;

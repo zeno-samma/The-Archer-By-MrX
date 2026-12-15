@@ -138,14 +138,22 @@ namespace MrX.UI
         {
             winningAngles.Clear();
             int count = 0;
-            if (table.IsValid(out var total))
+            if (table.IsValid(out _))
             {
-                int activeCount = table.prizes.FindAll(prize => prize != null && prize.enabled && prize.weight > 0).Count;
-                float visualFraction = 1f / activeCount;
+                bool Visible(LuckyPrize prize) => prize != null && prize.enabled && prize.weight > 0 && service.IsPrizeAvailable(prize);
+                double total = 0;
+                int activeCount = 0;
+                foreach (var prize in table.prizes)
+                {
+                    if (!Visible(prize)) continue;
+                    total += prize.weight;
+                    activeCount++;
+                }
+                float visualFraction = activeCount > 0 ? 1f / activeCount : 0;
                 for (int i = 0; i < table.prizes.Count; i++)
                 {
                     var prize = table.prizes[i];
-                    if (prize == null || !prize.enabled || prize.weight <= 0) continue;
+                    if (!Visible(prize)) continue;
                     // Both dynamic lists instantiate authored views.
                     if (count >= prizePool.Count) prizePool.Add(Instantiate(prizePrefab, prizeContent));
                     var row = prizePool[count];
@@ -245,7 +253,8 @@ namespace MrX.UI
             for (int i = 0; i < milestoneViews.Count; i++)
             {
                 var view = milestoneViews[i];
-                bool visible = i < milestones.Count && milestones[i] != null && milestones[i].prize != null;
+                bool visible = i < milestones.Count && milestones[i]?.prize != null &&
+                    (progress.IsEarned(milestones[i].spins) || service.IsPrizeAvailable(milestones[i].prize));
                 view.root.SetActive(visible);
                 if (!visible) continue;
                 var milestone = milestones[i];

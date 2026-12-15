@@ -10,6 +10,29 @@ namespace MrX.EditorTools
     [CustomEditor(typeof(BossChestRewards))]
     public sealed class BossChestRewardsEditor : Editor
     {
+        private int campaignNumber;
+
+        private void OnEnable()
+        {
+            var stages = AssetDatabase.LoadAssetAtPath<StageDatabase>(StageDifficultyTrial.SourceDatabasePath);
+            if (stages?.Stages == null) return;
+            foreach (var stage in stages.Stages)
+            {
+                if (stage == null || stage.CampaignNumber <= 0) continue;
+                for (int room = 0; room < stage.RoomsCount; room++)
+                {
+                    var waves = stage.GetRoom(room)?.Waves;
+                    if (waves == null) continue;
+                    foreach (var wave in waves)
+                        if (wave?.EnemySpawns?.Any(spawn => spawn?.OverrideData?.BossChestRewards == target) == true)
+                        {
+                            campaignNumber = stage.CampaignNumber;
+                            return;
+                        }
+                }
+            }
+        }
+
         public override void OnInspectorGUI()
         {
             serializedObject.Update();
@@ -18,10 +41,17 @@ namespace MrX.EditorTools
             DrawField("rollStoneIndependently", "Quay Đá cường hoá riêng");
             DrawField("overrideLegacyItemDrops", "Ưu tiên bảng thưởng boss");
             DrawField("bonusHammers", "Số búa đục lỗ");
-            DrawField("randomBonusRuneByDifficulty", "Quay rune theo bậc độ khó");
-            if (!serializedObject.FindProperty("randomBonusRuneByDifficulty").boolValue)
-                DrawField("bonusRune", "Rune thưởng cố định");
             var byDifficulty = serializedObject.FindProperty("useDifficultyPools");
+            bool campaign = byDifficulty.boolValue && serializedObject.FindProperty("overrideLegacyItemDrops").boolValue;
+            if (campaign) DrawField("useCampaignRuneSettings", "Theo quy tắc rune chiến dịch");
+            if (campaign && serializedObject.FindProperty("useCampaignRuneSettings").boolValue && campaignNumber > 0)
+                EditorGUILayout.HelpBox($"Màn {campaignNumber} • Boss thưởng rune từ màn {RuneBalanceSettings.FirstBossRuneStage} theo Rune Balance Settings.", MessageType.Info);
+            else
+            {
+                DrawField("randomBonusRuneByDifficulty", "Quay rune theo bậc độ khó");
+                if (!serializedObject.FindProperty("randomBonusRuneByDifficulty").boolValue)
+                    DrawField("bonusRune", "Rune thưởng cố định");
+            }
             EditorGUILayout.PropertyField(byDifficulty, WithCode("Dùng bảng theo độ khó", byDifficulty.name));
             if (byDifficulty.boolValue)
             {
@@ -68,7 +98,7 @@ namespace MrX.EditorTools
             EditorGUILayout.PropertyField(property, WithCode(caption, property.name, property.tooltip), true);
         }
 
-        private static void DrawChances(BossChestRewards table, StageDifficulty difficulty, string title)
+        private void DrawChances(BossChestRewards table, StageDifficulty difficulty, string title)
         {
             if (!table.IsValid(difficulty, out var total)) return;
             EditorGUILayout.LabelField(title, EditorStyles.boldLabel);
@@ -87,13 +117,22 @@ namespace MrX.EditorTools
                 ? (100d - table.dropChance) * (1d - stone.ChancePercent / 100d)
                 : 100d - table.dropChance - stone.ChancePercent;
             EditorGUILayout.LabelField("Không trúng trang bị hay Đá cường hoá", noRewardChance.ToString("0.###") + "%");
-            if (table.GetRandomBonusRuneQuality(difficulty) is RuneQuality quality)
+            if (table.GetRandomBonusRuneQuality(difficulty, campaignNumber) is RuneQuality quality)
             {
-                int count = BossChestRewards.GetRandomBonusRunes(quality).Count();
-                if (count > 0)
-                    EditorGUILayout.LabelField("Rune ngẫu nhiên", $"{quality.DisplayName()} · {count} loại");
-                else
-                    EditorGUILayout.HelpBox($"Danh mục đang thiếu rune cho bậc {quality.DisplayName()}.", MessageType.Warning);
+                var effects = BossChestRewards.GetRandomBonusRunes(quality).GroupBy(rune => rune.BonusType).ToArray();
+                int sum = effects.Sum(group => RuneBalanceSettings.DropWeight(group.Key));
+                if (sum <= 0)
+                {
+                    EditorGUILayout.HelpBox($"Không có rune đủ điều kiện rơi ở bậc {quality.DisplayName()}.", MessageType.Warning);
+                    return;
+                }
+                EditorGUILayout.LabelField($"Khi nhận {quality.DisplayName()}", "Theo chỉ số • mỗi vị trí");
+                foreach (var effect in effects)
+                {
+                    double chance = 100d * RuneBalanceSettings.DropWeight(effect.Key) / sum;
+                    int slots = effect.Select(r => r.TargetSlot).Distinct().Count();
+                    EditorGUILayout.LabelField(effect.Key.ToString(), $"{chance:0.##}% • {chance / slots:0.##}%");
+                }
             }
         }
     }

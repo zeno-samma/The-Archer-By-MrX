@@ -119,16 +119,24 @@ namespace MrX
 
             var eligible = new List<HeroSaveData>();
             long availableSpace = 0;
+            bool hasUnlocked = false;
+            bool hasUpgradeable = false;
             foreach (var hero in heroes)
             {
                 if (hero == null || string.IsNullOrEmpty(hero.Id)) continue;
 
                 var save = armory.GetHeroSave(hero.Id);
-                if (save?.IsUnlocked != true || save.Shards == int.MaxValue || !grants.TryAdd(save, 0)) continue;
+                if (save?.IsUnlocked != true || hero.HeroLevelCount == 0) continue;
+                hasUnlocked = true;
+                if (!save.CanReceiveCardDrop(hero)) continue;
+                hasUpgradeable = true;
+                if (save.Shards == int.MaxValue || !grants.TryAdd(save, 0)) continue;
 
                 eligible.Add(save);
                 availableSpace += int.MaxValue - (long)save.Shards;
             }
+            // An exhausted roster skips only the cards. Invalid saves and overflow must still fail atomically.
+            if (!hasUpgradeable) return hasUnlocked;
             if (availableSpace < amount) return false;
 
             while (amount > 0 && eligible.Count > 1)

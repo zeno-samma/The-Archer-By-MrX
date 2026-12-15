@@ -15,6 +15,7 @@ namespace MrX.UI
         [SerializeField] private TMP_Text runeName, targetName, status;
         [SerializeField] private TMP_Text bonusDescription;
         [SerializeField] private Image runeIcon;
+        [SerializeField] private Image rarityFrame;
         [SerializeField] private Button closeButton, refineButton, socketButton;
         [SerializeField] private RectTransform equipmentList;
         [SerializeField] private RuneEquipmentOption optionTemplate;
@@ -43,7 +44,7 @@ namespace MrX.UI
 
         public void Open(RuneData data, Button source)
         {
-            if (data == null) return;
+            if (data == null || RuneAvailabilitySettings.IsBanned(data)) return;
             menu = GameController.MainMenuScreenBehavior;
             var currentArmory = GameController.ArmoryManager;
             if (menu == null || !menu.IsDockEnabled || currentArmory == null) return;
@@ -62,6 +63,7 @@ namespace MrX.UI
             targetName.text = $"{rune.Quality.DisplayName()} · For {slot}";
             bonusDescription.text = rune.BonusDescription;
             runeIcon.sprite = rune.Icon;
+            if (rarityFrame != null) rarityFrame.overrideSprite = ArmoryDashboard.GetRuneFrame(rune);
             armory.OnItemEquipmentChanged += BindEquipment;
             BindEquipment();
         }
@@ -142,11 +144,15 @@ namespace MrX.UI
             socketButton.interactable = target != null &&
                 EquipmentRuneSockets.CanSocket(slot, selectedSocket, rune);
             bool banned = RuneAvailabilitySettings.IsBanned(rune);
-            refineButton.interactable = !banned;
+            refineButton.interactable = !banned && rune.Quality < RuneQuality.Mythic &&
+                RuneInventory.HasAvailableCopy(rune, armory.Bag.Save);
+            var accessMessage = EquipmentRuneSockets.GetAccessMessage(slot);
             status.text = banned ? MenuLanguage.Text("Rune unavailable")
+                : accessMessage != null ? accessMessage
                 : target == null ? "No compatible equipment slot."
                 : !RuneInventory.HasAvailableCopy(rune, armory.Bag.Save) ? "No copies of this rune in the bag."
-                : selectedSocket < 0 ? EquipmentRuneSockets.GetUnlockedCount(slot) < EquipmentRuneSockets.MaxSockets
+                : !EquipmentRuneSockets.IsWithinLimits(slot, -1, rune) ? MenuLanguage.Text("Rune effect limit reached.")
+                : selectedSocket < 0 ? EquipmentRuneSockets.GetUnlockedCount(slot) < RuneBalanceSettings.MaxSocketsPerSlot
                     ? "Open a socket from the hero's equipment slot." : "All rune sockets are occupied."
                 : "Select an empty socket.";
             UpdateNavigation();
@@ -169,8 +175,11 @@ namespace MrX.UI
         private void Refine()
         {
             if (RuneAvailabilitySettings.IsBanned(rune)) return;
-            if (RefineRequested != null) RefineRequested(rune);
-            else status.text = "Refinement is coming soon.";
+            var quote = RuneFusion.GetQuote(rune);
+            if (quote.Result == RuneFusionResult.Ready)
+                RefineRequested?.Invoke(rune);
+            else status.text = MenuLanguage.Text(quote.Result == RuneFusionResult.InsufficientCopies
+                ? "Not enough runes of the same tier and effect." : "Rune unavailable");
         }
 
         private int FirstFreeSocket(RuneEquipmentOption row)

@@ -123,6 +123,10 @@ namespace MrX.UI
 
         public virtual bool OpenHeroUpgrades()
         {
+            if (pages.Exists(page => page.PageType == MainMenuPageType.Heroes))
+                return OpenPage(MainMenuPageType.Heroes);
+
+            // Older menu prefabs host the hero selector inside Armory.
             if (!OpenPage(MainMenuPageType.Armory)) return false;
             var armory = CurrentPage as MainMenuArmoryPageBehavior;
             if (armory != null) armory.OpenHeroesTab();

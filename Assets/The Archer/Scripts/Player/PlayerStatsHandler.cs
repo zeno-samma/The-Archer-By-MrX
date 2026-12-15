@@ -188,6 +188,10 @@ namespace MrX.Player
         public float RuneGoldBonus { get; private set; }
         public float RuneExperienceBonus { get; private set; }
         public float RuneDebuffDurationBonus { get; private set; }
+        public float RuneWaveRecoveryFraction { get; private set; }
+
+        public float GetWaveRecovery(float maxHP, float waveRecoveryFactor) =>
+            HPRecovery * waveRecoveryFactor + maxHP * RuneWaveRecoveryFraction;
 
         #endregion
 
@@ -305,23 +309,30 @@ namespace MrX.Player
         internal void ApplyEquipmentRunes(IEnumerable<RuneData> runes)
         {
             var totals = new float[(int)RuneBonusType.FlatHPRecovery + 1];
+            var counts = new int[totals.Length];
+            var slotCounts = new Dictionary<(EquipmentSlot, RuneBonusType), int>();
             foreach (var rune in runes)
             {
-                int index = (int)rune.BonusType;
-                if (index > 0 && index < totals.Length && rune.BonusAmount > 0 && !float.IsInfinity(rune.BonusAmount))
-                    totals[index] += rune.BonusAmount;
+                if (rune == null || RuneAvailabilitySettings.IsBanned(rune)) continue;
+                var effect = rune.BonusType;
+                int index = (int)effect;
+                var key = (rune.TargetSlot.ToItemType().ToEquipmentSlot(), effect);
+                slotCounts.TryGetValue(key, out int inSlot);
+                if (inSlot >= RuneBalanceSettings.MaxPerSlot(effect) || counts[index] >= RuneBalanceSettings.MaxCopies(effect)) continue;
+                slotCounts[key] = inSlot + 1;
+                counts[index]++;
+                totals[index] = Mathf.Min(RuneBalanceSettings.Limit(effect), totals[index] + rune.BonusAmount);
             }
 
             MaxHPStat.AddMultiplier(1f + totals[(int)RuneBonusType.MaxHealth] / 100f);
-            FrontArrowsCountStat.AddAdder(Mathf.Clamp(Mathf.FloorToInt(totals[(int)RuneBonusType.ExtraFrontArrow]), 0, 1));
             AttackSpeedStat.AddMultiplier(1f + totals[(int)RuneBonusType.AttackSpeed] / 100f);
-            CritChanceStat.AddAdder(Mathf.RoundToInt(totals[(int)RuneBonusType.CriticalChance]));
+            rolledCriticalChance += totals[(int)RuneBonusType.CriticalChance];
             CritDamageMultiplierStat.AddMultiplier(1f + totals[(int)RuneBonusType.CriticalDamage] / 100f);
             AttackDamageStat.AddMultiplier(1f + totals[(int)RuneBonusType.AttackDamage] / 100f);
-            HPRecoveryStat.AddAdder(Mathf.RoundToInt(totals[(int)RuneBonusType.FlatHPRecovery]));
-            RuneDebuffDurationBonus = Mathf.Min(0.45f, totals[(int)RuneBonusType.DebuffDuration] / 100f);
-            RuneGoldBonus = Mathf.Min(0.20f, totals[(int)RuneBonusType.GoldGain] / 100f);
-            RuneExperienceBonus = Mathf.Min(0.30f, totals[(int)RuneBonusType.CombatExperience] / 100f);
+            RuneWaveRecoveryFraction = totals[(int)RuneBonusType.FlatHPRecovery] / 100f;
+            RuneDebuffDurationBonus = totals[(int)RuneBonusType.DebuffDuration] / 100f;
+            RuneGoldBonus = totals[(int)RuneBonusType.GoldGain] / 100f;
+            RuneExperienceBonus = totals[(int)RuneBonusType.CombatExperience] / 100f;
         }
 
         // Shared by gameplay and the Armory snapshot, without spawning a player.

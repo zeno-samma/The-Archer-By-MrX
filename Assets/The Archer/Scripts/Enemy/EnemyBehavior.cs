@@ -493,6 +493,10 @@ namespace MrX.Enemy
             if (combatProfile == null || WuxingEncounter.IsPreviewing) return;
 
             float recovery = healthbar.MaxHP * combatProfile.RecoveryFraction + Data.StatBonuses.RecoveryPerTick;
+#if UNITY_EDITOR
+            if (!Data.IsBoss && StageController.HasTrialPacing)
+                recovery = Mathf.Min(recovery, healthbar.MaxHP * StageController.EnemyRecoveryLimit);
+#endif
             if (healthbar.IsMax || recovery <= 0f)
             {
                 recoveryTime = 0f;
@@ -700,7 +704,8 @@ namespace MrX.Enemy
                     Random.value, Random.value, nightmareStone)
                 : bossChests.Prepare(run.RunToken, key, table, Random.value, Random.value,
                     includeBonuses: !run.IsEndlessRun, difficulty: difficulty,
-                    stoneOverride: difficulty == StageDifficulty.Nightmare ? nightmareStone : null);
+                    stoneOverride: difficulty == StageDifficulty.Nightmare ? nightmareStone : null,
+                    campaignNumber: stageTable != null ? StageController.StageData.CampaignNumber : 0);
             StageController.DropManager.DropBossChest(receipt, transform.position);
 
             var shardDrop = OverrideData?.HeroShardDrop;

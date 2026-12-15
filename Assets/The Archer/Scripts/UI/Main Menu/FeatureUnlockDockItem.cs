@@ -43,10 +43,10 @@ namespace MrX.UI
             var achievements = GameController.AchievementsManager;
             var requirement = achievements?.GetFeatureRequirement(featureId);
             bool unlocked = achievements?.IsFeatureUnlocked(featureId) == true;
+            int minimum = usesAccountLevel ? Progression.PlayerProgression.RequiredLevel(item.PageType) : 0;
 
             if (usesAccountLevel)
             {
-                int minimum = Progression.PlayerProgression.RequiredLevel(item.PageType);
                 unlocked = minimum > 0 ? Progression.PlayerProgression.Current.Level >= minimum
                     : requirement == null || unlocked;
                 if (TryGetComponent<Button>(out var button)) button.interactable = unlocked;
@@ -58,9 +58,9 @@ namespace MrX.UI
                 lockedBadge.SetActive(!unlocked);
             if (requirementLabel != null)
             {
-                requirementLabel.text = !unlocked && requirement != null
-                    ? $"Unlock: {requirement.title}"
-                    : string.Empty;
+                requirementLabel.text = unlocked ? string.Empty :
+                    minimum > 0 ? $"Level {minimum}" :
+                    requirement != null ? $"Unlock: {requirement.title}" : string.Empty;
             }
         }
     }

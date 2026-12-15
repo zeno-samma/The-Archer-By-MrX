@@ -8,6 +8,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
+using static MrX.UI.MayaDecision;
 
 namespace MrX.UI
 {
@@ -21,6 +22,11 @@ namespace MrX.UI
         [SerializeField] private ScrollRect scroll;
         [SerializeField] private Transform rowsParent;
         [SerializeField] private InventoryWorkshopRow rowPrefab;
+        [Header("Salvage safety")]
+        [SerializeField] private TMP_Text quickHint, riskName, riskTotals, riskCount, salvageCount, salvageYield;
+        [SerializeField] private GameObject salvageBreakdown;
+        [SerializeField] private Image riskIcon, riskFrame, riskStone, salvageStone;
+        [SerializeField] private MayaDecision decision = new();
 
         private sealed class Entry
         {
@@ -28,9 +34,12 @@ namespace MrX.UI
             internal ItemSaveData Equipment;
             internal EquipmentSalvageRewards Salvage;
             internal Sprite Icon;
+            internal Sprite Frame;
             internal string Title, Description;
             internal long Amount;
             internal int Level;
+            internal ItemRarityType Rarity;
+            internal bool Protected => Equipment != null && (Level != 0 || Rarity != ItemRarityType.Common);
             internal bool Selected;
         }
 
@@ -48,9 +57,10 @@ namespace MrX.UI
             closeButton.onClick.AddListener(Close);
             quickButton.onClick.AddListener(ToggleAll);
             confirmButton.onClick.AddListener(Confirm);
+            decision.Bind(CancelDecision, AcceptDecision);
         }
 
-        internal void Open(bool runes, Button source)
+        internal void Open(bool runes, Button source, RuneData primary = null)
         {
             var screen = GameController.MainMenuScreenBehavior;
             if (gameObject.activeSelf || screen == null || !screen.IsDockEnabled ||
@@ -67,8 +77,8 @@ namespace MrX.UI
             gameObject.SetActive(true);
             cancel = GameController.InputManager?.InputAsset.UI.Cancel;
             if (cancel != null) cancel.performed += OnCancel;
-            RefreshEntries();
-            Focus(fusing && confirmButton.interactable ? confirmButton : closeButton);
+            RefreshEntries(primary);
+            Focus(closeButton);
         }
 
         internal void Close()
@@ -76,10 +86,15 @@ namespace MrX.UI
             if (gameObject.activeSelf) gameObject.SetActive(false);
         }
 
-        private void OnCancel(InputAction.CallbackContext _) => Close();
+        private void OnCancel(InputAction.CallbackContext _)
+        {
+            if (decision.Visible) CancelDecision();
+            else Close();
+        }
 
         private void OnDisable()
         {
+            decision.Hide();
             if (cancel != null) cancel.performed -= OnCancel;
             if (menu != null) menu.EnableDock();
             if (opener != null && opener.IsActive() && opener.IsInteractable()) Focus(opener);
@@ -90,23 +105,34 @@ namespace MrX.UI
             entries.Clear();
         }
 
-        private void RefreshEntries(bool preselectRunes = true)
+        private void RefreshEntries(RuneData primary = null)
         {
             entries.Clear();
             if (fusing)
             {
-                foreach (var rune in RuneInventory.InBag(armory.Bag.Save))
+                var quotes = RuneInventory.InBag(armory.Bag.Save)
+                    .OrderByDescending(rune => rune == primary)
+                    .ThenByDescending(rune => primary != null && rune.BonusType == primary.BonusType && rune.Quality == primary.Quality)
+                    .ThenBy(rune => rune.Quality).ThenBy(rune => rune.BonusType).ThenBy(rune => rune.TargetSlot)
+                    .Select(RuneFusion.GetQuote).ToArray();
+                var materials = quotes.Where(q => q.Result == RuneFusionResult.Ready)
+                    .SelectMany(q => q.Ingredients.Keys).ToHashSet();
+                foreach (var quote in quotes)
                 {
-                    var quote = RuneFusion.GetQuote(rune);
-                    if (quote.Result != RuneFusionResult.Ready) continue;
+                    // A usable input can have a disabled next tier for its own slot.
+                    // Keep it visible in the cost preview without offering it as a primary.
+                    var rune = quote.Rune;
+                    if (!materials.Contains(rune)) continue;
                     entries.Add(new Entry
                     {
                         Fusion = quote,
+                        Selected = rune == primary && quote.Result == RuneFusionResult.Ready,
                         Icon = rune.Icon,
-                        Title = rune.ShortName,
-                        Description = $"{rune.Quality.DisplayName()} → {quote.NextQuality.DisplayName()}",
-                        Amount = quote.BatchCount,
-                        Selected = preselectRunes
+                        Frame = ArmoryDashboard.GetRuneFrame(rune),
+                        Title = $"{MenuLanguage.Text(rune.ShortName)} · {MenuLanguage.Text(rune.TargetSlot.ToString())}",
+                        Description = $"{MenuLanguage.Text(rune.Quality.DisplayName())} ×{quote.AvailableCopies:N0}" +
+                            (quote.Output == null ? "" : $" → {MenuLanguage.Text(quote.Output.Quality.DisplayName())}"),
+                        Amount = quote.BatchCount
                     });
                 }
             }
@@ -120,22 +146,24 @@ namespace MrX.UI
                     var item = armory.GetItemData(owned.Id);
                     var rarity = ArmoryManager.GetSalvageRarity(item, owned.Level);
                     if (!rarity.HasValue) continue;
-                    string description = $"+{owned.Level} · {MenuLanguage.Text(rarity.Value.ToString())}";
+                    string description = $"{MenuLanguage.Text(rarity.Value.ToString())} +{owned.Level}";
                     if (reward.Gold > 0) description += $" · +{GoldAmount(reward.Gold)}";
                     entries.Add(new Entry
                     {
                         Equipment = owned,
                         Salvage = reward,
                         Icon = item.Icon,
-                        Title = item.ItemName,
+                        Frame = armory.GetItemRarityData(rarity.Value)?.NarrowBorderBackground,
+                        Title = MenuLanguage.Text(item.ItemName),
                         Description = description,
                         Amount = reward.MaterialAmount,
+                        Rarity = rarity.Value,
                         Level = owned.Level
                     });
                 }
             }
 
-            titleText.text = fusing ? "Quick Fusion" : MenuLanguage.Text("Equipment Salvage");
+            titleText.text = fusing ? MenuLanguage.Text("Quick Fusion") : Text("PHÂN RÃ TRANG BỊ", "EQUIPMENT SALVAGE");
             summaryIcon.sprite = fusing ? entries.FirstOrDefault()?.Icon : armory.GetSalvageMaterialIcon();
             summaryIcon.enabled = summaryIcon.sprite != null;
             BindRows();
@@ -144,17 +172,31 @@ namespace MrX.UI
 
         private void BindRows()
         {
+            var inputs = fusing && !completed
+                ? entries.Where(e => e.Selected).SelectMany(e => e.Fusion.Ingredients).ToDictionary(p => p.Key, p => p.Value)
+                : null;
             for (int index = 0; index < entries.Count; index++)
             {
                 if (index == rows.Count) rows.Add(Instantiate(rowPrefab, rowsParent, false));
                 var view = rows[index];
                 var entry = entries[index];
                 view.gameObject.SetActive(true);
-                string amount = completed ? $"×{entry.Amount:N0}"
-                    : fusing ? $"{entry.Amount * RuneFusion.CopiesPerFusion:N0} → {entry.Amount:N0}"
+                bool materialOnly = fusing && !completed && entry.Fusion.Result != RuneFusionResult.Ready;
+                string amount = completed ? $"×{entry.Amount:N0}" : materialOnly ? "" : fusing
+                    ? $"{entry.Amount * entry.Fusion.CopiesPerFusion:N0} → {entry.Amount:N0}"
                     : $"+{entry.Salvage.StoneAmount:N0}";
-                view.Bind(entry.Icon, entry.Title, entry.Description, amount, entry.Selected,
-                    completed ? null : () => Toggle(entry, view), RevealRow);
+                string detail = entry.Description;
+                if (inputs != null && inputs.TryGetValue(entry.Fusion.Rune, out var used))
+                {
+                    // Show every stack the selection will consume, including other slots.
+                    amount = entry.Selected ? $"-{used:N0}\n+{entry.Amount:N0}" : $"-{used:N0}";
+                    if (entry.Selected)
+                        detail = $"{MenuLanguage.Text(entry.Fusion.Output.Quality.DisplayName())} · " +
+                            MenuLanguage.Text(entry.Fusion.Output.BonusDescription);
+                }
+                view.Bind(entry.Icon, entry.Frame, entry.Title, detail, amount, entry.Selected,
+                    completed || materialOnly ? null : () => Toggle(entry, view), RevealRow,
+                    !fusing && !completed, entry.Protected);
             }
             for (int index = entries.Count; index < rows.Count; index++)
                 rows[index].gameObject.SetActive(false);
@@ -163,17 +205,33 @@ namespace MrX.UI
 
         private void Toggle(Entry entry, InventoryWorkshopRow row)
         {
-            if (completed || committing) return;
+            if (completed || committing || decision.Visible) return;
             entry.Selected = !entry.Selected;
+            if (fusing)
+            {
+                // Rows with the same effect and tier draw on a single pool. Pick
+                // one destination slot per pool before explicitly confirming.
+                if (entry.Selected)
+                    foreach (var other in entries)
+                        if (other != entry && other.Fusion.Group == entry.Fusion.Group)
+                            other.Selected = false;
+                BindRows();
+                return;
+            }
             row.SetSelected(entry.Selected);
             RefreshSelection();
         }
 
         private void ToggleAll()
         {
-            if (completed || committing || entries.Count == 0) return;
+            if (completed || committing || decision.Visible || entries.Count == 0) return;
             bool select = !AllAvailableSelected();
-            foreach (var entry in entries) entry.Selected = select;
+            foreach (var entry in entries) entry.Selected = select && !fusing && !entry.Protected;
+            if (select && fusing)
+            {
+                var primaries = RuneFusion.QuickSelection(entries.Select(e => e.Fusion)).Select(q => q.Rune).ToHashSet();
+                foreach (var entry in entries) entry.Selected = primaries.Contains(entry.Fusion.Rune);
+            }
             // Quick selection leaves the highest-level carried weapon when one must stay.
             if (select && !fusing && armory.GetSalvageBlockReason(SelectedEquipment()) == "Last weapon protected")
             {
@@ -189,11 +247,8 @@ namespace MrX.UI
         private bool AllAvailableSelected()
         {
             if (entries.Count == 0) return false;
-            if (entries.All(entry => entry.Selected)) return true;
-            if (fusing || entries.Count(entry => !entry.Selected) != 1) return false;
-            var excluded = entries.First(entry => !entry.Selected);
-            return armory.GetItemData(excluded.Equipment.Id)?.ItemType == ItemType.Weapon &&
-                armory.GetSalvageBlockReason(entries.Select(entry => entry.Equipment).ToArray()) == "Last weapon protected";
+            if (fusing) return entries.GroupBy(e => e.Fusion.Group).All(group => group.Any(e => e.Selected));
+            return entries.Any(entry => entry.Selected);
         }
 
         private ItemSaveData[] SelectedEquipment() => entries.Where(entry => entry.Selected)
@@ -202,22 +257,42 @@ namespace MrX.UI
         private void RefreshSelection()
         {
             quickButton.gameObject.SetActive(!completed && entries.Count > 0);
-            if (!completed) quickLabel.text = AllAvailableSelected() ? "Clear selection" : "Quick select";
-            confirmLabel.text = completed ? "Done" : fusing ? "Confirm fusion" : "Salvage";
+            quickButton.interactable = fusing || entries.Any(e => e.Selected || !e.Protected);
+            if (!completed) quickLabel.text = AllAvailableSelected()
+                ? Text("Bỏ chọn", "Clear selection") : Text("Chọn nhanh", "Quick select");
+            confirmLabel.text = completed ? MenuLanguage.Text("Done") : MenuLanguage.Text("Confirm fusion");
+            bool showBreakdown = !fusing && !completed && salvageBreakdown != null;
+            if (salvageBreakdown) salvageBreakdown.SetActive(showBreakdown);
+            summaryText.gameObject.SetActive(!showBreakdown);
+            summaryIcon.gameObject.SetActive(!showBreakdown);
+            if (quickHint)
+            {
+                quickHint.gameObject.SetActive(!completed && !fusing && entries.Count > 0);
+                quickHint.text = Text("Chọn nhanh chỉ lấy đồ Thường +0", "Quick select only picks Common +0 gear");
+            }
             if (!completed)
             {
                 int count = entries.Count(entry => entry.Selected);
+                if (!fusing) confirmLabel.text = Text($"Phân rã ({count})", $"Salvage ({count})");
                 EquipmentSalvageRewards reward = null;
                 string block = !fusing && count > 0 ? armory.GetSalvageBlockReason(SelectedEquipment(), out reward) : null;
                 confirmButton.interactable = count > 0 && block == null;
-                summaryText.text = fusing
-                    ? $"{entries.Where(entry => entry.Selected).Sum(entry => entry.Amount):N0} runes from {count:N0} groups"
-                    : SalvageSummary(count, reward);
+                if (fusing)
+                    summaryText.text = MenuLanguage.Text($"{entries.Where(entry => entry.Selected).Sum(entry => entry.Amount):N0} runes from {count:N0} groups");
+                else if (showBreakdown)
+                {
+                    salvageCount.text = Text($"Đã chọn {count:N0} món", $"Selected {count:N0}");
+                    salvageYield.text = Text($"+{reward?.StoneAmount ?? 0:N0} đá", $"+{reward?.StoneAmount ?? 0:N0} stones");
+                    if (reward != null && reward.Gold > 0) salvageYield.text += $"\n+{GoldAmount(reward.Gold)}";
+                    salvageStone.overrideSprite = summaryIcon.sprite;
+                }
                 statusText.text = fusing
-                    ? entries.Count > 0 ? $"Fuse {RuneFusion.CopiesPerFusion} identical runes into one higher-tier rune for the same slot."
-                        : "No identical rune groups can be fused."
-                    : MenuLanguage.Text(block ?? (entries.Count > 0
-                        ? "Salvaged equipment is permanently consumed." : "No equipment can be salvaged."));
+                    ? MenuLanguage.Text(entries.Count > 0
+                        ? "Choose the main slot. Uses runes of the same tier and effect from any slot."
+                        : "Not enough runes of the same tier and effect.")
+                    : block != null ? MenuLanguage.Text(block) : entries.Count > 0
+                        ? Text("Trang bị đã phân rã sẽ mất vĩnh viễn.", "Salvaged equipment is permanently consumed.")
+                        : MenuLanguage.Text("No equipment can be salvaged.");
             }
             else
             {
@@ -229,7 +304,65 @@ namespace MrX.UI
         private void Confirm()
         {
             if (completed) { Close(); return; }
-            if (committing || !confirmButton.interactable) return;
+            if (committing || decision.Visible || !confirmButton.interactable) return;
+            if (!fusing && entries.Any(e => e.Selected && e.Protected))
+            {
+                PreviewSalvage();
+                return;
+            }
+            Commit();
+        }
+
+        private void PreviewSalvage()
+        {
+            var chosen = entries.Where(e => e.Selected).ToArray();
+            if (chosen.Any(SalvageQuoteChanged) ||
+                armory.GetSalvageBlockReason(SelectedEquipment(), out var reward) != null || reward == null)
+            {
+                RejectChangedSelection();
+                return;
+            }
+
+            var protectedItems = chosen.Where(e => e.Protected).OrderByDescending(e => e.Rarity)
+                .ThenByDescending(e => e.Level).ToArray();
+            var top = protectedItems[0];
+            int count = chosen.Length;
+            int risks = protectedItems.Length;
+            string detail = risks == 1 && top.Rarity != ItemRarityType.Common
+                ? Text($"Có 1 món {MenuLanguage.Text(top.Rarity.ToString())}", $"Includes 1 {top.Rarity} item")
+                : Text($"Có {risks} món được bảo vệ", $"Protected items: {risks}");
+            riskIcon.sprite = top.Icon;
+            riskIcon.enabled = top.Icon != null;
+            riskFrame.overrideSprite = top.Frame;
+            riskName.text = $"{top.Title} +{top.Level}" + (risks > 1
+                ? Text($" và {risks - 1} món khác", $" and {risks - 1} more") : "");
+            riskCount.text = Text($"{count} món →", count == 1 ? "1 item →" : $"{count} items →");
+            riskStone.overrideSprite = summaryIcon.sprite;
+            riskTotals.text = Text($"{reward.StoneAmount:N0} đá cường hóa", $"{reward.StoneAmount:N0} enhancement stones");
+            if (reward.Gold > 0) riskTotals.text += $"\n+{GoldAmount(reward.Gold)}";
+            scroll.StopMovement();
+            decision.Show(Text("XÁC NHẬN PHÂN RÃ", "CONFIRM SALVAGE"), detail,
+                Text(count == 1 ? "Món này sẽ mất vĩnh viễn." : $"Cả {count} món sẽ mất vĩnh viễn.",
+                    count == 1 ? "This item will be lost forever." : $"All {count} items will be lost forever."),
+                Text("GIỮ LẠI", "KEEP"), Text("PHÂN RÃ", "SALVAGE"));
+        }
+
+        private void CancelDecision()
+        {
+            if (!decision.Visible) return;
+            decision.Hide();
+            Focus(confirmButton);
+        }
+
+        private void AcceptDecision()
+        {
+            if (!decision.Visible || committing || completed || fusing) return;
+            decision.Hide();
+            Commit();
+        }
+
+        private void Commit()
+        {
             committing = true;
             try
             {
@@ -254,13 +387,14 @@ namespace MrX.UI
                 entries.Add(new Entry
                 {
                     Icon = reward.Rune.Icon,
-                    Title = reward.Rune.ShortName,
-                    Description = $"{reward.Rune.Quality.DisplayName()}\n{reward.Rune.BonusDescription}",
+                    Frame = ArmoryDashboard.GetRuneFrame(reward.Rune),
+                    Title = $"{MenuLanguage.Text(reward.Rune.ShortName)} · {MenuLanguage.Text(reward.Rune.TargetSlot.ToString())}",
+                    Description = $"{MenuLanguage.Text(reward.Rune.Quality.DisplayName())} · {MenuLanguage.Text(reward.Rune.BonusDescription)}",
                     Amount = reward.Amount
                 });
             }
-            titleText.text = "Fusion Rewards";
-            summaryText.text = $"{entries.Sum(entry => entry.Amount):N0} new runes";
+            titleText.text = MenuLanguage.Text("Fusion Rewards");
+            summaryText.text = MenuLanguage.Text($"{entries.Sum(entry => entry.Amount):N0} new runes");
             summaryIcon.sprite = entries.FirstOrDefault()?.Icon;
             Finish();
         }
@@ -300,23 +434,17 @@ namespace MrX.UI
         {
             if (entry.Equipment.Level != entry.Level) return true;
             var reward = armory.GetItemSalvageRewards(entry.Equipment);
-            return reward == null || !entry.Salvage.Matches(reward);
-        }
-
-        private static string SalvageSummary(int count, EquipmentSalvageRewards reward)
-        {
-            if (reward == null) return $"{MenuLanguage.Text("Selected")} {count:N0}";
-            string summary = $"{MenuLanguage.Text("Selected")} {count:N0} · +{reward.StoneAmount:N0} {MenuLanguage.Text("Enhancement Stone")}";
-            return reward.Gold > 0 ? $"{summary}\n+{GoldAmount(reward.Gold)}" : summary;
+            return reward == null || !entry.Salvage.Matches(reward) ||
+                ArmoryManager.GetSalvageRarity(armory.GetItemData(entry.Equipment.Id), entry.Level) != entry.Rarity;
         }
 
         private static string GoldAmount(long amount) => string.Format(MenuLanguage.Text("{0} Gold"), amount.ToString("N0"));
 
         private void RejectChangedSelection()
         {
-            RefreshEntries(false);
+            RefreshEntries();
             statusText.text = "The bag changed. Check the selection and confirm again.";
-            Focus(quickButton.gameObject.activeSelf ? quickButton : closeButton);
+            Focus(quickButton.gameObject.activeSelf && quickButton.IsInteractable() ? quickButton : closeButton);
         }
 
         private void Finish()
@@ -354,7 +482,7 @@ namespace MrX.UI
             navigation.Add(closeButton);
             foreach (var row in rows)
                 if (row.gameObject.activeSelf && row.Selectable.IsInteractable()) navigation.Add(row.Selectable);
-            if (quickButton.gameObject.activeSelf) navigation.Add(quickButton);
+            if (quickButton.gameObject.activeSelf && quickButton.IsInteractable()) navigation.Add(quickButton);
             if (confirmButton.interactable) navigation.Add(confirmButton);
             for (int index = 0; index < navigation.Count; index++)
             {

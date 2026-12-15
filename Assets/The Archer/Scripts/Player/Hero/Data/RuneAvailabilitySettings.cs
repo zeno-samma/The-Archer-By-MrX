@@ -12,28 +12,25 @@ namespace MrX.Armory
         [Tooltip("Chọn RuneData để chặn nhận mới, hợp nhất, khảm và hiệu lực của rune. Các bậc sinh từ rune đã chọn cũng bị cấm. Bản sao đã sở hữu vẫn được lưu.")]
         private RuneData[] bannedRunes = Array.Empty<RuneData>();
 
-        private static RuneAvailabilitySettings settings;
-        private static bool loaded;
-
         public static bool IsBanned(RuneData rune)
         {
             if (rune == null) return false;
-            if (!loaded)
+            if (rune.BonusAmount <= 0) return true;
+            var settings = RuneBalanceSettings.Availability;
+            if (settings == null) settings = Resources.Load<RuneAvailabilitySettings>(ResourcePath);
+            if (settings == null || settings.bannedRunes == null) return false;
+            // Treat aliases as a single slot/effect. Banning its base blocks all generated tiers.
+            foreach (var blocked in settings.bannedRunes)
             {
-                settings = Resources.Load<RuneAvailabilitySettings>(ResourcePath);
-                loaded = true;
+                if (blocked != null && blocked.TargetSlot == rune.TargetSlot && blocked.BonusType == rune.BonusType &&
+                    (blocked.Quality == RuneQuality.Standard || blocked.Quality == rune.Quality))
+                    return true;
             }
-
-            var banned = settings != null ? settings.bannedRunes : null;
-            return banned != null && (Array.IndexOf(banned, rune) >= 0 ||
-                (rune.FusionSource != null && Array.IndexOf(banned, rune.FusionSource) >= 0));
+            return false;
         }
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        private static void ResetSettings()
-        {
-            settings = null;
-            loaded = false;
-        }
+#if UNITY_EDITOR
+        private void OnValidate() => RuneInventory.InvalidateFilters();
+#endif
     }
 }

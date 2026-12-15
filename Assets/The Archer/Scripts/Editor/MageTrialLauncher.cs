@@ -547,7 +547,7 @@ namespace MrX.EditorTools
             {
                 if (pauseScreen == null)
                 {
-                    pauseScreen = UnityEngine.Object.FindFirstObjectByType<PauseScreenBehavior>(FindObjectsInactive.Include);
+                    pauseScreen = UnityEngine.Object.FindAnyObjectByType<PauseScreenBehavior>(FindObjectsInactive.Include);
                     if (pauseScreen == null || ResumeButton?.GetValue(pauseScreen) is not Button)
                     {
                         pauseCheck = PauseCheck.None;

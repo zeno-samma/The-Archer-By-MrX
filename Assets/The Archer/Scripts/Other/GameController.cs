@@ -163,7 +163,7 @@ namespace MrX
         // The Android canvas owns the settings reference and is also present in the PC menu scene.
         internal static DeveloperToolsSettings FindDeveloperToolsSettings()
         {
-            foreach (var panel in FindObjectsByType<DeveloperToolsPanel>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            foreach (var panel in FindObjectsByType<DeveloperToolsPanel>(FindObjectsInactive.Include))
                 if (panel.Settings != null) return panel.Settings;
 
             return null;

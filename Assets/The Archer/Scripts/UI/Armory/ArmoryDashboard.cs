@@ -19,6 +19,8 @@ namespace MrX.UI
         private readonly List<HeroSaveData> observedHeroes = new List<HeroSaveData>();
         [SerializeField] private List<TMP_Text> statValues = new List<TMP_Text>(), bonuses = new List<TMP_Text>();
         [SerializeField] private TMP_Text capacity, modalText, modalTitle;
+        [SerializeField] private Image materialIcon;
+        [SerializeField] private GameObject materialDisplay;
         // [SerializeField] private TMP_Text heroName;
         // [SerializeField] private TMP_Text heroLevel;
         [SerializeField] private RectTransform modal;
@@ -26,6 +28,9 @@ namespace MrX.UI
         internal ScrollRect InventoryScroll => scroll;
         [SerializeField] private Button expand, details, confirm, firstHero, filterButton;
         [SerializeField] private InventoryTypeFilters inventoryTypeFilters;
+        [SerializeField] private TMP_Text fullCapacity;
+        [SerializeField] private TMP_Text pendingLabel;
+        [SerializeField] private GameObject fullBagAction;
         [SerializeField] private List<Button> heroButtons = new List<Button>();
         [SerializeField] private List<string> heroIds = new List<string>();
         private bool wired;
@@ -135,7 +140,9 @@ namespace MrX.UI
             if (inventoryTypeFilters != null)
             {
                 inventoryTypeFilters.SelectionChanged += SelectInventoryFilter;
-                if (filterButton != null) filterButton.gameObject.SetActive(false);
+                if (inventoryTypeFilters.HasPicker)
+                    filterButton.onClick.AddListener(ToggleTypes);
+                else if (filterButton != null) filterButton.gameObject.SetActive(false);
             }
             else if (filterButton != null)
             {
@@ -168,7 +175,7 @@ namespace MrX.UI
                 listening = true; Armory.OnInventoryChanged += MarkDirty; Armory.OnItemEquipmentChanged += MarkDirty;
                 Armory.OnSelectedHeroChanged += MarkDirty; Armory.Bag.Changed += MarkDirty;
                 EquipmentRuneSockets.Changed += OnRuneSocketsChanged;
-                MenuLanguage.Changed += RefreshFilterLabel;
+                MenuLanguage.Changed += MarkDirty;
                 if (Armory.Crafting != null) Armory.Crafting.Changed += MarkDirty;
                 foreach (var upgrade in GameController.UpgradesManager.GetAllUpgrades()) upgrade.onUpgradeLevelChanged += OnUpgrade;
             }
@@ -176,6 +183,7 @@ namespace MrX.UI
         }
         public void Hide()
         {
+            inventoryTypeFilters?.Close();
             ClearCellHover();
             if (runePopup != null) runePopup.Close();
             if (workshopPopup != null) workshopPopup.Close();
@@ -185,7 +193,7 @@ namespace MrX.UI
                 listening = false; Armory.OnInventoryChanged -= MarkDirty; Armory.OnItemEquipmentChanged -= MarkDirty;
                 Armory.OnSelectedHeroChanged -= MarkDirty; Armory.Bag.Changed -= MarkDirty;
                 EquipmentRuneSockets.Changed -= OnRuneSocketsChanged;
-                MenuLanguage.Changed -= RefreshFilterLabel;
+                MenuLanguage.Changed -= MarkDirty;
                 if (Armory.Crafting != null) Armory.Crafting.Changed -= MarkDirty;
                 foreach (var upgrade in GameController.UpgradesManager.GetAllUpgrades()) upgrade.onUpgradeLevelChanged -= OnUpgrade;
             }
@@ -213,6 +221,12 @@ namespace MrX.UI
         public void Focus(bool heroes = false)
         {
             var button = heroes ? firstHero : FirstCell() ?? inventoryTabs?.SelectedButton ?? details;
+            // Switching to a gamepad can request focus in the same frame as Cancel.
+            if (!heroes && inventoryTypeFilters && inventoryTypeFilters.HasPicker)
+            {
+                if (inventoryTypeFilters.isActiveAndEnabled) button = inventoryTypeFilters.SelectedButton;
+                else if (filterButton && EventSystem.current && EventSystem.current.currentSelectedGameObject == filterButton.gameObject) return;
+            }
             if (button && EventSystem.current) EventSystem.current.SetSelectedGameObject(button.gameObject);
         }
 
@@ -222,6 +236,7 @@ namespace MrX.UI
 
         private void SelectInventoryTab(bool runes)
         {
+            inventoryTypeFilters?.Close();
             if (!listening || showingRunes == runes) return;
             showingRunes = runes;
             RefreshInventoryFromTop();
@@ -237,6 +252,26 @@ namespace MrX.UI
 
         private void OpenWorkshop(bool runes, Button source)
         {
+            inventoryTypeFilters?.Close();
+            ShowWorkshop(runes, source, null);
+        }
+
+        private void ToggleTypes()
+        {
+            if (!listening || GameController.MainMenuScreenBehavior?.IsDockEnabled != true) return;
+            ClearCellHover();
+            scroll.StopMovement();
+            inventoryTypeFilters.Toggle();
+        }
+
+        private void OpenRuneFusion(RuneData primary)
+        {
+            runePopup.Close();
+            ShowWorkshop(true, inventoryTabs?.WorkshopButton, primary);
+        }
+
+        private void ShowWorkshop(bool runes, Button source, RuneData primary)
+        {
             var screen = GameController.MainMenuScreenBehavior;
             if (!listening || screen == null || !screen.IsDockEnabled || screen.CurrentPage?.transform != page) return;
             if (workshopPopup == null)
@@ -245,7 +280,7 @@ namespace MrX.UI
                 if (prefab == null || !prefab.TryGetComponent(out InventoryWorkshopPopup view)) return;
                 workshopPopup = Instantiate(view, page, false);
             }
-            workshopPopup.Open(runes, source);
+            workshopPopup.Open(runes, source, primary);
         }
 
         private void CycleInventoryFilter()
@@ -266,7 +301,7 @@ namespace MrX.UI
         private void RefreshFilterLabel()
         {
             var filter = showingRunes ? runeFilter : equipmentFilter;
-            if (inventoryTypeFilters != null) inventoryTypeFilters.Render(filter);
+            if (inventoryTypeFilters != null) inventoryTypeFilters.Render(filter, showingRunes);
             if (filterLabel != null) filterLabel.text = MenuLanguage.Text(filter?.ToString() ?? "ALL");
         }
 
@@ -279,6 +314,7 @@ namespace MrX.UI
                     var prefab = Resources.Load<GameObject>("Rune Item Popup");
                     if (prefab == null || !prefab.TryGetComponent(out RuneArmoryPopup view)) return;
                     runePopup = Instantiate(view, page, false);
+                    runePopup.RefineRequested += OpenRuneFusion;
                 }
                 runePopup.Open(cell.rune, cell.button);
             }
@@ -352,8 +388,13 @@ namespace MrX.UI
                     if (!targetSlot.HasValue || EquipmentRuneSockets.IsCompatible(targetSlot.Value, rune))
                         visibleRunes.Add(rune);
                 }
-                entryCount = Mathf.Max(ArmorySave.DefaultBagCapacity, owned);
-                capacity.text = $"{owned} / {entryCount}";
+                // Empty cells are padding for the grid, not a limit on Rune ownership.
+                entryCount = Mathf.Max(ArmorySave.DefaultBagCapacity, visibleRunes.Count);
+                capacity.text = targetSlot.HasValue
+                    ? MenuLanguage.Text($"{visibleRunes.Count}/{owned} types")
+                    : MenuLanguage.Text(owned == 1 ? "1 type" : $"{owned} types");
+                if (fullCapacity) fullCapacity.gameObject.SetActive(false);
+                if (fullBagAction) fullBagAction.SetActive(false);
             }
             else
             {
@@ -362,7 +403,9 @@ namespace MrX.UI
 
             Canvas.ForceUpdateCanvases();
             cellSize = viewport.rect.width / columns;
-            stride = cellSize;
+            stride = inventoryTypeFilters && inventoryTypeFilters.HasPicker
+                ? Mathf.Clamp(viewport.rect.height / 4f, cellSize * .85f, cellSize)
+                : cellSize;
             if (stride <= 0) return;
 
             content.sizeDelta = new Vector2(0, Mathf.Ceil(entryCount / (float)columns) * stride);
@@ -373,10 +416,31 @@ namespace MrX.UI
             RenderCells();
         }
 
+        private void SetEquipmentCapacity(ArmorySave save)
+        {
+            int amount = save.UsedSlots, limit = save.BagCapacity;
+            capacity.text = $"{amount}/{limit}";
+            if (!fullCapacity) return;
+            bool full = amount >= limit;
+            fullCapacity.text = capacity.text;
+            fullCapacity.gameObject.SetActive(showCapacity && full);
+            capacity.gameObject.SetActive(showCapacity && !full);
+            if (fullBagAction) fullBagAction.SetActive(showCapacity && full);
+            if (!pendingLabel || !showCapacity || !full) return;
+
+            // Old saves can group several copies in an entry. Skip unavailable items
+            // just as ArmoryManager.ClaimPendingEquipment does.
+            long waiting = 0;
+            foreach (var entry in save.PendingEquipment)
+                if (entry != null && entry.amount > 0 && Armory.GetItemData(entry.id))
+                    waiting += entry.amount;
+            pendingLabel.text = MenuLanguage.Text(waiting == 0 ? "Bag full" : $"{waiting} pending");
+        }
+
         private int CollectEquipment()
         {
             var bag = Armory.Bag;
-            capacity.text = bag.Save.UsedSlots + " / " + bag.Save.BagCapacity;
+            SetEquipmentCapacity(bag.Save);
             expand.interactable = bag.NextCapacity > bag.Save.BagCapacity;
             foreach (var item in Armory.GetItemSaveList())
             {
@@ -445,8 +509,8 @@ namespace MrX.UI
                 cell.button.gameObject.SetActive(index < entryCount);
                 if (index >= entryCount) continue;
                 var rect = (RectTransform)cell.button.transform; rect.anchorMin = rect.anchorMax = new Vector2(0, 1); rect.pivot = new Vector2(0, 1);
-                rect.sizeDelta = Vector2.one * (cellSize - 9 * Scale);
-                rect.anchoredPosition = new Vector2(index % columns * stride, -(index / columns) * stride);
+                rect.sizeDelta = Vector2.one * (stride - 9 * Scale);
+                rect.anchoredPosition = new Vector2(index % columns * cellSize + (cellSize - stride) * .5f, -(index / columns) * stride);
                 cell.item = index < visibleItems.Count ? visibleItems[index] : null;
                 int stackIndex = index - visibleItems.Count;
                 cell.stack = stackIndex >= 0 && stackIndex < visibleStacks.Count ? visibleStacks[stackIndex] : null;
@@ -458,32 +522,65 @@ namespace MrX.UI
                 var rarity = cell.rune != null ? GetRuneFrameRarity(cell.rune.Quality)
                     : itemData?.GetItemLevel(cell.item.Level)?.ItemRarity;
                 Sprite frame = rarity.HasValue ? Armory.GetItemRarityData(rarity.Value)?.NarrowBorderBackground : null;
-                cell.SetFrame(frame, !empty);
+                bool separate = cell.runeIcon != null && cell.runeLabel != null;
+                bool useRune = separate && cell.rune != null;
+                cell.SetFrame(frame, !empty || separate);
                 if (cell.rune != null && cell.runeBadge == null)
                     cell.runeBadge = RuneEquipmentBadge.CreateFor(rect);
                 if (cell.runeBadge != null) cell.runeBadge.Bind(cell.rune);
-                cell.icon.sprite = empty ? art.emptySlotIcon : cell.rune?.Icon ?? itemData?.Icon ?? cell.stack?.icon;
-                cell.icon.color = Color.white;
-                cell.icon.enabled = cell.icon.sprite != null;
-                if (cell.rune != null)
-                    Place(cell.icon.rectTransform, .23f, .30f, .93f, .92f);
+                bool showRuneCount = useRune && cell.runePlate != null && cell.runeCount != null;
+                if (cell.runePlate != null) cell.runePlate.SetActive(showRuneCount);
+                var image = useRune ? cell.runeIcon : cell.icon;
+                var label = useRune ? cell.runeLabel : cell.label;
+                if (separate)
+                {
+                    cell.runeIcon.gameObject.SetActive(useRune);
+                    cell.runeLabel.gameObject.SetActive(useRune);
+                    if (cell.runeShade) cell.runeShade.SetActive(useRune);
+                    cell.icon.gameObject.SetActive(!empty && !useRune);
+                    cell.label.gameObject.SetActive(!empty && !useRune);
+                    if (empty) continue;
+                }
                 else
-                    Place(cell.icon.rectTransform, empty ? 0 : .1f, empty ? 0 : .18f,
-                        empty ? 1 : .9f, empty ? 1 : .92f);
-                cell.label.gameObject.SetActive(!empty);
-                cell.label.text = cell.rune?.ShortName ?? (cell.item != null
+                {
+                    // The older page uses one adjustable view for items, runes and empty cells.
+                    if (cell.rune != null)
+                        Place(image.rectTransform, .23f, .30f, .93f, .92f);
+                    else
+                        Place(image.rectTransform, empty ? 0 : .1f, empty ? 0 : .18f,
+                            empty ? 1 : .9f, empty ? 1 : .92f);
+                    label.gameObject.SetActive(!empty);
+                    Place(label.rectTransform, .05f, .02f, .95f, cell.rune != null ? .32f : .25f);
+                }
+                image.sprite = empty ? art.emptySlotIcon : cell.rune?.Icon ?? itemData?.Icon ?? cell.stack?.icon;
+                image.enabled = image.sprite != null;
+                label.text = cell.rune?.ShortName ?? (cell.item != null
                     ? (itemData?.EquipmentSet != null ? $"+{cell.item.Level}" : $"Lv.{cell.item.Level + 1}")
                     : cell.stack != null ? "× " + cell.stack.amount.ToString("N0") : "");
                 if (cell.rune != null)
-                    cell.label.text += $"\nT{(int)cell.rune.Quality + 1} · ×{Armory.Bag.Save.AvailableRuneAmount(cell.rune.Id):N0}";
-                Place(cell.label.rectTransform, .05f, .02f, .95f, cell.rune != null ? .32f : .25f);
+                {
+                    if (MenuLanguage.Code == "vi")
+                    {
+                        if (cell.rune.BonusType == RuneBonusType.GoldGain) label.text = "Vàng/đợt";
+                        if (cell.rune.BonusType == RuneBonusType.CombatExperience) label.text = "KN trận";
+                    }
+                    string count = $"×{Armory.Bag.Save.AvailableRuneAmount(cell.rune.Id):N0}";
+                    if (showRuneCount) cell.runeCount.text = count;
+                    else label.text += "\n" + count;
+                }
             }
             var firstCell = FirstCell();
-            var filter = inventoryTypeFilters != null ? inventoryTypeFilters.SelectedButton : filterButton;
+            var filter = inventoryTypeFilters != null && !inventoryTypeFilters.HasPicker ? inventoryTypeFilters.SelectedButton : filterButton;
             if (inventoryTabs != null)
-                inventoryTabs.Render(showingRunes, firstCell, filter, inventoryTypeFilters != null);
+                inventoryTabs.Render(showingRunes, firstCell, filter, inventoryTypeFilters != null && !inventoryTypeFilters.HasPicker);
             if (inventoryTypeFilters != null)
                 inventoryTypeFilters.UpdateNavigation(firstCell, inventoryTabs?.WorkshopButton ?? inventoryTabs?.SelectedButton);
+        }
+
+        internal static Sprite GetRuneFrame(RuneData rune)
+        {
+            if (rune == null || GetRuneFrameRarity(rune.Quality) is not ItemRarityType rarity) return null;
+            return GameController.ArmoryManager?.GetItemRarityData(rarity)?.NarrowBorderBackground;
         }
 
         private static ItemRarityType? GetRuneFrameRarity(RuneQuality quality) => quality switch
@@ -500,6 +597,11 @@ namespace MrX.UI
         private void ShowStack(InventoryStack stack)
         {
             CreateModal(stack.title); expansionModal = false;
+            if (materialIcon != null && materialDisplay != null && stack.icon != null)
+            {
+                materialIcon.sprite = stack.icon;
+                materialDisplay.SetActive(true);
+            }
             modalText.text = "Owned: " + Armory.Crafting.Service.Inventory.Count(stack.key).ToString("N0");
         }
 #if UNITY_EDITOR
@@ -523,6 +625,7 @@ namespace MrX.UI
         private void CreateModal(string title)
         {
             CloseModal(); GameController.MainMenuScreenBehavior.DisableDock();
+            if (materialDisplay != null) materialDisplay.SetActive(false);
             modal.gameObject.SetActive(true); modal.SetAsLastSibling(); modalTitle.text = title;
             GameController.InputManager.InputAsset.UI.Cancel.performed += OnCancel;
             confirm.onClick.RemoveAllListeners(); confirm.onClick.AddListener(CloseModal);
@@ -575,8 +678,12 @@ namespace MrX.UI
         private void OnCancel(UnityEngine.InputSystem.InputAction.CallbackContext context) => CloseModal();
         private void OnDestroy()
         {
+            if (runePopup != null) runePopup.RefineRequested -= OpenRuneFusion;
             if (inventoryTypeFilters != null)
+            {
                 inventoryTypeFilters.SelectionChanged -= SelectInventoryFilter;
+                if (filterButton && inventoryTypeFilters.HasPicker) filterButton.onClick.RemoveListener(ToggleTypes);
+            }
             if (inventoryTabs != null)
             {
                 inventoryTabs.SelectionChanged -= SelectInventoryTab;
@@ -588,7 +695,9 @@ namespace MrX.UI
         private sealed class Cell
         {
             public Button button;
-            public Image icon, lockIcon;
+            public Image icon, lockIcon, runeIcon;
+            public TMP_Text runeLabel, runeCount;
+            public GameObject runePlate, runeShade;
             public TMP_Text label;
             [NonSerialized] public ItemSaveData item;
             [NonSerialized] public ItemData itemData;

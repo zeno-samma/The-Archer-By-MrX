@@ -96,6 +96,7 @@ namespace MrX
             if (pendingEquipment == null) pendingEquipment = new List<PendingEquipmentEntry>();
             pendingEquipment.RemoveAll(entry => entry == null || string.IsNullOrEmpty(entry.id) || entry.amount <= 0);
             MigrateStandardRuneOwnership();
+            if (migratedEquipmentSlotRunes) RevalidateRuneSockets();
             foreach (var rune in RuneInventory.Available)
                 if (rune.IsUnlockedByDefault && FindRuneStack(rune.Id) == null)
                     TryReceiveRune(rune, 1);
@@ -174,6 +175,74 @@ namespace MrX
             if (state.GetRuneId(index) == runeId) return;
             state.SetRuneId(index, runeId);
             RuneInventoryRevision++;
+        }
+
+        // Compare the effect across qualities and legacy IDs. A replacement frees its own socket.
+        internal bool HasRuneCapacity(EquipmentSlot slot, int exceptIndex, RuneBonusType bonus)
+        {
+            int local = RuneBalanceSettings.MaxPerSlot(bonus);
+            int total = RuneBalanceSettings.MaxCopies(bonus);
+            if (local <= 0 || total <= 0) return false;
+            if (equipmentSlotRunes == null) return true;
+
+            foreach (var state in equipmentSlotRunes)
+            {
+                if (state == null) continue;
+                for (int i = 0; i < state.OpenedCount; i++)
+                {
+                    if (state.slot == slot && i == exceptIndex) continue;
+                    var rune = RuneInventory.Find(state.GetRuneId(i));
+                    if (rune == null || rune.BonusType != bonus || RuneAvailabilitySettings.IsBanned(rune)) continue;
+                    if (--total == 0 || (state.slot == slot && --local == 0)) return false;
+                }
+            }
+            return true;
+        }
+
+        // Owned stacks already include socketed copies. Only clear the assignment, never grant a second copy.
+        private void RevalidateRuneSockets()
+        {
+            if (equipmentSlotRunes == null || equipmentSlotRunes.Count == 0) return;
+            var assigned = new List<(EquipmentSlotRunes State, int Index, RuneData Rune)>();
+            foreach (var state in equipmentSlotRunes)
+            {
+                if (state == null) continue;
+                for (int i = 0; i < state.OpenedCount; i++)
+                {
+                    var rune = RuneInventory.Find(state.GetRuneId(i));
+                    if (rune == null) continue;
+                    if (rune.BonusType == RuneBonusType.ExtraFrontArrow ||
+                        (RuneBalanceSettings.Enabled && (i >= RuneBalanceSettings.MaxSocketsPerSlot ||
+                            !EquipmentRuneSockets.IsCompatible(state.slot, rune) || RuneAvailabilitySettings.IsBanned(rune))))
+                        SetSocketedRuneId(state.slot, i, null);
+                    else if (RuneBalanceSettings.Enabled)
+                        assigned.Add((state, i, rune));
+                }
+            }
+
+            // Keep the strongest valid copies first, breaking ties by socket and equipment order.
+            assigned.Sort((a, b) =>
+            {
+                int order = b.Rune.Quality.CompareTo(a.Rune.Quality);
+                if (order != 0) return order;
+                return a.Index != b.Index ? a.Index.CompareTo(b.Index) : a.State.slot.CompareTo(b.State.slot);
+            });
+            var local = new Dictionary<(EquipmentSlot, RuneBonusType), int>();
+            var total = new Dictionary<RuneBonusType, int>();
+            foreach (var entry in assigned)
+            {
+                var bonus = entry.Rune.BonusType;
+                var key = (entry.State.slot, bonus);
+                local.TryGetValue(key, out int perSlot);
+                total.TryGetValue(bonus, out int perHero);
+                if (perSlot >= RuneBalanceSettings.MaxPerSlot(bonus) || perHero >= RuneBalanceSettings.MaxCopies(bonus))
+                {
+                    SetSocketedRuneId(entry.State.slot, entry.Index, null);
+                    continue;
+                }
+                local[key] = perSlot + 1;
+                total[bonus] = perHero + 1;
+            }
         }
 
         internal bool WasStarterItemDeleted(string id) => deletedStarterItems?.Contains(id) == true;
@@ -343,6 +412,7 @@ namespace MrX
 
             foreach (var item in Items) item?.ClearLegacyRuneSockets();
             migratedEquipmentSlotRunes = true;
+            RevalidateRuneSockets();
         }
 
         private void MigrateStandardRuneOwnership()

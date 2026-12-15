@@ -18,6 +18,7 @@ namespace MrX.UI
         [SerializeField] private AbilitiesDatabase abilityDatabase;
         [SerializeField] private GameObject attackBlock, setSection, enhancementSection, progressionSection, abilitySection;
         [SerializeField] private Image icon;
+        [SerializeField] private Image rarityFrame;
         [SerializeField] private TMP_Text title, enhancementLabel, classification, requirement, tier;
         [SerializeField] private TMP_Text vendorPrice;
         [SerializeField] private TMP_Text statsTitle, statValueHeading;
@@ -28,6 +29,7 @@ namespace MrX.UI
         private Color selectedSealColor = new Color32(255, 203, 113, 255);
         [SerializeField] private GameObject setPieceCards, setPieceText;
         [SerializeField] private TMP_Text[] setPieceTextRows;
+        [SerializeField] private bool preferCompactSetNames;
         [SerializeField] private StatRow[] fixedStats, stats;
         [SerializeField] private PieceRow[] pieces;
         [SerializeField] private BonusRow[] setBonuses, enhancementBonuses;
@@ -83,6 +85,7 @@ namespace MrX.UI
                 : (showEnhancement ? $"+{enhancement}" : string.Format(Text("Lv. {0}"), enhancement + 1));
             itemRarity.text = EquipmentQualityText.WithStars(item, Text(level.ItemRarity.ToString()));
             var rarity = armory.GetItemRarityData(level.ItemRarity);
+            if (rarityFrame != null) rarityFrame.overrideSprite = rarity?.WideBorderBackground ?? rarity?.NarrowBorderBackground;
             if (rarity != null) itemRarity.color = rarity.MainColor;
             classification.text = $"{Text(item.ItemType.ToString())}  ·  {ClassText(item, armory)}";
             if (WuxingEncounter.IsElement(item.EquipmentElement))
@@ -210,8 +213,21 @@ namespace MrX.UI
         {
             statRows ??= new List<StatRow>(stats);
             visibleStatTypes.Clear();
-            CollectVisibleStatTypes(level);
-            CollectVisibleStatTypes(other);
+            // The same stat must occupy the same row on both sides of a swap.
+            CollectVisibleStatTypes(showDeltas ? other : level);
+            CollectVisibleStatTypes(showDeltas ? level : other);
+            if (other != null)
+            {
+                int firstUnchanged = 0;
+                for (int i = 0; i < visibleStatTypes.Count; ++i)
+                {
+                    var type = visibleStatTypes[i];
+                    if (EquipmentStatData.WholeUnits(type, level.GetStatValue(type) - other.GetStatValue(type)) == 0f)
+                        continue;
+                    visibleStatTypes.RemoveAt(i);
+                    visibleStatTypes.Insert(firstUnchanged++, type);
+                }
+            }
 
             int rowIndex = 0;
             foreach (var type in visibleStatTypes)
@@ -256,7 +272,7 @@ namespace MrX.UI
 
         private void BindSetPieces(IReadOnlyList<ItemData> members, ArmoryManager armory, bool useCompactSetPieces)
         {
-            bool compact = setPieceText != null && useCompactSetPieces;
+            bool compact = setPieceText != null && (preferCompactSetNames || useCompactSetPieces);
             if (setPieceText != null)
             {
                 setPieceCards.SetActive(!compact);
@@ -271,10 +287,17 @@ namespace MrX.UI
                 {
                     if (member == null) continue;
                     string name = Text(member.ItemName);
+                    if (preferCompactSetNames) name = $"<nobr>{name}</nobr>";
                     bool equipped = armory.GetEquippedItemData(member.RuneTargetSlot) == member;
                     names.Add(equipped ? $"<color=#{equippedColor}><b>{name}</b></color>" : name);
                 }
 
+                if (setPieceTextRows.Length == 1)
+                {
+                    setPieceTextRows[0].text = string.Join(" · ", names);
+                    setPieceText.gameObject.SetActive(names.Count > 0);
+                    return;
+                }
                 var labels = names.ToArray();
                 int firstCount = (labels.Length + 1) / 2;
                 setPieceTextRows[0].text = string.Join(" · ", labels, 0, firstCount);

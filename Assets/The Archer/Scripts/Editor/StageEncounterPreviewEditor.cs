@@ -54,7 +54,7 @@ namespace MrX.EditorTools
 
             var prefabStage = PrefabStageUtility.GetCurrentPrefabStage();
             var next = prefabStage == null
-                ? Object.FindFirstObjectByType<StageEncounterPreview>()
+                ? Object.FindAnyObjectByType<StageEncounterPreview>()
                 : prefabStage.prefabContentsRoot.GetComponentInChildren<StageEncounterPreview>();
             if (current != null && (!current.encounter || current.encounter != next))
                 ReleaseCurrent();

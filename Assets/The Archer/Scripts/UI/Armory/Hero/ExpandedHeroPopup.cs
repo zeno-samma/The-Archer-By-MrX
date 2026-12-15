@@ -94,7 +94,14 @@ namespace MrX.UI.Armory
         {
             selectButton.enabled = false;
             selectButton.image.sprite = disabledButtonSprite;
-            selectButtonText.text = "Select";
+            selectButtonText.text = MenuLanguage.Text(SaveData.IsAccessLocked ? "Locked" : "Select");
+
+            if (SaveData.IsAccessLocked)
+            {
+                upgradeButton.Button.interactable = false;
+                upgradeButton.gameObject.SetActive(false);
+                return;
+            }
 
             upgradeButton.gameObject.SetActive(true);
             upgradeButtonLabel.gameObject.SetActive(true);
@@ -206,7 +213,7 @@ namespace MrX.UI.Armory
         protected override void OnUpgradeButtonClicked()
         {
             var hero = SaveData;
-            if (hero == null || hero.IsUnlocked || Data == null || Data.HeroLevelCount == 0) return;
+            if (hero == null || hero.IsAccessLocked || hero.IsUnlocked || Data == null || Data.HeroLevelCount == 0) return;
 
             var price = Data.GetHeroLevel(0).Price;
             var currency = GameController.CurrenciesManager.GetCurrency(price.CurrencyId, false);

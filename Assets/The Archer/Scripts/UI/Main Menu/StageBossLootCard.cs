@@ -49,22 +49,26 @@ namespace MrX.UI
 
             int cards = encounter.ShardDrop?.GetAmount(difficulty) ?? 0;
             var shard = encounter.ShardDrop?.Shard;
-            if (cards > 0 && shard?.Hero != null)
-                BindRow(rowIndex++, shard.Icon, MenuLanguage.Text($"{shard.Hero.Name} Hero Cards"),
-                    Quantity(cards, culture), 100, culture);
+            if (cards > 0 && shard?.Hero != null && GameController.ArmoryManager != null)
+            {
+                var targets = GameController.ArmoryManager.GetHeroCardTargets(shard.Hero, cards);
+                foreach (var hero in targets)
+                    BindRow(rowIndex++, hero.Shard.Icon, MenuLanguage.Text($"{hero.Name} Hero Cards"),
+                        Quantity(cards, culture), 100d / targets.Count, culture);
+            }
 
             if (encounter.Table.bonusHammers > 0)
                 BindRow(rowIndex++, currencies.GetCurrency("socket_hammer")?.Icon, MenuLanguage.Text("Socket Hammer"),
                     Quantity(encounter.Table.bonusHammers, culture), 100, culture);
 
-            if (encounter.Table.GetRandomBonusRuneQuality(difficulty) is RuneQuality quality)
+            if (encounter.Table.GetRandomBonusRuneQuality(difficulty, encounter.CampaignNumber) is RuneQuality quality)
             {
-                int runeCount = BossChestRewards.GetRandomBonusRunes(quality).Count();
-                if (runeCount > 0)
+                // One guaranteed roll, with different odds per effect.
+                if (BossChestRewards.GetRandomBonusRunes(quality).Any())
                     BindRow(rowIndex++, randomRuneIcon, MenuLanguage.Text($"{quality.DisplayName()} · Random"),
-                        $"×1 · {Format("1/{0} per rune", runeCount)}", 100, culture);
+                        Quantity(1, culture), 100, culture);
             }
-            else if (encounter.Table.GetFixedBonusRune() is RuneData rune)
+            else if (encounter.Table.GetFixedBonusRune(difficulty, encounter.CampaignNumber) is RuneData rune)
                 BindRow(rowIndex++, rune.Icon, MenuLanguage.Text(rune.Name),
                     $"×1 · {MenuLanguage.Text(rune.TargetSlot.ToString())}", 100, culture);
 

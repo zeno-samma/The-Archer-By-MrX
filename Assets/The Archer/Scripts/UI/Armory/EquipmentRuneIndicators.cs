@@ -1,5 +1,6 @@
 using System;
 using MrX.Armory;
+using MrX.Progression;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -44,9 +45,17 @@ namespace MrX.UI
             }
         }
 
-        private void OnEnable() => EquipmentRuneSockets.Changed += HandleSocketsChanged;
+        private void OnEnable()
+        {
+            EquipmentRuneSockets.Changed += HandleSocketsChanged;
+            PlayerProgression.Changed += Refresh;
+        }
 
-        private void OnDisable() => EquipmentRuneSockets.Changed -= HandleSocketsChanged;
+        private void OnDisable()
+        {
+            EquipmentRuneSockets.Changed -= HandleSocketsChanged;
+            PlayerProgression.Changed -= Refresh;
+        }
 
         private void HandleSocketsChanged(EquipmentSlot changed)
         {

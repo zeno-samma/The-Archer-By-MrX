@@ -138,6 +138,8 @@ namespace MrX.UI
 
             text.AppendLine();
             AppendHeading(text, "Rune bonuses in combat");
+            if (Total.RuneWaveRecoveryFraction > 0)
+                AppendNumber(text, "HP Recovery per wave", Total.RuneWaveRecoveryFraction * 100f, "% HP");
             AppendNumber(text, "Wave Gold", Total.RuneGoldBonus * 100f, "%");
             AppendNumber(text, "Combat XP", Total.RuneExperienceBonus * 100f, "%");
             AppendNumber(text, "Debuff Duration", Total.RuneDebuffDurationBonus * 100f, "%");

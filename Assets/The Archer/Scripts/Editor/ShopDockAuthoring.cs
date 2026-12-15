@@ -11,7 +11,7 @@ namespace MrX.EditorTools
         private const string DockPath = "Assets/The Archer/Prefabs/UI/Dock.prefab";
         private const string ShopPagePath = MenuPrefabAuthoring.Folder + "/Shop Page.prefab";
         private const string ShopDockPath = MenuPrefabAuthoring.Folder + "/Shop Dock Item.prefab";
-        internal const string ShopIconPath = "Assets/The Archer/Sprites/UI/Main Menu/ui_dock_shop_chest.png";
+        internal const string ShopIconPath = "Assets/The Archer/Sprites/UI/Main Menu/ui_dock_shop_market.png";
 
         [MenuItem("Tools/MrX Studio/Shop/Apply Shop Icon")]
         public static void ApplyShopIcon()
@@ -42,7 +42,7 @@ namespace MrX.EditorTools
                 throw new System.InvalidOperationException("Build the Shop Page prefab first.");
             var tabPrefab = GetOrCreateDockItem();
 
-            var screens = Object.FindObjectsByType<MainMenuScreenBehavior>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            var screens = Object.FindObjectsByType<MainMenuScreenBehavior>(FindObjectsInactive.Include);
             int registered = 0;
             foreach (var screen in screens)
             {

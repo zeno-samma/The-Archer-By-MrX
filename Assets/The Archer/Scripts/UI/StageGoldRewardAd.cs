@@ -59,7 +59,8 @@ namespace MrX.UI
             resultScreen = GetComponent<StageCompleteScreen>();
             if (!HasAdButtons) return;
 
-            if (watchAdLabel != null) readyCaption = watchAdLabel.text;
+            if (watchAdLabel != null)
+                readyCaption = StageResultText.Vietnamese ? "Xem quảng cáo ×2" : watchAdLabel.text;
             rewardedAd ??= new RewardedAdSession(androidRewardedAdUnitId, "StageVictory", allowEditorPreview: true);
             rewardedAd.Changed += RefreshAdButton;
             watchAdButton.interactable = false;
@@ -257,7 +258,9 @@ namespace MrX.UI
             switch (reward.kind)
             {
                 case LuckyRewardKind.HeroShard:
-                    return armory.GetHeroSave(reward.heroId)?.TryAddShards(reward.amount) == true ? reward.amount : 0;
+                    var hero = armory.GetHeroData(reward.heroId);
+                    return armory.CanDropHeroCards(hero, reward.amount) &&
+                        armory.GetHeroSave(reward.heroId).TryAddShards(reward.amount) ? reward.amount : 0;
                 case LuckyRewardKind.Rune:
                     var rune = RuneInventory.Find(reward.runeId);
                     return armory.Bag.Save.TryReceiveRune(rune, reward.amount) ? reward.amount : 0;

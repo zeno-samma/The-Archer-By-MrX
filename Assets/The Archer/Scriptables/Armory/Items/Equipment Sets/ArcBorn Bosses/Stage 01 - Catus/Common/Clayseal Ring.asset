@@ -39,8 +39,13 @@ MonoBehaviour:
     bonusStatType: 0
     bonusMin: 0
     bonusMax: 0
+    bonusPerLevelEnhancement:
+      enabled: 0
+      amount: 0
+      maximumLevel: 0
+    bonusEnhancementSteps: []
     additionalBonuses: []
-  isDefaultItem: 0
+  isDefaultItem: 1
   isUnlockedByDefault: 0
   useInitialEquipmentStats: 1
   initialEquipmentStats:

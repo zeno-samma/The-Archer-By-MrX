@@ -8,7 +8,7 @@ public class FPSDisplay : MonoBehaviour
     void Update()
     {
         deltaTime += (Time.unscaledDeltaTime - deltaTime) * 0.1f;
-        fpsText.text = string.Format("{0:0}", 1.0f / deltaTime);
+        if (deltaTime > 0f) fpsText.SetText("{0:0} FPS", 1.0f / deltaTime);
     }
 
     // void OnGUI()

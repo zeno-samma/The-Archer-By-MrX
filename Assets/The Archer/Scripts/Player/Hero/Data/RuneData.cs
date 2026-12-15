@@ -56,8 +56,6 @@ namespace MrX.Armory
         [Tooltip("The hero equipment slot this rune can be inserted into.")]
         [SerializeField] private EquipmentSlot targetSlot;
         [SerializeField] private RuneBonusType bonusType;
-        [Tooltip("Percentage points, or a flat amount for extra arrows and HP recovery.")]
-        [SerializeField, Min(0)] private float bonusAmount;
 
         public string Id => id;
         public string Name => string.IsNullOrEmpty(runeName) ? name : runeName;
@@ -67,18 +65,15 @@ namespace MrX.Armory
         public RuneQuality Quality => quality;
         public EquipmentSlot TargetSlot => targetSlot;
         public RuneBonusType BonusType => bonusType;
-        public float BonusAmount => bonusAmount;
-        internal RuneData FusionSource { get; private set; }
+        public float BonusAmount => RuneBalanceSettings.Amount(this);
 
-        internal RuneData CreateFusionVariant(string variantId, RuneQuality tier, float amount)
+        internal RuneData CreateFusionVariant(string variantId, RuneQuality tier)
         {
             var variant = Instantiate(this);
             variant.name = $"{name} ({tier})";
             variant.id = variantId;
             variant.quality = tier;
-            variant.bonusAmount = amount;
             variant.isUnlockedByDefault = false;
-            variant.FusionSource = FusionSource ?? this;
             return variant;
         }
 
@@ -86,11 +81,10 @@ namespace MrX.Armory
         {
             get
             {
-                string amount = bonusAmount.ToString("0.##");
+                string amount = BonusAmount.ToString("0.##");
                 return bonusType switch
                 {
                     RuneBonusType.MaxHealth => $"Maximum HP +{amount}%",
-                    RuneBonusType.ExtraFrontArrow => $"Front arrows +{amount}",
                     RuneBonusType.AttackSpeed => $"Attack speed +{amount}%",
                     RuneBonusType.CriticalChance => $"Critical chance +{amount} pp",
                     RuneBonusType.CriticalDamage => $"Critical damage +{amount}%",
@@ -98,7 +92,7 @@ namespace MrX.Armory
                     RuneBonusType.DebuffDuration => $"Debuff duration +{amount}%",
                     RuneBonusType.GoldGain => $"Wave gold +{amount}%",
                     RuneBonusType.CombatExperience => $"Combat XP +{amount}%",
-                    RuneBonusType.FlatHPRecovery => $"HP recovery +{amount}",
+                    RuneBonusType.FlatHPRecovery => $"Wave recovery +{amount}% max HP",
                     _ => string.Empty
                 };
             }

@@ -22,6 +22,7 @@ namespace MrX.UI
         [SerializeField] private ScrollRect scroll;
         [SerializeField] private DailyAchievementRow dailyRow;
         [SerializeField] private TMP_Text dailyResetCountdown;
+        [SerializeField] private bool dailyPanel;
         [SerializeField] private List<CategoryView> tabs = new List<CategoryView>();
         [SerializeField] private List<RowView> rowPool = new List<RowView>();
         [SerializeField] private List<TextStyle> typography = new List<TextStyle>();
@@ -90,6 +91,8 @@ namespace MrX.UI
             public Image buttonImage;
             public TMP_Text buttonLabel;
             public GameObject badge;
+            public AchievementActionView actions = new AchievementActionView();
+            [NonSerialized] public UnityEngine.Events.UnityAction goAction;
             [NonSerialized] public AchievementDefinition definition;
             [NonSerialized] public int rewardDay;
             [NonSerialized] public long lastProgress = -1;
@@ -106,6 +109,7 @@ namespace MrX.UI
             if (dailyRow != null)
             {
                 dailyRow.ClaimButton.onClick.AddListener(ClaimDaily);
+                if (dailyRow.Go) dailyRow.Go.onClick.AddListener(GoDaily);
             }
             wallet = GameController.CurrenciesManager.GetCurrency("gold", false);
             if (wallet != null) wallet.OnAmountChanged += OnWalletChanged;
@@ -119,6 +123,11 @@ namespace MrX.UI
             {
                 var captured = row;
                 row.button.onClick.AddListener(() => Claim(captured));
+                if (row.actions.go)
+                {
+                    row.goAction = () => GoToObjective(captured.definition);
+                    row.actions.go.onClick.AddListener(row.goAction);
+                }
             }
             settingsButton.onClick.AddListener(OpenSettings);
             enabled = canvas.enabled;
@@ -150,7 +159,15 @@ namespace MrX.UI
             if (seconds == shownResetSeconds) return;
 
             shownResetSeconds = seconds;
-            dailyResetCountdown.text = FormatDailyResetCountdown(seconds);
+            if (!dailyPanel) dailyResetCountdown.text = FormatDailyResetCountdown(seconds);
+            else
+            {
+                var hours = seconds / 3600;
+                var minutes = seconds / 60 % 60;
+                dailyResetCountdown.text = MrX.Localization.MenuLanguage.Code == "vi"
+                    ? $"Làm mới sau {hours:00} giờ {minutes:00} phút"
+                    : $"Resets in {hours:00}h {minutes:00}m";
+            }
         }
 
         private static string FormatDailyResetCountdown(long seconds) =>
@@ -231,6 +248,7 @@ namespace MrX.UI
                 }
                 var selected = tab.category == selectedCategory;
                 if (tab.selectedIndicator != null) tab.selectedIndicator.SetActive(selected);
+                if (dailyPanel) continue;
                 if (tab.background != null) tab.background.color = selected ? new Color(.94f, .99f, 1) : new Color(.86f, .94f, 1);
                 if (tab.outline != null) tab.outline.enabled = selected;
                 tab.title.color = usePrefabPresentation
@@ -259,7 +277,7 @@ namespace MrX.UI
                     row.rewardDay = lastRewardDay;
                     row.lastProgress = -1; row.lastState = -1; row.rect.gameObject.SetActive(true);
                     row.title.text = definition.title; row.description.text = definition.description;
-                    row.reward.text = definition.reward.Amount.ToString("N0");
+                    row.reward.text = (dailyPanel ? "+" : "") + definition.reward.Amount.ToString("N0");
                     row.icon.sprite = definition.icon != null ? definition.icon : database.trophySprite;
                     if (row.rewardIcon != null)
                     {
@@ -280,13 +298,18 @@ namespace MrX.UI
             if (row.lastProgress != progress)
             {
                 row.lastProgress = progress; row.progress.text = progress + " / " + definition.target;
-                Fill(row.fill, progress / (float)definition.target);
+                if (!dailyPanel) Fill(row.fill, progress / (float)definition.target);
             }
             var state = manager.IsClaimed(definition.id) ? 2 : manager.IsComplete(definition) ? 1 : 0;
             if (row.lastState == state) return;
             row.lastState = state;
             row.button.interactable = state == 1;
             row.buttonLabel.text = state == 2 ? "CLAIMED" : "CLAIM";
+            if (row.actions.go)
+            {
+                row.actions.Bind(row.button, state == 2);
+                return;
+            }
             if (usePrefabPresentation)
             {
                 row.buttonImage.color = state == 1 ? Color.white : state == 2 ? presentation.claimedButton : presentation.lockedButton;
@@ -334,6 +357,27 @@ namespace MrX.UI
             _ => DailyAchievementType.BasicRunsPlayed
         };
 
+        private void GoDaily()
+        {
+            var menu = GameController.MainMenuScreenBehavior;
+            if (!menu || !menu.IsDockEnabled || menu.CurrentPage != this) return;
+            menu.OpenPage(dailyRow.Type == DailyAchievementType.EquipmentUpgrades
+                ? MainMenuPageType.Armory : MainMenuPageType.Stages);
+        }
+
+        private void GoToObjective(AchievementDefinition definition)
+        {
+            var menu = GameController.MainMenuScreenBehavior;
+            if (definition == null || !menu || !menu.IsDockEnabled || menu.CurrentPage != this) return;
+            menu.OpenPage(definition.metric switch
+            {
+                AchievementMetric.ItemUpgrades => MainMenuPageType.Armory,
+                AchievementMetric.HeroUpgrades => MainMenuPageType.Heroes,
+                AchievementMetric.PermanentUpgrades => MainMenuPageType.Upgrades,
+                _ => MainMenuPageType.Stages
+            });
+        }
+
         private void ClaimDaily()
         {
             if (!dailyRow.ClaimButton.interactable || GameController.MainMenuScreenBehavior?.IsDockEnabled != true)
@@ -353,7 +397,13 @@ namespace MrX.UI
         {
             claimNavigation.Clear();
             if (dailyRow != null && dailyRow.ClaimButton.interactable) claimNavigation.Add(dailyRow.ClaimButton);
-            foreach (var row in rowPool) if (row.definition != null && row.button.interactable) claimNavigation.Add(row.button);
+            else if (dailyRow && dailyRow.Go && dailyRow.Go.isActiveAndEnabled) claimNavigation.Add(dailyRow.Go);
+            foreach (var row in rowPool)
+            {
+                if (row.definition == null) continue;
+                if (row.button.interactable) claimNavigation.Add(row.button);
+                else if (row.actions.go && row.actions.go.isActiveAndEnabled) claimNavigation.Add(row.actions.go);
+            }
             var selectedTab = SelectedTab().button;
             var firstClaim = claimNavigation.Count > 0 ? claimNavigation[0] : settingsButton;
             for (var i = 0; i < tabs.Count; i++)
@@ -412,6 +462,9 @@ namespace MrX.UI
                 manager.DailyChanged -= OnChanged;
             }
             if (dailyRow != null) dailyRow.ClaimButton.onClick.RemoveListener(ClaimDaily);
+            if (dailyRow && dailyRow.Go) dailyRow.Go.onClick.RemoveListener(GoDaily);
+            foreach (var row in rowPool)
+                if (row.actions.go && row.goAction != null) row.actions.go.onClick.RemoveListener(row.goAction);
             if (wallet != null) wallet.OnAmountChanged -= OnWalletChanged;
             moveEasingCoroutine?.Stop(); alphaEasingCoroutine?.Stop();
             var screen = GameController.MainMenuScreenBehavior;

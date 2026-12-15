@@ -9,6 +9,7 @@ namespace MrX.UI
     public sealed class StageQuickSelectRow : MonoBehaviour
     {
         [SerializeField] private TMP_Text stageName;
+        [SerializeField] private Image scenery;
         [SerializeField] private DifficultyOption[] options;
 
         [Serializable]
@@ -33,11 +34,12 @@ namespace MrX.UI
         }
 
         internal Button Bind(StageData stage, int index, StageSave save, StageDifficulty currentDifficulty,
-            Action<int, StageDifficulty> onSelect)
+            Action<int, StageDifficulty> onSelect, Sprite banner)
         {
             stageIndex = index;
             select = onSelect;
             stageName.text = MenuLanguage.Text(stage.StageName);
+            if (scenery) scenery.sprite = banner ? banner : stage.StageImage;
             Button selected = null;
             for (int i = 0; i < options.Length; i++)
             {

@@ -13,30 +13,26 @@ namespace MrX.Armory
         [Tooltip("Rune definitions used by rewards, the bag, and socket selection.")]
         [SerializeField] private RuneData[] runes;
 
-        [Serializable]
-        private sealed class FusionTier
-        {
-            public RuneQuality quality;
-            [Min(1f)] public float bonusMultiplier;
-        }
+        // Keep old save IDs readable. These definitions cannot enter the active catalogue.
+        [SerializeField, HideInInspector] private RuneData[] retiredRunes;
 
-        [SerializeField, Tooltip("Rune variants generated for fusion and certain boss rewards. Equipment chests and the wheel draw from the authored list above.")]
-        private FusionTier[] fusionTiers;
-
-        private static IReadOnlyList<RuneData> available;
-        private static IReadOnlyList<RuneData> rewardCandidates;
         private static Dictionary<string, RuneData> byId;
+        private static IReadOnlyList<RuneData> available, rewardCandidates, definitions;
+        private static Dictionary<(EquipmentSlot, RuneBonusType, RuneQuality), RuneData> active;
+        private static bool filtersDirty;
+
         public static IReadOnlyList<RuneData> Available { get { EnsureLoaded(); return available; } }
         internal static IReadOnlyList<RuneData> RewardCandidates { get { EnsureLoaded(); return rewardCandidates; } }
+        internal static IReadOnlyList<RuneData> UnbannedDefinitions { get { EnsureLoaded(); return definitions; } }
 
         public static IEnumerable<RuneData> InBag(ArmorySave save)
         {
-            foreach (var rune in Available)
+            foreach (var rune in UnbannedDefinitions)
                 if (HasAvailableCopy(rune, save)) yield return rune;
         }
 
         public static bool HasAvailableCopy(RuneData rune, ArmorySave save) =>
-            rune != null && save != null && save.AvailableRuneAmount(rune.Id) > 0;
+            rune != null && save != null && !RuneAvailabilitySettings.IsBanned(rune) && save.AvailableRuneAmount(rune.Id) > 0;
 
         public static RuneData Find(string id)
         {
@@ -45,66 +41,95 @@ namespace MrX.Armory
             return byId.TryGetValue(id, out var rune) ? rune : null;
         }
 
+        public static RuneData Resolve(EquipmentSlot slot, RuneBonusType bonus, RuneQuality quality)
+        {
+            EnsureLoaded();
+            return active.TryGetValue((slot, bonus, quality), out var rune) ? rune : null;
+        }
+
+        public static bool HasRunesFor(EquipmentSlot slot) => Available.Any(r => EquipmentRuneSockets.IsCompatible(slot, r));
+
+        // Draw the effect first, then choose a compatible position uniformly. Old aliases
+        // must never give a second ticket to the same effect or slot.
+        public static RuneData Roll(IEnumerable<RuneData> eligible, Func<int, int> roll)
+        {
+            var groups = eligible.Where(r => r != null && !RuneAvailabilitySettings.IsBanned(r))
+                .GroupBy(r => r.BonusType)
+                .Select(g => (Weight: RuneBalanceSettings.DropWeight(g.Key), Items: g))
+                .Where(g => g.Weight > 0).ToList();
+            int total = groups.Sum(g => g.Weight);
+            if (total == 0) return null;
+            int ticket = roll(total);
+            if (ticket < 0 || ticket >= total) return null;
+            foreach (var group in groups)
+            {
+                ticket -= group.Weight;
+                if (ticket >= 0) continue;
+                var choices = group.Items.GroupBy(r => r.TargetSlot).Select(g => g.First()).ToArray();
+                int index = roll(choices.Length);
+                return index >= 0 && index < choices.Length ? choices[index] : null;
+            }
+            return null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetInventory()
         {
-            available = null;
-            rewardCandidates = null;
+            available = rewardCandidates = definitions = null;
             byId = null;
+            active = null;
         }
+
+        internal static void InvalidateFilters() => filtersDirty = true;
 
         private static void EnsureLoaded()
         {
-            if (available != null) return;
-            var inventory = Resources.Load<RuneInventory>(ResourcePath);
-            var entries = new List<RuneData>();
-            var ids = new Dictionary<string, RuneData>(StringComparer.Ordinal);
-            if (inventory != null && inventory.runes != null)
-                foreach (var rune in inventory.runes)
-                    if (rune != null && !string.IsNullOrEmpty(rune.Id) && ids.TryAdd(rune.Id, rune)) entries.Add(rune);
-
-            rewardCandidates = entries.AsReadOnly();
-            var catalog = new List<RuneData>(entries);
-            if (inventory != null && inventory.fusionTiers != null)
-                AddFusionVariants(entries, inventory.fusionTiers, catalog, ids);
-            byId = ids;
-            available = catalog.AsReadOnly();
-        }
-
-        private static void AddFusionVariants(IReadOnlyList<RuneData> authored, FusionTier[] tiers,
-            List<RuneData> catalog, Dictionary<string, RuneData> ids)
-        {
-            var factors = new Dictionary<RuneQuality, float>();
-            float previous = 1f;
-            foreach (var tier in tiers.Where(tier => tier != null).OrderBy(tier => tier.quality))
+            if (byId == null)
             {
-                if (tier.quality < RuneQuality.Good || tier.quality > RuneQuality.Mythic ||
-                    float.IsNaN(tier.bonusMultiplier) || float.IsInfinity(tier.bonusMultiplier) ||
-                    tier.bonusMultiplier <= previous || !factors.TryAdd(tier.quality, tier.bonusMultiplier)) continue;
-                previous = tier.bonusMultiplier;
+                var inventory = Resources.Load<RuneInventory>(ResourcePath);
+                var ids = new Dictionary<string, RuneData>(StringComparer.Ordinal);
+                if (inventory != null)
+                {
+                    RegisterDefinitions(inventory.runes, ids);
+                    RegisterDefinitions(inventory.retiredRunes, ids);
+                }
+                byId = ids;
+                filtersDirty = true;
             }
 
-            var families = authored.Where(rune => EquipmentRuneSockets.IsValidSlot(rune.TargetSlot) && rune.BonusType != RuneBonusType.None &&
-                    rune.BonusAmount > 0f && !float.IsInfinity(rune.BonusAmount))
-                .GroupBy(rune => (rune.TargetSlot, rune.BonusType));
-            foreach (var family in families)
+            if (!filtersDirty) return;
+            filtersDirty = false;
+            active = new Dictionary<(EquipmentSlot, RuneBonusType, RuneQuality), RuneData>();
+            var canonical = new List<RuneData>();
+            var usable = new List<RuneData>();
+            foreach (var rune in byId.Values)
             {
-                var definitions = family.ToLookup(rune => rune.Quality);
-                var basis = definitions[RuneQuality.Standard].OrderByDescending(rune => rune.BonusAmount).FirstOrDefault() ?? family.First();
-                var baseBonus = family.Max(rune => rune.BonusAmount /
-                    (factors.TryGetValue(rune.Quality, out float factor) ? factor : 1f));
-                foreach (var tier in factors)
-                {
-                    string id = $"fusion-rune:{(int)family.Key.TargetSlot}:{(int)family.Key.BonusType}:{(int)tier.Key}";
-                    if (ids.ContainsKey(id)) continue;
+                if (RuneAvailabilitySettings.IsBanned(rune)) continue;
+                usable.Add(rune);
+                if (active.TryAdd((rune.TargetSlot, rune.BonusType, rune.Quality), rune))
+                    canonical.Add(rune);
+            }
+            definitions = usable.AsReadOnly();
+            available = canonical.AsReadOnly();
+            rewardCandidates = canonical.Where(r => r.Quality == RuneQuality.Standard || r.Quality == RuneQuality.Good)
+                .ToList().AsReadOnly();
+        }
 
-                    // Front arrows use the existing integer combat limit.
-                    float amount = basis.BonusType == RuneBonusType.ExtraFrontArrow ? basis.BonusAmount :
-                        Mathf.Round(baseBonus * tier.Value * 100f) / 100f;
-                    if (float.IsInfinity(amount)) continue;
-                    var rune = basis.CreateFusionVariant(id, tier.Key, amount);
-                    catalog.Add(rune);
-                    ids.Add(id, rune);
+        private static void RegisterDefinitions(RuneData[] authored, Dictionary<string, RuneData> ids)
+        {
+            if (authored == null) return;
+            foreach (var rune in authored)
+                if (rune != null && !string.IsNullOrEmpty(rune.Id)) ids.TryAdd(rune.Id, rune);
+
+            foreach (var basis in authored)
+            {
+                if (basis == null || basis.Quality != RuneQuality.Standard ||
+                    !EquipmentRuneSockets.IsValidSlot(basis.TargetSlot) || basis.BonusType == RuneBonusType.None) continue;
+
+                for (var tier = RuneQuality.Good; tier <= RuneQuality.Mythic; tier++)
+                {
+                    string id = $"fusion-rune:{(int)basis.TargetSlot}:{(int)basis.BonusType}:{(int)tier}";
+                    if (!ids.ContainsKey(id)) ids.Add(id, basis.CreateFusionVariant(id, tier));
                 }
             }
         }

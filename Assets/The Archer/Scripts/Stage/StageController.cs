@@ -46,13 +46,61 @@ namespace MrX
 
         private Vector3 campaignEquipmentScale = Vector3.one;
 
+#if UNITY_EDITOR
+        private CampaignPacingSettings campaignPacing;
+        private Vector2 trialEnemyScale = Vector2.one;
+        private Vector2 trialBossScale = Vector2.one;
+        internal static bool HasTrialPacing => instance != null && instance.campaignPacing != null;
+        internal static float EnemyRecoveryLimit => instance.campaignPacing.RecoveryLimit;
+#endif
+        // The campaign clock also runs in player builds, independently of the Editor balance trial.
+        public const int CampaignLimitSeconds = 12 * 60;
+        private bool campaignTimerEnabled;
+        private bool finalBossDefeated;
+        private bool timedOut;
+        private float? resultSecondsRemaining;
+        public static bool HasCampaignTimer => instance != null && instance.campaignTimerEnabled;
+        public static bool ResultTimedOut => instance != null && instance.timedOut;
+        public static float CampaignSecondsRemaining => !HasCampaignTimer || ResultTimedOut ? 0f :
+            instance.resultSecondsRemaining ??
+            (float)System.Math.Max(0d, CampaignLimitSeconds - ContinuePlayingSave.CampaignElapsed);
+
+        internal static void RecordCampaignBossDefeat()
+        {
+            if (HasCampaignTimer && IsLastRoom && Room.CurrentWaveIndex == Room.RoomData.Waves.Length - 1)
+                instance.finalBossDefeated = true;
+        }
+
+        private void Update()
+        {
+            if (!campaignTimerEnabled || finalBossDefeated || timedOut || IsResultFinalized || settlingResult ||
+                Player == null || !Player.IsPlaying || Room == null || !Room.IsLoaded ||
+                Time.deltaTime <= 0f || pausedAt >= 0 || WuxingEncounter.IsPreviewing ||
+                gameScreen.HasAnyOpenedPage() ||
+                (gameScreen.StageObjectiveUI != null && gameScreen.StageObjectiveUI.gameObject.activeInHierarchy)) return;
+
+            // A resumed final wave may already be collecting its drops. Never time that player out.
+            if (ContinuePlayingSave.KilledAllEnemies && IsLastRoom && Room.CurrentWaveIndex == Room.RoomData.Waves.Length - 1)
+                return;
+            ContinuePlayingSave.CampaignElapsed += Time.deltaTime;
+            if (ContinuePlayingSave.CampaignElapsed < CampaignLimitSeconds) return;
+
+            timedOut = true;
+            Time.timeScale = 0f;
+            FinishDefeat();
+        }
+
         internal static Vector2 GetEnemyCombatMultipliers(bool isBoss)
         {
             var scale = instance.campaignEquipmentScale;
             var boss = isBoss ? StageData.GetBossMultipliers(CurrentDifficulty) : Vector2.one;
-            return new Vector2(
+            var result = new Vector2(
                 EnemyDamageMultiplier * boss.x * scale.x,
                 EnemyHPMultiplier * boss.y * (isBoss ? scale.z : scale.y));
+#if UNITY_EDITOR
+            if (HasTrialPacing) result = Vector2.Scale(result, isBoss ? instance.trialBossScale : instance.trialEnemyScale);
+#endif
+            return result;
         }
 
         private bool roomTransitionPending;
@@ -290,6 +338,12 @@ namespace MrX
                 ? ContinuePlayingSave.Difficulty
                 : StageDifficulty.Basic;
             ContinuePlayingSave.RememberRun(registeredStage, CurrentDifficulty, StageData.LayoutRevision);
+            campaignTimerEnabled = !IsTowerRun && registeredStage.CampaignNumber > 0 &&
+                CurrentDifficulty != StageDifficulty.Nightmare && !IsEndlessRun;
+#if UNITY_EDITOR
+            campaignPacing = CampaignPacingSettings.ForRun(registeredStage, CurrentDifficulty, IsTowerRun);
+            if (StageDifficultyTrial.IsActive) campaignTimerEnabled = campaignPacing != null;
+#endif
             ContinuePlayingSave.IsTowerRun = IsTowerRun;
             bool isTestRun = TestingData != null || StageDifficultyTrial.IsActive || ContinuePlayingSave.IsDeveloperStageTest;
             if (isTestRun) MarkDailyAchievementTrial();
@@ -628,7 +682,9 @@ namespace MrX
                 }
 
                 FinalizeRunRewards("Win", completedNaturally: true);
-                GameScreen.StageCompleteScreen.Show();
+                var tower = IsTowerRun ? GameScreen.GetComponentInChildren<MayaTowerView>(true) : null;
+                if (tower) instance.StartCoroutine(tower.Victory(StageData));
+                else GameScreen.StageCompleteScreen.Show();
                 // Debug.Log("Người chơi đã hoàn thành tất cả các phòng trong giai đoạn");
                 // 3. Hoặc đọc lại biến lưu trữ ở bất kỳ đâu/bất kỳ lúc nào về sau
                 // float recordedTime = ConsoleTimer.Instance.GetElapsedTime("Wave_1");
@@ -710,24 +766,20 @@ namespace MrX
         public static void OnHeroDied()// người chơi đã chết
         {
             if (IsResultFinalized || settlingResult) return;
-            if (IsTowerRun || !Player.TryToRevive())
-            {
-                if (hasDeployedPet)
-                {
-                    hasDeployedPet = false;
-                    Pets.PetSystem.RecordRunDefeat();
-                }
+            if (IsTowerRun || !Player.TryToRevive()) FinishDefeat();
+        }
 
-                onDefeat?.Invoke();
-                // Debug.Log("Người chơi đã chết");
-                // float recordedTime = ConsoleTimer.Instance.GetElapsedTime("Wave_1");
-                // Debug.Log("Thời gian hoàn thành Wave 1: " + recordedTime.ToString("F2") + "s");
-                FinalizeRunRewards("Loss", completedNaturally: true);
-                if (IsTowerRun) ReturnToMainMenu();
-                else instance.gameScreen.StageFailedScreen.Show();
-                // ConsoleTimer.Instance.LogAllResults();==> Phát event chết và cho biết chết ở phòng nào
-                // ConsoleTimer.Instance.ReportSessionResult("Die");
+        private static void FinishDefeat()
+        {
+            if (hasDeployedPet)
+            {
+                hasDeployedPet = false;
+                Pets.PetSystem.RecordRunDefeat();
             }
+            onDefeat?.Invoke();
+            FinalizeRunRewards("Loss", completedNaturally: true);
+            if (IsTowerRun) ReturnToMainMenu();
+            else instance.gameScreen.StageFailedScreen.Show();
         }
 
         public static void ForceFail()
@@ -779,7 +831,11 @@ namespace MrX
                 GameController.CurrenciesManager.ApplyGameplayAmounts();
                 if (outcome == "Win" && !IsTowerRun && !ResultWasEndless && instance.TestingData == null &&
                     !StageDifficultyTrial.IsActive && !ContinuePlayingSave.IsDeveloperStageTest)
-                    DropManager.GrantClearReward(instance.stageDatabase.GetClearReward(CurrentDifficulty));
+                {
+                    var campaign = instance.stageDatabase.GetStageData(StageIndex).CampaignNumber;
+                    DropManager.GrantClearReward(instance.stageDatabase.GetClearReward(CurrentDifficulty, campaign));
+                }
+                if (HasCampaignTimer) instance.resultSecondsRemaining = CampaignSecondsRemaining;
                 ContinuePlayingSave.Disable();
                 if (recordBasicRun)
                     GameController.AchievementsManager?.RecordDaily(Achievements.DailyAchievementType.BasicRunsPlayed);
@@ -818,6 +874,12 @@ namespace MrX
                     waveIndex = Mathf.RoundToInt(progress * (StageData.GetRoom(0).Waves.Length - 1));
             }
             var multipliers = StageData.GetEnemyMultipliers(CurrentDifficulty, roomIndex, waveIndex, CurrentNightmareCycle);
+#if UNITY_EDITOR
+            if (HasTrialPacing)
+                instance.campaignPacing.GetFactors(StageData.CampaignNumber, CurrentDifficulty,
+                    RoomsShuffler.GetShuffledWaveIndex(Room.CurrentWave), RoomsShuffler.GetWaveCount(),
+                    out instance.trialEnemyScale, out instance.trialBossScale);
+#endif
             if (IsNightmareAssault)
             {
                 int roomsCleared = NightmareRoomCompletion.Value - 1;

@@ -1,5 +1,6 @@
 using MrX.Easing;
 using MrX.Input;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
@@ -17,6 +18,12 @@ namespace MrX
         [SerializeField] protected Button yesButton;
         [SerializeField] protected Button noButton;
 
+        [Header("Saved journey")]
+        [SerializeField] private TMP_Text stageName;
+        [SerializeField] private TMP_Text location;
+        [SerializeField] private Image landscape;
+        [SerializeField] private Sprite[] chapterBanners = System.Array.Empty<Sprite>();
+
         protected ContinuePlayingSave ContinuePlayingSave { get; set; }
         private StageDatabase stageDatabase;
 
@@ -25,16 +32,51 @@ namespace MrX
 
         protected virtual void Start()
         {
-            ContinuePlayingSave = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
+            ContinuePlayingSave ??= GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
         }
 
         public virtual void Show()
         {
+            // Show can run before Start on this initially inactive popup.
+            ContinuePlayingSave ??= GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
+            BindCheckpoint();
             gameObject.SetActive(true);
 
-            EventSystem.current.SetSelectedGameObject(yesButton.gameObject);
+            EventSystem.current.SetSelectedGameObject(yesButton.interactable ? yesButton.gameObject : noButton.gameObject);
 
             IsOpen = true;
+        }
+
+        private void BindCheckpoint()
+        {
+            // The mobile preview has chapter art. Other menu variants can keep their own layout.
+            if (!stageName || !location || !stageDatabase) return;
+            var run = ContinuePlayingSave;
+            if (run.HP <= 0f || float.IsNaN(run.HP) || float.IsInfinity(run.HP) ||
+                !stageDatabase.TryGetResumeLayout(run, out int index, out var layout))
+            {
+                stageName.text = "Checkpoint unavailable";
+                location.text = "End this run to collect your loot.";
+                if (landscape) landscape.gameObject.SetActive(false);
+                // ResumeRun would settle an invalid checkpoint instead of loading it.
+                yesButton.interactable = false;
+                return;
+            }
+
+            // The registered stage supplies the chapter name and number. Saved layouts
+            // can predate the current room count, especially for mixed Nightmare runs.
+            var stage = stageDatabase.GetStageData(index);
+            var code = stage.CampaignNumber > 0 ? stage.GetCampaignCode(run.Difficulty) : (index + 1).ToString();
+            int total = run.NightmareRooms?.Count ?? layout.RoomsCount;
+            stageName.text = stage.StageName;
+            location.text = $"Area {code} · Room {run.ActiveRoomId + 1}/{total}";
+            if (landscape)
+            {
+                int art = stage.CampaignNumber - 1;
+                var banner = art >= 0 && art < chapterBanners.Length ? chapterBanners[art] : null;
+                landscape.gameObject.SetActive(banner != null);
+                if (banner) landscape.sprite = banner;
+            }
         }
 
         internal void Show(StageDatabase database)
@@ -74,7 +116,7 @@ namespace MrX
         {
             if (newInput == InputType.Gamepad)
             {
-                EventSystem.current.SetSelectedGameObject(yesButton.gameObject);
+                EventSystem.current.SetSelectedGameObject(yesButton.interactable ? yesButton.gameObject : noButton.gameObject);
             }
         }
 

@@ -2,7 +2,7 @@
 
 Mẫu dùng phòng 1 của **Stage 2 · Ancient Temple**. Cảnh tĩnh gồm một ảnh trên một Quad, tương đương 2 tam giác. Stage Creator quản lý bố cục phòng, collider, vị trí xuất hiện và wave theo quy trình hiện tại.
 
-[Mở mẫu Photoshop](../ArtSource/Maps/Maya%202D%20Map%20Template.psd) · [Prefab Maya trong Unity](../Assets/The%20Archer/Prefabs/Prop/Temple/Maya%20Painted%20Floor.prefab)
+Mẫu Photoshop lưu riêng tại `ArtSource/Maps/Maya 2D Map Template.psd` trong thư mục thiết kế ngoài dự án · [Prefab Maya trong Unity](../Assets/The%20Archer/Prefabs/Prop/Temple/Maya%20Painted%20Floor.prefab)
 
 ## 1. Lấy mốc từ phòng trước khi vẽ
 
@@ -20,7 +20,7 @@ Mẫu dùng phòng 1 của **Stage 2 · Ancient Temple**. Cảnh tĩnh gồm m�
 | **TRANH XUẤT / 03 - Lớp vẽ thêm** | Thêm chi tiết hoặc dùng làm lớp chỉnh sửa riêng. |
 | **THAM CHIẾU** | Bật để đối chiếu ảnh 1024 × 1536 ban đầu. Ảnh này được đặt đúng tâm và khóa sẵn. |
 
-Giữ PSD nguồn trong `ArtSource/Maps`. Khi xuất, chỉ bật nhóm **TRANH XUẤT**, rồi lưu PNG màu **sRGB**, phủ kín canvas và giữ đủ cả bốn mép. Đặt PNG, material và prefab theo tên map trong thư mục môi trường tương ứng dưới `Assets/The Archer/Prefabs/Prop`.
+Giữ PSD nguồn trong thư mục thiết kế ngoài dự án. Chỉ đưa tài nguyên đã xuất và tệp `.meta` đi kèm vào Unity. Khi xuất, chỉ bật nhóm **TRANH XUẤT**, rồi lưu PNG màu **sRGB**, phủ kín canvas và giữ đủ cả bốn mép. Đặt PNG, material và prefab theo tên map trong thư mục môi trường tương ứng dưới `Assets/The Archer/Prefabs/Prop`.
 
 ### Mở rộng mép mà giữ được vị trí tường
 

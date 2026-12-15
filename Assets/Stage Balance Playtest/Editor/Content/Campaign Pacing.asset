@@ -1,0 +1,53 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65ec230461bb49a0b7854f1975665df7, type: 3}
+  m_Name: Campaign Pacing
+  m_EditorClassIdentifier:
+  enemyDamage: {x: 0.85, y: 0.95, z: 1}
+  bossDamage: {x: 0.9, y: 1, z: 1.08}
+  maxEnemyRecoveryPercent: 1
+  stages:
+  - stage: 1
+    enemyHealth: {x: 0.34, y: 0.33, z: 0.31}
+    bossHealth: {x: 0.5, y: 0.48, z: 0.46}
+  - stage: 2
+    enemyHealth: {x: 0.4, y: 0.48, z: 0.46}
+    bossHealth: {x: 0.6, y: 0.66, z: 0.65}
+  - stage: 3
+    enemyHealth: {x: 0.385, y: 0.43, z: 0.48}
+    bossHealth: {x: 0.74, y: 0.72, z: 0.83}
+  - stage: 4
+    enemyHealth: {x: 0.34, y: 0.33, z: 0.32}
+    bossHealth: {x: 0.55, y: 0.54, z: 0.52}
+  - stage: 5
+    enemyHealth: {x: 0.27, y: 0.26, z: 0.25}
+    bossHealth: {x: 0.6, y: 0.7, z: 0.68}
+  - stage: 6
+    enemyHealth: {x: 0.34, y: 0.33, z: 0.32}
+    bossHealth: {x: 0.59, y: 0.56, z: 0.54}
+  - stage: 7
+    enemyHealth: {x: 0.39, y: 0.37, z: 0.35}
+    bossHealth: {x: 0.58, y: 0.55, z: 0.52}
+  - stage: 8
+    enemyHealth: {x: 0.36, y: 0.34, z: 0.32}
+    bossHealth: {x: 0.51, y: 0.48, z: 0.45}
+  - stage: 9
+    enemyHealth: {x: 0.41, y: 0.39, z: 0.37}
+    bossHealth: {x: 0.54, y: 0.51, z: 0.48}
+  - stage: 10
+    enemyHealth: {x: 0.3, y: 0.28, z: 0.27}
+    bossHealth: {x: 0.55, y: 0.52, z: 0.5}
+  wavePattern:
+  - 0.85
+  - 1
+  - 1.12
+  - 0.78

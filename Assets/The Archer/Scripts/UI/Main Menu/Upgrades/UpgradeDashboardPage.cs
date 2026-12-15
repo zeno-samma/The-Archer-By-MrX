@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using MrX.Currency;
 using MrX.Upgrades;
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -19,6 +20,7 @@ namespace MrX.UI
             public TMP_Text title, description, level, values, price;
             public Button select, buy;
             public Image[] segments;
+            public GameObject highlight, ready, coin;
             [NonSerialized] public int quotedLevel;
         }
         [SerializeField] private List<Row> rows = new List<Row>();
@@ -27,6 +29,10 @@ namespace MrX.UI
         [SerializeField] private TMP_Text[] currentStats, nextStats;
         [SerializeField] private Button upgradeButton;
         [SerializeField] private Sprite blueButton, yellowButton, grayButton;
+        [SerializeField] private GameObject purchaseReady, lockMark, costGroup, maximum;
+        [SerializeField] private TMP_Text statName, statBefore, statAfter, sectionTitle, actionTitle, pageTitle, maxLabel;
+        [SerializeField] private TMP_Text readyTitle, readyCost;
+        [SerializeField] private TMP_Text[] statCaptions;
         private readonly List<CurrencySave> observedWallets = new List<CurrencySave>();
         private PermanentUpgradeService purchases;
         private Row selected;
@@ -57,6 +63,7 @@ namespace MrX.UI
             upgradeButton.onClick.AddListener(() => { if (selected != null) Buy(selected); });
             GameController.ArmoryManager.OnItemEquipmentChanged += MarkDirty;
             GameController.ArmoryManager.OnSelectedHeroChanged += MarkDirty;
+            MenuLanguage.Changed += MarkDirty;
             selected = rows.Count > 0 ? rows[0] : null; Refresh();
         }
         private static IEnumerable<Price> GetPrices(UpgradeData data)
@@ -72,7 +79,7 @@ namespace MrX.UI
         private void Leave() { visible = false; canvasGroup.interactable = canvasGroup.blocksRaycasts = false; }
         protected override void OnMoveCenterFinished()
         { if (selected != null && EventSystem.current) EventSystem.current.SetSelectedGameObject(selected.select.gameObject); }
-        private void Select(Row row) { selected = row; feedback.text = "Preview includes equipped gear and permanent upgrades."; Refresh(); }
+        private void Select(Row row) { selected = row; feedback.text = ""; Refresh(); }
         private void Buy(Row row)
         {
             if (!visible || !GameController.MainMenuScreenBehavior.IsDockEnabled) return;
@@ -85,30 +92,61 @@ namespace MrX.UI
         private void Refresh()
         {
             dirty = false;
+            bool vi = MenuLanguage.Code == "vi";
             foreach (var row in rows)
             {
                 var state = purchases.Quote(row.data.UpgradeType, out var level, out var price); row.quotedLevel = level;
                 var max = state == UpgradePurchaseResult.Maximum;
                 row.icon.sprite = row.data.Icon; row.title.text = row.data.Title; row.description.text = row.data.Description;
-                row.level.text = "Lv. " + (Mathf.Clamp(level, -1, row.data.LevelsCount - 1) + 1) + (max ? "  MAX" : "");
-                row.values.text = Effect(row.data, level) + (max ? "" : "  >  " + Effect(row.data, level + 1));
-                row.price.text = max ? "MAX" : price == null ? "--" : price.Amount.ToString("N0");
+                row.level.text = (vi ? "Cấp " : "Lv. ") + (Mathf.Clamp(level, -1, row.data.LevelsCount - 1) + 1);
+                if (row.values && row.values.gameObject.activeSelf)
+                    row.values.text = Effect(row.data, level) + (max ? "" : "  →  " + Effect(row.data, level + 1));
+                row.price.text = max ? (vi ? "Tối đa" : "MAX") : price == null ? "--" : price.Amount.ToString("N0");
                 row.buy.interactable = state == UpgradePurchaseResult.Ready;
-                row.buyImage.sprite = !row.buy.interactable ? grayButton : row == selected ? yellowButton : blueButton;
-                row.background.color = row == selected ? new Color(1, .97f, .85f) : new Color(.9f, .95f, 1);
-                for (int i = 0; i < row.segments.Length; i++) row.segments[i].color = (i + 1f) / row.segments.Length <= (level + 1f) / Mathf.Max(1, row.data.LevelsCount) ? new Color(.22f, .57f, 1) : new Color(.72f, .83f, .95f);
+                if (row.highlight) row.highlight.SetActive(row == selected);
+                if (row.ready) row.ready.SetActive(row.buy.interactable);
+                if (row.coin) row.coin.SetActive(!max && price != null);
+                if (row.segments != null)
+                {
+                    int earned = Mathf.Clamp(level + 1, 0, row.data.LevelsCount);
+                    for (int i = 0; i < row.segments.Length; i++)
+                        if (row.segments[i]) row.segments[i].gameObject.SetActive(i < earned);
+                }
             }
             if (selected == null) return;
             selectedIcon.sprite = selected.data.Icon; selectedTitle.text = selected.data.Title; selectedDescription.text = selected.data.Description;
             var quote = purchases.Quote(selected.data.UpgradeType, out var current, out var cost);
             bool hasNext = current >= -1 && current + 1 < selected.data.LevelsCount;
-            selectedLevel.text = hasNext ? "Lv. " + (current + 1) + "  >  Lv. " + (current + 2) : "MAX LEVEL";
-            selectedEffect.text = Effect(selected.data, current) + (hasNext ? "  >  " + Effect(selected.data, current + 1) : "");
-            selectedCost.text = cost == null ? "MAX LEVEL" : cost.Amount.ToString("N0") + " " + cost.CurrencyId.ToUpperInvariant() + "\nUPGRADE";
+            selectedLevel.text = (vi ? "Cấp " : "Lv. ") + (current + 1) + (hasNext ? "  →  " + (current + 2) : "");
+            selectedEffect.text = Effect(selected.data, current) + (hasNext ? "  →  " + Effect(selected.data, current + 1) : "");
+            selectedCost.text = purchaseReady ? cost?.Amount.ToString("N0") ?? "--"
+                : cost == null ? "MAX LEVEL" : cost.Amount.ToString("N0") + " " + cost.CurrencyId.ToUpperInvariant() + "\nUPGRADE";
             upgradeButton.interactable = quote == UpgradePurchaseResult.Ready;
-            upgradeButton.image.sprite = upgradeButton.interactable ? yellowButton : grayButton;
             var now = ArmoryStatsSnapshot.Current();
             var preview = hasNext ? ArmoryStatsSnapshot.Current(new PreviewUpgrades(GameController.UpgradesManager, selected.data.UpgradeType, current + 1)) : now;
+            if (purchaseReady)
+            {
+                purchaseReady.SetActive(upgradeButton.interactable);
+                lockMark.SetActive(hasNext && !upgradeButton.interactable);
+                maximum.SetActive(!hasNext);
+                costGroup.SetActive(hasNext && !(readyTitle && readyCost && upgradeButton.interactable));
+                pageTitle.text = vi ? "NÂNG CẤP" : MenuLanguage.Text("Upgrades").ToUpperInvariant();
+                actionTitle.text = vi ? "NÂNG CẤP" : MenuLanguage.Text("Upgrade").ToUpperInvariant();
+                if (readyTitle) readyTitle.text = actionTitle.text;
+                if (readyCost) readyCost.text = selectedCost.text;
+                maxLabel.text = vi ? "Đã đạt cấp tối đa" : MenuLanguage.Text("MAX LEVEL");
+                sectionTitle.text = vi ? "Chỉ số vĩnh viễn" : MenuLanguage.Text("Permanent Upgrades");
+                feedback.text = "";
+                if (quote == UpgradePurchaseResult.InsufficientFunds && cost != null)
+                {
+                    var wallet = GameController.CurrenciesManager.GetCurrency(cost.CurrencyId, false);
+                    int missing = Mathf.Max(0, cost.Amount - wallet.Amount);
+                    feedback.text = vi ? $"Thiếu {missing:N0} vàng" : $"{missing:N0} {cost.CurrencyId} needed";
+                }
+                else if (quote == UpgradePurchaseResult.Invalid) feedback.text = MenuLanguage.Text("Upgrade unavailable. Please check the current level.");
+                BindStats(now, preview, hasNext, vi);
+                return;
+            }
             float[] before = { now.Total.AttackDamageStat.Value, now.Total.MaxHPStat.Value, now.Total.CriticalChance, now.Total.MovementSpeedStat.Value, now.Total.AttackSpeedStat.Value };
             float[] after = { preview.Total.AttackDamageStat.Value, preview.Total.MaxHPStat.Value, preview.Total.CriticalChance, preview.Total.MovementSpeedStat.Value, preview.Total.AttackSpeedStat.Value };
             for (int i = 0; i < currentStats.Length; i++)
@@ -116,6 +154,42 @@ namespace MrX.UI
                 var unit = i == 2 ? "%" : "";
                 currentStats[i].text = before[i].ToString("0.##") + unit;
                 nextStats[i].text = Mathf.Approximately(before[i], after[i]) ? "" : "> " + after[i].ToString("0.##") + unit;
+            }
+        }
+        private static readonly string[] Labels = { "ATK", "HP", "CRIT", "SPEED", "ASPD", "Dodge", "Damage reduction" };
+        private static readonly string[] ViLabels = { "Công", "Máu", "Chí mạng", "Tốc độ", "Tốc đánh", "Né tránh", "Giảm sát thương" };
+        private static readonly string[] ViEffectNames = { "Tăng sát thương", "Tăng máu tối đa", "Tăng tỉ lệ chí mạng", "Tăng tốc di chuyển", "Tăng tốc đánh", "Tăng tỉ lệ né", "Giảm sát thương nhận" };
+        private static readonly string[] EnEffectNames = { "Attack damage", "Max health", "Critical chance", "Move speed", "Attack speed", "Dodge chance", "Damage reduction" };
+        private void BindStats(ArmoryStatsSnapshot now, ArmoryStatsSnapshot preview, bool next, bool vi)
+        {
+            int focus = selected.data.UpgradeType switch
+            {
+                UpgradeType.BaseHp => 1, UpgradeType.CritChance => 2, UpgradeType.MoveSpeed => 3,
+                UpgradeType.AttackSpeed => 4, UpgradeType.DodgeChance => 5, UpgradeType.Shield => 6, _ => 0
+            };
+            string Label(int index) => vi ? ViLabels[index] : MenuLanguage.Text(Labels[index]);
+            string Value(ArmoryStatsSnapshot snapshot, int index)
+            {
+                var stats = snapshot.Total;
+                var value = index switch
+                {
+                    1 => stats.MaxHPStat.Value, 2 => stats.CriticalChance, 3 => stats.MovementSpeedStat.Value,
+                    4 => stats.AttackSpeedStat.Value, 5 => stats.DodgeChancePercent,
+                    6 => (1 - stats.DamageReduction.Value) * 100, _ => stats.AttackDamageStat.Value
+                };
+                return value.ToString(index == 0 ? "0.00" : "0.##", System.Globalization.CultureInfo.GetCultureInfo(vi ? "vi-VN" : "en-US"))
+                    + (index == 2 || index >= 5 ? "%" : "");
+            }
+            statName.text = Label(focus);
+            if (vi) selectedDescription.text = ViEffectNames[focus];
+            else if (MenuLanguage.Code == "en") selectedDescription.text = EnEffectNames[focus];
+            statBefore.text = next ? Value(now, focus) + "  →" : "";
+            statAfter.text = Value(preview, focus);
+            for (int k = 0, i = 0; k < statCaptions.Length; k++, i++)
+            {
+                if (i == focus) i++;
+                statCaptions[k].text = Label(i);
+                currentStats[k].text = Value(now, i);
             }
         }
         public static string Effect(UpgradeData data, int level)
@@ -133,6 +207,7 @@ namespace MrX.UI
         }
         private void OnDestroy()
         {
+            MenuLanguage.Changed -= MarkDirty;
             foreach (var row in rows) if (row.data) row.data.onUpgradeLevelChanged -= OnUpgrade;
             foreach (var wallet in observedWallets) wallet.OnAmountChanged -= OnWallet;
             if (GameController.ArmoryManager != null)

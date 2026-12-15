@@ -1,6 +1,7 @@
 using MrX.Abilities;
 using MrX.Armory;
 using MrX.Currency;
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -18,6 +19,9 @@ namespace MrX.UI
         [SerializeField] private Button upgradeButton;
         [SerializeField] private AbilitiesDatabase abilitiesDatabase;
         [SerializeField] private RectTransform upgradePopupRoot;
+        [SerializeField] private HeroShowcase showcase;
+        [SerializeField] private MayaHeroDetails detailView;
+        private HeroData preview;
 
         private ArmoryManager Armory => GameController.ArmoryManager;
         private HeroData selected;
@@ -33,6 +37,11 @@ namespace MrX.UI
             closeButton.onClick.AddListener(Close);
             selectButton.onClick.AddListener(SelectHero);
             upgradeButton.onClick.AddListener(OpenUpgradePopup);
+            if (showcase)
+            {
+                showcase.Details.onClick.AddListener(PreviewDetails);
+                MenuLanguage.Changed += OnLanguageChanged;
+            }
             if (upgradePopupRoot)
             {
                 upgradePopup = new HeroUpgradePopup(upgradePopupRoot, UpgradeHero, () => CloseUpgradePopup());
@@ -44,6 +53,7 @@ namespace MrX.UI
 
         public override void MoveCenter()
         {
+            preview = Armory.EquippedHero;
             RefreshSlots();
             base.MoveCenter();
         }
@@ -63,6 +73,13 @@ namespace MrX.UI
         private void RefreshSlots()
         {
             var heroes = Armory.GetAllHeroDataList();
+            if (showcase)
+            {
+                if (!preview || !heroes.Contains(preview)) preview = Armory.EquippedHero;
+                if (!preview && heroes.Count > 0) preview = heroes[0];
+                RefreshPreview();
+                return;
+            }
             for (int i = 0; i < slots.Length; i++)
             {
                 var slot = slots[i];
@@ -80,19 +97,71 @@ namespace MrX.UI
             }
         }
 
+        private void OnLanguageChanged()
+        {
+            RefreshPreview();
+            if (detailView && selected && details.gameObject.activeSelf) BindDetails(selected);
+        }
+
+        private void RefreshPreview()
+        {
+            if (showcase && preview && Armory)
+                showcase.Bind(Armory, preview, Preview);
+        }
+
+        private void Preview(HeroData hero)
+        {
+            if (!hero || details.gameObject.activeSelf || !canvasGroup.interactable) return;
+            preview = hero;
+            RefreshPreview();
+        }
+
+        private void PreviewDetails()
+        {
+            if (preview && canvasGroup.interactable && !details.gameObject.activeSelf) Show(preview);
+        }
+
+        private void OnDestroy()
+        {
+            MenuLanguage.Changed -= OnLanguageChanged;
+            if (showcase) showcase.Details.onClick.RemoveListener(PreviewDetails);
+            if (closeButton) closeButton.onClick.RemoveListener(Close);
+            if (selectButton) selectButton.onClick.RemoveListener(SelectHero);
+            if (upgradeButton) upgradeButton.onClick.RemoveListener(OpenUpgradePopup);
+        }
+
         private static int GetLevel(HeroData hero, HeroSaveData save) =>
             Mathf.Clamp(save?.Level ?? 0, 0, hero.HeroLevelCount - 1);
 
         private void Show(HeroData hero)
         {
             selected = hero;
+            BindDetails(hero);
+            if (detailView && showcase) showcase.gameObject.SetActive(false);
+            details.gameObject.SetActive(true);
+            details.SetAsLastSibling();
+            GameController.MainMenuScreenBehavior.DisableDock();
+            if (detailView && EventSystem.current && upgradeFromLevel < 0)
+                EventSystem.current.SetSelectedGameObject((upgradeButton.interactable ? upgradeButton : closeButton).gameObject);
+        }
+
+        private void BindDetails(HeroData hero)
+        {
             var save = Armory.GetHeroSave(hero.Id);
             int index = GetLevel(hero, save);
             var level = hero.GetHeroLevel(index);
+            RefreshUpgradeButton(hero, save);
+            RefreshSelectButton(hero, save);
+            bool hasAbility = RefreshAbilities(hero, index, level);
+            if (detailView)
+            {
+                detailView.Bind(hero, save, index, level, hasAbility);
+                return;
+            }
+
             var left = details.Find("Group_Left");
             SetText(left, "Text_Lv", (index + 1).ToString());
             BindShardProgress(left, "Text_Exp", hero, save, " cards");
-            RefreshUpgradeButton(hero, save);
             SetText(left, "Text_Rank", level.HeroRarity.ToString());
             SetText(left, "Text_Info", hero.Name);
             SetPortrait(details.Find("Group_Center/Character_Panel"), "Character", hero.Icon);
@@ -102,12 +171,6 @@ namespace MrX.UI
             SetStat(stats.Find("Health"), "Text_Value", "HP", level.GetStatValue(StatType.HP));
             SetStat(stats.Find("Damage"), "Text_Value", "CRIT", level.GetStatValue(StatType.CriticalChance), "%");
             SetStat(stats.Find("MoveSpeed"), "Text_Value", "SPD", level.GetStatValue(StatType.MovementSpeed));
-            RefreshAbilities(hero, index, level);
-
-            RefreshSelectButton(hero, save);
-            details.gameObject.SetActive(true);
-            details.SetAsLastSibling();
-            GameController.MainMenuScreenBehavior.DisableDock();
         }
 
         private void RefreshSelectButton(HeroData hero, HeroSaveData save)
@@ -116,12 +179,12 @@ namespace MrX.UI
             bool unlocked = save?.IsUnlocked == true;
             string blocked = unlocked && !equipped ? Armory.GetHeroSelectionBlockReason(hero.Id) : null;
             selectButton.interactable = unlocked && !equipped && blocked == null;
-            SetText(selectButton.transform, "Text_Select", equipped ? "Selected" : unlocked ? blocked ?? "Select" : "Locked");
+            SetText(selectButton.transform, "Text_Select", equipped ? "Selected" : unlocked ? blocked ?? "Select" : MenuLanguage.Text("Locked"));
         }
 
-        private void RefreshAbilities(HeroData hero, int index, HeroLevel level)
+        private bool RefreshAbilities(HeroData hero, int index, HeroLevel level)
         {
-            var parent = details.Find("Group_Right/Ability");
+            var parent = detailView ? detailView.abilityRows : details.Find("Group_Right/Ability");
             var seen = new System.Collections.Generic.HashSet<AbilityType>();
             int rowIndex = 0;
             for (int i = 0; i < hero.AuthoredLevelCount && rowIndex < parent.childCount; i++)
@@ -134,9 +197,9 @@ namespace MrX.UI
                     var row = parent.GetChild(rowIndex++);
                     var ability = abilitiesDatabase.GetAbility(skill);
                     row.gameObject.SetActive(true);
-                    SetText(row, "Text_Stats", ability != null ? ability.Title : skill.ToString());
+                    SetText(row, "Text_Stats", MenuLanguage.Text(ability != null ? ability.Title : skill.ToString()));
                     SetText(row, "Text_Value", level.AttachedAbilities?.Contains(skill) == true
-                        ? "Active" : i > index ? $"Lv. {i + 1} · Locked" : $"Lv. {i + 1}");
+                        ? MenuLanguage.Text("Active") : MenuLanguage.Text(i > index && !detailView ? $"Lv. {i + 1} · Locked" : $"Lv. {i + 1}"));
                     var icon = row.Find("Icon");
                     if (icon != null) icon.gameObject.SetActive(ability != null && ability.Icon != null);
                     if (ability != null) SetPortrait(row, "Icon", ability.Icon);
@@ -145,12 +208,13 @@ namespace MrX.UI
 
             for (int i = rowIndex; i < parent.childCount; i++)
                 parent.GetChild(i).gameObject.SetActive(false);
+            return rowIndex > 0;
         }
 
         private static void BindShardProgress(Transform root, string label, HeroData hero, HeroSaveData save, string suffix = "")
         {
             float progress = 0f;
-            string text = "Locked";
+            string text = MenuLanguage.Text("Locked");
             if (save?.IsUnlocked == true)
             {
                 if (GetLevel(hero, save) >= hero.HeroLevelCount - 1)
@@ -190,10 +254,12 @@ namespace MrX.UI
             var price = GetUpgradePrice(hero, save);
             var currency = GetUpgradeCurrency(price);
             bool canPreview = upgradePopup != null && HasNextLevel(hero, save);
-            var label = save?.IsUnlocked != true ? "Locked"
+            var label = save?.IsUnlocked != true ? MenuLanguage.Text("Locked")
                 : GetLevel(hero, save) >= hero.HeroLevelCount - 1 ? "MAX" : "Upgrade";
             if (currency != null && price.Amount > 0)
-                label = $"{price.Amount:N0} {currency.Data.Name}";
+                label = detailView
+                    ? $"{MenuLanguage.Text("Upgrade")} · {price.Amount:N0} {MenuLanguage.Text(currency.Data.Name)}"
+                    : $"{price.Amount:N0} {currency.Data.Name}";
 
             SetText(upgradeButton.transform, "Text_Gold", label);
             upgradeButton.interactable = canPreview;
@@ -257,31 +323,39 @@ namespace MrX.UI
                 Show(hero);
                 return;
             }
-            var price = GetUpgradePrice(hero, save);
-            var currency = GetUpgradeCurrency(price);
-            if (currency == null || !currency.CanAfford(price.Amount) || !save.CanUpgradeWithShards(hero.HeroLevelCount))
+            if (!TryUpgradeWithCards(hero))
             {
-                upgradePopup.BindCosts(price, currency, save, hero.HeroLevelCount);
+                var price = GetUpgradePrice(hero, save);
+                upgradePopup.BindCosts(price, GetUpgradeCurrency(price), save, hero.HeroLevelCount);
                 return;
             }
+
+            CloseUpgradePopup(false);
+            RefreshSlots();
+            Show(hero);
+            if (EventSystem.current)
+                EventSystem.current.SetSelectedGameObject((upgradeButton.interactable ? upgradeButton : closeButton).gameObject);
+        }
+
+        public static bool TryUpgradeWithCards(HeroData hero)
+        {
+            var armory = GameController.ArmoryManager;
+            if (!hero || !armory || armory.GetHeroData(hero.Id) != hero) return false;
+            var save = armory.GetHeroSave(hero.Id);
+            if (save == null || !save.CanUpgradeWithShards(hero.HeroLevelCount)) return false;
+            var price = GetUpgradePrice(hero, save);
+            var currency = GetUpgradeCurrency(price);
+            if (currency == null || !currency.CanAfford(price.Amount)) return false;
 
             bool upgraded = false;
             if (!currency.TryWithdrawAndCommit(price.Amount, () =>
             {
                 upgraded = save.TryUpgradeWithShards(hero.HeroLevelCount);
                 if (!upgraded) currency.Deposit(price.Amount);
-            }) || !upgraded)
-            {
-                upgradePopup.BindCosts(price, currency, save, hero.HeroLevelCount);
-                return;
-            }
+            }) || !upgraded) return false;
 
             GameController.SaveManager.Save(false);
-            CloseUpgradePopup(false);
-            RefreshSlots();
-            Show(hero);
-            if (EventSystem.current)
-                EventSystem.current.SetSelectedGameObject((upgradeButton.interactable ? upgradeButton : closeButton).gameObject);
+            return true;
         }
 
         private void SelectHero()
@@ -304,7 +378,11 @@ namespace MrX.UI
             CloseUpgradePopup(false);
             if (!details.gameObject.activeSelf) return;
             details.gameObject.SetActive(false);
+            if (detailView && showcase) showcase.gameObject.SetActive(true);
             GameController.MainMenuScreenBehavior.EnableDock();
+            RefreshPreview();
+            if (showcase && EventSystem.current && canvasGroup.interactable)
+                EventSystem.current.SetSelectedGameObject(showcase.Details.gameObject);
         }
 
         private static void SetStat(Transform row, string valueName, string label, float value, string suffix = "")

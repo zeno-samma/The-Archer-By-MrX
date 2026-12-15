@@ -14,6 +14,8 @@ namespace MrX.UI
     public sealed class ShopPageBehavior : MainMenuPageBehavior
     {
         [SerializeField] private ShopCatalog catalog;
+        [SerializeField] private MayaShopView maya;
+        private float messageUntil;
         [SerializeField] private Button closeButton, previousButton, nextButton;
         [SerializeField] private Button[] currencyTabs, categoryTabs;
         [SerializeField] private Image[] currencyIcons;
@@ -123,12 +125,12 @@ namespace MrX.UI
 
             for (int i = 0; i < currencyTabs.Length; i++)
             {
-                currencyTabs[i].targetGraphic.color = i == selectedCurrency ? ActiveTab : IdleTab;
-                balances[i].text = FormatAmount(service?.Balance(CurrencyIds[i]) ?? 0);
-                SetIcon(currencyIcons[i], service?.CurrencyIcon(CurrencyIds[i]));
+                if(!maya) currencyTabs[i].targetGraphic.color = i == selectedCurrency ? ActiveTab : IdleTab;
+                if(!maya) balances[i].text = FormatAmount(service?.Balance(CurrencyIds[i]) ?? 0);
+                if(!maya) SetIcon(currencyIcons[i], service?.CurrencyIcon(CurrencyIds[i]));
             }
             for (int i = 0; i < categoryTabs.Length; i++)
-                categoryTabs[i].targetGraphic.color = i == selectedCategory ? ActiveTab : IdleTab;
+                if(!maya) categoryTabs[i].targetGraphic.color = i == selectedCategory ? ActiveTab : IdleTab;
 
             matches.Clear();
             if (service != null && catalog.Offers != null)
@@ -137,6 +139,8 @@ namespace MrX.UI
                         offer.CurrencyId == CurrencyIds[selectedCurrency] && service.IsVisible(offer))
                         matches.Add(offer);
 
+            if(maya)maya.SetTabs(selectedCurrency,selectedCategory, matches.Count==0?null:matches[0].EndUtc,
+                Time.unscaledTime<messageUntil?feedback.text:"");
             pageCount = Mathf.Max(1, Mathf.CeilToInt((float)matches.Count / products.Length));
             pageIndex = Mathf.Clamp(pageIndex, 0, pageCount - 1);
             bool showPagination = pageCount > 1;
@@ -172,6 +176,12 @@ namespace MrX.UI
             card.packCount.text = FormatAmount(card.packs);
             card.decreaseButton.interactable = card.packs > 1;
             card.increaseButton.interactable = card.packs < maximum;
+            if(maya)
+            {
+                maya.Bind(Array.IndexOf(products,card),offer,card.packs,state,service,card.title);
+                card.buyButton.interactable=state==ShopPurchaseResult.Ready;
+                return;
+            }
             card.price.text = FormatAmount((long)offer.PriceAmount * card.packs);
             card.price.color = state == ShopPurchaseResult.InsufficientFunds ? Unaffordable : PriceInk;
             card.originalPrice.text = offer.ComparisonPrice > offer.PriceAmount
@@ -262,7 +272,8 @@ namespace MrX.UI
                 ShopPurchaseResult.Expired => "Offer expired.",
                 _ => "Offer unavailable."
             };
-            feedback.color = result == ShopPurchaseResult.Success ? Success : Notice;
+            messageUntil=Time.unscaledTime+2.6f;
+            if(!maya) feedback.color = result == ShopPurchaseResult.Success ? Success : Notice;
             Refresh();
             if (!card.buyButton.interactable && EventSystem.current?.currentSelectedGameObject == card.buyButton.gameObject)
                 EventSystem.current.SetSelectedGameObject(categoryTabs[selectedCategory].gameObject);

@@ -13,14 +13,17 @@ namespace MrX.UI
             public readonly HeroShardDrop ShardDrop;
             public readonly BossChestRewards Table;
             public readonly double TotalWeight;
+            public readonly int CampaignNumber;
 
-            public Encounter(EnemyData boss, WaveData wave, HeroShardDrop shardDrop, BossChestRewards table, double totalWeight)
+            public Encounter(EnemyData boss, WaveData wave, HeroShardDrop shardDrop, BossChestRewards table, double totalWeight,
+                int campaignNumber)
             {
                 Boss = boss;
                 Wave = wave;
                 ShardDrop = shardDrop;
                 Table = table;
                 TotalWeight = totalWeight;
+                CampaignNumber = campaignNumber;
             }
         }
 
@@ -45,7 +48,7 @@ namespace MrX.UI
                         var enemy = enemies.GetEnemy(spawn.EnemyType);
                         if (enemy?.IsBoss != true) continue;
 
-                        bosses.Add(new Encounter(enemy, wave, spawn.OverrideData.HeroShardDrop, table, totalWeight));
+                        bosses.Add(new Encounter(enemy, wave, spawn.OverrideData.HeroShardDrop, table, totalWeight, stage.CampaignNumber));
                     }
                 }
             }

@@ -55,6 +55,7 @@ namespace MrX
 
         protected virtual void OnDisable()
         {
+            if (GameController.InputManager == null) return;
             GameController.InputManager.onInputChanged -= OnInputChanged;
 
             gamepadIndicator.SetActive(false);

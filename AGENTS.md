@@ -9,6 +9,7 @@ Hướng dẫn thao tác menu **Tools → MrX Studio**: [MrX Studio Tools](Docs/
 Tài liệu này là bản đồ để hiểu dự án, chọn đúng nơi thay đổi và giữ các hệ thống liên quan hoạt động nhất quán. Phần **hiện trạng** mô tả source đang có; phần **quy tắc** định hướng công việc tiếp theo. Các điểm bất nhất đã biết không được xem là thiết kế cần giữ nguyên.
 
 - Yêu cầu trực tiếp của người dùng quyết định mục tiêu và phạm vi công việc. Nếu khác tài liệu này, thực hiện theo yêu cầu đó và cập nhật tài liệu khi phù hợp.
+- Với mỗi công việc, cập nhật phần trăm đã hoàn thành và phần trăm còn lại trong quá trình thực hiện, kèm bước đang làm. Khi chưa biết chính xác khối lượng, ghi rõ đây là ước tính và nêu mốc đã kiểm chứng. Chỉ báo 100% khi hoàn thành cả phần kiểm tra và bàn giao theo yêu cầu.
 - Trước khi sửa, đọc thay đổi đang có và các file liên quan. Giữ công việc của người dùng; không hoàn tác thay đổi ngoài phạm vi.
 - Chủ động hoàn thành các bước cần thiết trong phạm vi đã được giao. Không đặt thêm bước xin xác nhận cho thao tác đọc, sửa hoặc kiểm tra thông thường đã được cho phép.
 - Khi thiếu thông tin, kiểm tra source, dữ liệu và reference trước. Chỉ hỏi những điểm thực sự ảnh hưởng đến kết quả mà không thể suy ra hợp lý.

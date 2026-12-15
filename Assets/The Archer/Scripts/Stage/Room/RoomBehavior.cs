@@ -407,7 +407,7 @@ namespace MrX
             bool applyWaveRewards = !ContinuePlayingSave.IsWaveRewardPaid(endlessWave);
             if (applyWaveRewards)
             {
-                float recovery = StageController.Player.Stats.HPRecovery * StageController.StageData.WaveRecoveryFactor;
+                float recovery = StageController.Player.Stats.GetWaveRecovery(StageController.Player.MaxHP, StageController.StageData.WaveRecoveryFactor);
                 if (CurrentWave.EnemySpawns.Count > 0 && recovery > 0)
                     StageController.Player.AddHP(recovery);
 
@@ -468,6 +468,12 @@ namespace MrX
                 yield return new WaitUntil(() => !WaitForLevelUpToEnd);
             }
 
+            if (StageController.IsTowerRun && CurrentWaveIndex + 1 < RoomData.Waves.Length)
+            {
+                var view = StageController.GameScreen.GetComponentInChildren<UI.MayaTowerView>(true);
+                if (view) yield return view.ShowProgress(StageController.StageData, CurrentWaveIndex + 1);
+                if (StageController.IsResultFinalized) yield break;
+            }
             if (endlessWave > 0) ContinuePlayingSave.RecordEndlessWaveCleared(endlessWave);
             if (CurrentWaveIndex >= RoomData.Waves.Length - 1)
             {
@@ -664,6 +670,7 @@ namespace MrX
 
             if (aliveEnemies.Remove(enemy))
             {
+                if (enemy.Data != null && enemy.Data.IsBoss) StageController.RecordCampaignBossDefeat();
                 ContinuePlayingSave.RecordNightmareEnemyDefeat();
                 GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.DefeatEnemies);
                 GameController.AchievementsManager?.Record(Achievements.AchievementMetric.EnemiesDefeated, countForDay: false);

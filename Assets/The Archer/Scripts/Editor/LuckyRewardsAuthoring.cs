@@ -18,7 +18,7 @@ namespace MrX.EditorTools
         public const string Folder = "Assets/The Archer/Prefabs/UI/Lucky Rewards";
         public const string DataFolder = "Assets/The Archer/Scriptables/Lucky Rewards";
         private const string CurrenciesPath = "Assets/The Archer/Scriptables/Currencies Database.asset";
-        private const string GemIconPath = "Assets/The Archer/Layer Lab/GUI Pro-CasualGame/ResourcesData/Sprite/Components/UI_Etc/ResourceBar_Icon_Gem.png";
+        private const string GemIconPath = "Assets/The Archer/Sprites/UI/Generic/ui_gem.png";
         private static ForgePageDatabase art;
         private static Sprite wheelArt, chestArt, gem;
         private static readonly Color Ink = new Color(.12f, .23f, .56f);

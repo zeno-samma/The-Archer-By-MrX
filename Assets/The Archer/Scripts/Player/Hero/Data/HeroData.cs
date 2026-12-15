@@ -49,6 +49,9 @@ namespace MrX.Armory
         [Space]
         [SerializeField] protected bool isDefaultHero;
         [SerializeField] protected bool isUnlockedByDefault;
+        [SerializeField, Min(-1), InspectorName("Cấp tài khoản mở hero (unlockAccountLevel)")]
+        [Tooltip("-1 tạm khóa, 0 dùng quy tắc mở mặc định, từ 1 trở lên tự mở khi tài khoản đạt cấp này. Hero mặc định luôn khả dụng.")]
+        private int unlockAccountLevel;
 
         [Space]
         [Tooltip("Authored levels override the automatic progression. Each later level adds 1% of the last authored level's base HP and damage.")]
@@ -70,6 +73,9 @@ namespace MrX.Armory
 
         public bool IsDefaultHero => isDefaultHero;
         public bool IsUnlockedByDefault => isUnlockedByDefault;
+        public int UnlockAccountLevel => unlockAccountLevel;
+        public bool IsLockedForAccount(int level) =>
+            !isDefaultHero && (unlockAccountLevel < 0 || level < unlockAccountLevel);
 
         public int AuthoredLevelCount => Mathf.Min(heroLevels?.Count ?? 0, MaxLevel);
         public int HeroLevelCount => AuthoredLevelCount > 0 ? MaxLevel : 0;

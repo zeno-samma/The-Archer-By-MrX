@@ -9,6 +9,9 @@ namespace MrX.UI
         [SerializeField] protected TMP_Text stageNameText;
         [SerializeField] protected TMP_Text stageNumberText;
         [SerializeField] private GameObject editorStagePreview;
+        [SerializeField] private GameObject starTrack;
+        [SerializeField] private GameObject[] earnedStars;
+        [SerializeField] private string campaignLabel = "Stage {0}";
 
         protected MainMenuStagesPageBehavior Page { get; set; }
 
@@ -50,8 +53,15 @@ namespace MrX.UI
         internal void RefreshStageNumber(StageData stage, int index, StageDifficulty difficulty)
         {
             stageNumberText.text = stage.CampaignNumber > 0
-                ? $"Stage {stage.GetCampaignCode(difficulty)}"
+                ? string.Format(campaignLabel, stage.GetCampaignCode(difficulty))
                 : $"Stage {index + 1}";
+            if (starTrack && stageSave != null)
+            {
+                starTrack.SetActive(StageStarRewards.Supports(difficulty));
+                int best = stageSave.GetBestStars(stage, difficulty);
+                for (int i = 0; i < earnedStars.Length; i++)
+                    if (earnedStars[i]) earnedStars[i].SetActive(i < best);
+            }
             if (stageSave != null) InitButtons();
         }
 

@@ -17,6 +17,7 @@ namespace MrX.UI
         [SerializeField] protected Image backgroundImage;
         [SerializeField] protected RectTransform titleRect;
         [SerializeField] protected Image titleGlow;
+        [SerializeField] private TMPro.TMP_Text stageCaption;
 
         [Space]
         [SerializeField] protected RectTransform rewardsTitle;
@@ -100,11 +101,13 @@ namespace MrX.UI
             var player = StageController.Player;
             float remainingHealth = player != null ? Mathf.Clamp01(player.NormalizedHP) : 0f;
             StageController.FinalizeRunRewards();
+            if (stageCaption != null) stageCaption.text = StageResultText.StageCaption();
             if (remainingHealthFill != null && remainingHealthLabel != null)
             {
                 remainingHealthFill.anchorMax = new Vector2(remainingHealth, 1f);
                 remainingHealthFill.gameObject.SetActive(remainingHealth > 0f);
-                remainingHealthLabel.text = $"HP REMAINING  {Mathf.RoundToInt(remainingHealth * 100f)}%";
+                int percent = Mathf.RoundToInt(remainingHealth * 100f);
+                remainingHealthLabel.text = StageResultText.Vietnamese ? $"Máu còn lại {percent}%" : $"HP remaining {percent}%";
             }
             gameObject.SetActive(true);
 
@@ -144,9 +147,9 @@ namespace MrX.UI
             int counter = 0;
             SetExperienceRewards(StageController.ResultProfileXp, 0);
             if (totalDamageAmount != null)
-                totalDamageAmount.text = StageController.ResultDamage.ToString("N0");
+                totalDamageAmount.text = StageResultText.Number(StageController.ResultDamage);
             if (dpsAmount != null)
-                dpsAmount.text = StageController.ResultDps.ToString("N0");
+                dpsAmount.text = StageResultText.Number(StageController.ResultDps);
             for (int i = 0; i < currencies.Count; i++)
             {
                 var currency = currencies[i];
@@ -234,7 +237,7 @@ namespace MrX.UI
         private void SetExperienceRewards(int earned, int bonus)
         {
             if (experienceAmount != null)
-                experienceAmount.text = $"+{(long)earned + bonus:N0}";
+                experienceAmount.text = $"+{StageResultText.Number((long)earned + bonus)}";
             if (experienceRewardCard != null)
                 experienceRewardCard.SetDoubled(earned > 0 && bonus == earned);
         }

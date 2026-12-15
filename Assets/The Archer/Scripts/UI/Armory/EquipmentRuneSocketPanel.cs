@@ -108,14 +108,16 @@ namespace MrX.UI
             if (!equipmentSlot.HasValue) return;
             EquipmentSlot slot = equipmentSlot.Value;
             int unlocked = EquipmentRuneSockets.GetUnlockedCount(slot);
+            int max = RuneBalanceSettings.MaxSocketsPerSlot;
             int nextHammerCost = EquipmentRuneSockets.GetUnlockHammerCost(unlocked);
-            title.text = $"Rune sockets {unlocked}/{EquipmentRuneSockets.MaxSockets}";
+            title.text = EquipmentRuneSockets.GetAccessMessage(slot) ??
+                string.Format(MenuLanguage.Text("Rune sockets {0}/{1}"), unlocked, max);
 
             for (int index = 0; index < sockets.Length; index++)
             {
-                string runeId = EquipmentRuneSockets.GetRuneId(slot, index);
+                string runeId = index < unlocked ? EquipmentRuneSockets.GetRuneId(slot, index) : null;
                 bool nextSocket = onSocketSelected == null && nextHammerCost > 0 && index == unlocked;
-                bool available = onSocketSelected == null ? index < unlocked || nextSocket || previewLocked
+                bool available = onSocketSelected == null ? unlocked > 0 && index < max && (index < unlocked || nextSocket || previewLocked)
                     : EquipmentRuneSockets.CanSocket(slot, index, rune);
                 sockets[index].Bind(index < unlocked, available, index == selected, nextSocket ? nextHammerCost : 0, runeId, previewLocked);
             }

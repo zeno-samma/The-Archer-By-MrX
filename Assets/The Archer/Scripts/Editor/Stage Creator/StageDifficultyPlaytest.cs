@@ -98,6 +98,8 @@ namespace MrX.StageCreator
 
         private static void OnPlayModeStateChanged(PlayModeStateChange state)
         {
+            if (state == PlayModeStateChange.EnteredEditMode)
+                SessionState.EraseBool(CampaignPacingSettings.SessionKey);
             if (state == PlayModeStateChange.EnteredPlayMode && SessionState.GetBool(TowerTrialKey, false))
                 EditorApplication.update += EquipTowerTrialWeapon;
             if (state == PlayModeStateChange.ExitingPlayMode)

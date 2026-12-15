@@ -2317,11 +2317,11 @@ MonoBehaviour:
     spanish: "{0} tiradas hasta {1}+"
     portuguese: "Faltam {0} aberturas para {1}+"
     french: "{0} ouvertures avant {1}+"
-  - english: "A {0}+ rune resets the guarantee to {1} draws."
-    vietnamese: "Nhận rune {0}+ sẽ đặt lại bảo hiểm về {1} lượt."
-    spanish: "Obtener una runa {0}+ reinicia la garantía a {1} tiradas."
-    portuguese: "Obter uma runa {0}+ reinicia a garantia para {1} aberturas."
-    french: "Obtenir une rune {0}+ réinitialise la garantie à {1} ouvertures."
+  - english: "A {0}+ draw resets the guarantee to {1} draws."
+    vietnamese: "Lượt quay bậc {0}+ sẽ đặt lại bảo hiểm về {1} lượt."
+    spanish: "Una tirada de rango {0}+ reinicia la garantía a {1} tiradas."
+    portuguese: "Uma abertura de grau {0}+ reinicia a garantia para {1} aberturas."
+    french: "Une ouverture de rang {0}+ réinitialise la garantie à {1} ouvertures."
   - english: "Guaranteed draws award a rune at {0} or higher."
     vietnamese: "Lượt bảo hiểm trao 1 rune từ bậc {0} trở lên."
     spanish: "La tirada garantizada concede una runa de rango {0} o superior."
@@ -4297,11 +4297,16 @@ MonoBehaviour:
     spanish: 'EXP de combate +{0}%'
     portuguese: 'EXP de combate +{0}%'
     french: 'EXP de combat +{0}%'
-  - english: 'HP recovery +{0}'
-    vietnamese: 'Hồi máu +{0}'
-    spanish: 'Recuperación de PV +{0}'
-    portuguese: 'Recuperação de PV +{0}'
-    french: 'Récupération de PV +{0}'
+  - english: 'Wave recovery +{0}% max HP'
+    vietnamese: 'Hồi {0}% HP tối đa mỗi đợt quái'
+    spanish: 'Recupera el {0}% de PV máx. por oleada'
+    portuguese: 'Recupera {0}% dos PV máximos por onda'
+    french: 'Récupère {0}% des PV max par vague'
+  - english: 'Rune effect limit reached.'
+    vietnamese: 'Đã đạt giới hạn khảm cho hiệu ứng này.'
+    spanish: 'Límite de este efecto alcanzado.'
+    portuguese: 'Limite deste efeito atingido.'
+    french: 'Limite atteinte pour cet effet.'
   - english: 'Extra Arrow'
     vietnamese: 'Thêm mũi'
     spanish: 'Flecha extra'
@@ -4602,16 +4607,16 @@ MonoBehaviour:
     spanish: "{0} elegidos · +{1} Piedra de mejora"
     portuguese: "{0} selecionados · +{1} Pedra de aprimoramento"
     french: "{0} choisis · +{1} Pierre d’amélioration"
-  - english: "Fuse {0} identical runes into one higher-tier rune for the same slot."
-    vietnamese: "Ghép {0} rune giống nhau thành 1 rune cao hơn một bậc cho cùng ô trang bị."
-    spanish: "Fusiona {0} runas idénticas en una de mayor nivel para la misma ranura."
-    portuguese: "Junte {0} runas idênticas para obter uma de nível superior para o mesmo encaixe."
-    french: "Fusionnez {0} runes identiques en une rune supérieure pour le même emplacement."
-  - english: "No identical rune groups can be fused."
-    vietnamese: "Chưa có nhóm rune trùng đủ để dung hợp."
-    spanish: "No hay grupos de runas idénticas para fusionar."
-    portuguese: "Não há grupos de runas idênticas para fundir."
-    french: "Aucun groupe de runes identiques à fusionner."
+  - english: "Choose the main slot. Uses runes of the same tier and effect from any slot."
+    vietnamese: "Chọn vị trí chính. Dùng rune cùng bậc và hiệu ứng từ mọi vị trí."
+    spanish: "Elige la ranura principal. Usa runas del mismo grado y efecto de cualquier ranura."
+    portuguese: "Escolha o encaixe principal. Use runas de mesmo grau e efeito de qualquer encaixe."
+    french: "Choisissez le slot principal. Utilisez des runes du même rang et effet de tout emplacement."
+  - english: "Not enough runes of the same tier and effect."
+    vietnamese: "Chưa đủ rune cùng bậc và hiệu ứng."
+    spanish: "No hay suficientes runas del mismo grado y efecto."
+    portuguese: "Faltam runas do mesmo grau e efeito."
+    french: "Pas assez de runes du même rang et effet."
   - english: "Salvaged equipment is permanently consumed."
     vietnamese: "Trang bị đã phân rã sẽ mất vĩnh viễn."
     spanish: "El equipo desmontado se consume para siempre."
@@ -8829,3 +8834,158 @@ MonoBehaviour:
     spanish: ""
     portuguese: ""
     french: ""
+  - english: Area {0}
+    vietnamese: "\u1EA2i {0}"
+    spanish: Zona {0}
+    portuguese: "\xC1rea {0}"
+    french: Zone {0}
+  - english: Stage chest
+    vietnamese: "R\u01B0\u01A1ng \u1EA3i"
+    spanish: Cofre
+    portuguese: "Ba\xFA da fase"
+    french: Coffre
+  - english: Clear {0} to unlock {1}
+    vietnamese: "V\u01B0\u1EE3t \u1EA3i {0} \u0111\u1EC3 m\u1EDF {1}"
+    spanish: Supera {0} para abrir {1}
+    portuguese: Conclua {0} para liberar {1}
+    french: "Terminez {0} pour d\xE9bloquer {1}"
+  - english: Unfinished journey
+    vietnamese: "H\xE0nh tr\xECnh \u0111ang d\u1EDF"
+    spanish: Aventura en curso
+    portuguese: Jornada em andamento
+    french: Aventure en cours
+  - english: "Area {0} \xB7 Room {1}/{2}"
+    vietnamese: "\u1EA2i {0} \xB7 Ph\xF2ng {1}/{2}"
+    spanish: "Zona {0} \xB7 Sala {1}/{2}"
+    portuguese: "\xC1rea {0} \xB7 Sala {1}/{2}"
+    french: "Zone {0} \xB7 Salle {1}/{2}"
+  - english: Continue run
+    vietnamese: "Ti\u1EBFp t\u1EE5c"
+    spanish: Continuar
+    portuguese: Continuar
+    french: Reprendre
+  - english: End run
+    vietnamese: "K\u1EBFt th\xFAc l\u01B0\u1EE3t"
+    spanish: Terminar partida
+    portuguese: Encerrar partida
+    french: Terminer la partie
+  - english: If you end this run, you cannot return to this checkpoint.
+    vietnamese: "N\u1EBFu k\u1EBFt th\xFAc l\u01B0\u1EE3t, b\u1EA1n s\u1EBD kh\xF4ng th\u1EC3 quay l\u1EA1i \u0111i\u1EC3m \u0111\xE3 l\u01B0u."
+    spanish: "Si terminas la partida, no podr\xE1s volver a este punto de control."
+    portuguese: "Se encerrar a partida, n\xE3o poder\xE1 voltar a este ponto de controle."
+    french: "Si vous terminez la partie, vous ne pourrez plus revenir \xE0 ce point de sauvegarde."
+  - english: Checkpoint unavailable
+    vietnamese: "\u0110i\u1EC3m l\u01B0u kh\xF4ng c\xF2n kh\u1EA3 d\u1EE5ng"
+    spanish: Punto de control no disponible
+    portuguese: "Ponto de controle indispon\xEDvel"
+    french: Point de sauvegarde indisponible
+  - english: End this run to collect your loot.
+    vietnamese: "K\u1EBFt th\xFAc l\u01B0\u1EE3t \u0111\u1EC3 nh\u1EADn v\u1EADt ph\u1EA9m \u0111\xE3 nh\u1EB7t."
+    spanish: "Termina la partida para recoger tu bot\xEDn."
+    portuguese: Encerre a partida para receber seus itens.
+    french: "Terminez la partie pour r\xE9cup\xE9rer votre butin."
+  - english: Ranged attack
+    vietnamese: "T\u1EA5n c\xF4ng t\u1EA7m xa"
+    spanish: Ataque a distancia
+    portuguese: "Ataque \xE0 dist\xE2ncia"
+    french: "Attaque \xE0 distance"
+  - english: Area magic
+    vietnamese: "Ph\xE9p thu\u1EADt di\u1EC7n r\u1ED9ng"
+    spanish: "Magia de \xE1rea"
+    portuguese: "Magia em \xE1rea"
+    french: Magie de zone
+  - english: Hero shard cards
+    vietnamese: "Th\u1EBB anh h\xF9ng"
+    spanish: "Cartas de h\xE9roe"
+    portuguese: "Cartas de her\xF3i"
+    french: "Cartes de h\xE9ros"
+  - english: 'Cards needed: {0}'
+    vietnamese: "C\xF2n thi\u1EBFu {0} th\u1EBB"
+    spanish: Faltan {0} cartas
+    portuguese: Faltam {0} cartas
+    french: Il manque {0} cartes
+  - english: Card requirement met
+    vietnamese: "\u0110\xE3 \u0111\u1EE7 th\u1EBB"
+    spanish: Cartas suficientes
+    portuguese: Cartas suficientes
+    french: Cartes suffisantes
+  - english: Maximum level reached
+    vietnamese: "\u0110\xE3 \u0111\u1EA1t c\u1EA5p t\u1ED1i \u0111a"
+    spanish: "Nivel m\xE1ximo alcanzado"
+    portuguese: "N\xEDvel m\xE1ximo atingido"
+    french: Niveau maximum atteint
+  - english: Stand still to fire rapidly for {0}s.
+    vietnamese: "\u0110\u1EE9ng y\xEAn \u0111\u1EC3 b\u1EAFn li\xEAn t\u1EE5c trong {0} gi\xE2y."
+    spanish: "Qu\xE9date quieto para disparar durante {0}s."
+    portuguese: Fique parado para disparar por {0}s.
+    french: Restez immobile pour tirer en rafale pendant {0}s.
+  - english: "Area damage equal to {0}\xD7 attack."
+    vietnamese: "G\xE2y s\xE1t th\u01B0\u01A1ng di\u1EC7n r\u1ED9ng b\u1EB1ng {0} l\u1EA7n l\u1EF1c c\xF4ng."
+    spanish: "Da\xF1o de \xE1rea igual a {0}\xD7 el ataque."
+    portuguese: "Dano em \xE1rea de {0}\xD7 o ataque."
+    french: "D\xE9g\xE2ts de zone de {0}\xD7 l'attaque."
+  - english: Level skill
+    vietnamese: "K\u1EF9 n\u0103ng theo c\u1EA5p"
+    spanish: Habilidad por nivel
+    portuguese: "Habilidade por n\xEDvel"
+    french: "Comp\xE9tence de niveau"
+  - english: 1 type
+    vietnamese: "1 lo\u1EA1i"
+    spanish: 1 tipo
+    portuguese: 1 tipo
+    french: 1 type
+  - english: '{0} types'
+    vietnamese: "{0} lo\u1EA1i"
+    spanish: '{0} tipos'
+    portuguese: '{0} tipos'
+    french: '{0} types'
+  - english: '{0}/{1} types'
+    vietnamese: "{0}/{1} lo\u1EA1i"
+    spanish: '{0}/{1} tipos'
+    portuguese: '{0}/{1} tipos'
+    french: '{0}/{1} types'
+  - english: Bag full
+    vietnamese: "T\xFAi \u0111\u1EA7y"
+    spanish: Bolsa llena
+    portuguese: Bolsa cheia
+    french: Sac plein
+  - english: '{0} pending'
+    vietnamese: "{0} m\xF3n ch\u1EDD"
+    spanish: 'En espera: {0}'
+    portuguese: 'Em espera: {0}'
+    french: 'En attente : {0}'
+  - english: Missing {0} {1}
+    vietnamese: "Thi\u1EBFu {0} {1}"
+    spanish: Faltan {0} {1}
+    portuguese: Faltam {0} {1}
+    french: Il manque {0} {1}
+  - english: Forge recipes
+    vietnamese: "C\xF4ng th\u1EE9c r\xE8n"
+    spanish: Recetas de forja
+    portuguese: Receitas de forja
+    french: Recettes de forge
+  - english: All slots
+    vietnamese: "T\u1EA5t c\u1EA3"
+    spanish: Todas las ranuras
+    portuguese: "Todos os espa\xE7os"
+    french: Tous les emplacements
+  - english: Enough materials
+    vietnamese: "\u0110\u1EE7 nguy\xEAn li\u1EC7u"
+    spanish: Materiales suficientes
+    portuguese: Materiais suficientes
+    french: "Mat\xE9riaux suffisants"
+  - english: '{0} recipes'
+    vietnamese: "{0} c\xF4ng th\u1EE9c"
+    spanish: '{0} recetas'
+    portuguese: '{0} receitas'
+    french: '{0} recettes'
+  - english: No matching recipes
+    vietnamese: "Kh\xF4ng c\xF3 c\xF4ng th\u1EE9c ph\xF9 h\u1EE3p"
+    spanish: No hay recetas compatibles
+    portuguese: Nenhuma receita encontrada
+    french: "Aucune recette trouv\xE9e"
+  - english: Recipe  {0} / {1}
+    vietnamese: "C\xF4ng th\u1EE9c  {0} / {1}"
+    spanish: Receta  {0} / {1}
+    portuguese: Receita  {0} / {1}
+    french: Recette  {0} / {1}

@@ -56,6 +56,8 @@ namespace MrX.Rewards
         public bool overrideLegacyItemDrops;
         [Min(0), Tooltip("Socket Hammers bundled with the chest.")]
         public int bonusHammers;
+        [Tooltip("Use the first boss stage from Rune Balance Settings for campaign reward tables.")]
+        public bool useCampaignRuneSettings = true;
         [Tooltip("Bundle one random Standard, Good or Rare rune in Basic, Intermediate or Hard, respectively.")]
         public bool randomBonusRuneByDifficulty;
         [Tooltip("One copy of this rune is bundled with the chest when random rune rewards are disabled.")]
@@ -81,25 +83,33 @@ namespace MrX.Rewards
                 _ => enhancementStoneQuantity
             });
 
-        public RuneQuality? GetRandomBonusRuneQuality(StageDifficulty difficulty) =>
-            !randomBonusRuneByDifficulty ? null : difficulty switch
+        public bool UsesCampaignRuneSettings(int campaignNumber) =>
+            campaignNumber > 0 && useCampaignRuneSettings && useDifficultyPools && overrideLegacyItemDrops;
+
+        public RuneQuality? GetRandomBonusRuneQuality(StageDifficulty difficulty, int campaignNumber = 0)
+        {
+            // Campaign tables use the same threshold for live rolls and the stage preview.
+            // Standalone tables or an explicit per-table override retain the local controls.
+            bool enabled = UsesCampaignRuneSettings(campaignNumber)
+                ? campaignNumber >= RuneBalanceSettings.FirstBossRuneStage
+                : randomBonusRuneByDifficulty;
+            return !enabled ? null : difficulty switch
             {
                 StageDifficulty.Basic => RuneQuality.Standard,
                 StageDifficulty.Intermediate => RuneQuality.Good,
                 StageDifficulty.Hard => RuneQuality.Rare,
                 _ => null
             };
+        }
 
-        internal RuneData GetFixedBonusRune() =>
+        internal RuneData GetFixedBonusRune(StageDifficulty difficulty, int campaignNumber) =>
+            difficulty != StageDifficulty.Nightmare && !UsesCampaignRuneSettings(campaignNumber) &&
             !randomBonusRuneByDifficulty && !RuneAvailabilitySettings.IsBanned(bonusRune) ? bonusRune : null;
 
         public static IEnumerable<RuneData> GetRandomBonusRunes(RuneQuality quality)
         {
-            // Rare boss rewards can draw from the registered fusion variants.
-            var catalog = quality == RuneQuality.Rare ? RuneInventory.Available : RuneInventory.RewardCandidates;
-            return catalog.Where(rune => rune.Quality == quality &&
-                EquipmentRuneSockets.IsValidSlot(rune.TargetSlot) && rune.BonusType != RuneBonusType.None &&
-                rune.BonusAmount > 0f && !float.IsInfinity(rune.BonusAmount) && !RuneAvailabilitySettings.IsBanned(rune));
+            return RuneInventory.Available.Where(rune =>
+                rune.Quality == quality && RuneBalanceSettings.DropWeight(rune.BonusType) > 0);
         }
 
         public IReadOnlyList<LuckyPrize> GetPrizes(StageDifficulty difficulty)

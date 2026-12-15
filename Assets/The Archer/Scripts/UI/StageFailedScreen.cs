@@ -19,6 +19,11 @@ namespace MrX.UI
         [SerializeField] private TMPro.TMP_Text resultTitle;
         [SerializeField] private TMPro.TMP_Text resultDescription;
         [SerializeField] private TMPro.TMP_Text nightmareKillsLabel;
+        [SerializeField] private TMPro.TMP_Text roomCaption;
+        [SerializeField] private Image roomFill;
+        [SerializeField] private GameObject roomProgress;
+        [SerializeField] private TMPro.TMP_Text collectedCaption;
+        [SerializeField] private TMPro.TMP_Text returnCaption;
 
         [Space]
         [SerializeField] protected RectTransform rewardsTitle;
@@ -93,7 +98,18 @@ namespace MrX.UI
             if (IsOpen) return;
             StageController.FinalizeRunRewards();
             gameObject.SetActive(true);
+            if (resultDescription != null) resultDescription.text = StageResultText.StageCaption();
+            if (collectedCaption != null && StageResultText.Vietnamese) collectedCaption.text = "Đã thu thập";
+            if (returnCaption != null && StageResultText.Vietnamese) returnCaption.text = "Về sảnh";
+            BindRoomProgress();
 
+            if (StageController.ResultTimedOut)
+            {
+                bool vietnamese = MrX.Localization.MenuLanguage.Code == "vi";
+                if (resultTitle != null) resultTitle.text = vietnamese ? "Hết giờ" : "Time's up";
+                if (resultDescription != null)
+                    resultDescription.text = vietnamese ? "Cần vượt ải trước khi hết giờ" : "Clear the stage before time runs out";
+            }
             if (StageController.ResultWasEndless)
             {
                 if (resultTitle != null)
@@ -145,11 +161,11 @@ namespace MrX.UI
             var currencies = GameController.CurrenciesManager.GetAllCurrencies(true);
             int counter = 0;
             if (experienceAmount != null)
-                experienceAmount.text = $"+{StageController.ResultProfileXp:N0}";
+                experienceAmount.text = $"+{StageResultText.Number(StageController.ResultProfileXp)}";
             if (totalDamageAmount != null)
-                totalDamageAmount.text = StageController.ResultDamage.ToString("N0");
+                totalDamageAmount.text = StageResultText.Number(StageController.ResultDamage);
             if (dpsAmount != null)
-                dpsAmount.text = StageController.ResultDps.ToString("N0");
+                dpsAmount.text = StageResultText.Number(StageController.ResultDps);
             for(int i = 0; i < currencies.Count; i++)
             {
                 var currency = currencies[i];
@@ -205,6 +221,23 @@ namespace MrX.UI
 
 
             IsOpen = true;
+        }
+
+        private void BindRoomProgress()
+        {
+            if (roomProgress == null || roomCaption == null || roomFill == null) return;
+            // Settlement clears the save's active index. The loaded room still belongs to this run's shuffled order.
+            var rooms = StageController.RoomsShuffler;
+            var current = StageController.Room != null ? StageController.Room.RoomData : null;
+            int index = rooms != null && current != null ? rooms.GetRoomIndex(current) : -1;
+            bool visible = index >= 0 && !StageController.ResultWasEndless &&
+                StageController.CurrentDifficulty != StageDifficulty.Nightmare;
+            roomProgress.SetActive(visible);
+            if (!visible) return;
+            int count = rooms.RoomOrder.Count;
+            string progress = $"{index + 1}/{count}";
+            roomCaption.text = StageResultText.Vietnamese ? $"Phòng {progress}" : $"Room {progress}";
+            roomFill.fillAmount = (index + 1f) / count;
         }
 
         protected virtual void OnInputChanged(InputType prevInput, InputType newInput)

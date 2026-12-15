@@ -15,6 +15,7 @@ namespace MrX.UI
         [SerializeField] private GameObject countdownRoot;
         [SerializeField] private TMP_Text countdown;
 
+        [SerializeField] private MayaTowerView map;
         private float nextRefresh;
 
         private void OnEnable()
@@ -23,7 +24,11 @@ namespace MrX.UI
             Refresh();
         }
 
-        private void OnDisable() => entryButton.onClick.RemoveListener(Enter);
+        private void OnDisable()
+        {
+            entryButton.onClick.RemoveListener(Enter);
+            if(map && map.gameObject.activeSelf)map.gameObject.SetActive(false);
+        }
 
         private void Update()
         {
@@ -32,6 +37,7 @@ namespace MrX.UI
 
         private void Enter()
         {
+            if(map){map.Open(stagesPage.StageDatabase.TowerStage,entryButton);return;}
             if (GameController.TryStartTower(stagesPage.StageDatabase.TowerStage))
                 GameController.AudioManager?.PlayButtonClick();
 
@@ -44,6 +50,13 @@ namespace MrX.UI
             var utcNow = DateTime.UtcNow;
             var stage = stagesPage.StageDatabase.TowerStage;
             var availability = GameController.GetTowerEntryStatus(stage);
+            if(map)
+            {
+                entryButton.interactable = availability!=TowerEntryStatus.Unavailable && !GameController.IsChangingScene;
+                title.text=MayaCaption.L("Heavenly\nTower","Thiên Tầng\nTháp");
+                status.text=GameController.SaveManager?.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey)?.CanEnter(utcNow)==true?"1/1":"0/1";
+                return;
+            }
             entryButton.interactable = availability == TowerEntryStatus.Available && !GameController.IsChangingScene;
             title.text = MenuLanguage.Text("Heavenly Tower");
             status.text = availability switch
@@ -64,7 +77,7 @@ namespace MrX.UI
             countdownRoot.SetActive(showCountdown);
         }
 
-        private static string FormatResetCountdown(DateTime utcNow)
+        internal static string FormatResetCountdown(DateTime utcNow)
         {
             int seconds = (int)Math.Ceiling(TowerEntrySave.TimeUntilReset(utcNow).TotalSeconds);
             return $"{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}";

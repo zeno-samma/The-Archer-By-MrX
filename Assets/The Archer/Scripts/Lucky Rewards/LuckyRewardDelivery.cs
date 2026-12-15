@@ -60,7 +60,8 @@ namespace MrX.Rewards
                     var heroes = armory?.GetAllHeroDataList();
                     if (heroes == null) return false;
                     foreach (var hero in heroes)
-                        if (hero != null && ResolveHeroShard(hero.Shard, amount, out var shard)) shards.Add(shard);
+                        if (CanRollHeroCards(hero) &&
+                            ResolveHeroShard(hero.Shard, amount, out var shard)) shards.Add(shard);
                     return Select(shards, choiceRoll, out grant);
                 case LuckyRewardKind.Rune:
                 case LuckyRewardKind.RandomGoodRune:
@@ -69,11 +70,21 @@ namespace MrX.Rewards
                     if (prize.kind == LuckyRewardKind.Rune)
                         return ResolveRune(inventory, prize.rune, amount, out grant);
 
-                    var runes = new List<LuckyGrant>();
+                    if (double.IsNaN(choiceRoll) || choiceRoll < 0 || choiceRoll > 1) return false;
+                    var runes = new List<RuneData>();
                     foreach (var rune in RuneInventory.RewardCandidates)
-                        if (rune.Quality == RuneQuality.Good && ResolveRune(inventory, rune, amount, out var resolvedRune))
-                            runes.Add(resolvedRune);
-                    return Select(runes, choiceRoll, out grant);
+                        if (rune.Quality == RuneQuality.Good && inventory.CanReceiveRune(rune, amount))
+                            runes.Add(rune);
+                    // Keep the wheel deterministic. Reuse the fractional remainder, not the
+                    // original sample, when choosing the slot within the selected effect.
+                    int Draw(int max)
+                    {
+                        double scaled = choiceRoll * max;
+                        int index = Math.Min(max - 1, (int)scaled);
+                        choiceRoll = scaled - index;
+                        return index;
+                    }
+                    return ResolveRune(inventory, RuneInventory.Roll(runes, Draw), amount, out grant);
                 case LuckyRewardKind.MysteryGift:
                     var gifts = new List<LuckyGrant>();
                     if (amount != 1 || prize.giftRewards == null) return false;
@@ -92,9 +103,21 @@ namespace MrX.Rewards
         private static bool ResolveRune(ArmorySave inventory, RuneData rune, int amount, out LuckyGrant grant)
         {
             grant = null;
-            if (!inventory.CanReceiveRune(rune, amount)) return false;
+            if (rune == null || RuneAvailabilitySettings.IsBanned(rune) || !inventory.CanReceiveRune(rune, amount)) return false;
             grant = new LuckyGrant { kind = LuckyRewardKind.Rune, runeId = rune.Id, title = rune.Name, amount = amount };
             return true;
+        }
+
+        private bool CanRollHeroCards(HeroData hero) =>
+            hero != null && armory.GetHeroSave(hero.Id)?.CanReceiveCardDrop(hero) == true;
+
+        internal bool HasHeroCardTarget()
+        {
+            var heroes = armory?.GetAllHeroDataList();
+            if (heroes == null) return false;
+            foreach (var hero in heroes)
+                if (CanRollHeroCards(hero)) return true;
+            return false;
         }
 
         private bool ResolveHeroShard(HeroShardDefinition shard, int amount, out LuckyGrant grant)

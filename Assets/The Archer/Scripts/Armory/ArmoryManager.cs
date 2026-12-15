@@ -158,9 +158,19 @@ namespace MrX
 
         private void RevalidateEquippedItems()
         {
-            if (!RemoveIneligibleEquipment(PlayerProgression.Current.Level)) return;
+            int level = PlayerProgression.Current.Level;
+            foreach (var hero in database.Heroes)
+                save.GetHeroSave(hero.Id).RefreshAccess(hero, level);
+
+            // Developer XP reset can put the selected hero below its unlock level.
+            bool changedHero = EquippedHero != null && !save.GetHeroSave(EquippedHero.Id).IsUnlocked;
+            if (changedHero) InitHeroes();
+            bool changedGear = RemoveIneligibleEquipment(level, equipFallback: changedHero);
+            if (!changedHero && !changedGear) return;
             save.SetBagCapacity(save.UsedSlots);
             GameController.SaveManager.Save(false);
+            if (changedHero) OnSelectedHeroChanged?.Invoke();
+            if (!changedGear) return;
             OnItemEquipmentChanged?.Invoke();
             OnInventoryChanged?.Invoke();
         }
@@ -442,6 +452,7 @@ namespace MrX
 
         public IEnumerable<RuneData> GetEquippedRunes()
         {
+            if (!RuneBalanceSettings.CanSocketAtLevel(PlayerProgression.Current.Level)) yield break;
             foreach (var equipped in EquippedItems)
             {
                 var slot = equipped.Key;
@@ -449,7 +460,7 @@ namespace MrX
                 var item = database.GetItem(owned.Id);
                 if (item == null || !owned.IsEquipped || owned.Level < 0 || owned.Level >= item.ItemLevelCount) continue;
 
-                int unlocked = save.GetUnlockedRuneSocketCount(slot);
+                int unlocked = Mathf.Min(save.GetUnlockedRuneSocketCount(slot), RuneBalanceSettings.MaxSocketsPerSlot);
                 for (int index = 0; index < unlocked; index++)
                 {
                     var rune = RuneInventory.Find(save.GetSocketedRuneId(slot, index));
@@ -463,6 +474,7 @@ namespace MrX
         {
             var heroSaves = save.GetHeroes();
             EquippedHero = null;
+            int accountLevel = PlayerProgression.Current.Level;
 
             for (int i = 0; i < database.HeroesCount; i++)
             {
@@ -474,8 +486,7 @@ namespace MrX
                     heroSaveData.Level = hero.HeroLevelCount - 1;
                 }
 
-                if (hero.IsDefaultHero || hero.IsUnlockedByDefault)
-                    heroSaveData.IsUnlocked = true;
+                heroSaveData.RefreshAccess(hero, accountLevel);
 
                 if (EquippedHero == null && heroSaveData.IsUnlocked && heroSaveData.IsEquipped)
                     EquippedHero = hero;
@@ -896,6 +907,27 @@ namespace MrX
         public virtual HeroData GetHeroData(string id)
         {
             return database.GetHero(id);
+        }
+
+        internal bool CanDropHeroCards(HeroData hero, int amount = 1)
+        {
+            if (!hero || amount <= 0 || GetHeroData(hero.Id) != hero) return false;
+            var owned = GetHeroSave(hero.Id);
+            return owned != null && owned.CanReceiveCardDrop(hero) && owned.Shards <= int.MaxValue - amount;
+        }
+
+        internal List<HeroData> GetHeroCardTargets(HeroData preferred, int amount)
+        {
+            var targets = new List<HeroData>();
+            if (CanDropHeroCards(preferred, amount))
+            {
+                targets.Add(preferred);
+                return targets;
+            }
+            foreach (var hero in GetAllHeroDataList())
+                if (hero && hero.Shard && hero.Shard.Hero == hero && CanDropHeroCards(hero, amount) && !targets.Contains(hero))
+                    targets.Add(hero);
+            return targets;
         }
 
         public virtual HeroLevel GetEquippedHeroLevel()

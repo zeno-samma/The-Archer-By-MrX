@@ -123,6 +123,12 @@ namespace MrX.EditorTools
                     stage.GetStarReward(StageDifficulty.Nightmare, 1) == null &&
                     !StageStarRewards.TryClaim(stage, StageDifficulty.Nightmare, 1), "Nightmare must have no star milestones.");
 
+                rangerSave.IsUnlocked = false;
+                rangerSave.Level = ranger.HeroLevelCount - 1;
+                rangerSave.IsUnlocked = true;
+                int maxedCards = rangerSave.Shards;
+                mageSave.IsUnlocked = true;
+                int eligibleCards = mageSave.Shards;
                 foreach (var registeredStage in stages.Stages)
                 {
                     save.UnlockStage(registeredStage);
@@ -144,6 +150,13 @@ namespace MrX.EditorTools
                     Check(StageStarRewards.TryClaim(registeredStage, StageDifficulty.Intermediate, 2) && Gold() == mediumGold &&
                         saves.SaveCount == mediumSaves + 1 && !StageStarRewards.TryClaim(registeredStage, StageDifficulty.Intermediate, 2),
                         "A low-HP Intermediate win must grant chest 2 once.");
+                    if (mageSave.IsUnlocked)
+                    {
+                        Check(rangerSave.Shards == maxedCards && mageSave.Shards == eligibleCards + mediumReward.HeroCards,
+                            "A maxed hero's cards go to the other unlocked hero");
+                        eligibleCards = mageSave.Shards;
+                        mageSave.IsUnlocked = false;
+                    }
 
                     var goldKeyWallet = wallets.GetCurrency("gold_chest_key", false);
                     int hardKeys = goldKeyWallet.Amount + 1;
@@ -165,6 +178,8 @@ namespace MrX.EditorTools
                             $"{registeredStage.StageName} Hard chest {tier} cannot award its key again.");
                     }
                 }
+                Check(rangerSave.Shards == maxedCards && mageSave.Shards == eligibleCards && lockedHeroSave.Shards == 0,
+                    "A maxed roster still receives other chest rewards without generating cards");
                 return $"Stage stars: {checks} isolated checks passed.";
 
                 int Gold() => wallets.GetCurrency("gold", false).Amount;

@@ -9,6 +9,8 @@ namespace MrX.UI
     {
         [SerializeField] protected Image iconImage;
         [SerializeField] protected TMP_Text amountText;
+        [SerializeField] private bool showSingleAmount;
+        [SerializeField] private string amountPrefix = "x";
         [SerializeField] private GameObject doubledBadge;
 
         public void SetIcon(Sprite icon)
@@ -18,8 +20,8 @@ namespace MrX.UI
 
         public void SetAmount(int amount)
         {
-            amountText.gameObject.SetActive(amount > 1);
-            amountText.text = $"x{amount}";
+            amountText.gameObject.SetActive(amount > 1 || (showSingleAmount && amount == 1));
+            amountText.text = amountPrefix + (showSingleAmount ? StageResultText.Number(amount) : amount.ToString());
         }
 
         public void SetDoubled(bool doubled)

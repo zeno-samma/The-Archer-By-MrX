@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MrX.Armory;
 using MrX.Crafting;
 using MrX.Currency;
 using MrX.Save;
@@ -109,6 +110,21 @@ namespace MrX.Rewards
         public LuckyPurchaseResult State(LuckyRewardTable table) => EvaluateState(table, false, utcNow(), out _);
         public LuckyPurchaseResult AdSpinState(LuckyRewardTable table) => EvaluateState(table, true, utcNow(), out _);
 
+        public bool IsPrizeAvailable(LuckyPrize prize)
+        {
+            if (prize == null || !prize.enabled) return false;
+            if (prize.kind == LuckyRewardKind.Rune)
+                return prize.rune != null && !RuneAvailabilitySettings.IsBanned(prize.rune);
+            if (prize.kind == LuckyRewardKind.RandomGoodRune)
+            {
+                foreach (var rune in RuneInventory.RewardCandidates)
+                    if (rune.Quality == RuneQuality.Good && RuneBalanceSettings.DropWeight(rune.BonusType) > 0) return true;
+                return false;
+            }
+            return prize.kind != LuckyRewardKind.RandomHeroShard ||
+                !(Delivery is LuckyRewardDelivery delivery) || delivery.HasHeroCardTarget();
+        }
+
         private LuckyPurchaseResult EvaluateState(LuckyRewardTable table, bool usedAd, DateTime now, out LuckyWheelMilestone milestone)
         {
             milestone = null;
@@ -121,15 +137,21 @@ namespace MrX.Rewards
             var progress = ProgressAt(table, settings, now);
             if (usedAd && progress.ads >= settings.adSpinsPerDay) return LuckyPurchaseResult.NoAdSpinsRemaining;
             if (settings != null && progress.spins < int.MaxValue) milestone = settings.AtSpin(progress.spins + 1);
+            if (milestone != null && !IsPrizeAvailable(milestone.prize)) milestone = null;
 
             int gemCost = usedAd ? 0 : table.price.Amount;
             var wallet = usedAd ? null : wallets.GetCurrency(table.price.CurrencyId, false);
             if (!usedAd && wallet == null) return LuckyPurchaseResult.InvalidConfiguration;
             if (!TryResolveMilestone(milestone, gemCost, out var milestoneGrant)) return LuckyPurchaseResult.RewardUnavailable;
+            bool hasPrize = false;
             foreach (var prize in table.prizes)
-                if (prize != null && prize.enabled && prize.weight > 0 &&
-                    !TryResolvePrize(prize, prize.maximumAmount, gemCost, milestoneGrant, out _))
+            {
+                if (!IsPrizeAvailable(prize) || prize.weight <= 0) continue;
+                hasPrize = true;
+                if (!TryResolvePrize(prize, prize.maximumAmount, gemCost, milestoneGrant, out _))
                     return LuckyPurchaseResult.RewardUnavailable;
+            }
+            if (!hasPrize) return LuckyPurchaseResult.RewardUnavailable;
             return usedAd || wallet.CanAfford(gemCost) ? LuckyPurchaseResult.Ready : LuckyPurchaseResult.InsufficientGems;
         }
 
@@ -146,7 +168,8 @@ namespace MrX.Rewards
             var state = EvaluateState(table, usedAd, now, out var milestone);
             if (state != LuckyPurchaseResult.Ready) return state;
             if (double.IsNaN(amountRoll) || double.IsInfinity(amountRoll) || amountRoll < 0 || amountRoll > 1) return LuckyPurchaseResult.InvalidConfiguration;
-            int index = table.Pick(selectionRoll); if (index < 0) return LuckyPurchaseResult.InvalidConfiguration;
+            int index = table.Pick(selectionRoll, IsPrizeAvailable);
+            if (index < 0) return LuckyPurchaseResult.InvalidConfiguration;
             var prize = table.prizes[index];
             int amount = Math.Min(prize.maximumAmount, prize.minimumAmount + (int)(amountRoll * (prize.maximumAmount - prize.minimumAmount + 1)));
             int gemCost = usedAd ? 0 : table.price.Amount;

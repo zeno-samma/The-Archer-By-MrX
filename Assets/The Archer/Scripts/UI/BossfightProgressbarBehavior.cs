@@ -1,4 +1,5 @@
 using MrX.Easing;
+using MrX.Localization;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
@@ -12,12 +13,50 @@ namespace MrX.UI
         [SerializeField] protected CanvasGroup canvasGroup;
         [SerializeField] protected TMP_Text bossNameText;
         [SerializeField] private Image elementBadge;
+        [SerializeField] private TMP_Text elementName;
+        [SerializeField] private GameObject[] elementMarks;
+        [Header("Tower encounter")]
+        [SerializeField] private MayaTowerView towerMap;
+        [SerializeField] private GameObject standardIcon, towerHeader;
+        [SerializeField] private Image towerPortrait;
+        [SerializeField] private TMP_Text towerFloor, towerName;
+        private WuxingElement displayedElement;
 
         protected List<HealthbarBehavior> healthbars = new List<HealthbarBehavior>();
 
+        private void OnEnable() => MenuLanguage.Changed += RefreshElementLabel;
+        private void OnDisable() => MenuLanguage.Changed -= RefreshElementLabel;
+
+        private void RefreshElementLabel()
+        {
+            if (!elementName || !WuxingEncounter.IsElement(displayedElement)) return;
+            var key = displayedElement == WuxingElement.Wood && MenuLanguage.Code != "en"
+                ? "Wood element" : WuxingUiText.Name(displayedElement);
+            elementName.text = (MenuLanguage.Code == "vi" ? "Hệ " : "") + MenuLanguage.Text(key);
+        }
+
+        public void ShowEncounter(string name, WuxingElement element)
+        {
+            if (!elementName && WuxingEncounter.IsElement(element))
+                name += $" (Element: {WuxingUiText.Name(element)})";
+            SetElement(element);
+            Show(name);
+        }
+
         public virtual void Show(string bossName)
         {
-            bossNameText.text = bossName;
+            bool tower = StageController.IsTowerRun && towerMap && towerHeader;
+            if (towerHeader) towerHeader.SetActive(tower);
+            if (standardIcon) standardIcon.SetActive(!tower);
+            bossNameText.gameObject.SetActive(!tower);
+            if (tower)
+            {
+                var floor = MayaTowerView.ActiveFloor;
+                towerFloor.text = floor.Label;
+                towerName.text = bossName;
+                towerPortrait.sprite = towerMap.BossPortrait(floor.Boss);
+            }
+            else bossNameText.text = bossName;
 
             gameObject.SetActive(true);
             canvasGroup.alpha = 0f;
@@ -69,7 +108,7 @@ namespace MrX.UI
         protected virtual void Clear()
         {
             healthbars.Clear();
-            RefreshElementBadge();
+            SetElement(WuxingElement.None);
         }
 
         private void RefreshElementBadge()
@@ -80,12 +119,27 @@ namespace MrX.UI
             {
                 if (healthbar.IsZero || !WuxingEncounter.IsElement(healthbar.Element)) continue;
 
-                elementBadge.color = WuxingUiText.BadgeColor(healthbar.Element);
-                elementBadge.transform.parent.gameObject.SetActive(true);
+                if (displayedElement != healthbar.Element) SetElement(healthbar.Element);
                 return;
             }
 
-            elementBadge.transform.parent.gameObject.SetActive(false);
+            if (displayedElement != WuxingElement.None) SetElement(WuxingElement.None);
+        }
+
+        private void SetElement(WuxingElement element)
+        {
+            displayedElement = element;
+            if (!elementBadge) return;
+            bool visible = WuxingEncounter.IsElement(element);
+            elementBadge.transform.parent.gameObject.SetActive(visible);
+            if (!visible) return;
+            RefreshElementLabel();
+            if (elementMarks != null && elementMarks.Length > 0)
+            {
+                for (int i = 0; i < elementMarks.Length; i++)
+                    if (elementMarks[i]) elementMarks[i].SetActive(i + 1 == (int)element);
+            }
+            else elementBadge.color = WuxingUiText.BadgeColor(element);
         }
 
         protected virtual void SetProgress(float progress)

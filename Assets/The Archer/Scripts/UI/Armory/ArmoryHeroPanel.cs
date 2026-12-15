@@ -216,7 +216,7 @@ namespace MrX.UI.Armory
                 var slot = slots[i];
                 if (slot?.SlotRect == null) continue;
                 var data = GameController.ArmoryManager.GetEquippedItemData(slot.Position);
-                if (slot.EmptyLabel != null) slot.EmptyLabel.gameObject.SetActive(data == null);
+                slot.SetEmpty(data == null);
                 if (data != null)
                 {
                     var card = cardsPool.GetEntity();
@@ -387,10 +387,17 @@ namespace MrX.UI.Armory
             [SerializeField] protected EquipmentSlot itemType;
             [SerializeField] protected RectTransform slotRect;
             [SerializeField] private TMP_Text emptyLabel;
+            [SerializeField] private Image emptyFrame;
 
             public EquipmentSlot Position => itemType;
             public RectTransform SlotRect => slotRect;
             public TMP_Text EmptyLabel => emptyLabel;
+
+            public void SetEmpty(bool empty)
+            {
+                if (emptyLabel != null) emptyLabel.gameObject.SetActive(empty);
+                if (emptyFrame != null) emptyFrame.enabled = empty;
+            }
             public EquipmentRuneIndicators RuneIndicators { get; set; }
 
             public void AlignRuneIndicators(RectTransform parent)

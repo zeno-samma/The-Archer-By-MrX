@@ -87,30 +87,23 @@ namespace MrX
             if (inventory == null) return false;
 
             var candidates = new List<RuneData>();
-            bool hasBannedRune = false;
             bool hasAllowedRune = false;
-            foreach (var rune in RuneInventory.Available)
+            foreach (var rune in RuneInventory.RewardCandidates)
             {
-                if (rune.Quality != RuneQuality.Standard || rune.BonusType == RuneBonusType.None || !(rune.BonusAmount > 0f)) continue;
-                if (RuneAvailabilitySettings.IsBanned(rune))
-                {
-                    hasBannedRune = true;
-                    continue;
-                }
+                if (rune.Quality != RuneQuality.Standard || RuneBalanceSettings.DropWeight(rune.BonusType) <= 0) continue;
                 hasAllowedRune = true;
                 if (inventory.CanReceiveRune(rune, 1)) candidates.Add(rune);
             }
             // Keep other stage-clear rewards available when settings ban the entire rune pool.
-            if (hasBannedRune && !hasAllowedRune) return true;
+            if (!hasAllowedRune) return true;
 
             for (int i = 0; i < amount; i++)
             {
-                if (candidates.Count == 0) return false;
-                int index = UnityEngine.Random.Range(0, candidates.Count);
-                var rune = candidates[index];
+                var rune = RuneInventory.Roll(candidates, max => UnityEngine.Random.Range(0, max));
+                if (rune == null) return false;
                 grants.TryGetValue(rune, out int count);
                 grants[rune] = ++count;
-                if (count == int.MaxValue || !inventory.CanReceiveRune(rune, count + 1)) candidates.RemoveAt(index);
+                if (count == int.MaxValue || !inventory.CanReceiveRune(rune, count + 1)) candidates.Remove(rune);
             }
             return true;
         }

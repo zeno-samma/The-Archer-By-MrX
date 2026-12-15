@@ -67,7 +67,7 @@ namespace MrX.UI
 
         protected virtual void OnDisable()
         {
-            GameController.InputManager.onInputChanged -= OnInputChanged;
+            if (GameController.InputManager != null) GameController.InputManager.onInputChanged -= OnInputChanged;
         }
 
         public virtual void UnsubscribeFromInputEvents()

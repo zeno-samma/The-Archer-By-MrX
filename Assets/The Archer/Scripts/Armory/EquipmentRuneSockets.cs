@@ -1,4 +1,6 @@
 using System;
+using MrX.Localization;
+using MrX.Progression;
 using UnityEngine;
 
 namespace MrX.Armory
@@ -28,6 +30,17 @@ namespace MrX.Armory
             IsValidSlot(slot) && rune != null && (rune.TargetSlot == slot ||
                 (slot == EquipmentSlot.Ring && rune.TargetSlot == EquipmentSlot.SecondRing));
 
+        internal static string GetAccessMessage(EquipmentSlot slot)
+        {
+            if (!RuneBalanceSettings.Enabled) return MenuLanguage.Text("Rune unavailable");
+            if (!RuneBalanceSettings.CanSocketAtLevel(PlayerProgression.Current.Level))
+                return string.Format(MenuLanguage.Text("Unlock at level {0}"), RuneBalanceSettings.RequiredAccountLevel);
+            return RuneInventory.HasRunesFor(slot) ? null : MenuLanguage.Text("No compatible runes.");
+        }
+
+        internal static bool IsWithinLimits(EquipmentSlot slot, int exceptIndex, RuneData rune) =>
+            rune != null && Save?.HasRuneCapacity(slot, exceptIndex, rune.BonusType) == true;
+
         public static bool CanSocket(EquipmentSlot slot, int index, RuneData rune) =>
             CanSetRune(slot, index, rune) && GetRuneId(slot, index) == null;
 
@@ -38,10 +51,13 @@ namespace MrX.Armory
         private static bool CanSetRune(EquipmentSlot slot, int index, RuneData rune) =>
             IsCompatible(slot, rune) && index >= 0 && index < GetUnlockedCount(slot) &&
             RuneInventory.Find(rune.Id) == rune && !RuneAvailabilitySettings.IsBanned(rune) &&
-            RuneInventory.HasAvailableCopy(rune, Save);
+            RuneInventory.HasAvailableCopy(rune, Save) && IsWithinLimits(slot, index, rune);
 
         public static int GetUnlockedCount(EquipmentSlot slot) =>
-            Save?.GetUnlockedRuneSocketCount(slot) ?? 0;
+            IsValidSlot(slot) && RuneBalanceSettings.CanSocketAtLevel(PlayerProgression.Current.Level) &&
+            RuneInventory.HasRunesFor(slot)
+                ? Mathf.Min(Save?.GetUnlockedRuneSocketCount(slot) ?? 0, RuneBalanceSettings.MaxSocketsPerSlot)
+                : 0;
 
         public static string GetRuneId(EquipmentSlot slot, int index) =>
             Save?.GetSocketedRuneId(slot, index);
@@ -51,7 +67,7 @@ namespace MrX.Armory
 
         // Socket index 0 starts open. Each paid opening doubles the previous cost.
         public static int GetUnlockHammerCost(int socketIndex) =>
-            socketIndex > 0 && socketIndex < MaxSockets ? FirstUnlockHammerCost << (socketIndex - 1) : 0;
+            socketIndex > 0 && socketIndex < RuneBalanceSettings.MaxSocketsPerSlot ? FirstUnlockHammerCost << (socketIndex - 1) : 0;
 
         public static bool CanUnlockNext(EquipmentSlot slot)
         {
@@ -62,7 +78,7 @@ namespace MrX.Armory
         public static bool TryUnlockNext(EquipmentSlot slot, int expectedUnlockedCount = -1)
         {
             var save = Save;
-            int unlocked = save?.GetUnlockedRuneSocketCount(slot) ?? 0;
+            int unlocked = GetUnlockedCount(slot);
             int cost = GetUnlockHammerCost(unlocked);
             if (changingSockets || cost == 0 || (expectedUnlockedCount >= 0 && expectedUnlockedCount != unlocked))
                 return false;
