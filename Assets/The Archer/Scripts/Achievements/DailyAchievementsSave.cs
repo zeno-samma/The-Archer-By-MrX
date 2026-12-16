@@ -45,6 +45,16 @@ namespace MrX.Achievements
         [SerializeField] private AchievementsSave tierProgress;
 
         public int ActiveDay => activeDay;
+        internal bool HasClaimableReward
+        {
+            get
+            {
+                for (int i = 0; i < GoalCount; i++)
+                    if (GetStatus((DailyAchievementType)i).CanClaim) return true;
+                return false;
+            }
+        }
+
         internal AchievementsSave TierProgress => tierProgress ??= new AchievementsSave();
 
         internal TimeSpan TimeUntilReset(DateTime utcNow) => DailyResetClock.TimeUntilReset(activeDay, utcNow, 0);

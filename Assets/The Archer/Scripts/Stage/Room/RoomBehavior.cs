@@ -42,6 +42,23 @@ namespace MrX
         public int CurrentWaveIndex { get => ContinuePlayingSave.ActiveWaveId; protected set => ContinuePlayingSave.ActiveWaveId = value; }
 
         public int AliveEnemiesCount => aliveEnemies.Count;
+        internal int ActiveBossCount { get; private set; }
+
+        private void TrackSpawnedEnemy(EnemyBehavior enemy)
+        {
+            aliveEnemies.Add(enemy);
+            // The boss intro and spawn warning precede actual combat.
+            if (!enemy.Data.IsBoss || !StageController.HasCampaignTimer) return;
+            ActiveBossCount++;
+            enemy.BeginTimedBossFight(ContinuePlayingSave);
+        }
+
+        internal void CheckBossRage()
+        {
+            foreach (var enemy in aliveEnemies)
+                if (enemy.Data.IsBoss) enemy.CheckBossRage();
+        }
+
         internal EnemyData NightmarePartner { get; private set; }
         private Vector3 nightmarePartnerPosition;
         private Quaternion nightmarePartnerRotation;
@@ -238,6 +255,7 @@ namespace MrX
 
         private void SpawnWave(bool skipEnemies)
         {
+            ContinuePlayingSave.CaptureWaveStartMaxHP(StageController.Player.MaxHP);
             dailyEnemiesDefeatedThisLoad = 0;
             dailyBossesDefeatedThisLoad = 0;
             var enemyCounts = new Dictionary<string, int>();
@@ -670,7 +688,7 @@ namespace MrX
 
             if (aliveEnemies.Remove(enemy))
             {
-                if (enemy.Data != null && enemy.Data.IsBoss) StageController.RecordCampaignBossDefeat();
+                if (enemy.Data != null && enemy.Data.IsBoss && ActiveBossCount > 0) ActiveBossCount--;
                 ContinuePlayingSave.RecordNightmareEnemyDefeat();
                 GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.DefeatEnemies);
                 GameController.AchievementsManager?.Record(Achievements.AchievementMetric.EnemiesDefeated, countForDay: false);
@@ -744,7 +762,7 @@ namespace MrX
             enemy.Spawn(position, rotation, false);
             enemy.SubscribeOnDefeat(OnEnemyDefeated);
 
-            aliveEnemies.Add(enemy);
+            TrackSpawnedEnemy(enemy);
 
             return enemy;
         }
@@ -755,7 +773,7 @@ namespace MrX
             spawn.Hide();
             enemy.SubscribeOnDefeat(OnEnemyDefeated);
 
-            aliveEnemies.Add(enemy);
+            TrackSpawnedEnemy(enemy);
             pendingEnemySpawns--;
         }
 

@@ -368,6 +368,12 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 - `Tools/MrX Studio/Achievements/Run Logic Checks` và `AchievementsVerification.VerifyLiveButtons()` dùng save/ví tạm; không xóa hoặc cấp vàng vào dữ liệu người chơi để kiểm thử. Xác minh runtime và build player là hai mức kiểm tra riêng.
 - Mỗi tab có một hàng `Daily Achievement Row.prefab` ở trên danh sách. Tiến độ và đồng hồ của `Daily Achievements` dùng mốc 00:00 UTC. Khi đọc save cũ theo UTC+7 vào khoảng 17:00–23:59 UTC, nếu ngày lưu đi trước ngày UTC một ngày thì quy về ngày UTC hiện tại và giữ tiến độ cùng cờ nhận đến mốc reset. Các điều kiện lần lượt là chơi đến màn kết quả của một ải Cơ bản (20 ngọc), hạ 500 quái (40 ngọc), xem đủ ba quảng cáo thưởng (150 ngọc) và nâng cấp trang bị một lần trong Forge (30 ngọc). Mỗi thưởng nhận một lần trong ngày. Khi tiếp tục wave, bộ đếm nhiệm vụ ngày bỏ qua số quái đã được tính trước đó trong wave.
 
+### Thông báo trên thanh menu
+
+- Dấu đỏ Thành tựu theo dõi cả quà theo mốc và quà ngày chưa nhận. Hero tính số thẻ của các hero đã mở và chưa tối đa cấp. Hai dấu này chỉ hiện khi tab tương ứng đã mở khóa.
+- Save `Armory` lưu riêng `hasNewEquipment` và `hasNewRunes`. Save cũ mặc định đã xem cả hai. Trang bị và rune cấp sẵn lúc tạo hồ sơ không bật dấu đỏ. Mở danh sách nào thì xóa cờ của danh sách đó sau khi hiển thị. Chấm trên tab Trang bị chính vẫn nhấp nháy nếu danh sách còn lại có đồ mới.
+- Có thể chỉnh từng chấm trong `MainMenu_Android.prefab` và nhịp nháy `noticeBlinkInterval` trên `MainMenuDockBehavior`.
+
 ## 16. Nâng level và ghép trang bị — cập nhật ngày 19/10/2026
 
 - Trang `UI/Main Menu/Forge/ForgePageBehavior` đăng ký qua ô búa `ui_4` trên dock, enum mới `MainMenuPageType.Forge = 5`. `Resources/Forge Page Database.asset` giữ reference art/Armory và `Resources/Forge Page.prefab` là giao diện chỉnh được. Menu tự cài trang khi chạy, không cần lưu lại Main Menu scene.

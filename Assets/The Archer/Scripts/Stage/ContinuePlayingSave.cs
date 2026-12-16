@@ -19,8 +19,32 @@ namespace MrX
         [SerializeField] private int stageLayoutRevision;
         public int StageLayoutRevision => stageLayoutRevision;
         [SerializeField] private int enemyScalingLevel;
-        [SerializeField] private double campaignElapsed;
-        internal double CampaignElapsed { get => campaignElapsed; set => campaignElapsed = value; }
+        // Old campaignElapsed measured the whole run. Never charge that time to a boss.
+        [SerializeField] private double bossElapsed;
+        internal double BossElapsed { get => bossElapsed; set => bossElapsed = value; }
+
+        [Serializable]
+        internal sealed class BossCheckpoint
+        {
+            public int spawnIndex;
+            public float healthFraction = 1f;
+            public bool enraged;
+        }
+
+        [SerializeField] private List<BossCheckpoint> bossCheckpoints;
+
+        internal BossCheckpoint GetBossCheckpoint(int spawnIndex)
+        {
+            if (spawnIndex < 0) return null;
+            bossCheckpoints ??= new List<BossCheckpoint>();
+            foreach (var checkpoint in bossCheckpoints)
+                if (checkpoint.spawnIndex == spawnIndex) return checkpoint;
+
+            var entry = new BossCheckpoint { spawnIndex = spawnIndex };
+            bossCheckpoints.Add(entry);
+            return entry;
+        }
+
         internal int EnemyScalingLevel => enemyScalingLevel;
         [SerializeField] private Vector3 campaignEquipmentScale;
         internal Vector3 CampaignEquipmentScale => campaignEquipmentScale.x >= 1f ? campaignEquipmentScale : Vector3.one;
@@ -114,6 +138,10 @@ namespace MrX
         [SerializeField] protected int activeRoomId;
         [SerializeField] protected int activeWaveId;
         [SerializeField] private bool waveRewardsPaid;
+        [SerializeField] private float waveStartMaxHP;
+        internal float WaveStartMaxHP => waveStartMaxHP;
+        [SerializeField] private float killToHealHPThisWave;
+        internal float KillToHealHPThisWave { get => killToHealHPThisWave; set => killToHealHPThisWave = value; }
         [SerializeField] private List<int> resolvedChestIndices;
         [SerializeField] private bool evilChestCheckpointMigrated;
         [SerializeField] private float evilChestMaxHpLoss;
@@ -211,10 +239,20 @@ namespace MrX
             evilChestMaxHpLoss = 1f - EvilChestMaxHpMultiplier * (1f - lossProportion);
         }
 
+        internal void CaptureWaveStartMaxHP(float maxHP)
+        {
+            // Resuming a wave keeps its original cap, even if max HP has changed.
+            if (waveStartMaxHP <= 0f && maxHP > 0f) waveStartMaxHP = maxHP;
+        }
+
         private void ResetWaveCheckpoint()
         {
+            bossElapsed = 0d;
+            bossCheckpoints?.Clear();
             killedAllEnemies = false;
             waveRewardsPaid = false;
+            waveStartMaxHP = 0f;
+            killToHealHPThisWave = 0f;
             dailyEnemyDefeatWatermark = 0;
             dailyBossDefeatWatermark = 0;
             resolvedChestIndices?.Clear();
@@ -263,7 +301,6 @@ namespace MrX
             difficulty = StageDifficulty.Basic;
             stageLayoutRevision = 0;
             enemyScalingLevel = 0;
-            campaignElapsed = 0;
             campaignEquipmentScale = default;
             endlessRun = false;
             endlessCycle = 0;

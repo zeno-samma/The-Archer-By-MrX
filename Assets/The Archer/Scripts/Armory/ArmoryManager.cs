@@ -573,13 +573,16 @@ namespace MrX
         {
             var data = database.GetItem(id);
             if (data == null) return;
-            if (save.GetItem(id) == null && !save.HasBagSpace)
+            bool isNew = save.GetItem(id) == null;
+            if (isNew && !save.HasBagSpace)
             {
                 save.QueueEquipment(id, rollSeed);
+                save.MarkNewEquipment();
                 OnInventoryChanged?.Invoke();
                 return;
             }
             var itemSave = save.AddItem(data, rollSeed);
+            if (isNew) save.MarkNewEquipment();
             BindItemEquipment(itemSave);
             PublishItemUnlocked(id);
             OnInventoryChanged?.Invoke();
@@ -591,13 +594,14 @@ namespace MrX
             if (added)
             {
                 BindItemEquipment(save.AddEquipmentCopy(item, rollSeed));
-                PublishItemUnlocked(item.Id);
             }
             else
             {
                 save.QueueEquipment(item.Id, rollSeed);
             }
 
+            save.MarkNewEquipment();
+            if (added) PublishItemUnlocked(item.Id);
             OnInventoryChanged?.Invoke();
             return added;
         }
@@ -997,6 +1001,16 @@ namespace MrX
         public virtual ItemSaveData GetEquippedItemSave(EquipmentSlot slot)
         {
             return EquippedItems != null && EquippedItems.TryGetValue(slot, out var item) ? item : null;
+        }
+
+        internal bool HasHeroUpgradeCards()
+        {
+            if (save?.IsInitialized != true) return false;
+            foreach (var hero in database.Heroes)
+            {
+                if (hero && save.GetHeroSave(hero.Id).CanUpgradeWithShards(hero.HeroLevelCount)) return true;
+            }
+            return false;
         }
 
         public virtual List<HeroData> GetAllHeroDataList()

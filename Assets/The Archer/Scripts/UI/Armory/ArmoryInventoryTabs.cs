@@ -9,6 +9,7 @@ namespace MrX.UI
     {
         [SerializeField] private Button equipmentTab, runeTab;
         [SerializeField] private GameObject equipmentSelected, runeSelected;
+        [SerializeField] private GameObject equipmentNotice, runeNotice;
         [SerializeField] private Button workshopButton;
         [SerializeField] private TMP_Text workshopLabel;
 
@@ -38,6 +39,9 @@ namespace MrX.UI
             showRunes = runes;
             equipmentSelected.SetActive(!runes);
             runeSelected.SetActive(runes);
+            var bag = GameController.ArmoryManager.Bag.Save;
+            if (equipmentNotice) equipmentNotice.SetActive(runes && bag.HasNewEquipment);
+            if (runeNotice) runeNotice.SetActive(!runes && bag.HasNewRunes);
             if (workshopLabel != null) workshopLabel.text = runes ? "Fuse" : "Salvage";
             if (filter != null && (!filter.isActiveAndEnabled || !filter.IsInteractable())) filter = null;
             if (filter && !externalFilterNavigation && workshopButton)

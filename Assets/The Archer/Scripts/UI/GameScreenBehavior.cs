@@ -67,6 +67,7 @@ namespace MrX.UI
         protected virtual void Awake()
         {
             canvas = GetComponent<Canvas>();
+            if (campaignCountdownPanel) campaignCountdownPanel.SetActive(false);
 
             pauseButton.onClick.AddListener(OnPauseButtonClicked);
 
@@ -86,7 +87,7 @@ namespace MrX.UI
 
         private void LateUpdate()
         {
-            if (StageController.HasCampaignTimer && !StageController.IsResultFinalized)
+            if (StageController.IsBossCountdownActive)
             {
                 bool showHudClock = !abilitySelector.IsOpen;
                 if (campaignCountdownPanel && campaignCountdownPanel.activeSelf != showHudClock)
@@ -99,6 +100,12 @@ namespace MrX.UI
                     if (campaignCountdown) campaignCountdown.text = time;
                     abilitySelector.SetCampaignCountdown(time);
                 }
+            }
+            else if (shownSeconds >= 0)
+            {
+                shownSeconds = -1;
+                if (campaignCountdownPanel) campaignCountdownPanel.SetActive(false);
+                abilitySelector.SetCampaignCountdown(null);
             }
 
             if (!lowHealthOverlay) return;

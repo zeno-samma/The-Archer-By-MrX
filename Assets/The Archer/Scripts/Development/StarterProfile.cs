@@ -90,7 +90,7 @@ namespace MrX.Development
                     foreach (var rune in runes)
                     {
                         int missing = MissingAmount(rune.Value, inventory.RuneAmount(rune.Key.Id));
-                        if (missing > 0 && inventory.TryReceiveRune(rune.Key, missing)) changedRunes = true;
+                        if (missing > 0 && inventory.TryReceiveRune(rune.Key, missing, notify: false)) changedRunes = true;
                     }
                     if (open) inventory.OpenStarterProfileApplied = true;
                     else inventory.AlphaStarterProfileApplied = true;

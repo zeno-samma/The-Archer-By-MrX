@@ -63,6 +63,11 @@ namespace MrX.UI
             canvasGroup.DoAlpha(1f, 0.3f);
         }
 
+        internal void ShowEnraged()
+        {
+            if (bossNameText) bossNameText.text = MrX.Localization.MenuLanguage.Code == "vi" ? "CUỒNG NỘ" : "ENRAGED";
+        }
+
         public virtual void Hide()
         {
             canvasGroup.DoAlpha(0f, 0.3f).SetOnFinish(() =>

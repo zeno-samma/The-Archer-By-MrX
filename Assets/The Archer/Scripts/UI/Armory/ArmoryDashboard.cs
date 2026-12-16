@@ -371,6 +371,13 @@ namespace MrX.UI
 
         private void RefreshInventory()
         {
+            var save = Armory.Bag.Save;
+            // A filter left over from the previous visit could hide the new loot.
+            if (listening && (showingRunes ? save.HasNewRunes : save.HasNewEquipment))
+            {
+                if (showingRunes) runeFilter = null;
+                else equipmentFilter = null;
+            }
             capacity.gameObject.SetActive(showCapacity);
             expand.gameObject.SetActive(showExpand && !showingRunes);
             RefreshFilterLabel();
@@ -414,6 +421,8 @@ namespace MrX.UI
             content.anchoredPosition = offset;
             firstRow = -1;
             RenderCells();
+            if (listening && inventory.gameObject.activeInHierarchy && save.MarkInventorySeen(showingRunes))
+                GameController.SaveManager.Save(false);
         }
 
         private void SetEquipmentCapacity(ArmorySave save)

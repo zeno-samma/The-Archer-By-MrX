@@ -9,6 +9,11 @@ namespace MrX.UI
         [SerializeField] protected List<MainMenuDockItemBehavior> dockItems;
         [SerializeField] private Sprite normalTabFrame, activeTabFrame;
 
+        [Header("Tab notifications")]
+        [SerializeField] private GameObject achievementsNotice, armoryNotice, heroNotice;
+        [SerializeField, Min(0.25f)] private float noticeBlinkInterval = 0.45f;
+        private float nextNoticeBlink;
+
         // [Space]
         // [SerializeField] protected GameObject leftGamepadIndicator;
         // [SerializeField] protected GameObject rightGamepadIndicator;
@@ -84,6 +89,29 @@ namespace MrX.UI
             item.Select();
             OnPageSelected(pageType);
             return true;
+        }
+
+        private void OnEnable() => nextNoticeBlink = 0f;
+
+        // Check on the blink tick, after the menu managers have started. Card grants
+        // and restored rewards can arrive without a page or inventory change event.
+        private void LateUpdate()
+        {
+            if (Time.unscaledTime < nextNoticeBlink) return;
+            nextNoticeBlink = Time.unscaledTime + Mathf.Max(0.25f, noticeBlinkInterval);
+
+            var armory = GameController.ArmoryManager;
+            var bag = armory?.Bag?.Save;
+            Blink(achievementsNotice, MainMenuPageType.Achievements, GameController.AchievementsManager?.HasClaimableReward == true);
+            Blink(armoryNotice, MainMenuPageType.Armory, bag != null && (bag.HasNewEquipment || bag.HasNewRunes));
+            Blink(heroNotice, MainMenuPageType.Heroes, armory && armory.HasHeroUpgradeCards());
+        }
+
+        private void Blink(GameObject notice, MainMenuPageType page, bool pending)
+        {
+            if (!notice) return;
+            if (notice.activeSelf) notice.SetActive(false);
+            else if (pending && IsPageUnlocked(page)) notice.SetActive(true);
         }
 
         protected virtual void Start()

@@ -1,28 +1,44 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 public class FPSDisplay : MonoBehaviour
 {
-    private float deltaTime = 0.0f;
     [SerializeField] private TMPro.TMP_Text fpsText;
 
-    void Update()
+    private const double SampleSeconds = 0.5;
+    private double sampleStart;
+    private int renderedFrames;
+    private int displayedFps;
+
+    private void OnEnable() => ResetSample();
+
+    private void OnApplicationFocus(bool focused)
     {
-        deltaTime += (Time.unscaledDeltaTime - deltaTime) * 0.1f;
-        if (deltaTime > 0f) fpsText.SetText("{0:0} FPS", 1.0f / deltaTime);
+        if (focused) ResetSample();
     }
 
-    // void OnGUI()
-    // {
-    //     int w = Screen.width, h = Screen.height;
-    //     GUIStyle style = new GUIStyle();
+    private void ResetSample()
+    {
+        sampleStart = Time.realtimeSinceStartupAsDouble;
+        renderedFrames = 0;
+        displayedFps = -1;
+        if (fpsText) fpsText.SetText("-- FPS");
+    }
 
-    //     Rect rect = new Rect(20, 20, w, h * 2 / 100);
-    //     style.alignment = TextAnchor.UpperLeft;
-    //     style.fontSize = h * 4 / 100;
-    //     style.normal.textColor = Color.green;
-    //     float msec = deltaTime * 1000.0f;
-    //     float fps = 1.0f / deltaTime;
-    //     string text = string.Format("{0:0}", fps);
-    //     GUI.Label(rect, text, style);
-    // }
+    private void Update()
+    {
+        // Count rendered frames over wall time, independently of simulation speed.
+        if (!OnDemandRendering.willCurrentFrameRender) return;
+        renderedFrames++;
+        double now = Time.realtimeSinceStartupAsDouble;
+        double elapsed = now - sampleStart;
+        if (elapsed < SampleSeconds) return;
+
+        int fps = Mathf.RoundToInt((float)(renderedFrames / elapsed));
+        renderedFrames = 0;
+        sampleStart = now;
+        if (fps == displayedFps || !fpsText) return;
+        displayedFps = fps;
+        fpsText.SetText("{0:0} FPS", fps);
+    }
 }

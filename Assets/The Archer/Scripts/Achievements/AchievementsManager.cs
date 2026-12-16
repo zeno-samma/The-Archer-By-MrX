@@ -20,6 +20,7 @@ namespace MrX.Achievements
         public AchievementsSave Save { get; private set; }
         public int CompletedCount { get; private set; }
         public int ClaimableCount { get; private set; }
+        public bool HasClaimableReward => ClaimableCount > 0 || daily?.HasClaimableReward == true;
         public int ActiveAchievementCount { get; private set; }
         public int CurrentDay => daily?.ActiveDay ?? -1;
         public event Action Changed;

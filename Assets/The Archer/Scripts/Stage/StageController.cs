@@ -54,36 +54,35 @@ namespace MrX
         internal static float EnemyRecoveryLimit => instance.campaignPacing.RecoveryLimit;
 #endif
         // The campaign clock also runs in player builds, independently of the Editor balance trial.
-        public const int CampaignLimitSeconds = 12 * 60;
+        public const int CampaignLimitSeconds = 3 * 60;
+        internal const int BossRageDelaySeconds = 60;
         private bool campaignTimerEnabled;
-        private bool finalBossDefeated;
+        private bool bossRageEnabled;
         private bool timedOut;
         private float? resultSecondsRemaining;
         public static bool HasCampaignTimer => instance != null && instance.campaignTimerEnabled;
+        public static bool IsBossCountdownActive => HasCampaignTimer && !IsResultFinalized && !ResultTimedOut &&
+            Room != null && Room.ActiveBossCount > 0;
+        internal static bool BossRageAvailable => IsBossCountdownActive && instance.bossRageEnabled &&
+            ContinuePlayingSave.BossElapsed >= BossRageDelaySeconds;
         public static bool ResultTimedOut => instance != null && instance.timedOut;
         public static float CampaignSecondsRemaining => !HasCampaignTimer || ResultTimedOut ? 0f :
             instance.resultSecondsRemaining ??
-            (float)System.Math.Max(0d, CampaignLimitSeconds - ContinuePlayingSave.CampaignElapsed);
-
-        internal static void RecordCampaignBossDefeat()
-        {
-            if (HasCampaignTimer && IsLastRoom && Room.CurrentWaveIndex == Room.RoomData.Waves.Length - 1)
-                instance.finalBossDefeated = true;
-        }
+            (float)System.Math.Max(0d, CampaignLimitSeconds - ContinuePlayingSave.BossElapsed);
 
         private void Update()
         {
-            if (!campaignTimerEnabled || finalBossDefeated || timedOut || IsResultFinalized || settlingResult ||
+            if (!IsBossCountdownActive || settlingResult ||
                 Player == null || !Player.IsPlaying || Room == null || !Room.IsLoaded ||
                 Time.deltaTime <= 0f || pausedAt >= 0 || WuxingEncounter.IsPreviewing ||
                 gameScreen.HasAnyOpenedPage() ||
                 (gameScreen.StageObjectiveUI != null && gameScreen.StageObjectiveUI.gameObject.activeInHierarchy)) return;
 
-            // A resumed final wave may already be collecting its drops. Never time that player out.
-            if (ContinuePlayingSave.KilledAllEnemies && IsLastRoom && Room.CurrentWaveIndex == Room.RoomData.Waves.Length - 1)
-                return;
-            ContinuePlayingSave.CampaignElapsed += Time.deltaTime;
-            if (ContinuePlayingSave.CampaignElapsed < CampaignLimitSeconds) return;
+            double previous = ContinuePlayingSave.BossElapsed;
+            ContinuePlayingSave.BossElapsed += Time.deltaTime;
+            if (bossRageEnabled && previous < BossRageDelaySeconds && ContinuePlayingSave.BossElapsed >= BossRageDelaySeconds)
+                Room.CheckBossRage();
+            if (ContinuePlayingSave.BossElapsed < CampaignLimitSeconds) return;
 
             timedOut = true;
             Time.timeScale = 0f;
@@ -344,6 +343,9 @@ namespace MrX
             campaignPacing = CampaignPacingSettings.ForRun(registeredStage, CurrentDifficulty, IsTowerRun);
             if (StageDifficultyTrial.IsActive) campaignTimerEnabled = campaignPacing != null;
 #endif
+            // All campaign bosses share the clock. Only the final campaign stage gains timed rage.
+            bossRageEnabled = campaignTimerEnabled && registeredStage.CampaignNumber == 10 &&
+                CurrentDifficulty is StageDifficulty.Basic or StageDifficulty.Intermediate or StageDifficulty.Hard;
             ContinuePlayingSave.IsTowerRun = IsTowerRun;
             bool isTestRun = TestingData != null || StageDifficultyTrial.IsActive || ContinuePlayingSave.IsDeveloperStageTest;
             if (isTestRun) MarkDailyAchievementTrial();
@@ -655,6 +657,8 @@ namespace MrX
                 return;
             }
 
+            // Advancing the room clears its wave checkpoint, including the boss clock.
+            if (HasCampaignTimer && IsLastRoom) instance.resultSecondsRemaining = CampaignSecondsRemaining;
             CurrentRoomIndex++;
 
             if (CurrentRoomIndex >= ActiveRoomCount)

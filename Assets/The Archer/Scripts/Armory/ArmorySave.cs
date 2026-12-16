@@ -26,6 +26,21 @@ namespace MrX
         [SerializeField] private List<string> deletedStarterItems = new List<string>();
         [SerializeField] private bool alphaStarterProfileApplied;
         [SerializeField] private bool openStarterProfileApplied;
+        // Old saves start with both tabs seen. Only new grants set these flags.
+        [SerializeField] private bool hasNewEquipment;
+        [SerializeField] private bool hasNewRunes;
+        internal bool HasNewEquipment => hasNewEquipment;
+        internal bool HasNewRunes => hasNewRunes;
+        internal void MarkNewEquipment() => hasNewEquipment = true;
+
+        internal bool MarkInventorySeen(bool runes)
+        {
+            if (!(runes ? hasNewRunes : hasNewEquipment)) return false;
+            if (runes) hasNewRunes = false;
+            else hasNewEquipment = false;
+            return true;
+        }
+
         private ArmoryDatabase equipmentCatalog;
         internal bool AlphaStarterProfileApplied
         {
@@ -99,7 +114,7 @@ namespace MrX
             if (migratedEquipmentSlotRunes) RevalidateRuneSockets();
             foreach (var rune in RuneInventory.Available)
                 if (rune.IsUnlockedByDefault && FindRuneStack(rune.Id) == null)
-                    TryReceiveRune(rune, 1);
+                    TryReceiveRune(rune, 1, notify: false);
             RuneInventoryRevision++;
             // Keep all items in bags from old saves, even if their count exceeds 40.
             bagCapacity = System.Math.Max(BagCapacity, UsedSlots);
@@ -263,10 +278,13 @@ namespace MrX
 
         internal int RuneFusionCreditCapacity(RuneData rune, int consumed) => int.MaxValue - (RuneAmount(rune.Id) - consumed);
 
-        public bool TryReceiveRune(RuneData rune, int amount)
+        public bool TryReceiveRune(RuneData rune, int amount) => TryReceiveRune(rune, amount, notify: true);
+
+        internal bool TryReceiveRune(RuneData rune, int amount, bool notify)
         {
             if (!CanReceiveRune(rune, amount)) return false;
             CreditRune(rune.Id, amount);
+            if (notify) hasNewRunes = true;
             RuneInventoryRevision++;
             return true;
         }
@@ -287,6 +305,7 @@ namespace MrX
 
             foreach (var entry in consumed) FindRuneStack(entry.Key.Id).amount -= entry.Value;
             foreach (var entry in rewards) CreditRune(entry.Key.Id, entry.Value);
+            if (rewards.Count > 0) hasNewRunes = true;
             RuneInventoryRevision++;
             return true;
         }

@@ -138,7 +138,7 @@ namespace MrX.Abilities.UI
         private void BindDescription(AbilityData data)
         {
             bool vi = MenuLanguage.Code == "vi";
-            bool supported = vi || MenuLanguage.Code == "en";
+            bool supported = vi || MenuLanguage.Code == "en" || data is FourLeafCloverAbilityData or KillHealAbilityData;
             bool detailed = false;
             // Pooled cards can be reused for any rarity, level or language.
             if (effectDivider) effectDivider.SetActive(false);
@@ -190,17 +190,53 @@ namespace MrX.Abilities.UI
             var damage = T("sát thương", "damage");
             var power = T("Sát thương", "Damage");
             var speed = T("tốc đánh", "attack speed");
-            if (effectDivider && effectNote && effectGain && effectLoss && effectNext)
+            bool hasDetails = effectDivider && effectNote && effectGain && effectLoss && effectNext;
+            bool Details(string lead, string value, string caption, string note, TMP_Text amount = null, string number = null)
             {
-                bool Details(string lead, string value, string caption, string note, TMP_Text amount = null, string number = null)
-                {
-                    bool hasNote = !string.IsNullOrEmpty(note);
-                    effectDivider.SetActive(hasNote);
-                    effectNote.text = note ?? string.Empty;
-                    if (amount) amount.text = number;
-                    SetNoteVisibility(amount, note);
-                    return Lines(lead, value, caption);
-                }
+                effectDivider.SetActive(!string.IsNullOrEmpty(note));
+                effectNote.text = note ?? string.Empty;
+                if (amount) amount.text = number;
+                SetNoteVisibility(amount, note);
+                return Lines(lead, value, caption);
+            }
+            if (level is FourLeafCloverAbilityLevel clover)
+            {
+                // Luck is in percentage points. Upgrading replaces the active Clover bonus.
+                var active = StageController.AbilitiesManager.GetAcquiredAbility(data.AbilityType) as FourLeafCloverAbilityBehavior;
+                int raw = StageController.Player.Stats.ChanceToIncreaseRarity.Value;
+                int current = Mathf.Clamp(raw, 0, 100);
+                int after = Mathf.Clamp(raw - (active?.AbilityLevel.ChanceToIncreaseRarityPercent ?? 0)
+                    + clover.ChanceToIncreaseRarityPercent, 0, 100);
+                int gain = after - current;
+                int dodge = clover.DodgeChancePercent - (active?.AbilityLevel.DodgeChancePercent ?? 0);
+                string Signed(int points) => (points >= 0 ? "+" : "") + points + "%";
+                string now = T($"May mắn {current}%", $"Luck now {current}%");
+                string total = T($"Sau khi chọn {after}%", $"New luck {after}%");
+                string evade = T("Né đòn ", "Dodge ") + Signed(dodge);
+                return hasDetails
+                    ? Details(now, Signed(gain), total, T("Cơ hội nâng\nbậc kỹ năng", "Chance to raise\nskill rarity") + "\n" + evade)
+                    : Lines(now, Signed(gain), total + "\n" + evade);
+            }
+            if (level is KillToHealAbilityLevel heal)
+            {
+                string onKill = T("Khi hạ địch", "On kill");
+                string chance = Percent(heal.HealChance);
+                var player = StageController.Player;
+                var run = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
+                float limit = heal.GetWaveHealLimit(run, player.MaxHP);
+                float multiplier = player.Stats.HealingStat.Value;
+                float fraction = heal.MaxHealthProportionHeal * multiplier;
+                string amount = N(heal.GetHealAmount(player.MaxHP, multiplier, limit)) + " HP";
+                string rate = (fraction * 100f).ToString("0.####", CultureInfo.InvariantCulture) + "%";
+                if (vi) rate = rate.Replace('.', ',');
+                string cap = T("Tối đa mỗi đợt", "Max per wave") + $"\n{Percent(heal.MaxHealPerWaveFraction)} ({N(limit)} HP)";
+                string restore = T("hồi ", "heal ") + amount;
+                return hasDetails
+                    ? Details(onKill, chance, restore, rate + T(" HP tối đa\n(làm tròn lên)\n", " max HP\n(rounded up)\n") + cap)
+                    : Lines(onKill, chance + " " + restore, cap);
+            }
+            if (hasDetails)
+            {
                 TMP_Text Change(float multiplier) => multiplier < 1 ? effectLoss : effectGain;
                 string Times(int n) => T($"{n} lần", n == 1 ? "Once" : $"{n} times");
                 switch (level)

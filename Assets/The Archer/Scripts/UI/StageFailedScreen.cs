@@ -108,7 +108,7 @@ namespace MrX.UI
                 bool vietnamese = MrX.Localization.MenuLanguage.Code == "vi";
                 if (resultTitle != null) resultTitle.text = vietnamese ? "Hết giờ" : "Time's up";
                 if (resultDescription != null)
-                    resultDescription.text = vietnamese ? "Cần vượt ải trước khi hết giờ" : "Clear the stage before time runs out";
+                    resultDescription.text = vietnamese ? "Cần hạ boss trong 3 phút" : "Defeat the boss within 3 minutes";
             }
             if (StageController.ResultWasEndless)
             {

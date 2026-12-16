@@ -63,7 +63,9 @@ namespace MrX.Crafting
                 // No callbacks until costs and ownership are both committed.
                 if (quote.requiredFragments > 0) Inventory.SpendValidated(fragmentKeys[id], quote.requiredFragments);
                 foreach (var cost in quote.item.Crafting.materials) Inventory.SpendValidated(CraftingInventorySave.MaterialKey(cost.material), cost.amount);
-                armory.AddItem(quote.item); committed = true;
+                armory.AddItem(quote.item);
+                armory.MarkNewEquipment();
+                committed = true;
                 RemoveFragmentTarget(id); onUnlocked?.Invoke(id);
                 return CraftResult.Success;
             }

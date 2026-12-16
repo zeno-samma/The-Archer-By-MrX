@@ -77,8 +77,45 @@ namespace MrX.Enemy
         }
         private PcEnemyCombatStats.Profile combatProfile;
         private float recoveryTime;
-        public int Accuracy => combatProfile?.GetAccuracy(Data.StatBonuses.Accuracy) ?? 0;
-        public int Defence => combatProfile?.GetDefence(Data.StatBonuses.Defence) ?? 0;
+        public int Accuracy => RageRating(combatProfile?.GetAccuracy(Data.StatBonuses.Accuracy) ?? 0);
+        public int Defence => RageRating(combatProfile?.GetDefence(Data.StatBonuses.Defence) ?? 0);
+
+        private ContinuePlayingSave.BossCheckpoint bossCheckpoint;
+        private float freezeSpeed = 1f;
+        internal bool IsBossEnraged { get; private set; }
+        protected float BossTempo => IsBossEnraged ? 1.5f : 1f;
+        protected float BossMoveSpeed => IsBossEnraged ? 1.3f : 1f;
+
+        private int RageRating(int rating) => IsBossEnraged
+            ? (int)System.Math.Min(int.MaxValue, System.Math.Round(rating * 1.3d)) : rating;
+
+        internal void BeginTimedBossFight(ContinuePlayingSave save)
+        {
+            bossCheckpoint = save.GetBossCheckpoint(lootSpawnIndex);
+            if (bossCheckpoint != null) healthbar.RestoreBossHealth(bossCheckpoint.healthFraction);
+            CheckBossRage();
+        }
+
+        internal void CheckBossRage()
+        {
+            if (IsBossEnraged || !StageController.BossRageAvailable || !IsAlive ||
+                (healthbar.HP > healthbar.MaxHP * 0.5f && bossCheckpoint?.enraged != true)) return;
+
+            IsBossEnraged = true;
+            if (bossCheckpoint != null) bossCheckpoint.enraged = true;
+            Damage *= 1.5f;
+            CollisionDamage *= 1.5f;
+            ApplyCombatSpeed();
+            StageController.GameScreen.BossProgressbar.ShowEnraged();
+        }
+
+        private void ApplyCombatSpeed()
+        {
+            if (animator != null) animator.speed = freezeSpeed * BossTempo;
+            LookAtPlayerMultiplier = freezeSpeed * BossMoveSpeed;
+            if (navigationHandler != null) navigationHandler.SetMovementSpeedMultiplier(LookAtPlayerMultiplier);
+        }
+
         private float PlayerElementDamageMultiplier => WuxingEncounter.GetDamageMultiplier(WuxingEncounter.CombatElement, Element);
         private bool ShowDetailedHitEffects => GraphicsEffectsSettings.IsHigh;
 
@@ -162,6 +199,13 @@ namespace MrX.Enemy
 
         protected virtual void OnDisable()
         {
+            bossCheckpoint = null;
+            if (IsBossEnraged || freezeSpeed != 1f)
+            {
+                IsBossEnraged = false;
+                freezeSpeed = 1f;
+                ApplyCombatSpeed();
+            }
             if (hasMapLightingOverride) SetMapLighting(Vector3.one, 1f);
             scaleEasingCoroutine?.Stop();
             scaleEasingCoroutine = null;
@@ -331,7 +375,7 @@ namespace MrX.Enemy
 
         public virtual void TakeDamage(float damage, DamageType damageType, bool isCrit = false, bool disableSound = false)
         {
-            if (healthbar.HP <= 0) return;
+            if (healthbar.HP <= 0 || StageController.IsResultFinalized || StageController.ResultTimedOut) return;
             if (!StageController.Player.IsAlive && !StageController.Player.CanBeRevived) return;
 
             var receivedDamage = damage * PlayerElementDamageMultiplier * GetResistanceMultiplier(damageType) *
@@ -355,6 +399,11 @@ namespace MrX.Enemy
             float hpBeforeHit = healthbar.HP;
             var displayedDamage = healthbar.Subtract(damage);
             float hpLost = hpBeforeHit - healthbar.HP;
+            if (Data.IsBoss && healthbar.HP > 0f)
+            {
+                if (bossCheckpoint != null) bossCheckpoint.healthFraction = healthbar.HP / healthbar.MaxHP;
+                CheckBossRage();
+            }
             StageController.RecordDamageDealt(hpLost);
 
             var textSpawnPosition = healthbar.transform.position;
@@ -508,6 +557,7 @@ namespace MrX.Enemy
 
             recoveryTime -= PcEnemyCombatStats.Profile.RecoveryInterval;
             healthbar.AddHP(recovery);
+            if (bossCheckpoint != null) bossCheckpoint.healthFraction = healthbar.HP / healthbar.MaxHP;
         }
 
         internal bool CanReceiveWeaponHit()
@@ -519,8 +569,12 @@ namespace MrX.Enemy
             return defence <= 0 || Random.value >= PcEnemyCombatStats.Profile.GetDodgingChance(StageController.Player.Stats.Accuracy, defence);
         }
 
-        private float GetResistanceMultiplier(DamageType type) =>
-            combatProfile?.GetResistanceMultiplier(type, WuxingEncounter.CombatElement, Data.StatBonuses) ?? 1f;
+        private float GetResistanceMultiplier(DamageType type)
+        {
+            float multiplier = combatProfile?.GetResistanceMultiplier(type, WuxingEncounter.CombatElement, Data.StatBonuses) ?? 1f;
+            // Add ten percentage points, respecting the combat profile's 85% cap.
+            return IsBossEnraged ? Mathf.Max(0.15f, multiplier - 0.10f) : multiplier;
+        }
 
         protected virtual void LookAtPlayerUpdate()
         {
@@ -547,9 +601,8 @@ namespace MrX.Enemy
 
             if (applied && type == StatusEffectType.Freeze)
             {
-                if (animator != null) animator.speed = multiplier;
-                navigationHandler.SetMovementSpeedMultiplier(multiplier);
-                LookAtPlayerMultiplier = multiplier;
+                freezeSpeed = multiplier;
+                ApplyCombatSpeed();
             }
 
             if (applied && type == StatusEffectType.Poison)
@@ -565,9 +618,8 @@ namespace MrX.Enemy
         {
             if (type == StatusEffectType.Freeze)
             {
-                if (animator != null) animator.speed = 1;
-                if (navigationHandler != null) navigationHandler.SetMovementSpeedMultiplier(1);
-                LookAtPlayerMultiplier = 1f;
+                freezeSpeed = 1f;
+                ApplyCombatSpeed();
             }
             else if (type == StatusEffectType.Poison)
             {

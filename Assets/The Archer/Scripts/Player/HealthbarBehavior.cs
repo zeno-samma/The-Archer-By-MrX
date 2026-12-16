@@ -55,6 +55,15 @@ namespace MrX
 
         protected InvincibilityData invincibilityData;
 
+        // Resuming an encounter is neither healing nor a hit.
+        internal void RestoreBossHealth(float fraction)
+        {
+            if (!(fraction > 0f && fraction < 1f)) return;
+            maskT = fraction;
+            HP = MaxHP * fraction;
+            Redraw();
+        }
+
         public virtual void Init(float maxHP)
         {
             MaxHP = maxHP;

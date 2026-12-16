@@ -404,7 +404,7 @@ namespace MrX.Enemy
             {
                 if (firstLocked && MageSoulLanternIsAlive(source)) mageSoulEffects.SetFireCharge(first.Muzzle, 1f);
                 if (secondLocked && MageSoulLanternIsAlive(secondSource)) mageSoulEffects.SetFireCharge(second.Muzzle, 1f);
-            }, AnyLanternAlive);
+            }, AnyLanternAlive, preserveWarning: true);
             if (first != null) first.SetCharge(0f);
             if (second != null) second.SetCharge(0f);
             mageSoulEffects?.HideFireCharge();
@@ -456,7 +456,7 @@ namespace MrX.Enemy
             var projectile = StageController.ProjectilesManager.GetProjectile<MageSoulFireProjectile>(mageSoulLayout.FireProjectilePrefab);
             projectile.ResetOverrides();
             projectile.Owner = this;
-            projectile.Speed = mageSoulLayout.FireProjectileSpeed;
+            projectile.Speed = mageSoulLayout.FireProjectileSpeed * BossMoveSpeed;
             projectile.Lifetime = MageSoulFireRange / projectile.Speed;
             projectile.transform.SetPositionAndRotation(muzzle + direction * 0.15f, Quaternion.LookRotation(direction));
             mageSoulProjectiles.Add(projectile);
@@ -577,7 +577,7 @@ namespace MrX.Enemy
         private void TurnMageSoulTowards(Vector3 target)
         {
             var rotation = Quaternion.LookRotation(MageSoulDirection(Position, target));
-            transform.rotation = Quaternion.RotateTowards(transform.rotation, rotation, MageSoulTurnSpeed * Time.deltaTime);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, rotation, MageSoulTurnSpeed * BossMoveSpeed * Time.deltaTime);
         }
 
         private IEnumerator MageSoulFace(Vector3 target)
@@ -589,14 +589,16 @@ namespace MrX.Enemy
             }
         }
 
-        private IEnumerator MageSoulTimer(float duration, Action<float> update = null, Func<bool> keepCasting = null)
+        private IEnumerator MageSoulTimer(float duration, Action<float> update = null, Func<bool> keepCasting = null,
+            bool preserveWarning = false)
         {
             float elapsed = 0f;
             while (MageSoulCanCast && elapsed < duration && (keepCasting == null || keepCasting()))
             {
                 yield return null;
                 if (!MageSoulCanCast || Time.deltaTime <= 0f || (keepCasting != null && !keepCasting())) continue;
-                elapsed += Time.deltaTime;
+                // Use a single clock for ring visuals and collision. Keep the locked aim window readable.
+                elapsed += Time.deltaTime * (preserveWarning ? 1f : BossTempo);
                 update?.Invoke(Mathf.Clamp01(elapsed / duration));
             }
         }

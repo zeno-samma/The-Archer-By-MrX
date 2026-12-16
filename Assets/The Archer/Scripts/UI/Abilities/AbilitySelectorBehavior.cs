@@ -117,12 +117,13 @@ namespace MrX.Abilities.UI
 
         internal void SetCampaignCountdown(string time)
         {
-            if (campaignCountdown) campaignCountdown.text = time;
+            if (campaignCountdownPanel) campaignCountdownPanel.SetActive(time != null);
+            if (time != null && campaignCountdown) campaignCountdown.text = time;
         }
 
         public virtual void Init()
         {
-            if (campaignCountdownPanel) campaignCountdownPanel.SetActive(StageController.HasCampaignTimer);
+            if (campaignCountdownPanel) campaignCountdownPanel.SetActive(false);
             slotsPool = new PoolComponent<AbilitySelectorSlotBehavior>(abilitySlotPrefab, 3, slotsHolder, true);
             skipButton.onClick.AddListener(OnSkipButtonClicked);
 

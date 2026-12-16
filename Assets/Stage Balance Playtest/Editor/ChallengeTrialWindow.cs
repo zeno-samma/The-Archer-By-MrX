@@ -19,7 +19,7 @@ namespace MrX.EditorTools
 
         private void OnGUI()
         {
-            bool timed = EditorGUILayout.ToggleLeft("Thử chiến dịch · Đếm ngược 12 phút", timedCampaign);
+            bool timed = EditorGUILayout.ToggleLeft("Thử chiến dịch · Boss 3 phút", timedCampaign);
             if (timed != timedCampaign)
             {
                 timedCampaign = timed;
