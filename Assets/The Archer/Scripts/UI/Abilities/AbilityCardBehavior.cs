@@ -1,8 +1,6 @@
 using MrX.Audio;
 using MrX.Easing;
 using MrX.Extensions;
-using MrX.Localization;
-using System.Globalization;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
@@ -42,6 +40,9 @@ namespace MrX.Abilities.UI
         [SerializeField] private TMP_Text effectLead, effectValue, effectDetail;
         [SerializeField] private GameObject effectDivider;
         [SerializeField] private TMP_Text effectNote, effectGain, effectLoss, effectNext;
+        [SerializeField] private Button infoButton;
+        [SerializeField] private GameObject rankBadge;
+        [SerializeField] private TMP_Text rankLabel;
         [SerializeField] protected Transform upgradeIndicator;
 
         [Space]
@@ -108,6 +109,7 @@ namespace MrX.Abilities.UI
             gradientOffsetMax = gradientImage.rectTransform.offsetMax;
 
             button.onClick.AddListener(OnAbilitySelected);
+            if (infoButton) infoButton.onClick.AddListener(OnInfoClicked);
 
             RectTransform = GetComponent<RectTransform>();
 
@@ -132,205 +134,43 @@ namespace MrX.Abilities.UI
             cardBackImage.sprite = rarityData.CardBackSprite;
             nameBadgeImage.sprite = rarityData.NameBadgeSprite;
 
-            shouldShowUpgrade = !data.IsRepeatedAbility && !data.IsEndgameAbility && StageController.AbilitiesManager.IsAbilityAquired(data.AbilityType);
+            shouldShowUpgrade = !rankBadge && !data.IsRepeatedAbility && !data.IsEndgameAbility && StageController.AbilitiesManager.IsAbilityAquired(data.AbilityType);
         }
+
+        internal AbilityPreview Preview { get; private set; }
+        internal Button Info => infoButton;
+
+        private void OnInfoClicked()
+        {
+            if (button.isActiveAndEnabled && button.IsInteractable() && !IsAnimationActive)
+                GetComponentInParent<AbilitySelectorBehavior>()?.OpenDetails(this);
+        }
+
+        internal void SelectFromDetails() => OnAbilitySelected();
 
         private void BindDescription(AbilityData data)
         {
-            bool vi = MenuLanguage.Code == "vi";
-            bool supported = vi || MenuLanguage.Code == "en" || data is FourLeafCloverAbilityData or KillHealAbilityData;
-            bool detailed = false;
-            // Pooled cards can be reused for any rarity, level or language.
-            if (effectDivider) effectDivider.SetActive(false);
-            SetNoteVisibility(null, null);
-            if (effectValue && effectLead && effectDetail)
-            {
-                if (supported && data.LevelsCount > 0)
-                {
-                    int index = data.IsRepeatedAbility || data.IsEndgameAbility ? 0 :
-                        GameController.SaveManager.GetSave<AbilitiesSave>("Abilities Save").GetAbilityLevel(data.AbilityType) + 1;
-                    index = Mathf.Clamp(index, 0, data.LevelsCount - 1);
-                    detailed = BindEffect(data, index, vi);
-                }
-                effectLead.gameObject.SetActive(detailed && !string.IsNullOrEmpty(effectLead.text));
-                effectValue.gameObject.SetActive(detailed);
-                effectDetail.gameObject.SetActive(detailed && !string.IsNullOrEmpty(effectDetail.text));
-            }
-            descriptionText.gameObject.SetActive(!detailed);
-            if (!detailed) descriptionText.text = data.Description;
+            Preview = effectValue && effectLead && effectDetail ? AbilityPreview.Create(data) : null;
+            BindText(effectLead, Preview?.Lead);
+            BindText(effectValue, Preview?.Value);
+            BindText(effectDetail, Preview?.Caption);
+            BindText(effectNote, Preview?.Note);
+            BindText(effectGain, Preview?.Gain);
+            BindText(effectLoss, Preview?.Loss);
+            BindText(effectNext, null);
+            if (effectDivider) effectDivider.SetActive(!string.IsNullOrEmpty(Preview?.Note)
+                || !string.IsNullOrEmpty(Preview?.Gain) || !string.IsNullOrEmpty(Preview?.Loss));
+            if (rankBadge) rankBadge.SetActive(!string.IsNullOrEmpty(Preview?.Badge));
+            BindText(rankLabel, Preview?.Badge);
+            if (infoButton) infoButton.gameObject.SetActive(Preview != null);
+            BindText(descriptionText, Preview == null ? data.Description : null);
         }
 
-        private void SetNoteVisibility(TMP_Text amount, string text)
+        private static void BindText(TMP_Text field, string text)
         {
-            if (effectNote) effectNote.gameObject.SetActive(text != null);
-            if (effectGain) effectGain.gameObject.SetActive(amount == effectGain);
-            if (effectLoss) effectLoss.gameObject.SetActive(amount == effectLoss);
-            if (effectNext) effectNext.gameObject.SetActive(amount == effectNext);
-        }
-
-        // Values are taken from the offered level, including upgrades and repeatable abilities.
-        private bool BindEffect(AbilityData data, int index, bool vi)
-        {
-            var level = data.GetLevel(index);
-            string T(string vietnamese, string english) => vi ? vietnamese : english;
-            string N(float value)
-            {
-                var text = value.ToString("0.##", CultureInfo.InvariantCulture);
-                return vi ? text.Replace('.', ',') : text;
-            }
-            string Percent(float factor) => N(factor * 100f) + "%";
-            string Delta(float factor) => (factor > 1 ? "+" : "") + Percent(factor - 1);
-            bool Lines(string first, string value, string last = "")
-            {
-                effectLead.text = first;
-                effectValue.text = value;
-                effectDetail.text = last;
-                return true;
-            }
-            var damage = T("sát thương", "damage");
-            var power = T("Sát thương", "Damage");
-            var speed = T("tốc đánh", "attack speed");
-            bool hasDetails = effectDivider && effectNote && effectGain && effectLoss && effectNext;
-            bool Details(string lead, string value, string caption, string note, TMP_Text amount = null, string number = null)
-            {
-                effectDivider.SetActive(!string.IsNullOrEmpty(note));
-                effectNote.text = note ?? string.Empty;
-                if (amount) amount.text = number;
-                SetNoteVisibility(amount, note);
-                return Lines(lead, value, caption);
-            }
-            if (level is FourLeafCloverAbilityLevel clover)
-            {
-                // Luck is in percentage points. Upgrading replaces the active Clover bonus.
-                var active = StageController.AbilitiesManager.GetAcquiredAbility(data.AbilityType) as FourLeafCloverAbilityBehavior;
-                int raw = StageController.Player.Stats.ChanceToIncreaseRarity.Value;
-                int current = Mathf.Clamp(raw, 0, 100);
-                int after = Mathf.Clamp(raw - (active?.AbilityLevel.ChanceToIncreaseRarityPercent ?? 0)
-                    + clover.ChanceToIncreaseRarityPercent, 0, 100);
-                int gain = after - current;
-                int dodge = clover.DodgeChancePercent - (active?.AbilityLevel.DodgeChancePercent ?? 0);
-                string Signed(int points) => (points >= 0 ? "+" : "") + points + "%";
-                string now = T($"May mắn {current}%", $"Luck now {current}%");
-                string total = T($"Sau khi chọn {after}%", $"New luck {after}%");
-                string evade = T("Né đòn ", "Dodge ") + Signed(dodge);
-                return hasDetails
-                    ? Details(now, Signed(gain), total, T("Cơ hội nâng\nbậc kỹ năng", "Chance to raise\nskill rarity") + "\n" + evade)
-                    : Lines(now, Signed(gain), total + "\n" + evade);
-            }
-            if (level is KillToHealAbilityLevel heal)
-            {
-                string onKill = T("Khi hạ địch", "On kill");
-                string chance = Percent(heal.HealChance);
-                var player = StageController.Player;
-                var run = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
-                float limit = heal.GetWaveHealLimit(run, player.MaxHP);
-                float multiplier = player.Stats.HealingStat.Value;
-                float fraction = heal.MaxHealthProportionHeal * multiplier;
-                string amount = N(heal.GetHealAmount(player.MaxHP, multiplier, limit)) + " HP";
-                string rate = (fraction * 100f).ToString("0.####", CultureInfo.InvariantCulture) + "%";
-                if (vi) rate = rate.Replace('.', ',');
-                string cap = T("Tối đa mỗi đợt", "Max per wave") + $"\n{Percent(heal.MaxHealPerWaveFraction)} ({N(limit)} HP)";
-                string restore = T("hồi ", "heal ") + amount;
-                return hasDetails
-                    ? Details(onKill, chance, restore, rate + T(" HP tối đa\n(làm tròn lên)\n", " max HP\n(rounded up)\n") + cap)
-                    : Lines(onKill, chance + " " + restore, cap);
-            }
-            if (hasDetails)
-            {
-                TMP_Text Change(float multiplier) => multiplier < 1 ? effectLoss : effectGain;
-                string Times(int n) => T($"{n} lần", n == 1 ? "Once" : $"{n} times");
-                switch (level)
-                {
-                    case SniperAbilityLevel sniper when sniper.DistanceDamageMultiplierCurve != null && sniper.DistanceDamageMultiplierCurve.length > 0:
-                        float max = 0;
-                        foreach (var point in sniper.DistanceDamageMultiplierCurve.keys) max = Mathf.Max(max, point.value);
-                        return Details(T("Sát thương tối đa", "Max damage"), Delta(max), "",
-                            T("Bắn càng xa\nsát thương\ncàng cao", "More damage\nat longer range"));
-                    case BouncyShotAbilityLevel bounce:
-                        return Details(T("Nảy tường", "Wall bounce"), Times(bounce.BouncesCount), "",
-                            T($"Mỗi lần nảy\ngiữ {Percent(bounce.EachBounceDamageMultiplier)}\nsát thương",
-                              $"Retains {Percent(bounce.EachBounceDamageMultiplier)}\ndamage after\neach bounce"));
-                    case BossSlayerAbilityLevel boss:
-                        return Details(power, Delta(boss.DamageToBossesMultiplier), "",
-                            T("Chỉ áp dụng\nkhi đánh trùm", "Only against\nbosses"));
-                    case ComboAbilityLevel combo:
-                        return Details(power, "×" + N(combo.AttackDamageMultiplierPerEnemyKilled), T("Mỗi lần hạ địch", "Per kill"),
-                            T($"Tối đa ×{N(combo.MaxAttackDamageMultiplier)}\nDuy trì {N(combo.AbilityDuration)} giây",
-                              $"Up to ×{N(combo.MaxAttackDamageMultiplier)}\nLasts {N(combo.AbilityDuration)} s"));
-                    case MeteorStrikeAbilityLevel meteor:
-                        return Details(power, Percent(meteor.MeteorDamageMultiplier), T("sức công", "attack power"),
-                            T($"Mỗi {N(meteor.MeteorSpawnDelay)} giây\nchọn một địch\nngẫu nhiên",
-                              $"Random target\nevery {N(meteor.MeteorSpawnDelay)} s"));
-                    case ProtectorAbilityLevel guard:
-                        return Details(T("Máu tối đa", "Max HP"), Delta(guard.MaxHPMultiplier), "",
-                            T($"Trúng đòn\nbất tử {N(guard.InvincibilityDuration)} giây\nHồi {N(guard.InvincibilityCooldown)} giây",
-                              $"Immune for {N(guard.InvincibilityDuration)} s\nwhen hit\n{N(guard.InvincibilityCooldown)} s cooldown"));
-                    case MajorSwiftnessAbilityLevel swift:
-                        return Details(T("Tốc đánh", "Attack speed"), Delta(swift.AttackSpeedMultiplier), "", T("Tốc chạy", "Move speed"),
-                            Change(swift.MovementSpeedMultiplier), Delta(swift.MovementSpeedMultiplier));
-                    case TraversingShotAbilityLevel through:
-                        return Details("", T("Xuyên", "Pierce"), T("vật cản", "obstacles"), power,
-                            Change(through.AttackDamageMultiplier), Delta(through.AttackDamageMultiplier));
-                    case BullseyeAbilityLevel homing:
-                        return Details("", T("Bám theo", "Track"), T("mục tiêu", "targets"), power,
-                            Change(homing.AttackDamageMultiplier), Delta(homing.AttackDamageMultiplier));
-                    case StrongAuraAbilityLevel aura:
-                        return Details(T("Địch gần chịu", "Enemies in aura"), Delta(aura.EnemyDamageReceivedMultiplierInsideRadius),
-                            T("sát thương", "damage taken"), T("Sức công", "Power"),
-                            Change(aura.AttackDamageMultiplier), Delta(aura.AttackDamageMultiplier));
-                    case MultiShotAbilityLevel multi:
-                        return Details(T("Bắn thêm", "Extra shots"), T(Times(multi.AdditionalShotsCount), multi.AdditionalShotsCount.ToString()),
-                            T("mỗi loạt", "per volley"),
-                            Delta(multi.AttackDamageMultiplier) + " " + damage + "\n" + Delta(multi.AttackSpeedMultiplier) + " " + speed);
-                    case MajorPowerBoostAbilityLevel boost:
-                        if (index + 1 < data.LevelsCount && data.GetLevel(index + 1) is MajorPowerBoostAbilityLevel next)
-                            return Details(power, "×" + N(boost.AttackDamageMultiplier), T("Cấp ", "Level ") + (index + 1),
-                                T("Cấp tiếp theo", "Next level"), effectNext, "×" + N(next.AttackDamageMultiplier));
-                        return Details(power, "×" + N(boost.AttackDamageMultiplier), T("Cấp ", "Level ") + (index + 1),
-                            T("Cấp tối đa", "Max level"));
-                }
-            }
-            // Older prefabs and the remaining skills retain their existing descriptions.
-            switch (level)
-            {
-                case SniperAbilityLevel sniper when sniper.DistanceDamageMultiplierCurve != null && sniper.DistanceDamageMultiplierCurve.length > 0:
-                    float peak = 0;
-                    foreach (var key in sniper.DistanceDamageMultiplierCurve.keys) peak = Mathf.Max(peak, key.value);
-                    return Lines(T("Theo khoảng cách", "At long range"), T("Tối đa ", "Up to ") + Delta(peak), damage);
-                case BouncyShotAbilityLevel bounce:
-                    return Lines(T($"Nảy {bounce.BouncesCount} lần", $"Bounces: {bounce.BouncesCount}"),
-                        T("Giữ ", "Keeps ") + Percent(bounce.EachBounceDamageMultiplier), damage);
-                case BossSlayerAbilityLevel boss:
-                    return Lines(power, Delta(boss.DamageToBossesMultiplier), T("lên trùm", "vs bosses"));
-                case ComboAbilityLevel combo:
-                    return Lines(T("Mỗi lần hạ địch", "Per kill"), power + " ×" + N(combo.AttackDamageMultiplierPerEnemyKilled),
-                        T("Tối đa ×", "Up to ×") + N(combo.MaxAttackDamageMultiplier));
-                case MeteorStrikeAbilityLevel meteor:
-                    return Lines(T($"Mỗi {N(meteor.MeteorSpawnDelay)} giây", $"Every {N(meteor.MeteorSpawnDelay)} s"),
-                        Percent(meteor.MeteorDamageMultiplier), T("sức công", "attack power"));
-                case ProtectorAbilityLevel guard:
-                    return Lines(Delta(guard.MaxHPMultiplier) + T(" máu tối đa", " max HP"),
-                        T($"Bất tử {N(guard.InvincibilityDuration)} giây", $"Immune {N(guard.InvincibilityDuration)} s"), T("khi trúng đòn", "when hit"));
-                case MajorSwiftnessAbilityLevel swift:
-                    return Lines(T("Tốc đánh", "Attack speed"), Delta(swift.AttackSpeedMultiplier), Delta(swift.MovementSpeedMultiplier) + T(" tốc chạy", " move speed"));
-                case MinorSwiftnessAbilityLevel swift:
-                    return Lines(T("Tốc đánh", "Attack speed"), Delta(swift.AttackSpeedMultiplier), Delta(swift.MovementSpeedMultiplier) + T(" tốc chạy", " move speed"));
-                case TraversingShotAbilityLevel through:
-                    return Lines(T("Xuyên vật cản", "Through walls"), Delta(through.AttackDamageMultiplier), damage);
-                case BullseyeAbilityLevel homing:
-                    return Lines(T("Đạn bám địch", "Homing shots"), Delta(homing.AttackDamageMultiplier), damage);
-                case StrongAuraAbilityLevel aura:
-                    return Lines(T("Địch trong vùng", "Enemies inside"), T("chịu thêm ", "take ") + Delta(aura.EnemyDamageReceivedMultiplierInsideRadius).TrimStart('+'),
-                        Delta(aura.AttackDamageMultiplier) + T(" sức công", " power"));
-                case MultiShotAbilityLevel multi:
-                    return Lines(T($"Bắn thêm {multi.AdditionalShotsCount} lần", $"Extra shots: {multi.AdditionalShotsCount}"),
-                        Delta(multi.AttackDamageMultiplier) + " " + damage, Delta(multi.AttackSpeedMultiplier) + " " + speed);
-                case MajorPowerBoostAbilityLevel boost:
-                    return Lines(power, "×" + N(boost.AttackDamageMultiplier));
-                case MinorPowerBoostAbilityLevel boost:
-                    return Lines(power, "×" + N(boost.AttackDamageMultiplier));
-                default: return false;
-            }
+            if (!field) return;
+            field.text = text ?? "";
+            field.gameObject.SetActive(!string.IsNullOrEmpty(text));
         }
 
         protected virtual void OnAbilitySelected()
@@ -366,6 +206,7 @@ namespace MrX.Abilities.UI
         {
             IsAnimationActive = true;
             button.enabled = false;
+            if (infoButton) infoButton.interactable = false;
 
             SetData(data);
 
@@ -452,10 +293,12 @@ namespace MrX.Abilities.UI
 
             IsAnimationActive = false;
             button.enabled = false;
+            if (infoButton) infoButton.interactable = false;
         }
         public virtual void ChangeAbilityInstant(AbilityData data)
         {
             button.enabled = false;
+            if (infoButton) infoButton.interactable = false;
             IsAnimationActive = false;
 
             if (data == null)
@@ -469,8 +312,10 @@ namespace MrX.Abilities.UI
         public virtual void HideInstant()
         {
             button.enabled = false;
+            if (infoButton) infoButton.interactable = false;
 
             IsAnimationActive = false;
+            Preview = null;
 
             canvasGroup.alpha = 0f;
 
@@ -484,6 +329,7 @@ namespace MrX.Abilities.UI
         protected IEnumerator ChangeAbilityCoroutine(AbilityData newAbilityData, float delay)
         {
             button.enabled = false;
+            if (infoButton) infoButton.interactable = false;
             IsAnimationActive = true;
 
             yield return new WaitForSecondsRealtime(delay);
@@ -542,11 +388,13 @@ namespace MrX.Abilities.UI
         public virtual void EnableButton()
         {
             button.enabled = true;
+            if (infoButton) infoButton.interactable = true;
         }
 
         public void Hide(float delay, float disableDelay)
         {
             button.enabled = false;
+            if (infoButton) infoButton.interactable = false;
 
             cardFrontRect.DoStretchedOffset(new Vector2(0, -300), new Vector2(0, -300), hideDuration).SetDelay(delay).SetUnscaledTime(true).SetEasing(EasingType.SineIn);
             canvasGroup.DoAlpha(0, hideDuration - 0.1f).SetDelay(delay + 0.1f).SetUnscaledTime(true).SetOnFinish(() => Disable(disableDelay));
@@ -575,6 +423,7 @@ namespace MrX.Abilities.UI
             cardFrontRect.localEulerAngles = new Vector3(0, 90, 0);
 
             button.enabled = false;
+            if (infoButton) infoButton.interactable = false;
 
             upgradeIndicator.gameObject.SetActive(false);
             upgradeIndicator.localScale = new Vector3(0, 0.6f, 1);

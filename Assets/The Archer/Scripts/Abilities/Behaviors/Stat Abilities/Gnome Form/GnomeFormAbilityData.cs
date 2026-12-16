@@ -29,6 +29,6 @@ namespace MrX.Abilities
         public float MovementSpeedMultiplier => movementSpeedMultiplier;
 
         [SerializeField] protected int dodgeChancePercent = 8;
-        public int DodgeChancePercent => dodgeChancePercent = 8;
+        public int DodgeChancePercent => dodgeChancePercent;
     }
 }

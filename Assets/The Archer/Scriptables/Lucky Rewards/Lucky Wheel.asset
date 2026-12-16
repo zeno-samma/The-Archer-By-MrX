@@ -73,7 +73,7 @@ MonoBehaviour:
   - id: random-good-rune
     enabled: 1
     title: Random Good Rune
-    icon: {fileID: 21300000, guid: 5907a72bc885ec148b0b016059b3cc1b, type: 3}
+    icon: {fileID: 21300000, guid: ca139af83c395a14822b26e51f4b1031, type: 3}
     weight: 26
     kind: 6
     currencyId: gold
@@ -142,18 +142,18 @@ MonoBehaviour:
     minimumAmount: 1
     maximumAmount: 1
     maxLevelDuplicateGold: 100
-  - id: crossbow-fragments
+  - id: enhancement-stones-5
     enabled: 1
-    title: Sunwood Bow Fragments
-    icon: {fileID: 21300000, guid: 46e282e82b775330a18e742981596183, type: 3}
+    title: Enhancement Stone
+    icon: {fileID: 21300000, guid: 05dbd4038c4a62745ba8282ecce58695, type: 3}
     weight: 18
-    kind: 2
+    kind: 3
     currencyId: gold
-    item: {fileID: 11400000, guid: 6759dbfb65ae54469805d422b823f5ea, type: 2}
-    material: 0
+    item: {fileID: 0}
+    material: 5
     giftRewards: []
-    minimumAmount: 2
-    maximumAmount: 2
+    minimumAmount: 5
+    maximumAmount: 5
     maxLevelDuplicateGold: 100
   animationSeconds: 4
   wheelEvent:

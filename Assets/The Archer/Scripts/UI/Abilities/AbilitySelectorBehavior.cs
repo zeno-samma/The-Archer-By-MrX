@@ -30,6 +30,7 @@ namespace MrX.Abilities.UI
         [SerializeField] private TMP_Text campaignCountdown;
         [SerializeField] private GameObject availableRoll, lockedRoll;
         [SerializeField] private TMP_Text availablePrice, lockedPrice, missingGold;
+        [SerializeField] private AbilityChoiceDetails details = new AbilityChoiceDetails();
         private int displayedCost;
 
         [Space]
@@ -123,6 +124,7 @@ namespace MrX.Abilities.UI
 
         public virtual void Init()
         {
+            details.Init();
             if (campaignCountdownPanel) campaignCountdownPanel.SetActive(false);
             slotsPool = new PoolComponent<AbilitySelectorSlotBehavior>(abilitySlotPrefab, 3, slotsHolder, true);
             skipButton.onClick.AddListener(OnSkipButtonClicked);
@@ -140,7 +142,8 @@ namespace MrX.Abilities.UI
             rerollButton.SetOnClick(OnRerollButtonClicked);
             if (availableRoll) rerollButton.UseAuthoredArtwork();
 
-            ResetUI();
+            // The first instant selection may already be open before Start runs.
+            if (!IsOpen) ResetUI();
         }
         protected virtual void InitializeContinuePlayingSave()
         {
@@ -403,6 +406,7 @@ namespace MrX.Abilities.UI
 
         protected virtual void OnRerollButtonClicked()
         {
+            if (details.IsOpen) return;
             if (rerollButton.WithdrawCost())
             {
                 GameController.AudioManager.PlayButtonClick();
@@ -458,14 +462,7 @@ namespace MrX.Abilities.UI
                 slots[i].MainCard.EnableButton();
             }
 
-            if (slots.Count > 1)
-            {
-                EventSystem.current.SetSelectedGameObject(slots[1].MainCard.Selectable.gameObject);
-            }
-            else
-            {
-                EventSystem.current.SetSelectedGameObject(slots[0].MainCard.Selectable.gameObject);
-            }
+            InitNavigation();
         }
 
         protected virtual void DisableCoroutines()
@@ -481,6 +478,7 @@ namespace MrX.Abilities.UI
 
         protected virtual void InitSlots(List<AbilityData> abilities)
         {
+            details.UpdateStats();
             for (int i = 0; i < abilities.Count; i++)
             {
                 var abilityData = abilities[i];
@@ -570,8 +568,17 @@ namespace MrX.Abilities.UI
                 $"\nHOLDER WORLD POSITION: {holder.position}"
             );
         }
+        internal void OpenDetails(AbilityCardBehavior target)
+        {
+            if (!IsOpen || !details.Ready || details.IsOpen || !AllCardsEndedAnimations()
+                || !slots.Exists(slot => slot.MainCard == target)) return;
+
+            details.Open(target, MenuLanguage.Text(rarityText.text));
+        }
+
         protected virtual void InitNavigation()
         {
+            if (details.IsOpen || slots.Count == 0) return;
             for (int i = 0; i < slots.Count; i++)
             {
                 var slot = slots[i];
@@ -594,6 +601,18 @@ namespace MrX.Abilities.UI
                     navigation.selectOnDown = rerollButton.Selectable;
                 }
 
+                var info = slot.MainCard.Info;
+                if (info && info.gameObject.activeSelf)
+                {
+                    var infoNavigation = navigation;
+                    infoNavigation.selectOnUp = slot.MainCard.Selectable;
+                    if (i > 0 && slots[i - 1].MainCard.Preview != null)
+                        infoNavigation.selectOnLeft = slots[i - 1].MainCard.Info;
+                    if (i + 1 < slots.Count && slots[i + 1].MainCard.Preview != null)
+                        infoNavigation.selectOnRight = slots[i + 1].MainCard.Info;
+                    info.navigation = infoNavigation;
+                    navigation.selectOnDown = info;
+                }
                 slot.MainCard.Selectable.navigation = navigation;
             }
 
@@ -708,6 +727,7 @@ namespace MrX.Abilities.UI
 
         protected virtual void OnAbilitySelected(AbilityData abilityData)
         {
+            if (details.IsOpen) return;
             if (StageController.AbilitiesManager.IsAbilityAquired(abilityData.AbilityType))
             {
                 StageController.AbilitiesManager.IncreaseAbilityLevel(abilityData);
@@ -853,6 +873,7 @@ namespace MrX.Abilities.UI
 
         protected virtual void OnDisable()
         {
+            details.Hide();
             GameController.InputManager.onInputChanged -= OnInputChanged;
 
             GameController.InputManager.InputAsset.UI.Submit.performed -= GamepadSkipClicked;
@@ -897,6 +918,11 @@ namespace MrX.Abilities.UI
 
         protected virtual void GamepadSkipClicked(UnityEngine.InputSystem.InputAction.CallbackContext obj)
         {
+            if (details.IsOpen)
+            {
+                if (obj.action == GameController.InputManager.InputAsset.UI.Cancel) details.Hide(true);
+                return;
+            }
             if (skipButton.gameObject.activeSelf)
             {
                 OnSkipButtonClicked();
@@ -905,6 +931,11 @@ namespace MrX.Abilities.UI
 
         protected virtual void OnInputChanged(Input.InputType prevInput, Input.InputType newInput)
         {
+            if (details.IsOpen)
+            {
+                details.Focus();
+                return;
+            }
             if (newInput == Input.InputType.Gamepad)
             {
                 if (slots.Count > 0 && AllCardsEndedAnimations())
