@@ -47,6 +47,7 @@ namespace MrX.UI
         private readonly List<RuneData> visibleRunes = new List<RuneData>();
         private Cell hoveredCell;
         [SerializeField, Range(1, 5)] private int columns = 5;
+        [SerializeField, Min(1)] private int preferredBagRows = 4;
         public void SetColumns(int value) { value = Mathf.Clamp(value, 1, 5); if (columns == value) return; columns = value; MarkDirty(); }
         private static readonly ItemType[] FilterTypes = (ItemType[])Enum.GetValues(typeof(ItemType));
         private ItemType? equipmentFilter, runeFilter;
@@ -411,7 +412,7 @@ namespace MrX.UI
             Canvas.ForceUpdateCanvases();
             cellSize = viewport.rect.width / columns;
             stride = inventoryTypeFilters && inventoryTypeFilters.HasPicker
-                ? Mathf.Clamp(viewport.rect.height / 4f, cellSize * .85f, cellSize)
+                ? Mathf.Clamp(viewport.rect.height / Mathf.Max(1, preferredBagRows), cellSize * .85f, cellSize)
                 : cellSize;
             if (stride <= 0) return;
 

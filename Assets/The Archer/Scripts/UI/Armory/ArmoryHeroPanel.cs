@@ -80,7 +80,8 @@ namespace MrX.UI.Armory
         }
         private void OnDestroy()
         {
-            // Debug.Log($"[HERO UNSUBSCRIBE DESTROY] ID: {debugPanelId}");
+            if (isInitialized)
+                foreach (var slot in slots) slot?.BindEmptyButton(null);
 
             if (GameController.ArmoryManager != null)
             {
@@ -102,6 +103,7 @@ namespace MrX.UI.Armory
             isInitialized = true;
             armoryPage = GetComponentInParent<MainMenuArmoryPageBehavior>();
             cardsPool = new PoolComponent<ItemCardBehavior>(itemCardPrefab, slots.Count, cardsParent);
+            foreach (var slot in slots) slot?.BindEmptyButton(armoryPage);
 
             if (useAuthoredSlotScale)
                 authoredSlotScales = slots.Select(slot =>
@@ -236,7 +238,8 @@ namespace MrX.UI.Armory
 
                 }
 
-                if (armoryPage == null || !EquipmentRuneSockets.IsValidSlot(slot.Position)) continue;
+                // A full-size empty button replaces the old overlay. Equipped cards open sockets in the tooltip.
+                if (slot.EmptyButton || armoryPage == null || !EquipmentRuneSockets.IsValidSlot(slot.Position)) continue;
                 if (slot.RuneIndicators == null) slot.RuneIndicators = EquipmentRuneIndicators.CreateFor(cardsParent);
                 if (slot.RuneIndicators == null) continue;
                 slot.RuneIndicators.Bind(slot.Position, data == null, armoryPage.OpenEquipmentSlot);
@@ -335,6 +338,8 @@ namespace MrX.UI.Armory
         {
             if (equippedCards.Count == 0)
             {
+                var empty = slots.FirstOrDefault(slot => slot?.EmptyButton != null && slot.EmptyButton.isActiveAndEnabled);
+                if (empty != null) return empty.EmptyButton;
                 return slots.Where(slot => slot?.RuneIndicators != null && slot.RuneIndicators.isActiveAndEnabled)
                     .OrderBy(slot => slot.SlotRect.position.y).FirstOrDefault()?.RuneIndicators.FirstButton;
             }
@@ -388,6 +393,23 @@ namespace MrX.UI.Armory
             [SerializeField] protected RectTransform slotRect;
             [SerializeField] private TMP_Text emptyLabel;
             [SerializeField] private Image emptyFrame;
+            [SerializeField] private Button emptyButton;
+            private MainMenuArmoryPageBehavior page;
+
+            public Button EmptyButton => emptyButton;
+
+            public void BindEmptyButton(MainMenuArmoryPageBehavior owner)
+            {
+                if (!emptyButton) return;
+                emptyButton.onClick.RemoveListener(OpenEmptySlot);
+                page = owner;
+                if (page) emptyButton.onClick.AddListener(OpenEmptySlot);
+            }
+
+            private void OpenEmptySlot()
+            {
+                if (page) page.OpenEquipmentSlot(itemType, -1, emptyButton);
+            }
 
             public EquipmentSlot Position => itemType;
             public RectTransform SlotRect => slotRect;
@@ -397,6 +419,7 @@ namespace MrX.UI.Armory
             {
                 if (emptyLabel != null) emptyLabel.gameObject.SetActive(empty);
                 if (emptyFrame != null) emptyFrame.enabled = empty;
+                if (emptyButton) emptyButton.enabled = empty;
             }
             public EquipmentRuneIndicators RuneIndicators { get; set; }
 

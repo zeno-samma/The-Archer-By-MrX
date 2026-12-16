@@ -130,7 +130,7 @@ namespace MrX.EditorTools
             group.anchorMin = Vector2.zero;
             group.anchorMax = Vector2.right;
             group.offsetMin = Vector2.zero;
-            group.offsetMax = new Vector2(0, 168);
+            group.offsetMax = new Vector2(0, 238);
 
             var actions = Rect(group, "Bottom actions");
             actions.anchorMin = Vector2.zero;
@@ -188,15 +188,15 @@ namespace MrX.EditorTools
                 var socket = (Button)slot.FindPropertyRelative("button").objectReferenceValue;
                 var rect = (RectTransform)socket.transform;
                 rect.anchorMin = rect.anchorMax = new Vector2((index + .5f) / slots.arraySize, 1);
-                rect.anchoredPosition = new Vector2(0, -53);
-                rect.localScale = new Vector3(.54f, .54f, 1f);
+                rect.anchoredPosition = new Vector2(0, -87);
+                rect.localScale = new Vector3(1.18f, 1.18f, 1f);
                 PrefabUtility.RecordPrefabInstancePropertyModifications(rect);
 
                 var bonus = Text(pane, "Socket " + (index + 1) + " rune bonus", string.Empty,
                     font, 17, Green, TextAlignmentOptions.Midline, true);
                 bonus.fontSizeMin = 9;
                 Box(bonus.rectTransform, index / (float)slots.arraySize + .012f,
-                    (index + 1f) / slots.arraySize - .012f, 0, 20, 82);
+                    (index + 1f) / slots.arraySize - .012f, 0, 20, 150);
                 bonus.gameObject.SetActive(false);
                 slot.FindPropertyRelative("bonus").objectReferenceValue = bonus;
             }

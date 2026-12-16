@@ -161,7 +161,9 @@ namespace MrX.UI
 
             const float width = 704f;
             const float horizontalInset = 18f;
-            float footerHeight = mode == Mode.Equipped ? 184f : 70f;
+            float footerHeight = mode == Mode.Equipped
+                ? ((RectTransform)equippedActions.transform).rect.height + 16f
+                : 70f;
             float contentHeight = LayoutUtility.GetPreferredHeight(scroll.content);
             if (contentHeight <= 0) contentHeight = 1080f;
             float fullHeight = contentHeight + 32f + (hover ? 0f : footerHeight);

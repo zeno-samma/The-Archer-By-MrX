@@ -18,6 +18,9 @@ namespace MrX.UI
         [SerializeField, HideInInspector] private RectTransform inventoryViewport;
         [SerializeField, HideInInspector] private ArmoryDashboard dashboard;
 
+        [Tooltip("Đặt nhóm ô trang bị giữa thanh chỉ số và túi. Kích thước và khoảng cách từng ô lấy từ prefab.")]
+        [SerializeField] private bool slotsBelowStats;
+        [SerializeField, Min(0)] private float slotRowPadding = 14f;
         [SerializeField] private float headerHeight = 215;
         [SerializeField] private float dockHeight = 232;
         [SerializeField] private float statsHeight = 145;
@@ -146,19 +149,28 @@ namespace MrX.UI
                 : Rect.MinMaxRect(-385f, -11f, 385f, 367f);
             float availableHeight = showcaseHeight - headerHeight - 26f;
             float horizontalExtent = Mathf.Max(-slotBounds.xMin, slotBounds.xMax);
-            float slotScale = Mathf.Clamp01(Mathf.Min(
-                availableHeight / Mathf.Max(1f, slotBounds.height),
-                (size.x * .5f - 16f) / Mathf.Max(1f, horizontalExtent)));
-            float slotOrigin = Mathf.Clamp(standY,
-                statsTop + 18f - slotBounds.yMin * slotScale,
-                size.y - headerHeight - 8f - slotBounds.yMax * slotScale);
+            float slotScale = Mathf.Clamp01((size.x * .5f - 16f) / Mathf.Max(1f, horizontalExtent));
+            float slotOrigin;
+            float inventoryTop = statsBottom - 14f;
+            if (slotsBelowStats)
+            {
+                slotOrigin = statsBottom - slotRowPadding - slotBounds.yMax * slotScale;
+                inventoryTop = slotOrigin + slotBounds.yMin * slotScale - slotRowPadding;
+            }
+            else
+            {
+                slotScale = Mathf.Min(slotScale, Mathf.Max(0, availableHeight) / Mathf.Max(1f, slotBounds.height));
+                slotOrigin = Mathf.Clamp(standY,
+                    statsTop + 18f - slotBounds.yMin * slotScale,
+                    size.y - headerHeight - 8f - slotBounds.yMax * slotScale);
+            }
             var slotOffset = new Vector2(0, slotOrigin - standY);
             slotGroup.anchoredPosition = slotOffset;
             slotGroup.localScale = Vector3.one * slotScale;
 
             ResponsiveFrame.Place(stats, new Vector2(size.x * .5f, statsTop - statsHeight * .5f),
                 new Vector2(size.x - 40f, statsHeight));
-            float inventoryHeight = Mathf.Max(1, statsBottom - dockHeight - 14f);
+            float inventoryHeight = Mathf.Max(1, inventoryTop - dockHeight);
             ResponsiveFrame.Place(inventory, new Vector2(size.x * .5f, dockHeight + inventoryHeight * .5f),
                 new Vector2(size.x - 24f, inventoryHeight));
         }
