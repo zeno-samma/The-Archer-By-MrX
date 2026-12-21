@@ -1,0 +1,58 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b2253d02ec874120be0cca0e4b4c60e9, type: 3}
+  m_Name: Heavenly Tower Balance Settings
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.HeavenlyTowerBalanceSettings
+  baseHp: 5000
+  baseDamage: 30
+  basePlayerDps: 170
+  basePlayerHealth: 500
+  offenseExponent: 0.48
+  defenseExponent: 0.55
+  levelFloor: 0.5
+  peakFloor: 0.85
+  floors:
+  - hp: 1
+    damage: 1
+    seconds: 180
+    enhancementStones: 3
+  - hp: 1.35
+    damage: 1.3
+    seconds: 180
+    enhancementStones: 5
+  - hp: 1.75
+    damage: 1.65
+    seconds: 180
+    enhancementStones: 7
+  totemTempo: 1.1
+  golemTempo: 1.2
+  sets:
+  - maxLevel: 10
+    equipment: {fileID: 11400000, guid: 76660e287af982841b5d93c853484cb8, type: 2}
+  - maxLevel: 20
+    equipment: {fileID: 11400000, guid: 05fde31cf2428e547a31c24dce9d59bf, type: 2}
+  - maxLevel: 30
+    equipment: {fileID: 11400000, guid: 0bf24e7d5adea224a971489c60bb91c6, type: 2}
+  - maxLevel: 40
+    equipment: {fileID: 11400000, guid: ed2aac73bc11c7c4ebae2039088fcfc2, type: 2}
+  - maxLevel: 50
+    equipment: {fileID: 11400000, guid: 3669f94805fe6b54db15e81bd3262040, type: 2}
+  - maxLevel: 60
+    equipment: {fileID: 11400000, guid: 6f6b38d7912ba0845b652be635e85961, type: 2}
+  - maxLevel: 70
+    equipment: {fileID: 11400000, guid: 55ce8a9c1ba3a4b46b44e22bd68f3474, type: 2}
+  - maxLevel: 80
+    equipment: {fileID: 11400000, guid: 448ce3841c13da6458802abf88d2e52a, type: 2}
+  - maxLevel: 90
+    equipment: {fileID: 11400000, guid: 0ea2cd7fd8c13db45ad936662cd399fb, type: 2}
+  - maxLevel: 100
+    equipment: {fileID: 11400000, guid: fdd77e9d4c59f0a4fb789501be32b9db, type: 2}

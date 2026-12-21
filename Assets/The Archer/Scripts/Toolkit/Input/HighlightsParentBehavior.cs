@@ -122,7 +122,7 @@ namespace MrX.Input
         public virtual void StopHighlighting(HighlightableSelectableUI button)
         {
             if (rightArrow != null) rightArrow.gameObject.SetActive(false);
-            if (rightArrow != null) leftArrow.gameObject.SetActive(false);
+            if (leftArrow != null) leftArrow.gameObject.SetActive(false);
 
             rightArrow = null;
             leftArrow = null;

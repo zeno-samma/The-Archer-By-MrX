@@ -81,11 +81,11 @@ namespace MrX.EditorTools
                 var body=Panel(shade,"Dialog",.30f,.16f,.70f,.85f);Text(body,"Title","LANGUAGE",.06f,.84f,.84f,.97f,table.latinFont,64);
                 var close=Button(body,"Close","X",.86f,.86f,.97f,.96f,table.latinFont);
                 var buttons=new List<Button>();
-                for(int i=0;i<5;i++)buttons.Add(Button(body,MenuLanguage.Codes[i],MenuLanguage.Names[i],.08f,.67f-i*.13f,.92f,.78f-i*.13f,table.latinFont));
-                for(int i=0;i<5;i++)buttons[i].navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=i==0?close:buttons[i-1],selectOnDown=i==4?close:buttons[i+1]};
-                close.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnDown=buttons[0],selectOnUp=buttons[4]};
+                for(int i=0;i<MenuLanguage.Codes.Length;i++)buttons.Add(Button(body,MenuLanguage.Codes[i],MenuLanguage.Names[i],.08f,.67f-i*.13f,.92f,.78f-i*.13f,table.latinFont));
+                for(int i=0;i<buttons.Count;i++)buttons[i].navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnUp=i==0?close:buttons[i-1],selectOnDown=i==buttons.Count-1?close:buttons[i+1]};
+                close.navigation=new Navigation{mode=Navigation.Mode.Explicit,selectOnDown=buttons[0],selectOnUp=buttons[buttons.Count-1]};
                 var so=new SerializedObject(ui);Set(so,"openButton",open);Set(so,"closeButton",close);Set(so,"panel",shade.gameObject);Set(so,"currentLabel",open.GetComponentInChildren<TMP_Text>());
-                var choices=so.FindProperty("choices");choices.arraySize=5;for(int i=0;i<5;i++)choices.GetArrayElementAtIndex(i).objectReferenceValue=buttons[i];so.ApplyModifiedPropertiesWithoutUndo();
+                var choices=so.FindProperty("choices");choices.arraySize=buttons.Count;for(int i=0;i<buttons.Count;i++)choices.GetArrayElementAtIndex(i).objectReferenceValue=buttons[i];so.ApplyModifiedPropertiesWithoutUndo();
                 shade.gameObject.SetActive(false);prefab=PrefabUtility.SaveAsPrefabAsset(root.gameObject,Picker);Object.DestroyImmediate(root.gameObject);
             }
             foreach(var path in new[]{"Assets/The Archer/Prefabs/UI/Stage/Stage Page.prefab","Assets/The Archer/Prefabs/UI/Menu Pages/Armory Page.prefab","Assets/The Archer/Prefabs/UI/Menu Pages/Upgrades Page.prefab","Assets/The Archer/Prefabs/UI/Menu Pages/Forge Page.prefab","Assets/The Archer/Prefabs/UI/Menu Pages/Daily Quests Page.prefab","Assets/The Archer/Prefabs/UI/Menu Pages/Achievements Page.prefab","Assets/The Archer/Prefabs/UI/Menu Pages/Menu Dock.prefab"})

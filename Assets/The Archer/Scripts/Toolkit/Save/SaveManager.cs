@@ -10,7 +10,8 @@ using System.Runtime.InteropServices;
 
 namespace MrX.Save
 {
-    [DefaultExecutionOrder(-100)]
+    // Read the profile before GameController or any wallet/armory can cache a save cell.
+    [DefaultExecutionOrder(-200)]
     public class SaveManager : MonoBehaviour, ISaveManager
     {
         public static readonly string SAVE_FILE_NAME_EDITOR = "game_save_editor";
@@ -39,6 +40,11 @@ namespace MrX.Save
 
         private bool savePending;
         private bool fileWritesBlocked;
+        private bool writeFailed;
+        private bool shuttingDown;
+        private SaveRecoveryDialog recovery;
+        private readonly System.Collections.Generic.List<GameObject> suspendedRoots = new();
+        internal bool NeedsRecovery => fileWritesBlocked || writeFailed;
         private bool resettingLocalProfile;
         public bool IsGameplayWriteDeferred { get; private set; }
         public void BeginGameplayBatch() { IsGameplayWriteDeferred = true; }
@@ -66,10 +72,18 @@ namespace MrX.Save
                 Load();
             }
 
-            if (autoSaveEnabled)
+            if (fileWritesBlocked)
             {
-                StartCoroutine(AutoSaveCoroutine());
+                // The standalone EventSystem stays available for Retry. Nothing may cache
+                // a temporary profile or create a fresh wallet while the files are locked.
+                foreach (var menu in FindObjectsByType<UI.MainMenuScreenBehavior>(FindObjectsInactive.Exclude))
+                    suspendedRoots.Add(menu.gameObject);
+                suspendedRoots.Insert(0, transform.root.gameObject);
+                ShowRecovery();
+                foreach (var root in suspendedRoots) root.SetActive(false);
+                return;
             }
+            if (autoSaveEnabled) StartCoroutine(AutoSaveCoroutine());
         }
 
         /// <summary>
@@ -105,7 +119,7 @@ namespace MrX.Save
             SaveDatabase = new SaveDatabase();
             SaveDatabase.Init();
 
-            Debug.Log("New save is created");
+            LogSave("New save is created");
 
             IsSaveLoaded = true;
         }
@@ -117,15 +131,11 @@ namespace MrX.Save
 
             if (saveType == SaveType.SaveFile)
             {
-                // Try to read and deserialize file or create new one
-                SaveDatabase = LoadSave();
-
+                var database = LoadSave();
+                if (fileWritesBlocked) return;
+                SaveDatabase = database;
                 SaveDatabase.Init();
-
-                if (fileWritesBlocked)
-                    Debug.LogWarning("Save files were preserved. Saving is disabled for this session.");
-                else
-                    Debug.Log("Save file is loaded");
+                LogSave("Save file is loaded");
             }
             else
             {
@@ -135,7 +145,7 @@ namespace MrX.Save
 
                 SaveDatabase.Init();
 
-                Debug.Log("Loaded SaveDatabase from PlayerPrefs");
+                LogSave("Loaded SaveDatabase from PlayerPrefs");
             }
 
             IsSaveLoaded = true;
@@ -175,7 +185,7 @@ namespace MrX.Save
                     saveDatabase = SerializationHelper.DeserializePersistent<SaveDatabase>(saveFileName, false, useLogs: false);
                     if (saveDatabase != null)
                     {
-                        Debug.Log("Save file is migrated to JSON format");
+                        LogSave("Save file is migrated to JSON format");
                     }
                     else
                     {
@@ -200,13 +210,16 @@ namespace MrX.Save
             }
 #else
             var path = SerializationHelper.GetPersistentFilePath(saveFileName);
-            saveDatabase = SerializationHelper.ReadJsonSave<SaveDatabase>(path, out fileWritesBlocked);
-
-            if (saveDatabase == null)
+            bool retry = fileWritesBlocked;
+            saveDatabase = SerializationHelper.ReadJsonSave<SaveDatabase>(path, out bool blocked, useLogs: false);
+            // Both files absent is a new installation only on the initial read.
+            fileWritesBlocked = blocked || (retry && saveDatabase == null);
+            if (fileWritesBlocked)
             {
-                saveDatabase = new SaveDatabase();
+                Debug.LogWarning("Cannot safely load the profile. Waiting for a retry without changing the save files.");
+                return null;
             }
-            return saveDatabase;
+            return saveDatabase ?? new SaveDatabase();
 #endif
 #endif
         }
@@ -228,7 +241,7 @@ namespace MrX.Save
                     var snapshotPath = SerializationHelper.GetPersistentFilePath(saveFileName);
 #endif
 
-                    activeSaveThread = new Thread(() =>
+                    var worker = new Thread(() =>
                     {
                         try
                         {
@@ -248,8 +261,11 @@ namespace MrX.Save
                         }
                     });
 
-                    activeSaveThread.Start();
+                    activeSaveThread = worker;
+                    worker.Start();
                     yield return new WaitUntil(() => Volatile.Read(ref completed));
+                    // A synchronous checkpoint/reset may already have superseded this result.
+                    if (activeSaveThread != worker) yield break;
                     activeSaveThread = null;
                 }
                 else
@@ -258,7 +274,7 @@ namespace MrX.Save
                 }
 
                 ReportSaveResult(writeError);
-            } while (savePending);
+            } while (savePending && !writeFailed);
             isSaving = false;
         }
 
@@ -280,10 +296,59 @@ namespace MrX.Save
             }
         }
 
-        private static void ReportSaveResult(Exception error)
+        [System.Diagnostics.Conditional("UNITY_EDITOR")]
+        [System.Diagnostics.Conditional("UNITY_INCLUDE_INSTRUMENTATION")]
+        private static void LogSave(string message)
         {
-            if (error == null) Debug.Log("Save file is updated");
-            else Debug.LogException(error);
+            if (Debug.isDebugBuild) Debug.Log(message);
+        }
+
+        private void ReportSaveResult(Exception error)
+        {
+            writeFailed = error != null;
+            if (!writeFailed)
+            {
+                LogSave("Save file is updated");
+                if (recovery != null) CloseRecovery();
+                return;
+            }
+
+            Debug.LogWarning($"Progress could not be saved ({error.GetType().Name}). Waiting for retry.");
+            ShowRecovery();
+        }
+
+        private void ShowRecovery()
+        {
+            if (!Application.isPlaying || shuttingDown || recovery != null) return;
+            recovery = Instantiate(Resources.Load<SaveRecoveryDialog>("Save Recovery"));
+            recovery.Show(this, fileWritesBlocked);
+        }
+
+        private void CloseRecovery()
+        {
+            var dialog = recovery;
+            recovery = null;
+            if (dialog != null) dialog.Close();
+        }
+
+        internal void RetrySave()
+        {
+            if (shuttingDown || resettingLocalProfile) return;
+            if (fileWritesBlocked)
+            {
+                Load();
+                if (!IsSaveLoaded) return;
+                CloseRecovery();
+                foreach (var root in suspendedRoots)
+                    if (root != null) root.SetActive(true);
+                suspendedRoots.Clear();
+                if (autoSaveEnabled && Application.isPlaying) StartCoroutine(AutoSaveCoroutine());
+            }
+            else if (writeFailed)
+            {
+                // Retry only persistence, never the transaction that changed the wallet.
+                ForceSave();
+            }
         }
 
         internal void SaveGameplayCheckpoint() => ForceSave();
@@ -295,6 +360,8 @@ namespace MrX.Save
             // its older data could overwrite the last synchronous save on exit.
             if (activeSaveThread != null && activeSaveThread.IsAlive) activeSaveThread.Join();
             activeSaveThread = null;
+            savePending = false;
+            isSaving = false;
             SaveDatabase.Flush();
 
             if (saveType == SaveType.PlayerPrefs)
@@ -302,13 +369,13 @@ namespace MrX.Save
                 PlayerPrefs.SetString("save", JsonUtility.ToJson(SaveDatabase));
                 PlayerPrefs.Save();
 
-                Debug.Log("Save Database is sent to PlayerPrefs");
+                LogSave("Save Database is sent to PlayerPrefs");
             }
             else
             {
 #if UNITY_WEBGL && !UNITY_EDITOR
                 WebGLSave(SaveDatabase, SAVE_FILE_NAME);
-                Debug.Log("Save file is updated");
+                LogSave("Save file is updated");
 #else
                 ReportSaveResult(WriteSaveFile());
 #endif
@@ -322,7 +389,7 @@ namespace MrX.Save
         public void Save(bool multithreading = false)
         {
             if (SaveDatabase == null || fileWritesBlocked || resettingLocalProfile) return;
-            if (IsGameplayWriteDeferred) return;
+            if (IsGameplayWriteDeferred || writeFailed) return;
             SaveDatabase.Flush();
 
             if (saveType == SaveType.PlayerPrefs)
@@ -330,13 +397,13 @@ namespace MrX.Save
                 PlayerPrefs.SetString("save", JsonUtility.ToJson(SaveDatabase));
                 PlayerPrefs.Save();
 
-                Debug.Log("Save Database is sent to PlayerPrefs");
+                LogSave("Save Database is sent to PlayerPrefs");
             }
             else
             {
 #if UNITY_WEBGL && !UNITY_EDITOR
                 WebGLSave(SaveDatabase, SAVE_FILE_NAME);
-                Debug.Log("Save file is updated");
+                LogSave("Save file is updated");
 #else
                 savePending = true;
                 if (!isSaving) StartCoroutine(SaveCoroutine(multithreading));
@@ -376,10 +443,10 @@ namespace MrX.Save
 
             PlayerPrefs.DeleteAll();
 
-            Debug.Log("Save file is deleted!");
+            LogSave("Save file is deleted!");
         }
 
-        internal bool CanResetLocalProfile => IsSaveLoaded && !resettingLocalProfile && !IsGameplayWriteDeferred &&
+        internal bool CanResetLocalProfile => IsSaveLoaded && !NeedsRecovery && !resettingLocalProfile && !IsGameplayWriteDeferred &&
             Application.platform != RuntimePlatform.WebGLPlayer;
 
         private static void ApplyStartupMobileProfileReset()
@@ -419,6 +486,7 @@ namespace MrX.Save
                 // A worker with an earlier snapshot must finish before clearing its destination.
                 if (activeSaveThread != null && activeSaveThread.IsAlive) activeSaveThread.Join();
                 activeSaveThread = null;
+                isSaving = false;
                 ResetLocalProfileData(Application.isEditor ? SAVE_FILE_NAME_EDITOR : SAVE_FILE_NAME);
                 savePending = false;
                 return true;
@@ -431,8 +499,11 @@ namespace MrX.Save
             }
         }
 
+        private void OnApplicationQuit() => shuttingDown = true;
+
         private void OnDestroy()
         {
+            shuttingDown = true;
             ForceSave();
         }
 
@@ -450,7 +521,8 @@ namespace MrX.Save
         private void OnApplicationFocus(bool focus)
         {
 #if !UNITY_EDITOR
-            if(!focus) ForceSave();
+            if (!focus) ForceSave();
+            else if (writeFailed) RetrySave();
 #endif
         }
 
@@ -458,6 +530,7 @@ namespace MrX.Save
         private void OnApplicationPause(bool paused)
         {
             if (paused && saveType == SaveType.SaveFile) ForceSave();
+            else if (!paused && writeFailed) RetrySave();
         }
 #endif
 

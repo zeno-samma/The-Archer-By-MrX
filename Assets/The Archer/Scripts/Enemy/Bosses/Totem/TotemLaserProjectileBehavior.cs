@@ -12,6 +12,14 @@ namespace MrX.Projectile
         [Space]
         [SerializeField] protected ParticleSystem collisionParticle;
 
+        internal bool TowerRay { get; set; }
+
+        protected override void OnDisable()
+        {
+            if(TowerRay)transform.localScale=Vector3.one;
+            TowerRay=false;
+            base.OnDisable();
+        }
         protected bool isHiding = false;
 
         protected float maxReachedLength;
@@ -28,6 +36,17 @@ namespace MrX.Projectile
 
         protected override void Update()
         {
+            if(TowerRay)
+            {
+                // The open tower has no backdrop occluders. End the beam on the arena rim.
+                Vector3 p=transform.position, d=transform.forward;
+                float x=Mathf.Abs(d.x)<.001f ? maxLength : (Mathf.Sign(d.x)*5.95f-p.x)/d.x;
+                float z=Mathf.Abs(d.z)<.001f ? maxLength : (Mathf.Sign(d.z)*11.75f-p.z)/d.z;
+                maxReachedLength=Mathf.Min(maxLength,maxReachedLength+growthSpeed*Time.deltaTime);
+                Length=Mathf.Min(maxReachedLength,Mathf.Min(x,z));
+                RecalculateSize();
+                return;
+            }
             if (!isHiding)
             {
                 if (Length < maxLength)

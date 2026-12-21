@@ -482,7 +482,7 @@ namespace MrX.UI
                     visibleStacks.Add(new InventoryStack
                     {
                         key = key,
-                        title = string.Format(MenuLanguage.Text(stone.IsBound ? "Bound Huyen Tinh {0}" : "Huyen Tinh {0}"), stone.Grade),
+                        title = string.Format(MenuLanguage.Text(stone.IsBound ? "Grade {0} Bound Enhancement Stone" : "Grade {0} Enhancement Stone"), stone.Grade),
                         icon = material?.icon,
                         amount = amount
                     });

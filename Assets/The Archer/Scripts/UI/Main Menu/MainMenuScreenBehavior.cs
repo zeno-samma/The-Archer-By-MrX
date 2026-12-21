@@ -86,6 +86,7 @@ namespace MrX.UI
 
         private void Update()
         {
+            Rewards.AdPrivacy.InMenu();
             if (!featureVisibilityDirty) return;
             featureVisibilityDirty = false;
             GameController.ApplyConfiguredStarterProfile();

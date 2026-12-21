@@ -45,7 +45,10 @@ Mở **Tools → MrX Studio → Progression Balance**, chọn ải và độ kh�
 
 Sau playtest, bảng đọc lại khi mở cửa sổ hoặc khi trở về Edit Mode. Nút **Đọc lại** cũng nạp thay đổi từ thư mục CSV đang chọn. **Tính cả lượt thua** lấy trung bình trên mọi lượt đã chốt thưởng của đúng ải và độ khó. Khi thiếu dữ liệu, bảng vẫn hiện chi phí và yêu cầu mở khóa. Bảng boss đối chiếu hệ số hiện tại với số lần qua wave, thời gian clear và sát thương người chơi chịu. Có thể bật mẫu Stage Trial và lọc theo đúng món trang bị lẫn cấp đã chọn. Dự báo kinh tế dùng lượt thường được chơi từ đầu.
 
-Unity Editor và Development Build ghi `run_summary_v2.csv` và `boss_wave_v1.csv` trong thư mục dữ liệu của game. Khi một lượt có trên cả hai phiên bản, bảng ưu tiên v2. V1 vẫn dùng cho vàng, ngọc, XP và thời gian. Mốc hero cần v2 để đo số thẻ thực nhận theo từng hero. Log của profile thử cô lập nằm trong thư mục Verification và dùng để đối chiếu boss khi bật Stage Trial. Chọn thư mục CSV lấy từ thiết bị để nạp dữ liệu của thiết bị. CSV phòng và wave cũ chỉ có thông tin phòng/wave riêng lẻ.
+Unity Editor ghi số liệu vào thư mục dữ liệu của game. Để thu số liệu trên điện thoại, bật **Development Build** và chọn **Managed Code Variant** là **Instrumented**, **Checked** hoặc **Debug**. Với **Release**, mã thống kê bị loại khi biên dịch. Nếu tắt **Development Build**, game cũng ngừng ghi kể cả khi còn mã đo hiệu suất. Bản phát hành Android bỏ phần ghi CSV, thống kê đội hình theo đợt và theo dõi thay đổi HP phục vụ báo cáo. Đồng hồ boss, DPS ở màn kết quả, lưu tiến trình và cảnh báo lỗi vẫn hoạt động. Các tệp CSV có sẵn từ lần thử trước được giữ nguyên.
+
+- Hai tệp `run_summary_v2.csv` và `boss_wave_v1.csv` dùng cho bảng cân bằng. Khi một lượt có trên cả hai phiên bản, bảng ưu tiên v2. V1 vẫn dùng cho vàng, ngọc, XP và thời gian. Mốc hero cần v2 để đo số thẻ thực nhận theo từng hero.
+- `room_telemetry.csv` và `wave_telemetry.csv` ghi từng phòng và đợt. Khi thử bằng hồ sơ cô lập trong Editor, cả bốn tệp đều nằm trong thư mục Verification của phiên đó. Chọn thư mục CSV lấy từ thiết bị để nạp dữ liệu của thiết bị.
 
 Thời gian theo giá nâng cấp giả định trang bị đã sở hữu. Chờ rơi đồ, kết quả rương, Rune và các thành tựu có điều kiện riêng cần đánh giá bằng dữ liệu tương ứng. Bảng cảnh báo những chỉ tiêu thành tựu vượt giới hạn nội dung đang đăng ký.
 

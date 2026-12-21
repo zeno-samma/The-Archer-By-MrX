@@ -241,8 +241,30 @@ namespace MrX.Save
         {
             // Both paths are in the same directory. Passing null makes Android's
             // IL2CPP backend replace the destination with a single rename.
-            if (File.Exists(destination)) File.Replace(temporary, destination, null);
-            else File.Move(temporary, destination);
+            if (!File.Exists(destination))
+            {
+                File.Move(temporary, destination);
+                return;
+            }
+
+#if UNITY_EDITOR_WIN
+            // A short-lived Windows reader can block the rename during an Editor checkpoint.
+            // Keep both files intact and surface the error if the lock persists.
+            for (int attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    File.Replace(temporary, destination, null);
+                    return;
+                }
+                catch (IOException) when (attempt < 3 && File.Exists(temporary) && File.Exists(destination))
+                {
+                    System.Threading.Thread.Sleep(8 << attempt);
+                }
+            }
+#else
+            File.Replace(temporary, destination, null);
+#endif
         }
 
         internal static void ResetPersistentSave(string fileName)

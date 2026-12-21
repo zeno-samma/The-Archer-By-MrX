@@ -72,7 +72,7 @@ namespace MrX.Abilities.UI
                     return Show(luck, Pair(Points(before), Points(after)), "+" + Points(after - before),
                         T("Có thể nâng cả\nbộ thẻ lên 1 bậc", "Chance to raise\nall cards a tier"), T("Né ", "Dodge ") + dodge, "",
                         T("Mỗi lần lên cấp, may mắn cho một cơ hội nâng độ hiếm của cả bộ thẻ. Tối đa 100%. Chọn lại giữ nguyên độ hiếm.",
-                          "Luck rolls once per level-up for a higher tier across all cards. Capped at 100%. Rerolls keep the same tier."));
+                          "Each level-up gives you one chance to raise all cards by one tier. Luck caps at 100%. Rerolls keep the same tier."));
                 case TitanFormAbilityLevel x:
                     string power = Change(Power, Attack, x.AttackDamageMultiplier);
                     Change(Health, MaxHP, x.MaxHPMultiplier);
@@ -114,7 +114,7 @@ namespace MrX.Abilities.UI
             string first = Change(Rate, Speed, speed);
             string second = Change(Move, MoveSpeed, move);
             return Show(Rate, Delta(speed), first, Move + " " + Delta(move), second, "",
-                T("Tốc đánh và tốc chạy cùng tăng. Các số trên tính từ chỉ số hiện tại.", "Both attack and movement speed rise relative to your current stats."));
+                T("Tốc đánh và tốc chạy cùng tăng. Các số trên tính từ chỉ số hiện tại.", "Your attack speed and movement speed both increase."));
         }
 
         private bool Pickup(float chance, string name, float current, float factor)
@@ -132,16 +132,16 @@ namespace MrX.Abilities.UI
             if (old <= 0) return false;
             float relative = factor / old;
             string numbers = Change(name, current, relative);
-            string coefficient = T("Hệ số thẻ", "Card factor");
+            string coefficient = T("Hệ số thẻ", "Card multiplier");
             Row(coefficient, Times(old), Times(factor));
             if (name == Health)
             {
                 Row(T("HP hiện tại", "Current HP"), N(HP), N(HP), 0);
                 return Show(name, numbers, "+" + N(current * (relative - 1)) + " HP", T("Vẫn còn ", "Still at ") + N(HP) + " HP\n" + T("Không hồi máu","No healing"), "", "",
-                    T("Tăng giới hạn HP. Phần HP mới cần được hồi thêm.", "Raises your HP limit. The extra capacity must be healed separately."));
+                    T("Tăng giới hạn HP. Phần HP mới cần được hồi thêm.", "Raises max HP without restoring any HP."));
             }
             return Show(name, numbers, Delta(relative), coefficient, Pair(Times(old), Times(factor)), "",
-                T("Hệ số mới thay hệ số cũ. Mức tăng hiển thị so với chỉ số hiện tại.", "The new factor replaces the old one. The gain is relative to your current stat."));
+                T("Hệ số mới thay hệ số cũ. Mức tăng hiển thị so với chỉ số hiện tại.", "The new multiplier replaces the previous one. The gain is relative to your current stat."));
         }
     }
 }

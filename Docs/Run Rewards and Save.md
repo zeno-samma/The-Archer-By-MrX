@@ -41,7 +41,9 @@ Chỉnh bảng tại `Scriptables/Stages/Stage Database.asset`, mục **Rewards 
 
 Màn chiến thắng ở **Cơ bản, Trung bình và Khó** cho phép xem quảng cáo để nhân đôi XP và phần thưởng trong bảng tổng kết, kể cả thưởng thắng ải và Huyền Tinh, trong giới hạn kho và tiến trình hiện có. **Ác Mộng** chỉ nhận phần thưởng gốc và ẩn nút xem quảng cáo cùng bộ đếm lượt.
 
-**Kiểm tra trên Android.** Số lượt còn lại là hạn mức trong game. Trạng thái sẵn sàng của video do AdMob trả về. Bản thử dùng mã mẫu của Google. Khi phát hành, cấu hình App ID tại **Assets → Google Mobile Ads → Settings**, rồi gán Ad Unit ID cho màn chiến thắng trong `Stage Complete.prefab` và cho vòng quay trong `Lucky Wheel.asset`. [Hướng dẫn kiểm tra quảng cáo của Google](https://developers.google.com/admob/unity/test-ads)
+Xem [Thiết lập AdMob và quyền riêng tư](AdMob%20and%20Privacy.md) để kiểm tra UMP và tách hai vị trí quảng cáo.
+
+**Kiểm tra trên Android.** Số lượt còn lại là hạn mức trong game. Trạng thái sẵn sàng của video do AdMob trả về. Editor và Development Build dùng đơn vị quảng cáo mẫu của Google. Khi tắt Development Build, kể cả trên kênh nội bộ, game dùng mã riêng cho màn chiến thắng trong `Stage Complete.prefab` và vòng quay trong `Lucky Wheel.asset`. Đăng ký điện thoại làm thiết bị thử nghiệm trước khi thử quảng cáo ở chế độ này. [Hướng dẫn kiểm tra quảng cáo của Google](https://developers.google.com/admob/unity/test-ads)
 
 Khi nút báo **Chưa có quảng cáo**, lọc Android Logcat theo `[ArcBorn][Rewarded:StageVictory]` hoặc `[ArcBorn][Rewarded:LuckyWheel]`. Log lỗi cho biết phản hồi SDK hoặc thời điểm yêu cầu quá hạn. Màn chiến thắng thử tải lại từ trong trận. Hạn mức chỉ giảm khi đã cấp thưởng.
 
@@ -70,7 +72,9 @@ Save cũ đã có cờ `claimed` từ phiên bản cấp ngay được giữ ngu
 
 - File chính vẫn là `game_save` trên thiết bị và `game_save_editor` trong Editor. Mỗi lần lưu có thay đổi ghi và đồng bộ file `.tmp` trước khi thay file chính. File `.bak` giữ ảnh chụp hợp lệ trước đó khi có. Một lần lưu trùng nội dung giữ nguyên bản dự phòng.
 - Khi khởi động, game thử file chính rồi đến `.bak`. Các file tạm được bỏ qua. Sau khi đọc từ bản dự phòng, lần lưu tiếp theo thay file chính bằng dữ liệu đã khôi phục và giữ bản dự phòng hợp lệ.
-- Nếu cả hai file đã có đều không đọc được, game giữ chúng trên đĩa và chặn ghi cho phiên đó. Một lỗi truy cập file chính cũng chặn ghi vì file này có thể đang chứa tiến trình mới hơn. Console ghi lý do để hỗ trợ khôi phục. Lệnh reset save chủ động xóa cả bản dự phòng và file tạm.
+- Khi hồ sơ đã tồn tại nhưng không thể đọc an toàn, game tạm ngừng khởi động trước khi khởi tạo ví và trang bị. Nếu file chính đang bị khóa, bản dự phòng có thể cũ hơn nên game chờ mở lại file chính. Nút **Thử lại** đọc lại hai file. Nếu cả hai cùng biến mất trong lúc thử lại, game vẫn chờ để tránh tạo nhầm tài khoản mới. Chỉ cài đặt mới không có cả hai file ngay lần đọc đầu tiên mới được tạo hồ sơ trống.
+- Khi ghi thất bại, game tạm dừng và hiện thông báo. Người chơi cần giữ ứng dụng mở, kiểm tra dung lượng rồi nhấn **Thử lại**. Game ghi trạng thái hiện có trong bộ nhớ, giữ ví và các vật phẩm đã cấp, kể cả ở điểm lưu giữa trận. Trên điện thoại, game cũng thử ghi lại khi trở về từ nền. Nếu hệ điều hành đóng ứng dụng trước khi ghi thành công, chỉ dữ liệu đã ghi thành công trên đĩa mới có thể được khôi phục.
+- Hộp thoại trong prefab `Resources/Save Recovery` dùng ngôn ngữ hệ thống lúc chưa đọc được hồ sơ, sau đó dùng ngôn ngữ trong game. Hỗ trợ tiếng Việt và tiếng Anh. Không có nút xóa hoặc tạo lại hồ sơ trên hộp thoại này.
 - Chạy **Tools → MrX Studio → Save → Run File Protection Checks** trong Edit Mode. Các ca kiểm tra dùng file riêng dưới `Temp/Verification`.
 
 ## Chỉnh tỉ lệ rơi trong từng phòng boss

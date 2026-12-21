@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using MrX.Enemy;
 using MrX.Localization;
+using MrX.Rewards;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,15 +20,40 @@ namespace MrX.UI
             public GameObject lit,normal,tick;
             public TMP_Text activePrice,inactivePrice;
             public Image activeBoss,inactiveBoss;
+            public TMP_Text activeStones, inactiveStones;
+
+            public void ShowStones(int amount)
+            {
+                SetAmount(activeStones, amount);
+                SetAmount(inactiveStones, amount);
+            }
+
+            static void SetAmount(TMP_Text label, int amount)
+            {
+                if (!label) return;
+                label.gameObject.SetActive(amount > 0);
+                if (amount > 0) label.text = "+" + amount;
+            }
         }
         public Node[] nodes;
-        public Sprite wasp,totem,golem,unknown;
+        public Sprite cactus,wasp,totem,golem,unknown;
         public Button close, start;
         public GameObject normal,disabled,tip,summary,stats,remaining,progress,journey,enter,done;
         public TMP_Text turns,timer,heading,hp,damage,gold,why,count,next,progressText,total;
         public GameObject[] segments;
         public float transitionSeconds=1.5f,summarySeconds=2.65f;
+        [Serializable]
+        public class RewardSlot
+        {
+            public Image frame, icon;
+        }
+
+        [Header("Quà xem trước tại sảnh tháp (Lobby rewards)")]
+        [SerializeField] TMP_Text equipmentHint, floorRules;
+        [SerializeField] RewardSlot[] rewardSlots;
+
         StageData stage;
+        TowerRunProfile preview;
         Button source;
         InputAction cancel;
         bool browsing;
@@ -47,6 +73,7 @@ namespace MrX.UI
 
         internal Sprite BossPortrait(EnemyType type) => type switch
         {
+            EnemyType.Cactus => cactus,
             EnemyType.QueenWasp => wasp,
             EnemyType.Totem => totem,
             EnemyType.Golem => golem,
@@ -73,6 +100,7 @@ namespace MrX.UI
         {
             if(!StageDatabase.IsValidTowerLayout(data) || !GameController.MainMenuScreenBehavior.IsDockEnabled)return;
             stage=data; source=trigger;browsing=true;
+            preview=TowerRunProfile.Capture(data);
             GameController.MainMenuScreenBehavior.DisableDock();
             gameObject.SetActive(true);
             cancel=GameController.InputManager?.InputAsset.UI.Cancel;
@@ -107,6 +135,7 @@ namespace MrX.UI
             refresh=Time.unscaledTime+1;
             var now=DateTime.UtcNow;
             var status=GameController.GetTowerEntryStatus(stage);
+            if (status == TowerEntryStatus.Available && preview == null) status=TowerEntryStatus.Unavailable;
             bool available=status==TowerEntryStatus.Available;
             start.interactable=available&&!GameController.IsChangingScene;
             normal.SetActive(available);disabled.SetActive(!available);
@@ -119,6 +148,41 @@ namespace MrX.UI
                 _=>L("UNAVAILABLE","CHƯA MỞ")};
         }
         static string ValueOf(Float n)=>n==null?"—":n.Min==n.Max?n.Min.ToString("0.#"):n.Min.ToString("0.#")+"–"+n.Max.ToString("0.#");
+        void ShowEquipment(int floor)
+        {
+            int shown = 0;
+            if (floor >= 0)
+            {
+                // Read the same weighted pool as GrantTowerFloor without rolling an item.
+                foreach (var prize in preview.Equipment.GetPrizes((StageDifficulty)floor))
+                {
+                    if (prize == null || !prize.enabled || prize.weight <= 0 ||
+                        prize.kind != LuckyRewardKind.Equipment || !prize.item) continue;
+                    if (shown == rewardSlots.Length) break;
+                    var slot = rewardSlots[shown++];
+                    var rarity = prize.item.ItemLevels[0].ItemRarity;
+                    slot.frame.sprite = GameController.ArmoryManager.GetItemRarityData(rarity).NarrowBorderBackground;
+                    slot.icon.sprite = prize.item.Icon ? prize.item.Icon : unknown;
+                    slot.frame.gameObject.SetActive(true);
+                }
+            }
+            for (int i = shown; i < rewardSlots.Length; i++)
+                rewardSlots[i].frame.gameObject.SetActive(false);
+
+            if (shown == 0)
+            {
+                equipmentHint.text = L("Rewards unavailable", "Chưa có thông tin thưởng");
+                floorRules.text = "";
+                return;
+            }
+            string tier = floor == 0 ? L("Common","Thường") : floor == 1 ? L("Uncommon","Tốt") : L("Rare","Hiếm");
+            equipmentHint.text = L($"1 random item out of {shown}  ·  Set {preview.SetLevel}  ·  {tier}",
+                $"Ngẫu nhiên 1 trong {shown} món  ·  Bộ {preview.SetLevel}  ·  {tier}");
+            int seconds = preview[floor].Seconds;
+            floorRules.text = $"{seconds / 60:00}:{seconds % 60:00} " +
+                L("per floor  ·  Start on floor 1  ·  No revives", "mỗi tầng  ·  Từ tầng 1  ·  Không hồi sinh");
+        }
+
         void Select(int index,int cleared=0)
         {
             var waves=stage.GetRoom(0).Waves;
@@ -138,22 +202,33 @@ namespace MrX.UI
                 row.button.interactable=browsing;
                 var wave=waves[id];
                 row.activePrice.text=row.inactivePrice.text="+"+Reward(wave);
+                if (browsing) row.ShowStones(preview?[id].EnhancementStones ?? 0);
                 row.activeBoss.sprite = row.inactiveBoss.sprite = BossPortrait(wave.EnemySpawns[0].EnemyType);
                 segments[i].SetActive(id<cleared);
             }
             var selectedWave=waves[index];
             var spawn=selectedWave.EnemySpawns[0];
             var boss=spawn.EnemyType switch{
+                EnemyType.Cactus=>MenuLanguage.Text("Mighty Cactus"),
                 EnemyType.QueenWasp=>L("Queen Wasp","Ong Chúa"),EnemyType.Totem=>L("Cursed Totem","Vật Tổ Nguyền Rủa"),
                 EnemyType.Golem=>L("Ancient Golem","Golem Cổ Đại"),_=>MenuLanguage.Text(spawn.EnemyType.ToString())};
-            var data=spawn.OverrideData;
             heading.text=complete?L("Tower cleared","Chinh phục tháp"):
                 (browsing?L("Floor ","Tầng ")+(index+1):L("Next","Tiếp theo"))+"  ·  "+boss;
-            hp.text=data?.OverrideHP==true?ValueOf(data.HP):"—";
-            damage.text=data?.OverrideDamage==true?ValueOf(data.Damage):"—";
-            gold.text="+"+Reward(selectedWave);
             remaining.SetActive(browsing);tip.SetActive(browsing);close.gameObject.SetActive(browsing);
-            enter.SetActive(browsing);progress.SetActive(!browsing);stats.SetActive(!complete);
+            enter.SetActive(browsing);progress.SetActive(!browsing);stats.SetActive(!browsing && !complete);
+            if (browsing)
+            {
+                ShowEquipment(preview?.IndexOf(spawn.EnemyType) ?? -1);
+            }
+            else if (!complete)
+            {
+                var data = spawn.OverrideData;
+                var profile = StageController.Tower;
+                int floor = profile?.IndexOf(spawn.EnemyType) ?? -1;
+                hp.text = floor >= 0 ? profile[floor].Hp.ToString() : data?.OverrideHP == true ? ValueOf(data.HP) : "—";
+                damage.text = floor >= 0 ? profile[floor].Damage.ToString() : data?.OverrideDamage == true ? ValueOf(data.Damage) : "—";
+                gold.text = "+" + Reward(selectedWave);
+            }
             journey.SetActive(!browsing&&!complete);done.SetActive(!browsing&&!complete);
             summary.SetActive(complete);
             count.text=L("Cleared  ","Đã vượt  ")+cleared+" / "+waves.Length+L(" floors"," tầng");

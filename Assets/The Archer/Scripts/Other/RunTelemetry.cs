@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
 using System;
 using System.Globalization;
 using System.IO;
@@ -39,13 +40,16 @@ namespace MrX
         private static RoomSample activeWave;
         private static string runId;
 
+        // Instrumented code can also be included in a non-development player.
+        internal static bool Enabled => Debug.isDebugBuild;
+
         public static string CsvPath => SerializationHelper.GetPersistentFilePath("room_telemetry.csv");
         public static string WaveCsvPath => SerializationHelper.GetPersistentFilePath("wave_telemetry.csv");
 
         /// <summary>Goi sau khi khoi tao Healthbar cua PLAYER, khong phai Enemy.</summary>
         public static void BindPlayerHealthbar(HealthbarBehavior healthbar)
         {
-            if (playerHealthbar == healthbar) return;
+            if (!Enabled || playerHealthbar == healthbar) return;
 
             UnbindPlayerHealthbar(playerHealthbar);
             playerHealthbar = healthbar;
@@ -79,6 +83,7 @@ namespace MrX
 
         public static void BeginRoom(int roomNumber, string roomType)
         {
+            if (!Enabled) return;
             if (activeWave != null)
                 CompleteWave("Interrupted");
             // Tu dong tao ma Run moi tai Room 1.
@@ -111,6 +116,7 @@ namespace MrX
             int enemyCount,
             string bossTypes = null)
         {
+            if (!Enabled) return;
             if (activeWave != null)
                 CompleteWave("Interrupted");
 
@@ -188,8 +194,6 @@ namespace MrX
                     );
 
                 File.AppendAllText(WaveCsvPath, line + "\n");
-
-                // Debug.Log($"[RunTelemetry] Wave {wave.WaveNumber} | {result} | CSV: {WaveCsvPath}");
             }
             catch (Exception e)
             {
@@ -276,17 +280,6 @@ namespace MrX
                     File.AppendAllText(CsvPath, "RunId;Room;Type;TimeSec;HPStart;HPEnd;MaxHP;DamageTaken;HPAdded;DamageEvents;Result\n");
 
                 File.AppendAllText(CsvPath, line + "\n");
-
-                // Chi in link sau khi ghi file thanh cong.
-                string summary = $"[RunTelemetry] Room {sample.RoomNumber} ({sample.RoomType}) | {number(elapsedSeconds)}s | " +
-                                 $"HP {number(sample.HPAtStart)} -> {number(sample.LastHP)}/{number(sample.MaxHP)} | " +
-                                 $"Damage {number(sample.DamageTaken)} | Heal {number(sample.HPAdded)} | " +
-                                 $"Hits {sample.DamageEvents} | {result}";
-#if UNITY_EDITOR
-                // Debug.Log($"{summary}\n{RunTelemetryEditorLinks.OpenCsvHyperlink}\n{CsvPath}");
-#else
-                // Debug.Log($"{summary}\nCSV: {CsvPath}");
-#endif
             }
             catch (Exception e)
             {
@@ -398,3 +391,4 @@ namespace MrX
     }
 #endif
 }
+#endif

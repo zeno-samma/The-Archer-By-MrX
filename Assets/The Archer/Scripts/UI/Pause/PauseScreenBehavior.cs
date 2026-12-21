@@ -308,8 +308,16 @@ namespace MrX.UI
 
             var bossChests = GameController.ArmoryManager.BossChests;
             if (bossChests != null)
-                foreach (var grant in bossChests.GetCollected(ContinuePlayingSave.RunToken))
-                    ShowItemReward(used++, grant);
+            {
+                var grants = bossChests.GetCollected(ContinuePlayingSave.RunToken);
+                if (StageController.IsTowerRun)
+                {
+                    var summary = new System.Collections.Generic.List<Rewards.LuckyGrant>(grants.Count);
+                    foreach (var grant in grants) Drop.DropManager.AddToSummary(summary, grant);
+                    grants = summary;
+                }
+                foreach (var grant in grants) ShowItemReward(used++, grant);
+            }
 
             for (int i = used; i < itemRewardCards.Count; i++)
                 itemRewardCards[i].gameObject.SetActive(false);

@@ -8,7 +8,7 @@ using UnityEngine;
 
 namespace MrX.Enemy
 {
-    public class TotemBossBehavior : EnemyBehavior
+    public partial class TotemBossBehavior : EnemyBehavior
     {
         protected static readonly int ATTACK_1_SPEED_MULTIPLIER_FLOAT = Animator.StringToHash("Attack Speed Multipler");
 
@@ -129,6 +129,14 @@ namespace MrX.Enemy
 
             enemyCollider.enabled = true;
 
+            if (StageController.IsTowerRun)
+            {
+                towerCombat = new TowerCombat(this, StageController.Player);
+                yield return towerCombat.Fight();
+                EndTowerCombat();
+                yield break;
+            }
+
             int i = 0;
             while (IsAlive)
             {
@@ -165,6 +173,8 @@ namespace MrX.Enemy
 
         public override void OnAttackEventFired()
         {
+            // Tower volleys run separately from the hand prefab's impact events.
+            if (StageController.IsTowerRun) return;
             var attackType = (TotemAttackType)animator.GetInteger(ATTACK_TYPE_INT);
 
             switch (attackType)
@@ -446,6 +456,7 @@ namespace MrX.Enemy
 
         protected override void ClearOnDefeatCallbacks()
         {
+            EndTowerCombat();
             base.ClearOnDefeatCallbacks();
 
             // Clearing all projectiles that are left in the scene, preventing them from killing the player after the boss has been beaten;
@@ -483,6 +494,7 @@ namespace MrX.Enemy
 
         protected override void OnDisable()
         {
+            EndTowerCombat();
             base.OnDisable();
 
             StageController.onDefeat -= OnPlayerDefeated;
@@ -528,6 +540,7 @@ namespace MrX.Enemy
 
         protected virtual void OnPlayerDefeated()
         {
+            EndTowerCombat();
             if (laserWorkingAudioSource != null)
             {
                 laserWorkingAudioSource.loop = false;
@@ -558,6 +571,7 @@ namespace MrX.Enemy
 
         protected override void Defeat()
         {
+            EndTowerCombat();
             base.Defeat();
 
             if (laserWorkingAudioSource != null)

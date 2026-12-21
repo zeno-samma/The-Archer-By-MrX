@@ -15,6 +15,10 @@ namespace MrX
         [SerializeField, HideInInspector] protected int dataVersion;
         public int DataVersion => dataVersion;
 
+        [SerializeField, Tooltip("Cân bằng riêng cho Thiên Tầng Tháp. Các màn chiến dịch để trống.")]
+        private HeavenlyTowerBalanceSettings towerBalance;
+        internal HeavenlyTowerBalanceSettings TowerBalance => towerBalance;
+
         [SerializeField, HideInInspector] protected string stageId;
         public string StageId => stageId;
 

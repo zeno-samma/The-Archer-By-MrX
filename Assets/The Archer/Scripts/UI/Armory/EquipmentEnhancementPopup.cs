@@ -260,8 +260,8 @@ namespace MrX.UI
             Balance(goldShort, goldReady, fee > balance,
                 fee > balance ? Local($"Thiếu {fee - balance:N0} vàng", $"Missing {fee - balance:N0} gold")
                 : hasPrice ? Local("Đủ vàng", "Enough gold") : "");
-            stoneName.text = stone.IsBound ? Local($"Đá khóa cấp {stone.Grade}", $"Bound stone {stone.Grade}")
-                : Local($"Đá cấp {stone.Grade}", $"Stone grade {stone.Grade}");
+            stoneName.text = stone.IsBound ? Local($"Đá khóa cấp {stone.Grade}", $"Grade {stone.Grade} bound stone")
+                : Local($"Đá cấp {stone.Grade}", $"Grade {stone.Grade} stone");
             int selected = selectedStones[stoneIndex];
             stoneCounts.text = $"{selected:N0} / {count:N0}";
             long needed = 0;
@@ -274,15 +274,15 @@ namespace MrX.UI
                 needed = ToReach(threshold);
                 long total = selected + ToReach(100);
                 stoneTarget.text = quote.requiredStones > selected
-                    ? Local($"Tổng đã chọn {quote.requiredStones:N0} đá", $"Selected total {quote.requiredStones:N0}")
-                    : Local($"{total:N0} đá để đạt 100%", $"{total:N0} for 100%");
+                    ? Local($"Tổng đã chọn {quote.requiredStones:N0} đá", SelectedStoneCount(quote.requiredStones))
+                    : Local($"{total:N0} đá để đạt 100%", total == 1 ? "1 stone for 100%" : $"{total:N0} stones for 100%");
             }
             long shortage = Math.Max(0, needed - (count - selected));
             Balance(stoneShort, stoneReady, shortage > 0,
-                !hasPrice ? "" : shortage > 0 ? Local($"Thiếu {shortage:N0} đá để thử", $"Missing {shortage:N0} to try")
+                !hasPrice ? "" : shortage > 0 ? Local($"Thiếu {shortage:N0} đá để thử", shortage == 1 ? "Need 1 more stone" : $"Need {shortage:N0} more stones")
                 : needed > 0 ? Local($"Chọn thêm {needed:N0} đá để thử", $"Select {needed:N0} more")
-                : quote.successChance == 100 ? Local("Đã chọn đủ đá", "Fully funded")
-                : Local($"Đã chọn {selected:N0} đá", $"Selected {selected:N0}"));
+                : quote.successChance == 100 ? Local("Đã chọn đủ đá", "Enough stones selected")
+                : Local($"Đã chọn {selected:N0} đá", SelectedStoneCount(selected)));
             chance.text = hasPrice ? quote.successChance + "%" : "—";
             chanceFill.fillAmount = quote.successChance / 100f;
             bool result = lastResult is ForgeResult.Success or ForgeResult.RollFailed;
@@ -291,14 +291,17 @@ namespace MrX.UI
             {
                 ForgeResult.Success => Local($"Đã cường hóa lên +{owned.Level}", $"Enhanced to +{owned.Level}"),
                 ForgeResult.RollFailed => Local($"Thất bại. Đã mất {spentStones:N0} đá và {spentGold:N0} vàng.",
-                    $"Failed. Spent {spentStones:N0} stones and {spentGold:N0} gold."),
+                    $"Failed. Lost {spentStones:N0} {(spentStones == 1 ? "stone" : "stones")} and {spentGold:N0} gold."),
                 _ when quote.result == ForgeResult.MaxLevel => Local("Đã đạt cấp tối đa", "Max Level"),
                 _ when !hasPrice || quote.result == ForgeResult.ExcessStones => MenuLanguage.Text(quote.BlockReason ?? ""),
-                _ when quote.successChance < 100 => Local($"Thất bại sẽ mất số đá đã chọn và {fee:N0} vàng.", $"Failure costs the selected stones and {fee:N0} gold."),
-                _ when balance < fee => Local("Không đủ vàng để cường hóa.", "Not enough gold."),
+                _ when quote.successChance < 100 => Local($"Thất bại sẽ mất số đá đã chọn và {fee:N0} vàng.", $"If this fails, you lose the selected stones and {fee:N0} gold."),
+                _ when balance < fee => Local("Không đủ vàng để cường hóa.", "Not enough gold to enhance."),
                 _ => Local("Đã đủ vàng và đá cho một lần cường hóa.", "Ready to enhance.")
             };
         }
+
+        private static string SelectedStoneCount(int count) =>
+            count == 1 ? "1 stone selected" : $"{count:N0} stones selected";
 
         private static void Balance(TMP_Text missing, TMP_Text sufficient, bool shortfall, string message)
         {

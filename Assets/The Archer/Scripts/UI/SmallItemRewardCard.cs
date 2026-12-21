@@ -23,7 +23,7 @@ namespace MrX.UI
             if (rewardName != null)
             {
                 string title = reward.kind == LuckyRewardKind.Material && reward.material == CraftingMaterial.RefinementEssence
-                    ? string.Format(MenuLanguage.Text("Huyen Tinh {0}"), 1)
+                    ? string.Format(MenuLanguage.Text("Grade {0} Enhancement Stone"), 1)
                     : MenuLanguage.Text(reward.DisplayTitle);
                 title = title?.Normalize();
                 if (item != null && rewardName.richText) title = EquipmentQualityText.ColorName(item, title);

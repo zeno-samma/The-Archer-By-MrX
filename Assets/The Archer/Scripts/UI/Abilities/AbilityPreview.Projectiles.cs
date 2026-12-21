@@ -19,8 +19,8 @@ namespace MrX.Abilities.UI
                     float retention = stats.ArrowBounceDamageStat.Value * x.EachBounceDamageMultiplier /
                         ((Previous as BouncyShotAbilityLevel)?.EachBounceDamageMultiplier ?? 1);
                     Add(kept, P(retention));
-                    if (target > 1) Add(T("Sau lần cuối","After last"),P(Mathf.Pow(retention,target)));
-                    return Show(label, Pair(N(bounces),N(target)),T("lần","times"),kept,P(retention)+" "+Damage,"",
+                    if (target > 1) Add(T("Sau lần cuối","After last bounce"),P(Mathf.Pow(retention,target)));
+                    return Show(label, Pair(N(bounces),N(target)),T("lần",""),kept,P(retention)+" "+Damage,"",
                         T("Mỗi lần bật tường giữ một phần sát thương ngay trước đó.", "Each bounce retains a fraction of the damage just before impact."));
                 case RearShotAbilityLevel x:
                     var rear = Previous as RearShotAbilityLevel;
@@ -59,7 +59,7 @@ namespace MrX.Abilities.UI
                     return SpecialShot(T("Xuyên địch","Piercing"), x.ArrowDamageMultiplier,
                         T("Đạn đi xuyên địch và tiếp tục bay. Điểm tách đạn có thể thay đổi.", "Shots pass through enemies. This can change where they split."));
                 case TraversingShotAbilityLevel x:
-                    return SpecialShot(T("Xuyên vật cản","Pass cover"),x.AttackDamageMultiplier,
+                    return SpecialShot(T("Xuyên vật cản","Through cover"),x.AttackDamageMultiplier,
                         T("Đạn có thể xuyên vật cản trong phòng. Tường bao vẫn chặn đạn.", "Shots pass through obstacles inside the room. Boundary walls still block them."));
                 case BullseyeAbilityLevel x:
                     return SpecialShot(T("Bám địch","Homing"),x.AttackDamageMultiplier,
@@ -71,31 +71,31 @@ namespace MrX.Abilities.UI
                     float keep = stats.ArrowRicochetDamageStat.Value * x.EachRicochetDamageMultiplier / (prev?.EachRicochetDamageMultiplier ?? 1);
                     Row(T("Số lần nảy","Ricochets"),N(current),N(count));
                     Row(kept,current>0?P(stats.ArrowRicochetDamageStat.Value):"—",P(keep));
-                    return Show(T("Nảy sang địch","Ricochets"), Pair(N(current),N(count)),T("lần","times"),kept,P(keep)+" "+Damage,"",
+                    return Show(T("Nảy sang địch","Ricochets"), Pair(N(current),N(count)),T("lần",""),kept,P(keep)+" "+Damage,"",
                         T("Cần có địch khác ở gần. Mỗi lần nảy giữ một phần sát thương của lần trúng trước.", "Requires another nearby target. Each ricochet retains a fraction of the last hit."));
                 case SplitShotAbilityLevel x:
                     Add(T("Mũi phụ","Split arrows"), N(x.SplitArrowsCount));
                     Add(per,P(x.SplitArrowDamageMultiplier));
-                    return Show(T("Khi đạn tách","On split"), N(x.SplitArrowsCount),T("mũi phụ","extra arrows"),per,P(x.SplitArrowDamageMultiplier),"",
+                    return Show(T("Khi đạn tách","On split"), N(x.SplitArrowsCount),T("mũi phụ","extra " + EnglishNoun(x.SplitArrowsCount, "arrow")),per,P(x.SplitArrowDamageMultiplier),"",
                         T("Tách khi hết lượt nảy và không xuyên tiếp, hoặc chạm tường khi hết lượt bật. Mỗi mũi phải trúng riêng.", "Splits after the last ricochet if it cannot pierce, or on a wall after the last bounce. Each arrow must hit separately."));
                 case FlyingWeaponAbilityLevel x:
                     Change(Power,Attack,x.AttackDamageMultiplier);
                     Change(Rate,Speed,x.AttackSpeedMultiplier);
-                    return Show(T("Tự bắn","Auto-fire"),T("Khi chạy","On move"),"","","",Power+" "+Delta(x.AttackDamageMultiplier)+"\n"+Rate+" "+Delta(x.AttackSpeedMultiplier),
-                        T("Vũ khí tự bắn khi di chuyển nếu có địch trong tầm.", "Fire while moving when a target is in range."));
+                    return Show(T("Tự bắn","Auto-fire"),T("Khi chạy","While moving"),"","","",Power+" "+Delta(x.AttackDamageMultiplier)+"\n"+Rate+" "+Delta(x.AttackSpeedMultiplier),
+                        T("Vũ khí tự bắn khi di chuyển nếu có địch trong tầm.", "Your weapon fires automatically while you move if a target is in range."));
                 case MultiShotAbilityLevel x:
                     int shots = stats.MultishotStat.Value + 1;
                     Row(T("Phát mỗi loạt","Shots per volley"),N(shots),N(shots+x.AdditionalShotsCount));
                     Change(Power,Attack,x.AttackDamageMultiplier);
                     Change(Rate,Speed,x.AttackSpeedMultiplier);
-                    return Show(T("Bắn liên tiếp","Burst fire"),"+"+x.AdditionalShotsCount+T(" phát"," shot"),T("mỗi loạt","per volley"),"","",
+                    return Show(T("Bắn liên tiếp","Burst fire"),"+"+x.AdditionalShotsCount+T(" phát"," " + EnglishNoun(x.AdditionalShotsCount, "shot")),T("mỗi loạt","per volley"),"","",
                         Power+" "+Delta(x.AttackDamageMultiplier)+"\n"+Rate+" "+Delta(x.AttackSpeedMultiplier),
                         T("Bắn thêm phát nối tiếp. Mỗi phát đều chịu mức giảm sức công.", "Extra shots fire in sequence. Each shot is affected by the attack penalty."));
                 case FreezeAbilityLevel x:
                     Add(T("Đóng băng","Freeze"),Seconds(x.EffectDuration));
                     Direct(x.ArrowDamageMultiplier);
-                    return Show(T("Có thể đóng băng","Can freeze"),Seconds(x.EffectDuration),"","","",DirectLabel(x.ArrowDamageMultiplier),
-                        T("Thời gian đóng băng thực tế còn tùy kháng của địch.", "Actual freeze duration depends on enemy resistance."));
+                    return Show(T("Có thể đóng băng","Freeze duration"),Seconds(x.EffectDuration),"","","",DirectLabel(x.ArrowDamageMultiplier),
+                        T("Thời gian đóng băng thực tế còn tùy kháng của địch.", "The initial arrow hit deals less damage. Enemy resistance can shorten the freeze."));
                 case ShockAbilityLevel x:
                     Add(T("Sát thương lan","Spread"),P(x.ShockSpreadDamageMultiplier));
                     return Element(T("Sét","Shock"),x.EffectDuration,x.EffectDamageMultiplier,x.EffectDamageInterval,x.ArrowDamageMultiplier,
@@ -156,8 +156,8 @@ namespace MrX.Abilities.UI
             return Show(T("Đường đạn","Shot type"),name,"",pair,"",Power+" "+Delta(factor),hint);
         }
 
-        private string DirectLabel(float factor) => T("Đạn trực tiếp ","Direct hit ") + Delta(factor);
-        private void Direct(float factor) => Row(T("Đạn trực tiếp","Direct shot"),P(1),P(factor),-1);
+        private string DirectLabel(float factor) => T("Đạn trực tiếp ","Hit damage ") + Delta(factor);
+        private void Direct(float factor) => Row(T("Đạn trực tiếp","Hit damage"),P(1),P(factor),-1);
 
         private bool Element(string name,float duration,float amount,float interval,float direct,string bonus,string note)
         {
@@ -165,7 +165,7 @@ namespace MrX.Abilities.UI
             Add(Duration,Seconds(duration));
             Direct(direct);
             return Show(name+" · "+Seconds(duration),P(amount),Every(interval),"",bonus,DirectLabel(direct),
-                note+T("Mỗi nhịp tính theo sát thương đòn kích hoạt. Số nhịp thực còn tùy kháng và thời gian hiệu lực.", "Each tick scales with the triggering hit. Resistance and duration can reduce the actual tick count."));
+                note+T("Mỗi nhịp tính theo sát thương đòn kích hoạt. Số nhịp thực còn tùy kháng và thời gian hiệu lực.", "Hit damage applies to the initial arrow. Each tick scales with that hit. Resistance and duration can reduce the number of ticks."));
         }
 
         private bool Meteor(float delay,float factor)
@@ -173,7 +173,7 @@ namespace MrX.Abilities.UI
             delay *= stats.MeteorSpawnDelayStat.Value;
             Add(Damage,N(Attack*factor));
             Add(Cooldown,Seconds(delay));
-            return Show(T("Thiên thạch","Meteor"),P(factor),Power,Every(delay),T("Địch ngẫu nhiên","Random enemy"),"",
+            return Show(T("Thiên thạch","Meteor"),P(factor),T("Sức công","of ATK"),Every(delay),T("Địch ngẫu nhiên","Random enemy"),"",
                 T("Rơi gần một địch ngẫu nhiên. Chỉ mục tiêu trong vùng va chạm mới nhận sát thương.", "Falls near a random enemy. Only targets inside the impact area take damage."));
         }
 

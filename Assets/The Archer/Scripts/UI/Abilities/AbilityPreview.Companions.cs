@@ -57,7 +57,7 @@ namespace MrX.Abilities.UI
                         T("Bật ","On ")+Seconds(x.LaserActiveDuration)+"\n"+T("Nghỉ ","Off ")+Seconds(x.LaserDisabledDuration),
                         T("Tia và quả cầu gây sát thương riêng khi trúng.", "Beam and contact damage are separate hits."));
                 case UltimateOrbsAbilityLevel x:
-                    return Orbs(x.OrbDamageMultiplier,T("Xoay ngược","Reverse orbit"),T("Tính riêng mỗi lần chạm địch.", "Only orbs that touch an enemy deal damage."));
+                    return Orbs(x.OrbDamageMultiplier,T("Xoay ngược","Reverse orbit"),T("Tính riêng mỗi lần chạm địch.", "Each orb hit deals damage separately."));
             }
             return false;
         }
@@ -67,8 +67,8 @@ namespace MrX.Abilities.UI
             Add(T("Công mỗi phát","Per shot"),N(Attack * factor));
             Add(T("Chu kỳ bắn","Shot interval"),Seconds(delay));
             if (duration > 0) Add(Duration,Seconds(duration));
-            return Show(T("Mỗi phát bắn","Per shot"),P(factor),Power,Every(delay),effect,"",
-                explanation + T(" Tinh linh bắn địch gần. Chỉ chọn một loại tinh linh trong lượt.", " Targets a nearby enemy. Only one spirit type per run."));
+            return Show(T("Mỗi phát bắn","Per shot"),P(factor),T("Sức công","of ATK"),Every(delay),effect,"",
+                (string.IsNullOrEmpty(explanation) ? "" : explanation + " ") + T("Tinh linh bắn địch gần. Chỉ chọn một loại tinh linh trong lượt.", "Your spirit fires at a nearby enemy. Only one spirit type per run."));
         }
 
         private bool Orbs(float factor, string effect, string explanation)
@@ -76,8 +76,8 @@ namespace MrX.Abilities.UI
             int count = Data.Prefab.GetComponentsInChildren<OrbProjectileBehavior>(true).Length;
             if (count > 0) Add(T("Số quả cầu", "Orbs"),N(count));
             Add(T("Mỗi lần chạm","Per contact"),P(factor)+T(" công"," ATK"));
-            return Show(count > 0 ? N(count) + T(" quả cầu"," orbs") : T("Vòng xoay","Orbit"), P(factor), T("công mỗi chạm","ATK per hit"),effect,"","",
-                explanation + T(" Chỉ chọn một loại vòng trong lượt.", " Only one orbit type per run."));
+            return Show(count > 0 ? N(count) + T(" quả cầu"," " + EnglishNoun(count, "orb")) : T("Vòng xoay","Orbit"), P(factor), T("công mỗi chạm","ATK per hit"),effect,"","",
+                explanation + T(" Chỉ chọn một loại vòng trong lượt.", " Only one orb type per run."));
         }
 
         private bool CompanionBoost(float factor, bool orbs)

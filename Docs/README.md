@@ -7,7 +7,7 @@ Tất cả đường dẫn source/prefab trong từng hướng dẫn bắt đầ
 | Menu ngang/dọc, cuộn chuột, Quest, hạn mức mua năng lượng và Stage 1 mặc định | [Responsive Menu and Daily Updates](Responsive%20Menu%20and%20Daily%20Updates.md) |
 | Nhặt rương, thông báo, rate boss cũ, loot cuối run, save khi thắng/chết, gem các tab và đường dẫn source/prefab | [Run Rewards and Save](Run%20Rewards%20and%20Save.md) |
 | Toàn bộ menu Tools → MrX Studio | [MrX Studio Tools](MrX%20Studio%20Tools.md) |
-| Công thức 30 mảnh, nguyên liệu, nâng level ở Stage/Armory, túi đồ | [Crafting](Crafting.md) |
+| Công thức rèn, nguyên liệu, nâng cấp ở Stage/Armory, túi đồ | [Crafting](Crafting.md) |
 | Dựng/sửa layout UI trong prefab | [Menu UI Prefabs](Menu%20UI%20Prefabs.md) |
 | Giá gem, phần thưởng và trọng số vòng quay/rương | [Lucky Rewards](Lucky%20Rewards.md) |
 | Nút DEV cấp tiền/item, tắt công cụ khi build, preview Stage | [Developer Tools and Stage Preview](Developer%20Tools%20and%20Stage%20Preview.md) |

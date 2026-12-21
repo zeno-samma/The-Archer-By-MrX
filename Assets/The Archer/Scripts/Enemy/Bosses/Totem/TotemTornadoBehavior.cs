@@ -12,6 +12,15 @@ namespace MrX.Projectile
 
         protected float prevTime;
 
+        // Keep the gap in a moving gate aligned with its floor seal.
+        internal bool TowerGate { get; set; }
+
+        protected override void OnDisable()
+        {
+            TowerGate = false;
+            base.OnDisable();
+        }
+
         public override void Launch(float damage)
         {
             base.Launch(damage);
@@ -25,6 +34,7 @@ namespace MrX.Projectile
         protected override void Update()
         {
             base.Update();
+            if (TowerGate || !IsLaunched) return;
 
             var waveLengthTime = waveLength / speed;
 
@@ -42,6 +52,12 @@ namespace MrX.Projectile
 
         public override void Hide()
         {
+            if (TowerGate)
+            {
+                InvokeOnProjectileHiddenEvent();
+                Clear();
+                return;
+            }
             if (onDeathParticlePrefab != null)
             {
                 StageController.ParticlesManager.PlayParticle(onDeathParticlePrefab, transform.position);

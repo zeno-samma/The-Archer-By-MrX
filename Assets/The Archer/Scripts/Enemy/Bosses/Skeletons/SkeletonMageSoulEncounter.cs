@@ -397,9 +397,8 @@ namespace MrX.Enemy
             bool secondLocked = MageSoulLanternIsAlive(secondSource);
             var firstHeading = firstLocked ? AimMageSoulLantern(first, lockedTarget, 1f) : Vector3.zero;
             var secondHeading = secondLocked ? AimMageSoulLantern(second, lockedTarget, 1f) : Vector3.zero;
-            string pair = MageSoulFireSources(firstLocked ? source : -1, secondLocked ? secondSource : -1);
             float lockTime = mageSoulLayout.FireAimLockTime;
-            LogMageSoulTrial($"Hỏa Hồn: aim locked from {pair}");
+            LogMageSoulTrial($"Hỏa Hồn: aim locked from {MageSoulFireSources(firstLocked ? source : -1, secondLocked ? secondSource : -1)}");
             yield return MageSoulTimer(lockTime, _ =>
             {
                 if (firstLocked && MageSoulLanternIsAlive(source)) mageSoulEffects.SetFireCharge(first.Muzzle, 1f);
@@ -435,7 +434,7 @@ namespace MrX.Enemy
                 if (i < burstCount - 1) yield return MageSoulTimer(mageSoulLayout.FireShotInterval, keepCasting: AnyLanternAlive);
             }
             if (firstShots == burstCount && secondShots == burstCount)
-                LogMageSoulTrial($"Hỏa Hồn: {burstCount} shots each from {pair}");
+                LogMageSoulTrial($"Hỏa Hồn: {burstCount} shots each from {MageSoulFireSources(source, secondSource)}");
         }
 
         private static string MageSoulFireSources(int first, int second) =>

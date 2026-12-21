@@ -61,13 +61,13 @@ namespace MrX.UI
         {
             heading.text = Local("SO SÁNH TRANG BỊ", "Compare equipment");
             statsHeading.text = candidate.ItemType == ItemType.Weapon
-                ? Local("Chỉ số khi đổi vũ khí", "Weapon changes") : Local("Chỉ số khi thay thế", "Stat changes");
-            setHeading.text = Local("Thay đổi bộ trang bị", "Equipment sets");
+                ? Local("Chỉ số khi đổi vũ khí", "Weapon stat changes") : Local("Chỉ số khi thay thế", "Stat changes");
+            setHeading.text = Local("Thay đổi bộ trang bị", "Set bonus changes");
             var from = current.EquipmentSet;
             var to = candidate.EquipmentSet;
             detailsLabel.text = from || to ? Local("Xem cả bộ", "View set details") : Local("Xem chi tiết", "View details");
             currentCard.Show(current, equippedSave, before, armory, Local("ĐANG MẶC", "Equipped"));
-            bagCard.Show(candidate, owned, after, armory, Local("TRONG TÚI", "In bag"));
+            bagCard.Show(candidate, owned, after, armory, Local("TRONG TÚI", "In your bag"));
             var allowed = equipButton.interactable;
             unavailable.SetActive(!allowed);
             restriction.text = reason != null && reason.StartsWith("Account Lv. ", StringComparison.Ordinal)

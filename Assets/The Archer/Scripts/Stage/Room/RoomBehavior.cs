@@ -50,7 +50,8 @@ namespace MrX
             // The boss intro and spawn warning precede actual combat.
             if (!enemy.Data.IsBoss || !StageController.HasCampaignTimer) return;
             ActiveBossCount++;
-            enemy.BeginTimedBossFight(ContinuePlayingSave);
+            if (StageController.IsTowerRun) StageController.StartTowerFloor(enemy.Data.EnemyType);
+            else enemy.BeginTimedBossFight(ContinuePlayingSave);
         }
 
         internal void CheckBossRage()
@@ -125,14 +126,11 @@ namespace MrX
             IsLoaded = true;
 
             onRoomStarted?.Invoke();//nghĩa là khi bắt đầu phòng, sẽ gọi sự kiện onRoomStarted, có thể dùng để thực hiện các hành động khi phòng bắt đầu, ví dụ như hiển thị thông báo, phát nhạc nền, hoặc các hiệu ứng khác.
-            // Debug.Log("OnRoomStarted");
             RoomId++;
-            // Debug.Log($"Room: {RoomId}");
-            // ConsoleTimer.Instance.ResetSession();
-            // 1. Bắt đầu phiên đếm
-            // ConsoleTimer.Instance.StartTimer($"Room {CurrentWave.Icon.name} {RoomId}");
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             RunTelemetry.BeginRoom(StageController.NightmareRoomCompletion ?? (StageController.CurrentRoomIndex + 1),
                 CurrentWave.Icon != null ? CurrentWave.Icon.name : "Unknown");
+#endif
         }
 
         protected virtual void OnAbilitySelectorClosed()
@@ -253,22 +251,24 @@ namespace MrX
             if (!StageController.IsResultFinalized) SpawnWave(false);
         }
 
-        private void SpawnWave(bool skipEnemies)
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
+        // Counting enemies for the CSV must never affect the actual spawn list.
+        private void RecordWaveTelemetry(bool skipEnemies, int enemyCount, EnemiesDatabase enemiesDatabase,
+            List<NightmareReinforcement> reinforcements, NightmareFormationPattern pattern)
         {
-            ContinuePlayingSave.CaptureWaveStartMaxHP(StageController.Player.MaxHP);
-            dailyEnemiesDefeatedThisLoad = 0;
-            dailyBossesDefeatedThisLoad = 0;
+            var wave = CurrentWave;
             var enemyCounts = new Dictionary<string, int>();
             var bossTypes = new List<string>();
-            var enemiesDatabase = StageController.EnemiesSpawner.EnemiesDatabase;
 
-            foreach (var spawn in CurrentWave.EnemySpawns)
+            void CountEnemy(string type)
+            {
+                enemyCounts[type] = enemyCounts.TryGetValue(type, out int count) ? count + 1 : 1;
+            }
+
+            foreach (var spawn in wave.EnemySpawns)
             {
                 string type = spawn.EnemyType.ToString();
-
-                enemyCounts[type] = enemyCounts.TryGetValue(type, out int count)
-                    ? count + 1
-                    : 1;
+                CountEnemy(type);
                 if (!skipEnemies && enemiesDatabase.GetEnemy(spawn.EnemyType)?.IsBoss == true)
                     bossTypes.Add(type);
             }
@@ -276,41 +276,51 @@ namespace MrX
             if (NightmarePartner != null)
             {
                 string type = NightmarePartner.EnemyType.ToString();
-                enemyCounts.Add(type, 1);
+                CountEnemy(type);
                 bossTypes.Add(type);
             }
 
-            List<NightmareReinforcement> reinforcements = null;
-            int absoluteWave = StageController.NightmareRoomCompletion.GetValueOrDefault();
-            string waveType = CurrentWave.Icon != null ? CurrentWave.Icon.name : "Unknown";
-            if (StageController.IsNightmareAssault && !skipEnemies && CurrentWave.EnemySpawns.Count > 0)
+            string waveType = wave.Icon != null ? wave.Icon.name : "Unknown";
+            if (reinforcements != null)
             {
-                reinforcements = NightmareFormation.Build(RoomData, CurrentWave, enemiesDatabase,
-                    StageController.NightmareFormationSeed, absoluteWave, out var pattern,
-                    NightmarePartner != null ? nightmarePartnerPosition : (Vector3?)null);
                 waveType += $"|NightmareAssault:{pattern}";
                 foreach (var reinforcement in reinforcements)
-                {
-                    string type = reinforcement.Type.ToString();
-                    enemyCounts[type] = enemyCounts.TryGetValue(type, out int count) ? count + 1 : 1;
-                }
+                    CountEnemy(reinforcement.Type.ToString());
             }
             if (StageController.TryGetNightmareRoomOrigin(out _, out int sourceRoom, out int sourceWave))
                 waveType += $"|Source:{StageController.CurrentRoomStage.StageName}/{sourceRoom + 1}/{sourceWave + 1}";
-            var composition = new List<string>();
 
+            var composition = new List<string>(enemyCounts.Count);
             foreach (var enemy in enemyCounts)
-            {
                 composition.Add($"{enemy.Key}:{enemy.Value}");
+
+            RunTelemetry.BeginWave(CurrentWaveIndex + 1, waveType, string.Join("|", composition),
+                enemyCount, string.Join("|", bossTypes));
+        }
+#endif
+
+        private void SpawnWave(bool skipEnemies)
+        {
+            ContinuePlayingSave.CaptureWaveStartMaxHP(StageController.Player.MaxHP);
+            dailyEnemiesDefeatedThisLoad = 0;
+            dailyBossesDefeatedThisLoad = 0;
+            var enemiesDatabase = StageController.EnemiesSpawner.EnemiesDatabase;
+            List<NightmareReinforcement> reinforcements = null;
+            int absoluteWave = StageController.NightmareRoomCompletion.GetValueOrDefault();
+            NightmareFormationPattern pattern = default;
+            if (StageController.IsNightmareAssault && !skipEnemies && CurrentWave.EnemySpawns.Count > 0)
+            {
+                reinforcements = NightmareFormation.Build(RoomData, CurrentWave, enemiesDatabase,
+                    StageController.NightmareFormationSeed, absoluteWave, out pattern,
+                    NightmarePartner != null ? nightmarePartnerPosition : (Vector3?)null);
             }
+
             StageController.RecalculateEnemyMultipliers();
             int enemyCount = CurrentWave.EnemySpawns.Count + (NightmarePartner != null ? 1 : 0) + (reinforcements?.Count ?? 0);
-            RunTelemetry.BeginWave(
-                CurrentWaveIndex + 1,
-                waveType,
-                string.Join("|", composition),
-                enemyCount,
-                string.Join("|", bossTypes));
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
+            if (RunTelemetry.Enabled)
+                RecordWaveTelemetry(skipEnemies, enemyCount, enemiesDatabase, reinforcements, pattern);
+#endif
             pendingEnemySpawns = skipEnemies ? 0 : enemyCount;
             WaitForLevelUpToEnd = false;
 
@@ -431,7 +441,9 @@ namespace MrX
 
                 onWaveEnded?.Invoke();
             }
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             RunTelemetry.EndWave();
+#endif
 
             if (CurrentWave.WaveMusic != null)
             {
@@ -602,11 +614,10 @@ namespace MrX
                 GameController.AchievementsManager?.Record(Achievements.AchievementMetric.RoomsCompleted,
                     countForDay: StageController.CanRecordDailyStageProgress);
             }
-            Debug.Log("[DEBUG] 1 - Before onRoomEnded");
             onRoomEnded?.Invoke();
-            Debug.Log("[DEBUG] 2 - Before RunTelemetry");
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             RunTelemetry.EndRoom();
-            Debug.Log("[DEBUG] 3 - Before OnExitReached");
+#endif
             if (exits.Count == 0 || StageController.IsLastRoom)
             {
                 StageController.OnExitReached(null);
@@ -620,7 +631,6 @@ namespace MrX
 
                 OnExitSpawned?.Invoke();
             }
-            Debug.Log("[DEBUG] 4 - EndRoom completed");
         }
 
         protected virtual void SpawnChestOrEndWave()
@@ -689,6 +699,19 @@ namespace MrX
             if (aliveEnemies.Remove(enemy))
             {
                 if (enemy.Data != null && enemy.Data.IsBoss && ActiveBossCount > 0) ActiveBossCount--;
+                if (StageController.Tower is TowerRunProfile tower && !StageController.IsResultFinalized &&
+                    enemy.Data != null && enemy.Data.IsBoss && !enemy.IsAlive)
+                {
+                    int floor = tower.IndexOf(enemy.Data.EnemyType);
+                    if (floor >= 0)
+                    {
+                        GameController.ArmoryManager.BossChests.GrantTowerFloor(
+                            ContinuePlayingSave.RunToken, floor, tower);
+                        // Persist the equipment, stones and receipt together, even if the following floor is lost.
+                        if (GameController.SaveManager is Save.SaveManager saves) saves.SaveGameplayCheckpoint();
+                        else GameController.SaveManager.Save(false);
+                    }
+                }
                 ContinuePlayingSave.RecordNightmareEnemyDefeat();
                 GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.DefeatEnemies);
                 GameController.AchievementsManager?.Record(Achievements.AchievementMetric.EnemiesDefeated, countForDay: false);

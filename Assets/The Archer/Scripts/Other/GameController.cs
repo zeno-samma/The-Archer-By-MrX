@@ -257,6 +257,14 @@ namespace MrX
             if (GetTowerEntryStatus(stage) != TowerEntryStatus.Available ||
                 !CanChangeScene(SceneSettings.GameScene.SceneName)) return false;
 
+            // Check all three loot pools before spending a daily entry.
+            if (!stage.TowerBalance || stage.GetRoom(0).Waves.Length != 3 ||
+                !stage.TowerBalance.ValidForLevel(Progression.PlayerProgression.Current.Level, ArmoryManager))
+            {
+                Debug.LogError("Thiên Tầng Tháp thiếu cấu hình hoặc trang bị hợp lệ cho cấp tài khoản.");
+                return false;
+            }
+
             changingScene = true;
             pendingTower = stage;
             SaveManager.GetSave<ContinuePlayingSave>("Continue Playing").Disable();
@@ -404,6 +412,8 @@ namespace MrX
                     yield return null;
                 }
 
+                // Keep the outgoing EventSystem until the player can save successfully.
+                while (SaveManager is Save.SaveManager saves && saves.NeedsRecovery) yield return null;
                 var outgoingScene = SceneManager.GetSceneByName(outgoing);
                 if (outgoingScene.isLoaded) yield return SceneManager.UnloadSceneAsync(outgoingScene);
 

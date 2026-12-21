@@ -17,6 +17,20 @@ namespace MrX.Projectile
 
         [Space]
         [SerializeField] protected AudioData impactSound;
+        // The three fists of a single tower slam share a single contact roll.
+        internal sealed class Impact { public bool Consumed; }
+        internal Impact TowerImpact { get; set; }
+        IEnumerator EndImpact()
+        {
+            yield return new WaitForSeconds(.12f);
+            trigger.enabled = false;
+        }
+
+        protected override void OnDisable()
+        {
+            TowerImpact = null;
+            base.OnDisable();
+        }
         protected override Transform AttackWarning => warningTransform;
 
         protected virtual void Awake()
@@ -41,6 +55,7 @@ namespace MrX.Projectile
         public virtual void OnHandSlammedEventFired()
         {
             trigger.enabled = true;
+            if (TowerImpact != null) StartCoroutine(EndImpact());
 
             if(slamParticlePrefab != null)
             {
@@ -70,6 +85,11 @@ namespace MrX.Projectile
 
             if (target != null)
             {
+                if (TowerImpact != null)
+                {
+                    if (!trigger.enabled || TowerImpact.Consumed || !(target is PlayerBehavior)) return;
+                    TowerImpact.Consumed = true;
+                }
                 if (TryDamageTarget(target, Damage, GetDamageType()))
                     target.ShowHitEffect(Vector3.zero, false);
             }

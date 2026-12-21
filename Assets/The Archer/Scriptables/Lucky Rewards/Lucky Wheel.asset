@@ -30,7 +30,6 @@ MonoBehaviour:
     giftRewards: []
     minimumAmount: 100
     maximumAmount: 100
-    maxLevelDuplicateGold: 100
   - id: random-hero-shards
     enabled: 1
     title: Random Hero Cards
@@ -43,7 +42,6 @@ MonoBehaviour:
     giftRewards: []
     minimumAmount: 5
     maximumAmount: 5
-    maxLevelDuplicateGold: 100
   - id: gold
     enabled: 1
     title: Gold
@@ -56,7 +54,6 @@ MonoBehaviour:
     giftRewards: []
     minimumAmount: 500
     maximumAmount: 500
-    maxLevelDuplicateGold: 100
   - id: gems-small
     enabled: 1
     title: Gems
@@ -69,7 +66,6 @@ MonoBehaviour:
     giftRewards: []
     minimumAmount: 50
     maximumAmount: 50
-    maxLevelDuplicateGold: 100
   - id: random-good-rune
     enabled: 1
     title: Random Good Rune
@@ -82,7 +78,6 @@ MonoBehaviour:
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
-    maxLevelDuplicateGold: 100
   - id: mystery-gift
     enabled: 1
     title: Mystery Gift
@@ -115,7 +110,6 @@ MonoBehaviour:
       amount: 5
     minimumAmount: 1
     maximumAmount: 1
-    maxLevelDuplicateGold: 100
   - id: silver-chest-key
     enabled: 1
     title: Silver Chest Key
@@ -128,7 +122,6 @@ MonoBehaviour:
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
-    maxLevelDuplicateGold: 100
   - id: gold-chest-key
     enabled: 1
     title: Gold Chest Key
@@ -141,7 +134,6 @@ MonoBehaviour:
     giftRewards: []
     minimumAmount: 1
     maximumAmount: 1
-    maxLevelDuplicateGold: 100
   - id: enhancement-stones-5
     enabled: 1
     title: Enhancement Stone
@@ -152,16 +144,15 @@ MonoBehaviour:
     item: {fileID: 0}
     material: 5
     giftRewards: []
-    minimumAmount: 5
-    maximumAmount: 5
-    maxLevelDuplicateGold: 100
+    minimumAmount: 2
+    maximumAmount: 2
   animationSeconds: 4
   wheelEvent:
     enabled: 1
     adSpinsPerDay: 3
     seasonDays: 7
     resetUtcOffsetHours: 7
-    androidRewardedAdUnitId: 
+    androidRewardedAdUnitId: ca-app-pub-3322905893497659/1695674596
     milestones:
     - spins: 3
       prize:
@@ -177,7 +168,6 @@ MonoBehaviour:
         giftRewards: []
         minimumAmount: 800
         maximumAmount: 800
-        maxLevelDuplicateGold: 100
     - spins: 7
       prize:
         id: milestone-hero-shards
@@ -192,7 +182,6 @@ MonoBehaviour:
         giftRewards: []
         minimumAmount: 5
         maximumAmount: 5
-        maxLevelDuplicateGold: 100
     - spins: 12
       prize:
         id: milestone-gems
@@ -207,7 +196,6 @@ MonoBehaviour:
         giftRewards: []
         minimumAmount: 70
         maximumAmount: 70
-        maxLevelDuplicateGold: 100
     - spins: 18
       prize:
         id: milestone-gold-chest-keys
@@ -222,4 +210,3 @@ MonoBehaviour:
         giftRewards: []
         minimumAmount: 5
         maximumAmount: 5
-        maxLevelDuplicateGold: 100

@@ -24,13 +24,22 @@ namespace MrX.EditorTools
             Action<bool, string> check = (ok, message) => { if (!ok) throw new Exception("Crafting: " + message); checks++; };
             var actual = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath);
             var database = ScriptableObject.CreateInstance<ArmoryDatabase>();
-            var a = UnityEngine.Object.Instantiate(actual.armory.Items[0]); var b = UnityEngine.Object.Instantiate(actual.armory.Items[0]);
+            var starter = actual.armory.Items.Find(item => item.IsDefaultItem && item.RuneTargetSlot == EquipmentSlot.Weapon);
+            check(starter != null && starter.Crafting.IsValid() && starter.Crafting.requiredFragments == 0 &&
+                starter.Crafting.materials.Count == 3 && starter.Crafting.Cost(CraftingMaterial.Wood) > 0 &&
+                starter.Crafting.Cost(CraftingMaterial.Iron) > 0 && starter.Crafting.Cost(CraftingMaterial.Leather) > 0,
+                "the starter weapon uses the three active materials without fragments");
+            var a = UnityEngine.Object.Instantiate(starter);
+            var b = UnityEngine.Object.Instantiate(starter);
             try
             {
                 JsonUtility.FromJsonOverwrite("{\"guid\":\"test-a\",\"itemName\":\"Craft A\"}", a);
                 JsonUtility.FromJsonOverwrite("{\"guid\":\"test-b\",\"itemName\":\"Craft B\"}", b);
-                a.Crafting.enabled = b.Crafting.enabled = true;
                 typeof(ArmoryDatabase).GetField("items", Fields).SetValue(database, new List<ItemData> { a, b });
+                VerifyMaterialRecipe(database, a, check);
+
+                // Keep the optional fragment path covered independently of the live recipes.
+                a.Crafting.requiredFragments = b.Crafting.requiredFragments = 30;
                 var saves = new MemorySaves(); var armory = saves.GetSave<ArmorySave>("Armory"); armory.Init();
                 var legacy = armory.AddItem("legacy-equipped"); legacy.IsEquipped = true;
                 JsonUtility.FromJsonOverwrite("{\"level\":2}", legacy);
@@ -43,7 +52,7 @@ namespace MrX.EditorTools
                     coherent = armory.GetItem(id) != null && inventory.Count(CraftingInventorySave.FragmentKey(id)) == 0;
                 });
                 check(service.GetQuote(null).result == CraftResult.InvalidRecipe && service.TryCraft("unknown") == CraftResult.InvalidRecipe, "invalid identities rejected");
-                check(a.Crafting.requiredFragments == 30 && a.Crafting.IsValid(), "30 fragments and four valid material requirements");
+                check(a.Crafting.IsValid() && b.Crafting.IsValid(), "both fragment recipes are valid");
                 check(!service.AddLoot(new CraftingLoot { isFragment = true, itemId = "missing", amount = 1 }) && !service.AddLoot(new CraftingLoot { material = (CraftingMaterial)99, amount = 1 }), "unknown resources rejected");
                 check(!service.AddLoot(new CraftingLoot { material = CraftingMaterial.Iron, amount = -1 }), "negative loot rejected");
                 service.AddLoot(Fragment(a, 29)); service.AddLoot(Fragment(b, 30));
@@ -52,9 +61,19 @@ namespace MrX.EditorTools
                 service.AddLoot(Fragment(a, 1));
                 check(service.GetQuote(a.Id).result == CraftResult.MissingMaterials && armory.GetItem(a.Id) == null && saves.SaveCalls == 0, "30 fragments still require all materials and rejection is side-effect free");
                 for (int i = 0; i < a.Crafting.materials.Count - 1; i++) service.AddLoot(Material(a.Crafting.materials[i].material, a.Crafting.materials[i].amount));
-                check(service.TryCraft(a.Id) == CraftResult.MissingMaterials && inventory.Count(CraftingInventorySave.FragmentKey(a.Id)) == 30 && inventory.Count(CraftingInventorySave.MaterialKey(CraftingMaterial.Iron)) == 10, "missing fourth material consumes nothing");
-                service.AddLoot(Material(CraftingMaterial.Leather, a.Crafting.Cost(CraftingMaterial.Leather)));
-                check(service.GetQuote(a.Id).result == CraftResult.Ready && service.GetQuote(a.Id).output == a.ItemLevels[0], "output is existing ItemData level zero");
+                var last = a.Crafting.materials[a.Crafting.materials.Count - 1];
+                var lastMaterial = last.material;
+                check(service.TryCraft(a.Id) == CraftResult.MissingMaterials && inventory.Count(CraftingInventorySave.FragmentKey(a.Id)) == 30 &&
+                    a.Crafting.materials.TrueForAll(cost => inventory.Count(CraftingInventorySave.MaterialKey(cost.material)) ==
+                        (cost.material == lastMaterial ? 0 : cost.amount)), "missing the last material consumes nothing");
+                service.AddLoot(Material(lastMaterial, last.amount));
+                var preview = service.GetQuote(a.Id);
+                var initial = a.GetItemLevel(0);
+                check(preview.result == CraftResult.Ready && preview.item == a && preview.output != null &&
+                    preview.output.ItemRarity == initial.ItemRarity && preview.output.Stats.Count == initial.Stats.Count &&
+                    initial.Stats.TrueForAll(stat => preview.output.HasStat(stat.StatType) &&
+                        preview.output.GetStatValue(stat.StatType) == initial.GetStatValue(stat.StatType)),
+                    "preview matches the resolved level-zero recipe before rolling");
                 check(service.TryCraft(a.Id) == CraftResult.Success && coherent && reentrant == CraftResult.Busy && unlocks == 1, "atomic unlock and callback reentrancy guard");
                 var firstStat = a.GetItemLevel(0).Stats[0];
                 var craftedLevel = service.GetQuote(a.Id).output;
@@ -80,9 +99,9 @@ namespace MrX.EditorTools
                 check(restored.TryRoll(settings, 11.9f, 0, 0, 2, out _) && !restored.TryRoll(settings, 12, 0, 0, 2, out _), "chance boundary is deterministic");
                 restoredArmory.AddItem(b.Id); restored.OnItemUnlocked(b.Id); settings.chance = 100;
                 check(restored.TryRoll(settings, 0, 0, 0, 2, out loot) && !loot.isFragment, "all-owned accounts receive materials instead of unusable fragments");
-                a.Crafting.materials[a.Crafting.materials.Count - 1].material = CraftingMaterial.Iron;
+                last.material = a.Crafting.materials[0].material;
                 check(!a.Crafting.IsValid() && service.GetQuote(a.Id).result == CraftResult.InvalidRecipe, "duplicate material IDs invalidate recipe");
-                a.Crafting.materials[a.Crafting.materials.Count - 1].material = CraftingMaterial.Leather;
+                last.material = lastMaterial;
                 var failureSave = new MemorySaves(); var failureArmory = failureSave.GetSave<ArmorySave>("Armory"); failureArmory.Init();
                 var failure = new EquipmentCrafting(database, failureArmory, new CraftingInventorySave(), failureSave, id => { throw new InvalidOperationException("test listener"); });
                 Fill(failure, a); try { failure.TryCraft(a.Id); } catch (InvalidOperationException) { }
@@ -102,6 +121,26 @@ namespace MrX.EditorTools
             }
             finally { UnityEngine.Object.DestroyImmediate(database); UnityEngine.Object.DestroyImmediate(a); UnityEngine.Object.DestroyImmediate(b); }
         }
+
+        private static void VerifyMaterialRecipe(ArmoryDatabase database, ItemData item, Action<bool, string> check)
+        {
+            var saves = new MemorySaves();
+            var armory = saves.GetSave<ArmorySave>("Armory");
+            armory.Init();
+            var inventory = saves.GetSave<CraftingInventorySave>("Crafting Inventory");
+            var service = new EquipmentCrafting(database, armory, inventory, saves);
+            var drops = new CraftingLootSettings { chance = 100, fragmentProbability = 1, minimumAmount = 1, maximumAmount = 1 };
+            check(service.TryRoll(drops, 0, 0, 0, 1, out var loot) && !loot.isFragment,
+                "recipes without fragments do not create fragment drops");
+            foreach (var cost in item.Crafting.materials) service.AddLoot(Material(cost.material, cost.amount));
+            check(service.GetQuote(item.Id).result == CraftResult.Ready, "materials alone unlock crafting");
+            service.AddLoot(Fragment(item, 7));
+            check(service.TryCraft(item.Id) == CraftResult.Success && armory.GetItem(item.Id)?.Level == 0 &&
+                inventory.Count(CraftingInventorySave.FragmentKey(item.Id)) == 7 && saves.SaveCalls == 1 &&
+                item.Crafting.materials.TrueForAll(cost => inventory.Count(CraftingInventorySave.MaterialKey(cost.material)) == 0),
+                "crafting charges only listed materials and preserves legacy fragments");
+        }
+
         public static string VerifyLiveButtons()
         {
             var page = GameController.MainMenuScreenBehavior.CurrentPage as ForgePageBehavior;

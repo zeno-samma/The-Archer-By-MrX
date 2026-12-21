@@ -33,7 +33,7 @@ namespace MrX.Rewards
         public event Action Changed;
         public bool Supported => !disposed && !string.IsNullOrEmpty(unitId) &&
             (Application.platform == RuntimePlatform.Android || useEditorPreview);
-        public bool Ready => Supported && !Showing && readyAd != null &&
+        public bool Ready => Supported && AdPrivacy.CanRequestAds && !Showing && readyAd != null &&
             Time.unscaledTime < readyUntil && readyAd.CanShowAd();
         public bool Showing => showingAd != null;
         internal bool IsLoading => loadDeadline > 0f || sdkDeadline > 0f;
@@ -43,9 +43,8 @@ namespace MrX.Rewards
         {
             this.placement = placement;
             useEditorPreview = allowEditorPreview && Application.isEditor;
-            unitId = useEditorPreview ? AndroidSampleUnit : androidUnitId?.Trim();
-            if (string.IsNullOrEmpty(unitId) && Debug.isDebugBuild)
-                unitId = AndroidSampleUnit;
+            unitId = useEditorPreview || Debug.isDebugBuild ? AndroidSampleUnit : androidUnitId?.Trim();
+            AdPrivacy.Changed += OnPrivacyChanged;
             if (Application.platform == RuntimePlatform.Android && string.IsNullOrEmpty(unitId))
                 Debug.LogWarning($"[ArcBorn][Rewarded:{placement}] No Android rewarded ad unit is configured.");
         }
@@ -58,10 +57,23 @@ namespace MrX.Rewards
             sdkRequest++;
         }
 
+        private void OnPrivacyChanged()
+        {
+            if (disposed) return;
+            // Even if ads remain eligible, a cached ad can belong to an earlier choice.
+            ++loadRequest;
+            loadDeadline = readyUntil = nextAttempt = 0f;
+            readyAd?.Destroy();
+            readyAd = null;
+            HasFailed = false;
+            retryDelay = InitialRetryDelay;
+            Changed?.Invoke();
+        }
+
         public void Prepare()
         {
             float now = Time.unscaledTime;
-            if (!Supported || Showing || now < nextAttempt || Ready) return;
+            if (!Supported || !AdPrivacy.CanRequestAds || Showing || now < nextAttempt || Ready) return;
             if (loadDeadline > 0f)
             {
                 if (now >= loadDeadline)
@@ -128,7 +140,7 @@ namespace MrX.Rewards
 
         private void CompleteLoad(int request, RewardedAd ad, LoadAdError error)
         {
-            if (disposed || request != loadRequest || loadDeadline <= 0f)
+            if (disposed || !AdPrivacy.CanRequestAds || request != loadRequest || loadDeadline <= 0f)
             {
                 ad?.Destroy();
                 return;
@@ -228,6 +240,7 @@ namespace MrX.Rewards
         {
             if (disposed) return;
             disposed = true;
+            AdPrivacy.Changed -= OnPrivacyChanged;
             var loaded = readyAd;
             var showing = showingAd;
             readyAd = null;

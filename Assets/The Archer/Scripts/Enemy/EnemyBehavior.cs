@@ -82,6 +82,7 @@ namespace MrX.Enemy
 
         private ContinuePlayingSave.BossCheckpoint bossCheckpoint;
         private float freezeSpeed = 1f;
+        private float towerAnimationSpeed = 1f;
         internal bool IsBossEnraged { get; private set; }
         protected float BossTempo => IsBossEnraged ? 1.5f : 1f;
         protected float BossMoveSpeed => IsBossEnraged ? 1.3f : 1f;
@@ -111,7 +112,7 @@ namespace MrX.Enemy
 
         private void ApplyCombatSpeed()
         {
-            if (animator != null) animator.speed = freezeSpeed * BossTempo;
+            if (animator != null) animator.speed = freezeSpeed * BossTempo * towerAnimationSpeed;
             LookAtPlayerMultiplier = freezeSpeed * BossMoveSpeed;
             if (navigationHandler != null) navigationHandler.SetMovementSpeedMultiplier(LookAtPlayerMultiplier);
         }
@@ -200,8 +201,9 @@ namespace MrX.Enemy
         protected virtual void OnDisable()
         {
             bossCheckpoint = null;
-            if (IsBossEnraged || freezeSpeed != 1f)
+            if (IsBossEnraged || freezeSpeed != 1f || towerAnimationSpeed != 1f)
             {
+                towerAnimationSpeed = 1f;
                 IsBossEnraged = false;
                 freezeSpeed = 1f;
                 ApplyCombatSpeed();
@@ -326,6 +328,23 @@ namespace MrX.Enemy
                 {
                     Damage = OverrideData.ApplyDamageOverride(Damage);
                     hp = OverrideData.ApplyHPOverride(hp);
+                }
+            }
+            var tower = StageController.Tower;
+            if (tower != null && Data.IsBoss)
+            {
+                int floor = tower.IndexOf(Data.EnemyType);
+                if (floor >= 0)
+                {
+                    var stats = tower[floor];
+                    hp = stats.Hp;
+                    Damage = stats.Damage;
+                    // Golem's attack clock follows the animator. Totem owns its own telegraph/attack clock.
+                    if (Data.EnemyType == EnemyType.Golem)
+                    {
+                        towerAnimationSpeed = stats.Tempo;
+                        ApplyCombatSpeed();
+                    }
                 }
             }
             CollisionDamage = pcNpc != null ? (float)Damage : Damage * collisionDamageMultiplier;
@@ -774,7 +793,7 @@ namespace MrX.Enemy
             // Đặt dòng này lên trên cùng để xem hàm có được gọi tới không
             // Debug.Log($"[TỔNG KIỂM TRA DROP] Quái: {gameObject.name} | Gọi hàm Drop: CÓ | UseDrop: {UseDrop}");
             if (!UseDrop) return;
-            if (Data.IsBoss && !bossChestDropped)
+            if (Data.IsBoss && !StageController.IsTowerRun && !bossChestDropped)
             {
                 bossChestDropped = true;
                 if (StageController.IsCampaignNightmare)

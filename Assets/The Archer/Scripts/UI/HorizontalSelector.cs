@@ -82,7 +82,6 @@ namespace MrX.UI
 
         protected virtual void OnInputChanged(Input.InputType oldInput, Input.InputType newInput)
         {
-            Debug.Log("Input changed");
             InitButtons();
         }
 

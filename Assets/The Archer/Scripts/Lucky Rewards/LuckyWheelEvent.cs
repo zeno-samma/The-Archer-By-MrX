@@ -20,7 +20,7 @@ namespace MrX.Rewards
         [Range(1, 10)] public int adSpinsPerDay = 3;
         [Range(1, 28)] public int seasonDays = 7;
         [Range(-12, 14)] public int resetUtcOffsetHours = 7;
-        [Tooltip("Production Android rewarded ad unit. A blank value uses the Google sample unit in Development builds only.")]
+        [Tooltip("Production Android rewarded ad unit. Editor and Development builds always use Google's sample rewarded unit.")]
         public string androidRewardedAdUnitId;
         public List<LuckyWheelMilestone> milestones = new List<LuckyWheelMilestone>();
 

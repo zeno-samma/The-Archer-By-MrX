@@ -103,7 +103,7 @@ namespace MrX.EditorTools
                     VerifySlotRunes(check, upgrades);
                     VerifyEquipmentStatRanges(check);
                     VerifyPlayerLevelRequirement(check);
-                    VerifySunstonePilot(check);
+                    VerifyEquipmentSets(check);
                     VerifySunwoodBaseStats(check);
                 }
                 return "Armory / Upgrades: " + checks + " isolated checks passed. Player data untouched.";
@@ -237,23 +237,42 @@ namespace MrX.EditorTools
             }
         }
 
-        private static void VerifySunstonePilot(Action<bool, string> check)
+        private static void VerifyEquipmentSets(Action<bool, string> check)
         {
             const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
-            var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
-            var set = AssetDatabase.LoadAssetAtPath<EquipmentSetData>(
-                "Assets/The Archer/Scriptables/Armory/Items/Equipment Sets/Sunstone/Sunstone Common Set.asset");
-            check(set != null && set.Tier == 5 && set.Pieces.Count == 10 &&
-                database.Items.Count(item => item != null && item.EquipmentSet != null) == 10,
-                "Only the ten Sunstone Common pieces opt into the equipment set pilot");
-            check(set.Pieces.Select(piece => piece.RuneTargetSlot).Distinct().Count() == 10 &&
-                set.Pieces.Select(piece => piece.PlayerLevelThreshold + 1).SequenceEqual(Enumerable.Range(41, 10)),
-                "All ten slots have the requested effective account levels 41 through 50");
-            check(set.Pieces.All(piece => database.GetItem(piece.Id) == piece && piece.Icon != null &&
-                piece.ItemLevelCount == 9 && piece.ItemLevels.All(level => level.ItemRarity == ItemRarityType.Common)),
-                "Every pilot piece is registered, has a sprite, and supports Common enhancements +0 through +8");
+            var catalog = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
+            check(catalog.ItemsCount == 300 && catalog.Items.All(piece => piece != null && piece.EquipmentSet != null &&
+                piece.Icon != null && !string.IsNullOrWhiteSpace(piece.Id) && piece.ItemLevelCount > 0) &&
+                catalog.Items.Select(piece => piece.Id).Distinct().Count() == catalog.ItemsCount,
+                "The campaign registers 300 distinct equipment pieces with icons and levels");
 
-            var root = new GameObject("Isolated Sunstone set verification");
+            var sets = catalog.Items.Select(piece => piece.EquipmentSet).Distinct().ToArray();
+            var rarities = new[] { ItemRarityType.Common, ItemRarityType.Uncommon, ItemRarityType.Rare };
+            check(sets.Length == 30 && sets.All(group => group.Pieces.Count == 10 &&
+                group.Pieces.All(piece => piece != null && piece.EquipmentSet == group && catalog.GetItem(piece.Id) == piece) &&
+                group.Pieces.Select(piece => piece.RuneTargetSlot).Distinct().Count() == 10),
+                "Every set has one registered piece for each of the ten active slots");
+            foreach (var group in sets)
+            {
+                var rarity = group.Pieces[0].ItemLevels[0].ItemRarity;
+                check(group.Pieces.All(piece => piece.ItemLevels.All(level => level.ItemRarity == rarity)) &&
+                    group.Pieces.Select(piece => piece.PlayerLevelThreshold).OrderBy(level => level)
+                        .SequenceEqual(group.Tier == 1 ? Enumerable.Repeat(0, 10) : Enumerable.Range((group.Tier - 1) * 10, 10)),
+                    $"{group.name} matches the rarity and level requirements of its tier");
+            }
+            check(Enumerable.Range(1, 10).All(tier => sets.Where(group => group.Tier == tier)
+                .Select(group => group.Pieces[0].ItemLevels[0].ItemRarity).OrderBy(rarity => rarity).SequenceEqual(rarities)),
+                "Each campaign tier includes Common, Uncommon and Rare sets");
+
+            // Exercise the optional milestones on copies. The live starter set has no set bonuses.
+            var starter = catalog.Items.OfType<WeaponData>().Single(item => item.IsDefaultItem).EquipmentSet;
+            check(starter.Tier == 1 && starter.Pieces.All(item => item.ItemLevelCount == 5) &&
+                starter.SetBonuses.Count == 0 && starter.EnhancementBonuses.Count == 0,
+                "Starter pieces support +0 through +4 without extra set milestones");
+            var database = UnityEngine.Object.Instantiate(catalog);
+            var set = UnityEngine.Object.Instantiate(starter);
+            var pieces = starter.Pieces.Select(piece => UnityEngine.Object.Instantiate(piece)).ToArray();
+            var root = new GameObject("Isolated equipment set verification");
             root.SetActive(false);
             var manager = root.AddComponent<ArmoryManager>();
             var saveManager = typeof(GameController).GetProperty(nameof(GameController.SaveManager));
@@ -263,42 +282,61 @@ namespace MrX.EditorTools
 
             try
             {
+                EquipmentBonusMilestone Bonus(int count, StatType type, int amount) =>
+                    JsonUtility.FromJson<EquipmentBonusMilestone>($"{{\"requiredCount\":{count},\"statType\":{(int)type},\"amount\":{amount}}}");
+                typeof(EquipmentSetData).GetField("pieces", fields).SetValue(set, pieces);
+                typeof(EquipmentSetData).GetField("setBonuses", fields).SetValue(set,
+                    new[] { Bonus(2, StatType.HP, 120), Bonus(4, StatType.Damage, 24) });
+                typeof(EquipmentSetData).GetField("enhancementBonuses", fields).SetValue(set,
+                    new[] { Bonus(2, StatType.LifeRegeneration, 1), Bonus(4, StatType.CriticalChance, 2) });
+                database.Items.Clear();
+                foreach (var piece in pieces)
+                {
+                    typeof(ItemData).GetField("equipmentSet", fields).SetValue(piece, set);
+                    database.Items.Add(piece);
+                }
                 saveManager.SetValue(null, persistence);
                 typeof(ArmoryManager).GetField("database", fields).SetValue(manager, database);
                 typeof(ArmoryManager).GetField("save", fields).SetValue(manager, inventory);
                 var add = typeof(ArmorySave).GetMethod("AddItem", fields, null, new[] { typeof(ItemData), typeof(int) }, null);
-                foreach (var piece in set.Pieces) add.Invoke(inventory, new object[] { piece, 179 });
+                foreach (var piece in pieces) add.Invoke(inventory, new object[] { piece, 179 });
+                typeof(ArmoryManager).GetMethod("InitHeroes", fields).Invoke(manager, null);
                 typeof(ArmoryManager).GetMethod("InitItems", fields).Invoke(manager, null);
 
                 var activeBonuses = typeof(ArmoryManager).GetMethod("GetActiveEquipmentBonuses", fields);
                 IEnumerable<EquipmentBonusMilestone> Bonuses() => (IEnumerable<EquipmentBonusMilestone>)activeBonuses.Invoke(manager, null);
                 check(manager.GetEquippedSetPieceCount(set) == 0 && !Bonuses().Any(), "Pieces in the bag do not activate set bonuses");
-                foreach (var piece in set.Pieces.Take(2)) manager.TrySetItemEquipped(piece.Id, true);
+                var sample = pieces.Where(piece => piece.RuneTargetSlot != EquipmentSlot.Weapon).Take(4).ToArray();
+                foreach (var piece in sample.Take(2)) manager.TrySetItemEquipped(piece.Id, true);
                 check(manager.GetEquippedSetPieceCount(set) == 2 && Bonuses().Count() == 1 && Bonuses().Single().StatType == StatType.HP,
                     "Equipping two matching pieces unlocks the HP bonus once");
 
-                foreach (var piece in set.Pieces.Skip(2).Take(2)) manager.TrySetItemEquipped(piece.Id, true);
-                inventory.GetItem(set.Pieces[0].Id).Level = 4;
-                inventory.GetItem(set.Pieces[1].Id).Level = 8;
+                foreach (var piece in sample.Skip(2)) manager.TrySetItemEquipped(piece.Id, true);
+                inventory.GetItem(sample[0].Id).Level = 2;
+                inventory.GetItem(sample[1].Id).Level = 4;
                 var hero = database.GetDefaultHero().GetHeroLevel(0);
                 var baseline = ArmoryStatsSnapshot.Calculate(hero, manager.GetEquippedItemLevels(), null).Total;
                 var stats = ArmoryStatsSnapshot.Calculate(hero, manager.GetEquippedItemLevels(), null).Total;
                 typeof(Player.PlayerStatsHandler).GetMethod("ApplyEquipmentBonuses", fields).Invoke(stats, new object[] { Bonuses() });
                 check(manager.GetEquippedSetPieceCount(set) == 4 &&
-                    Mathf.Approximately(stats.MaxHPStat.Value - baseline.MaxHPStat.Value, 120) &&
-                    Mathf.Approximately(stats.AttackDamageStat.Value - baseline.AttackDamageStat.Value, 24) &&
-                    Mathf.Approximately(stats.CriticalChance - baseline.CriticalChance, 2) && stats.LifeRegeneration == 2 &&
-                    stats.Accuracy > 0 && stats.AccuracySpreadFactor < 1,
-                    "Combat stats receive both set milestones, per-piece +4/+8 effects and rolled Accuracy");
+                    Mathf.Approximately(stats.MaxHPStat.InitialValue - baseline.MaxHPStat.InitialValue, 120) &&
+                    Mathf.Approximately(stats.AttackDamageStat.InitialValue - baseline.AttackDamageStat.InitialValue, 24) &&
+                    Mathf.Approximately(stats.CriticalChance - baseline.CriticalChance, 2) &&
+                    Mathf.Approximately(stats.LifeRegeneration - baseline.LifeRegeneration, 2),
+                    "Combat receives both set milestones and each eligible piece's enhancement bonuses");
 
-                check(manager.TrySetItemEquipped(set.Pieces[1].Id, false) && manager.GetEquippedSetPieceCount(set) == 3 &&
-                    !Bonuses().Any(bonus => bonus.StatType == StatType.Damage || bonus.StatType == StatType.CriticalChance),
-                    "Removing a piece disables the four-piece bonus and its own enhancement bonus");
+                check(manager.TrySetItemEquipped(sample[1].Id, false) && manager.GetEquippedSetPieceCount(set) == 3 &&
+                    Bonuses().Select(bonus => bonus.StatType).OrderBy(type => type)
+                        .SequenceEqual(new[] { StatType.HP, StatType.LifeRegeneration }.OrderBy(type => type)),
+                    "Removing a piece disables the four-piece bonus and its own enhancement bonuses");
             }
             finally
             {
                 saveManager.SetValue(null, previous);
                 UnityEngine.Object.DestroyImmediate(root);
+                foreach (var piece in pieces) UnityEngine.Object.DestroyImmediate(piece);
+                UnityEngine.Object.DestroyImmediate(set);
+                UnityEngine.Object.DestroyImmediate(database);
             }
         }
 
@@ -306,15 +344,18 @@ namespace MrX.EditorTools
         {
             const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
             var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
-            var bow = AssetDatabase.LoadAssetAtPath<WeaponData>(
-                "Assets/The Archer/Scriptables/Armory/Items/Equipment Sets/Sunstone/Common/Sunwood Bow.asset");
-            var types = new[] { StatType.PhysicalAttackPercent, StatType.Accuracy, StatType.HP };
-            check(bow != null && bow.UsesBaseStats && database.Items.OfType<WeaponData>().Where(item => item.UsesBaseStats).SequenceEqual(new[] { bow }),
-                "Only the Sunwood Bow in Sunstone Common uses the new base table");
-            check(bow.FixedStats.Select(stat => stat.StatType)
-                .SequenceEqual(new[] { StatType.BasePhysicalAttack, StatType.BaseMagicAttack }) &&
-                bow.FixedStats.All(stat => stat.Min == 5f && stat.Max == 10f),
-                "Physical and magic weapon attack are listed outside the enhancement table");
+            var bow = database.Items.OfType<WeaponData>().Single(item => item.IsDefaultItem);
+            var types = new[] { StatType.PhysicalAttackPercent, StatType.MaxMana };
+            check(bow.UsesBaseStats && bow.EquipmentSet.Tier == 1 &&
+                bow.GetItemLevel(0).ItemRarity == ItemRarityType.Common,
+                "The equipped starter bow uses the tier-one Common base table");
+            var expectedFixed = new[] { 5f, 10f, 5f, 10f };
+            check(bow.FixedStats.Select(stat => stat.StatType).SequenceEqual(new[]
+                {
+                    StatType.BasePhysicalAttackMin, StatType.BasePhysicalAttackMax,
+                    StatType.BaseMagicAttackMin, StatType.BaseMagicAttackMax
+                }) && bow.FixedStats.Select(stat => stat.Value).SequenceEqual(expectedFixed),
+                "The bow has fixed endpoints for physical and magic attack");
 
             int cap = bow.ItemLevelCount - 1;
             var authored = bow.GetItemLevel(0).Stats;
@@ -327,8 +368,7 @@ namespace MrX.EditorTools
             float[] ApplyGrowth(float[] original, int level) => new[]
             {
                 original[0] + 10 * level,
-                original[1] + 51 * level,
-                original[2] + 10 * level
+                original[1]
             };
 
             var add = typeof(ArmorySave).GetMethod("AddItem", fields, null, new[] { typeof(ItemData), typeof(int) }, null);
@@ -342,10 +382,12 @@ namespace MrX.EditorTools
             var candidate = (ItemSaveData)add.Invoke(inventory, new object[] { bow, seed });
             var picked = Resolve(candidate, 0).Stats.Select(stat => stat.Value).ToArray();
             var fixedRolls = FixedValues(Resolve(candidate, 0));
-            check(fixedRolls.Length == 2 && fixedRolls.All(value => value >= 5 && value <= 10 && value == Mathf.Round(value)),
-                "Acquisition rolls whole physical and magic attack values within their fixed ranges");
+            check(fixedRolls.SequenceEqual(expectedFixed), "Acquisition preserves the fixed attack endpoints");
             var random = new System.Random(seed);
-            var ranges = (List<EquipmentStatData>)typeof(WeaponBaseStats).GetMethod("CreateStats", fields).Invoke(bow.BaseStats, null);
+            var ranges = bow.BaseStats.GetStatsForAuthoring();
+            check(ranges.Select(stat => stat.MinValue).SequenceEqual(new[] { 5f, 1f }) &&
+                ranges.Select(stat => stat.MaxValue).SequenceEqual(new[] { 10f, 5f }),
+                "Attack percentage and mana rolls retain their authored ranges");
             check(picked.SequenceEqual(ranges.Select(stat => EquipmentStatData.WholeUnits(stat.StatType,
                     stat.GetRolledValue((float)random.NextDouble())))) &&
                 picked.Zip(authored, (value, stat) => value >= stat.MinValue && value <= stat.MaxValue).All(valid => valid),
@@ -356,7 +398,7 @@ namespace MrX.EditorTools
                     .Select(stat => stat.Value).SequenceEqual(ApplyGrowth(picked, level))),
                 "Every enhancement level applies predictable growth to the same base roll");
             check(Enumerable.Range(0, cap + 1).All(level => FixedValues(Resolve(candidate, level)).SequenceEqual(fixedRolls)),
-                "Duplicate grants and enhancement keep both fixed rolls");
+                "Duplicate grants and enhancement keep all four attack endpoints");
 
             candidate.Level = cap;
             inventory.Flush();
@@ -365,29 +407,27 @@ namespace MrX.EditorTools
             check(reloaded.GetItem(bow.Id).Level == cap && resolvedCap.Stats.Take(types.Length).Select(stat => stat.Value)
                 .SequenceEqual(ApplyGrowth(picked, cap)) && resolvedCap.GetStatValue(StatType.StaminaRecoveryPerFiveSeconds) == 50,
                 "Reloading preserves rolled percentage and flat values, level growth, and the +4 reward");
-            check(FixedValues(resolvedCap).SequenceEqual(fixedRolls), "Reloading preserves both fixed attack rolls");
+            check(FixedValues(resolvedCap).SequenceEqual(fixedRolls), "Reloading preserves all four attack endpoints");
 
             var legacy = JsonUtility.FromJson<ItemSaveData>(
-                $"{{\"id\":\"{bow.Id}\",\"level\":3,\"rolledLevels\":[{{\"stats\":[{{\"type\":0,\"value\":10.25}},{{\"type\":7,\"value\":21.5}}]}},{{\"stats\":[{{\"type\":0,\"value\":27}},{{\"type\":1,\"value\":4.1}}]}}]}}");
+                $"{{\"id\":\"{bow.Id}\",\"level\":3,\"rolledLevels\":[{{\"stats\":[{{\"type\":0,\"value\":7}},{{\"type\":7,\"value\":21.5}}]}},{{\"stats\":[{{\"type\":0,\"value\":27}},{{\"type\":1,\"value\":4.1}}]}}]}}");
             float[] migrated = Resolve(legacy, legacy.Level).Stats.Select(stat => stat.Value).ToArray();
-            var legacyBase = new[] { 10.25f, 21.5f, 4.1f }.Zip(ranges, (value, stat) =>
-                EquipmentStatData.WholeUnits(stat.StatType, Mathf.Clamp(value, stat.MinValue, stat.MaxValue))).ToArray();
-            var expected = ApplyGrowth(legacyBase, legacy.Level);
+            var expected = ApplyGrowth(new[] { 7f, 3f }, legacy.Level);
             check(legacy.Level == 3 && migrated.SequenceEqual(expected) &&
                 JsonUtility.ToJson(legacy).Contains("\"value\":27"), "Old per-level rolls migrate by their first saved value and remain stored for future enhancement work");
             var migratedFixed = FixedValues(Resolve(legacy, 0));
             var reloadedLegacy = JsonUtility.FromJson<ItemSaveData>(JsonUtility.ToJson(legacy));
-            check(migratedFixed.All(value => value >= 5 && value <= 10) &&
+            check(migratedFixed.SequenceEqual(expectedFixed) &&
                 FixedValues(Resolve(reloadedLegacy, cap)).SequenceEqual(migratedFixed),
-                "Old equipment receives stable fixed rolls when its save is migrated");
+                "Old equipment receives stable attack endpoints during migration");
 
             var previousWeaponSave = JsonUtility.FromJson<ItemSaveData>(
                 $"{{\"id\":\"{bow.Id}\",\"level\":1,\"weaponBaseRolls\":[{{\"type\":0,\"value\":29}},{{\"type\":7,\"value\":20}},{{\"type\":1,\"value\":4}}]}}");
             var migratedWeapon = Resolve(previousWeaponSave, 1);
-            check(migratedWeapon.GetStatValue(StatType.PhysicalAttackPercent) == 39 &&
-                migratedWeapon.GetStatValue(StatType.Accuracy) == 102 && migratedWeapon.GetStatValue(StatType.HP) == 16 &&
-                !migratedWeapon.HasStat(StatType.Damage),
-                "A saved 29 attack becomes 39% at +1 and older rolls respect the current range");
+            check(migratedWeapon.GetStatValue(StatType.PhysicalAttackPercent) == 20 &&
+                migratedWeapon.GetStatValue(StatType.MaxMana) == 3 && !migratedWeapon.HasStat(StatType.Accuracy) &&
+                !migratedWeapon.HasStat(StatType.HP) && !migratedWeapon.HasStat(StatType.Damage),
+                "Legacy attack is clamped to 10 before +1 growth and missing mana uses the default");
 
             var materials = new CraftingInventorySave();
             var craftInventory = new ArmorySave(); craftInventory.Init();
@@ -404,11 +444,12 @@ namespace MrX.EditorTools
             var combat = ArmoryStatsSnapshot.Calculate(hero, new[] { Resolve(candidate, cap) }, null);
             var enhanced = ApplyGrowth(picked, cap);
             check(Mathf.Approximately(combat.Total.AttackDamageStat.Value,
-                    (combat.HeroOnly.AttackDamageStat.Value + fixedRolls[0]) * (1f + enhanced[0] / 100f)) &&
-                combat.Total.Accuracy == enhanced[1] && Mathf.Approximately(combat.Total.MaxHPStat.Value, combat.HeroOnly.MaxHPStat.Value + enhanced[2]) &&
+                    (combat.HeroOnly.AttackDamageStat.Value + (fixedRolls[0] + fixedRolls[1]) * .5f) * (1f + enhanced[0] / 100f)) &&
+                Mathf.Approximately(combat.Total.MaxMana, combat.HeroOnly.MaxMana + enhanced[1]) &&
+                Mathf.Approximately(combat.Total.MaxHPStat.Value, combat.HeroOnly.MaxHPStat.Value) &&
                 Mathf.Approximately(combat.Total.AttackSpeedStat.Value, combat.HeroOnly.AttackSpeedStat.Value) &&
                 combat.Total.StaminaRecoveryPerFiveSeconds == 50,
-                "Combat resolves all three scaled stats and the recovery reward");
+                "Combat resolves physical damage, mana and the recovery reward");
         }
 
         private static void VerifyHeroProgression(Action<bool, string> check)

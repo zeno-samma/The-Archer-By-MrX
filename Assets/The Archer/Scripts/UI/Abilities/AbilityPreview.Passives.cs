@@ -25,7 +25,7 @@ namespace MrX.Abilities.UI
                     string hp = Change(Health, MaxHP, x.MaxHPMultiplier);
                     Add(T("Bất tử","Invulnerable"), Seconds(x.InvincibilityDuration));
                     Add(Cooldown, Seconds(x.InvincibilityCooldown));
-                    return Show(Health,Delta(x.MaxHPMultiplier),hp,T("Khi mất HP","After taking a hit"),T("Bất tử ","Immune ") + Seconds(x.InvincibilityDuration),
+                    return Show(Health,Delta(x.MaxHPMultiplier),hp,T("Khi mất HP","After losing HP"),T("Bất tử ","Immune ") + Seconds(x.InvincibilityDuration),
                         T("Chờ ","Wait ") + Seconds(x.InvincibilityCooldown),
                         T("Đòn kích hoạt vẫn làm mất máu. Hết bất tử mới bắt đầu tính thời gian chờ.", "The triggering hit still hurts. Cooldown starts after invulnerability ends."));
                 case PowerHealAbilityLevel x:
@@ -36,7 +36,7 @@ namespace MrX.Abilities.UI
                     Change(Health, MaxHP, x.MaxHPMultiplier);
                     return Show(T("Hồi trước","Heal first"), "+" + N(healed) + " HP", T("rồi tăng trần","then raise cap"),
                         Health + " " + Delta(x.MaxHPMultiplier), N(HP + healed) + " / " + N(MaxHP * x.MaxHPMultiplier) + " HP", "",
-                        T("Hồi theo giới hạn cũ trước khi tăng HP tối đa. Phần HP mới cần được hồi thêm.", "Healing uses the old limit. The new capacity must be healed separately."));
+                        T("Hồi theo giới hạn cũ trước khi tăng HP tối đa. Phần HP mới cần được hồi thêm.", "You heal before your max HP increases. The extra HP starts empty."));
                 case HealEnhancementAbilityLevel x:
                     Change(Health, MaxHP, x.MaxHPMultiplier);
                     Change(T("Hiệu suất hồi","Healing"), Healing, x.HealingMultiplier);
@@ -44,7 +44,7 @@ namespace MrX.Abilities.UI
                         T("Tăng lượng hồi máu nhận được. Giữ nguyên HP hiện tại.", "Increases incoming healing. Current HP stays the same."));
                 case SecondChanceAbilityLevel x:
                     ChangeRevives(x.RevivesCount);
-                    return Show(T("Khi bị hạ","On defeat"), "+" + x.RevivesCount, T("hồi sinh","revives"), T("Trong lượt này","This run"),"","",
+                    return Show(T("Khi bị hạ","On defeat"), "+" + x.RevivesCount, T("hồi sinh",EnglishNoun(x.RevivesCount, "revive")), T("Trong lượt này","This run"),"","",
                         T("Thêm cơ hội tiếp tục sau khi bị hạ.", "Adds another chance after defeat."));
                 case StrongAuraAbilityLevel x:
                     Change(Power, Attack, x.AttackDamageMultiplier);
@@ -56,7 +56,7 @@ namespace MrX.Abilities.UI
                         T("Địch chịu một đòn khi bước vào hào quang và nhận thêm sát thương khi ở trong vùng.", "Enemies take one hit on entering the aura, then take increased damage while inside."));
                 case SafetyBubbleAbilityLevel x:
                     Add(T("Đòn được chặn","Hits blocked"),N(x.HitsToDisableProtection));
-                    return Show(T("Lá chắn","Shield"),N(x.HitsToDisableProtection) + T(" đòn"," hit(s)"),"",T("Làm mới khi\nsang phòng","Resets in the\nnext room"),"","",
+                    return Show(T("Lá chắn","Shield"),N(x.HitsToDisableProtection) + T(" đòn"," " + EnglishNoun(x.HitsToDisableProtection, "hit")),"",T("Làm mới khi\nsang phòng","Resets in the\nnext room"),"","",
                         T("Không làm mới khi sang đợt quái tiếp theo trong cùng phòng.", "Does not refresh between waves in the same room."));
                 case RageStarAbilityLevel x:
                     Change(Rate, Speed, x.AttackSpeedMultiplier);
@@ -91,7 +91,7 @@ namespace MrX.Abilities.UI
                     string at = Seconds(Mathf.Max(damage.time, speed.time));
                     Add(T("Đạt tối đa","Time to max"),at);
                     return Show(T("Đứng yên","Stand still"), Delta(damage.value), T("công tối đa","max attack"),T("Đạt sau ","After ") + at,
-                        Rate + " " + Delta(speed.value), T("Mất khi di chuyển","Lost on moving"),
+                        Rate + " " + Delta(speed.value), T("Mất khi di chuyển","Resets on move"),
                         T("Cả hai chỉ số tăng dần khi đứng yên. Bảng thể hiện mức tối đa, di chuyển sẽ mất ngay.", "Both stats build up while standing still. The table shows peak values. Moving resets them."));
                 case HealAbilityLevel x: return Heal(x.HealingProportion);
                 case CommonHealAbilityLevel x: return Heal(x.HealingProportion);
@@ -136,7 +136,7 @@ namespace MrX.Abilities.UI
         {
             Add(T("Vàng trong lượt","Run gold"), "+" + amount);
             return Show(T("Nhận ngay","Gain now"), "+" + amount,T("vàng","gold"),T("Vào ví trong lượt","Run wallet"),"","",
-                T("Cộng vào số vàng của lượt chơi này.", "Adds gold to this run's wallet."));
+                T("Cộng vào số vàng của lượt chơi này.", "Adds gold to your current run."));
         }
     }
 }

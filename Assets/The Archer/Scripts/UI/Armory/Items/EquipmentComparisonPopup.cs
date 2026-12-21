@@ -1,5 +1,6 @@
 using System;
 using MrX.Armory;
+using MrX.Localization;
 using MrX.Progression;
 using TMPro;
 using UnityEngine;
@@ -105,6 +106,7 @@ namespace MrX.UI
             armory.OnInventoryChanged += CheckOwnership;
             owned.OnItemLevelChanged += OnLevelChanged;
             PlayerProgression.Changed += Refresh;
+            MenuLanguage.Changed += Refresh;
             Refresh();
             if (!isActiveAndEnabled) return true;
             if (summary)
@@ -125,6 +127,7 @@ namespace MrX.UI
 
         private void OnDisable()
         {
+            MenuLanguage.Changed -= Refresh;
             PlayerProgression.Changed -= Refresh;
             if (cancel != null) cancel.performed -= Cancel;
             cancel = null;
@@ -216,7 +219,7 @@ namespace MrX.UI
             var before = currentSave.ResolveLevel(current, currentSave.Level);
             var after = owned.ResolveLevel(candidate, owned.Level);
 
-            equipmentType.text = candidate.ItemType.ToString();
+            equipmentType.text = MenuLanguage.Text(candidate.ItemType.ToString());
             if (equippedSave != currentSave)
             {
                 if (equippedSave != null) equippedSave.OnItemLevelChanged -= OnLevelChanged;
@@ -231,14 +234,14 @@ namespace MrX.UI
             }
             FitPanel();
             string blockReason = armory.GetItemEquipBlockReason(owned);
-            equipLabel.text = blockReason ?? "Replace";
+            equipLabel.text = MenuLanguage.Text(blockReason ?? "Replace");
             equipButton.interactable = available && !owned.IsEquipped && blockReason == null;
             if (lockedReason)
             {
                 bool blocked = !equipButton.interactable && !string.IsNullOrWhiteSpace(blockReason);
                 lockedReason.transform.parent.gameObject.SetActive(blocked);
                 equipLabel.gameObject.SetActive(!blocked);
-                if (blocked) lockedReason.text = MrX.Localization.MenuLanguage.Text(blockReason);
+                if (blocked) lockedReason.text = MenuLanguage.Text(blockReason);
             }
             if (summary)
             {

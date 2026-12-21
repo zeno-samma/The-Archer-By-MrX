@@ -33,6 +33,18 @@ namespace MrX
 
         public static bool IsLoaded => instance != null;
         public static bool IsTowerRun { get; private set; }
+        private TowerRunProfile tower;
+        internal static TowerRunProfile Tower => IsTowerRun && instance != null ? instance.tower : null;
+        private int bossTimeLimit = CampaignLimitSeconds;
+        internal static void StartTowerFloor(EnemyType type)
+        {
+            var profile = Tower;
+            if (profile == null) return;
+            int index = profile.IndexOf(type);
+            if (index < 0) return;
+            instance.bossTimeLimit = profile[index].Seconds;
+            ContinuePlayingSave.BossElapsed = 0;
+        }
         public static bool IsResultFinalized { get; private set; }
         private static bool settlingResult;
         internal static bool CanUseHeroSkillInput => instance != null && !instance.roomTransitionPending &&
@@ -68,7 +80,7 @@ namespace MrX
         public static bool ResultTimedOut => instance != null && instance.timedOut;
         public static float CampaignSecondsRemaining => !HasCampaignTimer || ResultTimedOut ? 0f :
             instance.resultSecondsRemaining ??
-            (float)System.Math.Max(0d, CampaignLimitSeconds - ContinuePlayingSave.BossElapsed);
+            (float)System.Math.Max(0d, instance.bossTimeLimit - ContinuePlayingSave.BossElapsed);
 
         private void Update()
         {
@@ -82,10 +94,11 @@ namespace MrX
             ContinuePlayingSave.BossElapsed += Time.deltaTime;
             if (bossRageEnabled && previous < BossRageDelaySeconds && ContinuePlayingSave.BossElapsed >= BossRageDelaySeconds)
                 Room.CheckBossRage();
-            if (ContinuePlayingSave.BossElapsed < CampaignLimitSeconds) return;
+            if (ContinuePlayingSave.BossElapsed < bossTimeLimit) return;
 
             timedOut = true;
-            Time.timeScale = 0f;
+            // Tower defeat returns directly to the menu, bypassing the defeat panel's time reset.
+            if (!IsTowerRun) Time.timeScale = 0f;
             FinishDefeat();
         }
 
@@ -291,6 +304,7 @@ namespace MrX
                 TestingData = null;
                 StageIndex = StageSave.SelectedStageId;
                 StageData = stageDatabase.TowerStage;
+                tower = TowerRunProfile.Capture(StageData);
             }
             else if (TestingData != null)
             {
@@ -344,7 +358,8 @@ namespace MrX
             if (StageDifficultyTrial.IsActive) campaignTimerEnabled = campaignPacing != null;
 #endif
             // All campaign bosses share the clock. Only the final campaign stage gains timed rage.
-            bossRageEnabled = campaignTimerEnabled && registeredStage.CampaignNumber == 10 &&
+            if (IsTowerRun) campaignTimerEnabled = true;
+            bossRageEnabled = !IsTowerRun && campaignTimerEnabled && registeredStage.CampaignNumber == 10 &&
                 CurrentDifficulty is StageDifficulty.Basic or StageDifficulty.Intermediate or StageDifficulty.Hard;
             ContinuePlayingSave.IsTowerRun = IsTowerRun;
             bool isTestRun = TestingData != null || StageDifficultyTrial.IsActive || ContinuePlayingSave.IsDeveloperStageTest;
@@ -366,14 +381,19 @@ namespace MrX
                     if (!ContinuePlayingSave.HasUnfinishedStageData)
                     {
                         var startingStats = ArmoryStatsSnapshot.Current().Total;
+                        if (!isTestRun)
+                            GameController.SaveManager.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey)
+                                .RecordPeak(GameController.ArmoryManager.EquippedHero.Id, TowerRunProfile.Measure(startingStats));
                         ContinuePlayingSave.RememberCampaignEquipmentScale(
                             PcEnemyCombatStats.CalculateCampaignEquipmentScale(StageData.CampaignNumber, startingStats));
                     }
                     campaignEquipmentScale = ContinuePlayingSave.CampaignEquipmentScale;
                 }
             }
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             RunTelemetry.BeginBalanceRun(ContinuePlayingSave.RunToken, registeredStage, CurrentDifficulty,
                 ContinuePlayingSave.HasUnfinishedStageData, isTestRun);
+#endif
 
             RoomsShuffler = ContinuePlayingSave.NightmareRooms != null || CanStartMixedNightmare
                 ? null : new RoomsShuffler(StageData);
@@ -525,13 +545,14 @@ namespace MrX
             if (IsTowerRun)
             {
                 var entry = GameController.SaveManager.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey);
-                if (!entry.TryEnter(System.DateTime.UtcNow))
+                if (tower == null || !entry.TryEnter(System.DateTime.UtcNow))
                 {
                     FinalizeRunRewards("Loss");
                     // Finish the loading transition before the return request.
                     StartCoroutine(ReturnFromRejectedTowerEntry());
                     return;
                 }
+                entry.RecordPeak(tower.HeroId, tower.Power);
                 if (GameController.SaveManager is Save.SaveManager saves) saves.SaveGameplayCheckpoint();
                 else GameController.SaveManager.Save(false);
             }
@@ -815,9 +836,11 @@ namespace MrX
             ResultDps = elapsed > 0 ? damageDealt / elapsed : 0;
             try
             {
-                var wallets = GameController.CurrenciesManager;
-                int goldBefore = wallets.GetCurrency("gold", false)?.Amount ?? 0;
-                int gemsBefore = wallets.GetCurrency("gem", false)?.Amount ?? 0;
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
+                var wallets = RunTelemetry.Enabled ? GameController.CurrenciesManager : null;
+                int goldBefore = wallets?.GetCurrency("gold", false)?.Amount ?? 0;
+                int gemsBefore = wallets?.GetCurrency("gem", false)?.Amount ?? 0;
+#endif
                 ResultNightmareKills = ContinuePlayingSave.NightmareKills;
                 ResultWasEndless = IsEndlessRun;
                 if (ResultWasEndless)
@@ -856,10 +879,13 @@ namespace MrX
                     saves.CommitGameplayBatch();
                 else
                     GameController.SaveManager.Save(false);
-                RunTelemetry.EndBalanceRun(outcome, elapsed,
-                    (wallets.GetCurrency("gold", false)?.Amount ?? 0) - goldBefore,
-                    (wallets.GetCurrency("gem", false)?.Amount ?? 0) - gemsBefore,
-                    ResultProfileXp);
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
+                if (wallets != null)
+                    RunTelemetry.EndBalanceRun(outcome, elapsed,
+                        (wallets.GetCurrency("gold", false)?.Amount ?? 0) - goldBefore,
+                        (wallets.GetCurrency("gem", false)?.Amount ?? 0) - gemsBefore,
+                        ResultProfileXp);
+#endif
                 MrX.Progression.PlayerProgression.NotifyRunSettled(ResultProfileXp);
             }
             finally { settlingResult = false; }

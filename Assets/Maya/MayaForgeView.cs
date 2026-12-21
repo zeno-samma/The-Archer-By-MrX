@@ -82,9 +82,11 @@ namespace MrX.UI
             bool ready=q.result==CraftResult.Ready;
             status.text=ready?L("Enough materials","Đã đủ nguyên liệu"):owned?L("In your inventory","Đã có trong túi"):"";
             warning.text=q.result switch{
-                CraftResult.MissingFragments=>L("Missing ","Còn thiếu ")+(q.requiredFragments-q.fragments)+L(" fragments"," mảnh"),
+                CraftResult.MissingFragments=>q.requiredFragments-q.fragments==1
+                    ? L("Missing 1 fragment","Còn thiếu 1 mảnh")
+                    : L("Missing ","Còn thiếu ")+(q.requiredFragments-q.fragments)+L(" fragments"," mảnh"),
                 CraftResult.MissingMaterials=>missing==""?L("Not enough materials","Chưa đủ nguyên liệu"):L("Missing ","Còn thiếu ")+missing,
-                CraftResult.InventoryFull=>L("Equipment bag full","Túi trang bị đã đầy"),
+                CraftResult.InventoryFull=>L("Equipment bag is full","Túi trang bị đã đầy"),
                 _=>""
             };
             action.text=owned?L("OWNED","ĐÃ SỞ HỮU"):L("FORGE NOW","RÈN NGAY");
@@ -108,8 +110,8 @@ namespace MrX.UI
                 if(s==null||!s.IsVisibleOnUI||j>=target.stats.Length)continue;
                 var cell=target.stats[j++];
                 var t=s.StatType;
-                cell.title.text=t switch{StatType.HP=>L("Life","Sinh lực"),StatType.MaxMana=>L("Mana","Nội lực"),
-                    StatType.MeleeReflectPercent=>L("Melee reflect","Phản đòn cận chiến"),
+                cell.title.text=t switch{StatType.HP=>L("Max HP","Sinh lực"),StatType.MaxMana=>L("Max Mana","Nội lực"),
+                    StatType.MeleeReflectPercent=>L("Melee Reflection","Phản đòn cận chiến"),
                     _=>MenuLanguage.Text(EquipmentDetailBody.StatName(t,s.RecoveryIntervalSeconds))};
                 cell.value.text=!resolved&&s.MinValue!=s.MaxValue?EquipmentDetailBody.FormatRange(t,s.MinValue,s.MaxValue):
                     EquipmentDetailBody.FormatEquipmentStat(t,resolved?q.output.GetStatValue(t):s.MinValue);

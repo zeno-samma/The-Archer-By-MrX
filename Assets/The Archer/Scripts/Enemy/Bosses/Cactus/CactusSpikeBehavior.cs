@@ -26,9 +26,40 @@ namespace MrX.Projectile
         [SerializeField] protected AudioData spikeSpawnSound;
         protected override Transform AttackWarning => warningTransform;
 
+        private IEasingCoroutine warningTween;
+        private bool towerSpike;
+        private bool damageDisabled;
+        private float towerWarningSeconds;
+
+        // The whole unblocked root gets one contact roll, even when colliders overlap.
+        internal sealed class RootStrike
+        {
+            internal bool Consumed;
+        }
+
+        private RootStrike rootStrike;
+        internal bool IsTriggerActive => isActiveAndEnabled && trigger.enabled;
+
+        // Tower spikes belong to their attack sequence, which clears them when the pattern ends.
+        internal void LaunchTower(float damage, int accuracy, WuxingElement element, float warningSeconds, RootStrike strike = null)
+        {
+            rootStrike = strike;
+            towerSpike = true;
+            towerWarningSeconds = Mathf.Max(0f, warningSeconds);
+            LaunchFromEnemy(damage, accuracy, element);
+        }
+
+        internal void DisableDamage()
+        {
+            damageDisabled = true;
+            trigger.enabled = false;
+        }
+
         public override void Launch(float damage)
         {
             Damage = damage;
+            damageDisabled = false;
+            spikeObject.SetActive(false);
 
             StartCoroutine(LifetimeCoroutine());
             GraphicsEffectsSettings.PlayEffect(spawnParticle);
@@ -37,20 +68,27 @@ namespace MrX.Projectile
         protected virtual IEnumerator LifetimeCoroutine()
         {
             trigger.enabled = false;
+            float grow = towerSpike ? Mathf.Min(0.16f, towerWarningSeconds * 0.5f) : warningSpawnDuration;
+            float stay = towerSpike ? towerWarningSeconds - grow : warningStayDuration;
 
             warningTransform.gameObject.SetActive(true);
             warningTransform.localScale = Vector3.zero;
 
-            yield return warningTransform.DoLocalScale(Vector3.one, warningSpawnDuration).SetEasing(EasingType.SineOut);
+            if (grow > 0f)
+            {
+                warningTween = warningTransform.DoLocalScale(Vector3.one, grow).SetEasing(EasingType.SineOut);
+                yield return warningTween;
+            }
+            if (stay > 0f) yield return new WaitForSeconds(stay);
 
-            yield return new WaitForSeconds(warningStayDuration);
-
-            trigger.enabled = true;
+            trigger.enabled = !damageDisabled;
 
             GameController.AudioManager.PlayAudio(spikeSpawnSound);
 
-            warningTransform.DoLocalScale(Vector3.zero, warningSpawnDuration).SetEasing(EasingType.SineIn);
+            if (grow > 0f)
+                warningTween = warningTransform.DoLocalScale(Vector3.zero, grow).SetEasing(EasingType.SineIn);
             spikeObject.SetActive(true);
+            if (towerSpike) yield break;
 
             yield return new WaitForSeconds(spikeLifetime);
 
@@ -59,28 +97,38 @@ namespace MrX.Projectile
 
         public virtual void OnHideAnimationEndedEventTriggered()
         {
-            gameObject.SetActive(false);
-            spikeObject.SetActive(false);
-
-            trigger.enabled = false;
+            if (!towerSpike) Clear();
         }
 
         public override void Hide()
         {
             base.Hide();
 
+            if (towerSpike || !spikeObject.activeSelf)
+            {
+                Clear();
+                return;
+            }
+
             spikeAnimator.SetTrigger(HIDE_TRIGGER);
         }
 
         protected virtual void OnTriggerEnter(Collider other)
         {
-            if(StageController.Room.AliveEnemiesCount == 0) return;
+            if (!IsTriggerActive || StageController.Room == null || StageController.Room.AliveEnemiesCount == 0) return;
 
             var target = other.GetComponent<IProjectileTarget>();
 
-            if(target != null)
+            if (target != null)
             {
-                if (TryDamageTarget(target, Damage, DamageType.Physical))
+                if (rootStrike != null)
+                {
+                    if (!(target is PlayerBehavior) || rootStrike.Consumed) return;
+                    rootStrike.Consumed = true;
+                }
+
+                // A heavy root still respects dodge, shields and resistances. No extra burn ticks.
+                if (TryDamageTarget(target, Damage, DamageType.Physical, applyElementStatus: rootStrike == null))
                     target.ShowHitEffect(Vector3.zero, false);
             }
         }
@@ -103,14 +151,24 @@ namespace MrX.Projectile
         public override void Clear()
         {
             base.Clear();
-
-            StopAllCoroutines();
-
+            trigger.enabled = false;
             warningTransform.gameObject.SetActive(false);
             spikeObject.SetActive(false);
-
-            trigger.enabled = false;
             gameObject.SetActive(false);
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            StopAllCoroutines();
+            warningTween?.Stop();
+            warningTween = null;
+            rootStrike = null;
+            towerSpike = false;
+            towerWarningSeconds = 0f;
+            damageDisabled = false;
+            if (spawnParticle != null)
+                spawnParticle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
     }
 }

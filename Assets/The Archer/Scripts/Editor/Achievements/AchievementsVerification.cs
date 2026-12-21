@@ -100,9 +100,29 @@ namespace MrX.EditorTools
                 for (int i = 0; i < 4; i++) oldExplorer.RecordUnique(AchievementMetric.UniqueStages, "older-stage-" + i);
                 var oldExplorerManager = root.AddComponent<AchievementsManager>();
                 oldExplorerManager.Initialize(asset, oldExplorerSaves, new MemoryCurrencies());
-                check(oldExplorerManager.GetCategory(AchievementCategory.Adventure).All(definition => definition.id != "unique_stages_4") &&
+                check(oldExplorerManager.GetCategory(AchievementCategory.Adventure).Any(definition => definition.id == "unique_stages_4") &&
+                    oldExplorerManager.GetProgress(AchievementMetric.UniqueStages) == 0 &&
                     !oldExplorerManager.TryClaim("unique_stages_4") && oldExplorerManager.Save.Get(AchievementMetric.UniqueStages) == 4,
-                    "unsupported explorer ranks retain history without creating a daily reward");
+                    "the campaign supports the fourth explorer tier without crediting old clears as daily activity");
+
+                var limited = UnityEngine.Object.Instantiate(asset);
+                var shortCampaign = ScriptableObject.CreateInstance<StageDatabase>();
+                try
+                {
+                    typeof(StageDatabase).GetField("stages", PrivateInstance).SetValue(shortCampaign, asset.stages.Stages.Take(3).ToArray());
+                    limited.stages = shortCampaign;
+                    var limitedManager = root.AddComponent<AchievementsManager>();
+                    limitedManager.Initialize(limited, oldExplorerSaves, new MemoryCurrencies());
+                    check(limited.CountAvailableStages() == 3 &&
+                        limitedManager.GetCategory(AchievementCategory.Adventure).All(definition => definition.id != "unique_stages_4") &&
+                        !limitedManager.TryClaim("unique_stages_4") && limitedManager.Save.Get(AchievementMetric.UniqueStages) == 4,
+                        "unsupported explorer ranks retain history without creating a daily reward");
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(shortCampaign);
+                    UnityEngine.Object.DestroyImmediate(limited);
+                }
                 legacyManager.RestoreKnownProgress(legacyStages, legacyArmory, legacyUpgrades);
                 check(legacyManager.Save.Get(AchievementMetric.UniqueStages) == 1 && legacyManager.Save.Get(AchievementMetric.StagesCleared) == 1, "legacy stage facts restored as lower bounds");
                 check(legacyManager.Save.Get(AchievementMetric.UniqueItems) == 1 && legacyManager.Save.Get(AchievementMetric.ItemUpgrades) == 3 && legacyManager.Save.Get(AchievementMetric.HeroUpgrades) == 2 && legacyManager.Save.Get(AchievementMetric.PermanentUpgrades) == 3, "legacy ownership and upgrade facts restored");
@@ -194,8 +214,8 @@ namespace MrX.EditorTools
             var dailyTypes = (DailyAchievementType[])Enum.GetValues(typeof(DailyAchievementType));
             var gold = definitions.Where(definition => definition.reward.CurrencyId == "gold").Sum(definition => definition.reward.Amount);
             var gems = dailyTypes.Sum(type => manager.GetDailyAchievement(type).GemReward);
-            check(manager.ActiveAchievementCount == 47 && gold == 3435 && gems == 240,
-                "registered catalog totals 47 active gold tiers worth 3,435 gold and four gem goals worth 240 gems");
+            check(manager.ActiveAchievementCount == 48 && gold == 3540 && dailyTypes.Length == 4 && gems == 240,
+                "registered catalog totals 48 active gold tiers worth 3,540 gold and four gem goals worth 240 gems");
 
             foreach (var group in definitions.GroupBy(definition => definition.metric))
             {
@@ -224,7 +244,12 @@ namespace MrX.EditorTools
             var originalManager = managerField.GetValue(page); var originalWallet = walletField.GetValue(page);
             var originalCategory = type.GetField("selectedCategory", flags).GetValue(page);
             var feedback = (TMPro.TMP_Text)type.GetField("feedback", flags).GetValue(page);
-            var originalFeedback = feedback.text;
+            var originalFeedback = feedback?.text;
+            var view = new SerializedObject(page);
+            var rows = view.FindProperty("rowPool");
+            var tabs = view.FindProperty("tabs");
+            Button ButtonAt(SerializedProperty entries, int index) =>
+                (Button)entries.GetArrayElementAtIndex(index).FindPropertyRelative("button").objectReferenceValue;
             var root = new GameObject("Isolated Achievement Button Test") { hideFlags = HideFlags.HideAndDontSave };
             try
             {
@@ -234,14 +259,16 @@ namespace MrX.EditorTools
                 manager.RecordStageClear("test-stage"); manager.Record(AchievementMetric.RoomsCompleted, 2);
                 managerField.SetValue(page, manager); walletField.SetValue(page, wallets.Meta);
                 ResetView(page, type, flags); page.SelectCategory(AchievementCategory.Adventure);
-                var first = page.transform.Find("Achievements Sheet - ui_slot sliced/Body/Achievement List/Viewport/Content/Achievement Row 0/Claim").GetComponent<Button>();
+                var first = ButtonAt(rows, 0);
                 if (!first.interactable) throw new Exception("Ready reward button disabled.");
                 first.onClick.Invoke(); first.onClick.Invoke();
                 if (wallets.Meta.Amount != firstReward || first.interactable || !manager.IsClaimed("stage_clears_1")) throw new Exception("Repeated click duplicated reward or rebound the row.");
                 int before = page.GetComponentsInChildren<Button>(true).Length;
                 foreach (AchievementCategory category in Enum.GetValues(typeof(AchievementCategory)))
                 {
-                    var tab = page.transform.Find("Achievements Sheet - ui_slot sliced/Body/Categories/Category " + category).GetComponent<Button>();
+                    var index = Enumerable.Range(0, tabs.arraySize).Single(i =>
+                        tabs.GetArrayElementAtIndex(i).FindPropertyRelative("category").intValue == (int)category);
+                    var tab = ButtonAt(tabs, index);
                     tab.onClick.Invoke();
                     if ((AchievementCategory)type.GetField("selectedCategory", flags).GetValue(page) != category) throw new Exception("Category listener failed.");
                 }
@@ -250,8 +277,9 @@ namespace MrX.EditorTools
                 manager.Record(AchievementMetric.RoomsCompleted, 100);
                 manager.RecordStageClear("test-stage-b"); manager.RecordStageClear("test-stage-c"); manager.RecordStageClear("test-stage-d");
                 page.SelectCategory(AchievementCategory.Adventure);
-                var list = page.GetComponentInChildren<ScrollRect>();
-                var offscreenClaim = list.content.Find("Achievement Row 10/Claim").GetComponent<Button>();
+                var list = (ScrollRect)view.FindProperty("scroll").objectReferenceValue;
+                var offscreenClaim = Enumerable.Range(0, rows.arraySize).Select(i => ButtonAt(rows, i))
+                    .Last(button => button.isActiveAndEnabled && button.interactable);
                 UnityEngine.EventSystems.EventSystem.current.SetSelectedGameObject(offscreenClaim.gameObject);
                 if (list.content.anchoredPosition.y < 1) throw new Exception("Gamepad focus did not scroll to the offscreen reward.");
                 return "Live achievement buttons passed: four category listeners, one-time CLAIM, disabled CLAIMED state, stable row binding, reused UI pool and automatic scrolling to gamepad focus. Player save/wallet untouched.";
@@ -260,7 +288,7 @@ namespace MrX.EditorTools
             {
                 managerField.SetValue(page, originalManager); walletField.SetValue(page, originalWallet);
                 ResetView(page, type, flags); page.SelectCategory((AchievementCategory)originalCategory);
-                feedback.text = originalFeedback;
+                if (feedback != null) feedback.text = originalFeedback;
                 UnityEngine.Object.DestroyImmediate(root);
             }
         }

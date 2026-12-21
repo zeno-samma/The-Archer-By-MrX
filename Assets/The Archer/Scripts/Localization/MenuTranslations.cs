@@ -151,8 +151,10 @@ namespace MrX.Localization
 
     public static class MenuLanguage
     {
-        public static readonly string[] Codes = { "en", "vi", "es", "pt", "fr" };
-        public static readonly string[] Names = { "English", "Tiếng Việt", "Español", "Português", "Français" };
+        // Keep unfinished translation columns in the table, outside the playable language list.
+        public static readonly string[] Codes = { "en", "vi" };
+        public static readonly string[] Names = { "English", "Tiếng Việt" };
+        public static bool IsSupported(string code) => Array.IndexOf(Codes, code) >= 0;
         public static event Action Changed;
         public static MenuTranslations Table { get; private set; }
         public static string Code { get; private set; } = "en";
@@ -178,13 +180,16 @@ namespace MrX.Localization
 
             Table = table ?? Resources.Load<MenuTranslations>("Menu Translations");
             save = persistence.GetSave<LanguageSave>("Language Settings");
-            Code = Array.IndexOf(Codes, save.code) >= 0 ? save.code : "en";
+            if (save == null) return;
+
+            // Normalize older profiles in memory without triggering a save during startup.
+            Code = save.code = IsSupported(save.code) ? save.code : "en";
         }
 
         public static bool Select(string code)
         {
             Initialize();
-            if (save == null || Array.IndexOf(Codes, code) < 0 || Code == code) return false;
+            if (save == null || !IsSupported(code) || Code == code) return false;
 
             Code = save.code = code;
             persistence.Save(false);

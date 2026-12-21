@@ -40,8 +40,8 @@ namespace MrX.UI
         private int DailyLimit => Mathf.Max(1, dailyAdLimit);
         private int ResetUtcOffsetHours => GameController.DailyQuestsManager?.Database?.resetUtcOffsetHours
             ?? DefaultResetUtcOffsetHours;
-        private static bool AllowsRewardAd => StageController.CurrentDifficulty is
-            StageDifficulty.Basic or StageDifficulty.Intermediate or StageDifficulty.Hard;
+        private static bool AllowsRewardAd => !StageController.IsTowerRun && StageController.CurrentDifficulty is
+            (StageDifficulty.Basic or StageDifficulty.Intermediate or StageDifficulty.Hard);
         private bool CanOfferAd => AllowsRewardAd && isActiveAndEnabled && resultScreen.IsOpen && !rewardGranted
             && dailyUsage != null && dailyUsage.Remaining(DailyLimit) > 0 && HasRewards();
         private bool HasAdButtons => watchAdButton != null && claimButton != null && claimButton != watchAdButton;
@@ -71,7 +71,7 @@ namespace MrX.UI
         {
             if (!AllowsRewardAd)
             {
-                if (rewardedAd != null) watchAdButton.gameObject.SetActive(false);
+                if (watchAdButton != null) watchAdButton.gameObject.SetActive(false);
                 if (dailyAdQuota != null) dailyAdQuota.SetActive(false);
                 return;
             }
@@ -137,7 +137,8 @@ namespace MrX.UI
                 : rewardedAd.Showing ? "Opening ad..."
                 : ready ? (adEndedWithoutReward ? "Watch ad again" : readyCaption)
                 : adEndedWithoutReward ? "Ad not completed"
-                : !canOffer || !rewardedAd.Supported || (rewardedAd.HasFailed && !rewardedAd.IsLoading) ? "Ad unavailable"
+                : !canOffer || !rewardedAd.Supported || (!AdPrivacy.CanRequestAds && !AdPrivacy.Busy)
+                    || (rewardedAd.HasFailed && !rewardedAd.IsLoading) ? "Ad unavailable"
                 : "Loading ad...";
             if (adCaption == caption) return;
             watchAdLabel.text = adCaption = caption;

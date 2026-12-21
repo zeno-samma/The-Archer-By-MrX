@@ -110,7 +110,7 @@ namespace MrX.UI
             int min = stone.Quantity.Min;
             int max = stone.Quantity.Max;
             string detail = min == max ? Quantity(min, culture) : $"{Quantity(min, culture)}–{max.ToString("#,0", culture)}";
-            BindRow(index, material?.icon, Format("Huyen Tinh {0}", 1), detail, stone.ChancePercent, culture);
+            BindRow(index, material?.icon, Format("Grade {0} Enhancement Stone", 1), detail, stone.ChancePercent, culture);
         }
 
         private void HideUnusedRows(int firstUnusedRow)

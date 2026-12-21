@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Thien Tang Thap
   m_EditorClassIdentifier: 
   dataVersion: 1
+  towerBalance: {fileID: 11400000, guid: 18ebb76e788b483a8a224624cc640930, type: 2}
   stageId: 01b196d1-8ce6-4b21-af53-016b03d114f0
   layoutRevision: 0
   previousRunLayout: {fileID: 0}
@@ -123,16 +124,21 @@ MonoBehaviour:
   nextAbilityRerollMultiplier: 2
   rooms:
   - prefabs:
-    - prefab: {fileID: 2596426511983513740, guid: 335ab63f22ef26b439ac8f2043da5ca4, type: 3}
+    - prefab: {fileID: 4829862801385243867, guid: 4fa2d6afd1104104398499ddee0a4faf, type: 3}
+      transformData:
+        position: {x: 0, y: 0, z: 0}
+        rotation: {x: 0, y: 0, z: 0, w: 1}
+        localScale: {x: 1, y: 1, z: 1}
+    - prefab: {fileID: 6267934361770892940, guid: 0800c349c39e4166a70225a6e35f3abb, type: 3}
       transformData:
         position: {x: 0, y: 0, z: 0}
         rotation: {x: 0, y: 0, z: 0, w: 1}
         localScale: {x: 1, y: 1, z: 1}
     waves:
     - enemySpawns:
-      - enemyType: 100
+      - enemyType: 101
         transformData:
-          position: {x: 0, y: 0, z: 4.19}
+          position: {x: 0, y: 0, z: 3.65}
           rotation: {x: 0, y: 1, z: 0, w: 0}
           localScale: {x: 1, y: 1, z: 1}
         overrideData:
@@ -147,13 +153,13 @@ MonoBehaviour:
           removeDrop: 
           overrideHP: 1
           hp:
-            value: 180
+            value: 6500
             min: 0
             max: 1
             propertyType: 0
           overrideDamage: 1
           damage:
-            value: 15
+            value: 30
             min: 0
             max: 1
             propertyType: 0
@@ -172,7 +178,7 @@ MonoBehaviour:
     - enemySpawns:
       - enemyType: 102
         transformData:
-          position: {x: 0, y: 0, z: 7.23}
+          position: {x: 0, y: 0, z: 3.8}
           rotation: {x: 0, y: 1, z: 0, w: 0}
           localScale: {x: 1, y: 1, z: 1}
         overrideData:
@@ -187,13 +193,13 @@ MonoBehaviour:
           removeDrop: 
           overrideHP: 1
           hp:
-            value: 290
+            value: 8450
             min: 0
             max: 1
             propertyType: 0
           overrideDamage: 1
           damage:
-            value: 20
+            value: 40
             min: 0
             max: 1
             propertyType: 0
@@ -212,7 +218,7 @@ MonoBehaviour:
     - enemySpawns:
       - enemyType: 105
         transformData:
-          position: {x: 0, y: 0, z: 3.81}
+          position: {x: 0, y: 0, z: 3.8}
           rotation: {x: 0, y: 1, z: 0, w: 0}
           localScale: {x: 1, y: 1, z: 1}
         overrideData:
@@ -227,13 +233,13 @@ MonoBehaviour:
           removeDrop: 
           overrideHP: 1
           hp:
-            value: 420
+            value: 10725
             min: 0
             max: 1
             propertyType: 0
           overrideDamage: 1
           damage:
-            value: 26
+            value: 54
             min: 0
             max: 1
             propertyType: 0
@@ -249,16 +255,15 @@ MonoBehaviour:
       waveMusic: {fileID: 0}
       useWuxingBoss: 0
       replacesEvilChestEncounter: 0
-    playerSpawnPoint: {x: 0, y: 0, z: 0}
+    playerSpawnPoint: {x: 0, y: 0, z: -3.7}
     groupId: 0
     roomMusic: {fileID: 0}
     firstWaveStartDelay: 0
     delayBetweenWaves: 0.75
     delayBeforeExitSpawn: 0
-    cameraMovementType: 2
+    cameraMovementType: 1
     cameraConfinementPolygon:
-    - {x: -0.0022212565, y: -5.4985514}
-    - {x: -0.0012296215, y: 6.2380495}
+    - {x: 0, y: 1.25}
   references:
     version: 2
     RefIds: []

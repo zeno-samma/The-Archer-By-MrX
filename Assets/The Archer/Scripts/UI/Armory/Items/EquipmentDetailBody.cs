@@ -488,7 +488,7 @@ namespace MrX.UI
         {
             string name = Text(type switch
             {
-                StatType.Damage => "Physical Attack",
+                StatType.Damage => "Attack Damage",
                 StatType.BasePhysicalAttack => "Base Physical Attack",
                 StatType.BaseMagicAttack => "Base Magic Attack",
                 StatType.BasePhysicalAttackMin => "Physical Attack Roll Min",
@@ -510,9 +510,9 @@ namespace MrX.UI
                 StatType.LightningResistance => "Lightning Resistance",
                 StatType.AllResistance => "All Resistances",
                 StatType.BurnDurationReduction => "Burn duration",
-                StatType.WeakenDurationReduction => "Weaken duration",
+                StatType.WeakenDurationReduction => "Weakness duration",
                 StatType.SlowDurationReduction => "Slow duration",
-                StatType.HurtDurationReduction => "Hurt duration",
+                StatType.HurtDurationReduction => "Wound duration",
                 StatType.StunDurationReduction => "Stun duration",
                 StatType.HurtChanceReduction => "Chance to be wounded",
                 StatType.SlowChanceReduction => "Chance to be slowed",
@@ -535,7 +535,7 @@ namespace MrX.UI
                 StatType.StaminaRecoveryPerFiveSeconds => "Stamina Recovery every 5 seconds",
                 StatType.CriticalChance => "Critical Chance",
                 StatType.CriticalDamageBonusPercent => "Critical Damage Bonus",
-                StatType.CriticalDamageTakenReductionPercent => "Critical Damage Taken Reduction",
+                StatType.CriticalDamageTakenReductionPercent => "Critical Damage Taken",
                 StatType.LifeRecoveryEfficiencyPercent => "Life Recovery Efficiency",
                 StatType.ManaRecoveryEfficiencyPercent => "Mana Recovery Efficiency",
                 StatType.DamageReduction => "Damage Taken",

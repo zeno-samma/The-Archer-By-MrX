@@ -10,7 +10,7 @@ using UnityEngine.Serialization;
 
 namespace MrX.Enemy
 {
-    public class GolemBossBehavior : EnemyBehavior
+    public partial class GolemBossBehavior : EnemyBehavior
     {
         [SerializeField] protected List<AttackType> attacksSequence = new List<AttackType>
         {
@@ -132,6 +132,13 @@ namespace MrX.Enemy
 
             enemyCollider.enabled = true;
 
+            if (StageController.IsTowerRun)
+            {
+                towerCombat = new TowerCombat(this, StageController.Player);
+                yield return towerCombat.Fight();
+                EndTowerCombat();
+                yield break;
+            }
             int i = 0;
             while (IsAlive)
             {
@@ -335,6 +342,11 @@ namespace MrX.Enemy
 
         public override void OnAttackEventFired()
         {
+            if (StageController.IsTowerRun)
+            {
+                towerCombat?.AttackFrame();
+                return;
+            }
             base.OnAttackEventFired();
 
             switch(CurrentAttackType)
@@ -435,6 +447,11 @@ namespace MrX.Enemy
 
         public virtual void OnFlyAwayEventFired()
         {
+            if (StageController.IsTowerRun)
+            {
+                towerCombat?.TakeOff();
+                return;
+            }
             GraphicsEffectsSettings.PlayEffect(flyAwayParticle);
             GameController.AudioManager.PlayAudio(jumpAttackFlyingSound);
 
@@ -450,6 +467,11 @@ namespace MrX.Enemy
 
         public virtual void OnLandEventFired()
         {
+            if (StageController.IsTowerRun)
+            {
+                towerCombat?.Land();
+                return;
+            }
             GraphicsEffectsSettings.PlayEffect(landParticle);
             GameController.AudioManager.PlayAudio(jumpAttackLandingSound);
 
@@ -465,6 +487,7 @@ namespace MrX.Enemy
 
         protected override void Defeat()
         {
+            EndTowerCombat();
             base.Defeat();
 
             StopAllCoroutines();
@@ -518,6 +541,7 @@ namespace MrX.Enemy
 
         protected override void OnDisable()
         {
+            EndTowerCombat();
             base.OnDisable();
 
             StageController.onDefeat -= OnPlayerDefeated;
@@ -553,6 +577,7 @@ namespace MrX.Enemy
 
         protected virtual void OnPlayerDefeated()
         {
+            EndTowerCombat();
             if (chargeAttackSpinSource != null)
             {
                 chargeAttackSpinSource.loop = false;

@@ -93,7 +93,7 @@ namespace MrX.Crafting
                 return new CraftingMaterialData
                 {
                     material = type,
-                    title = stone.IsBound ? $"Bound Huyen Tinh {stone.Grade}" : $"Huyen Tinh {stone.Grade}",
+                    title = stone.IsBound ? $"Grade {stone.Grade} Bound Enhancement Stone" : $"Grade {stone.Grade} Enhancement Stone",
                     icon = sprite != null ? sprite : refinementEssence?.icon
                 };
             }

@@ -3,7 +3,7 @@
 ## Nâng level và ghép mới
 
 - **Stage/Armory → popup trang bị → Upgrade:** tiếp tục dùng ItemData → Item Levels và giá từng mốc cũ trong Inspector.
-- **Forge:** dùng 30 mảnh riêng theo ItemData ID cùng vật liệu để mở khóa món chưa sở hữu ở Lv.1. Không tự equip; món đã sở hữu bị khóa rèn.
+- **Forge** đang ẩn trong cấu hình hiện tại. Khi bật, các công thức đang đăng ký dùng sắt, gỗ và da để mở khóa món chưa sở hữu ở Lv.1. Trang bị mới vào túi và người chơi tự chọn mặc. Món đã sở hữu bị khóa rèn. Chỉ công thức có `requiredFragments` lớn hơn 0 mới tiêu hao mảnh riêng theo ID. Bài kiểm tra dùng công thức thử 30 mảnh để kiểm tra trường hợp này.
 - Mỗi công thức nằm ở `Assets/The Archer/Scriptables/Armory/Items`, mục **Crafting**. Số mảnh, loại vật liệu và số lượng đều chỉnh được. Yêu cầu các loại vật liệu không trùng nhau, số lượng dương.
 
 Ba vật liệu hiện dùng: **Iron, Wood, Leather**. Icon lấy từ `Sprites/UI/Items/ui_iron.png`, `ui_wood.png`, `ui_leather.png`. Công thức cũ được chuyển một lần: giữ Iron và Leather; gộp chi phí Crystal + Scroll thành Wood. Các số lượng này có thể chỉnh lại trên từng ItemData.

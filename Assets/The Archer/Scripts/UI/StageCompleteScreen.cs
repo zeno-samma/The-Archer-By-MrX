@@ -123,7 +123,9 @@ namespace MrX.UI
             var pickedUpItems = StageController.DropManager.ResultItems;
             EasingManager.DoTimeScale(0, 0.3f);
 
-            continueButton.enabled = false;
+            // The tower already shows its floor summary before reaching this screen.
+            bool isTower = StageController.IsTowerRun;
+            continueButton.enabled = isTower;
 
             backgroundImage.SetAlpha(0);
             backgroundImage.DoAlpha(1, 0.3f).SetUnscaledTime(true);
@@ -145,6 +147,8 @@ namespace MrX.UI
 
             var currencies = GameController.CurrenciesManager.GetAllCurrencies(true);
             int counter = 0;
+            if (isTower && experienceRewardCard != null)
+                experienceRewardCard.gameObject.SetActive(StageController.ResultProfileXp > 0);
             SetExperienceRewards(StageController.ResultProfileXp, 0);
             if (totalDamageAmount != null)
                 totalDamageAmount.text = StageResultText.Number(StageController.ResultDamage);
@@ -160,7 +164,7 @@ namespace MrX.UI
                     var card = currencyRewardCards[currency];
                     card.gameObject.SetActive(true);
                     card.SetAmount(earned);
-                    card.Show(0.7f + counter * 0.05f);
+                    if (!isTower) card.Show(0.7f + counter * 0.05f);
 
                     counter++;
                 }
@@ -176,7 +180,7 @@ namespace MrX.UI
                 displayedLootCards.Add(card);
 
 
-                card.Show(0.7f + (counter + i) * 0.05f);
+                if (!isTower) card.Show(0.7f + (counter + i) * 0.05f);
             }
 
             var buttonRect = continueButton.image.rectTransform;
@@ -197,12 +201,15 @@ namespace MrX.UI
                     buttonRect.SetAnchoredPositionY(gridRect.anchoredPosition.y - gridRect.sizeDelta.y - buttonPositionDifference);
             });
 
-            buttonRect.localScale = new Vector3(0, 0.9f, 1f);
-            buttonRect.DoLocalScale(Vector3.one, 0.3f)
-                .SetDelay(0.7f + pickedUpItems.Count * 0.05f + 0.5f)
-                .SetUnscaledTime(true)
-                .SetEasing(EasingType.SineOut)
-                .SetOnFinish(() => continueButton.enabled = true);
+            if (!isTower)
+            {
+                buttonRect.localScale = new Vector3(0, 0.9f, 1f);
+                buttonRect.DoLocalScale(Vector3.one, 0.3f)
+                    .SetDelay(0.7f + pickedUpItems.Count * 0.05f + 0.5f)
+                    .SetUnscaledTime(true)
+                    .SetEasing(EasingType.SineOut)
+                    .SetOnFinish(() => continueButton.enabled = true);
+            }
 
             EventSystem.current.SetSelectedGameObject(continueButton.gameObject);
             GameController.InputManager.onInputChanged += OnInputChanged;

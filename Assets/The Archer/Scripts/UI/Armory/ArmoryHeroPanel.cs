@@ -7,7 +7,6 @@ using System.Linq;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using System.Collections;
 
 namespace MrX.UI.Armory
 {
@@ -72,12 +71,6 @@ namespace MrX.UI.Armory
             return bounds;
         }
 
-        private EntityId debugPanelId;
-
-        private void Awake()
-        {
-            debugPanelId = GetEntityId();
-        }
         private void OnDestroy()
         {
             if (isInitialized)
@@ -113,20 +106,17 @@ namespace MrX.UI.Armory
 
             statsPanelSpacing = hpLabel.RectTransform.anchoredPosition.x - damageLabel.RectTransform.anchoredPosition.x - damageLabel.Width;
             statsPanelPadding = (statsPanelRect.sizeDelta.x - damageLabel.Width - hpLabel.Width - statsPanelSpacing) / 2f;
-            // DebugPanel("START");
         }
 
         public virtual void Init()
         {
             // Stage Start can reach this panel before its own Start callback.
             EnsureInitialized();
-            // DebugPanel("INIT");
             heroPreviewBehavior.Clear();
             heroPreviewBehavior.Show();
 
             GameController.ArmoryManager.OnItemEquipmentChanged += OnItemEquipmentChanged;
             GameController.ArmoryManager.OnSelectedHeroChanged += OnSelectedHeroChanged;
-            // Debug.Log($"[HERO SUBSCRIBE] ID: {debugPanelId} | Frame: {Time.frameCount}");
             // GameController.ArmoryManager.OnItemEquipmentChanged -= OnItemEquipmentChanged;
             // GameController.ArmoryManager.OnSelectedHeroChanged -= OnSelectedHeroChanged;
 
@@ -137,28 +127,6 @@ namespace MrX.UI.Armory
 
             SetSlotsScale(1f);
         }
-        private void DebugEquipment(string state)
-        {
-            foreach (var slot in slots)
-            {
-                var item = GameController.ArmoryManager
-                    .GetEquippedItemData(slot.Position);
-
-                // Debug.Log(
-                //     $"[EQUIPMENT] {state}" +
-                //     $" | Panel: {GetEntityId()}" +
-                //     $" | Type: {slot.ItemType}" +
-                //     $" | Item: {(item != null ? item.Id.ToString() : "NULL")}" +
-                //     $" | Frame: {Time.frameCount}"
-                // );
-            }
-        }
-
-        private IEnumerator DebugNextFrame()
-        {
-            yield return null;
-            // DebugEquipment("NEXT FRAME");
-        }
         protected virtual void OnSelectedHeroChanged()
         {
             RecalculateStats();
@@ -166,37 +134,10 @@ namespace MrX.UI.Armory
 
         protected virtual void OnItemEquipmentChanged()
         {
-            // Debug.Log("[EQUIP] EVENT RECEIVED");
-            // Debug.Log($"[EQUIP CALLBACK] ID: {debugPanelId} | Alive: {this != null}");
-            // DebugEquipment("BEFORE REFRESH");
             InitSlots();
-
             RecalculateStats();
-            // DebugEquipment("AFTER REFRESH");
-            StartCoroutine(DebugNextFrame());
         }
-        private void DebugPanel(string action)
-        {
-            int destroyed = 0;
 
-            foreach (var card in equippedCards)
-            {
-                if (card == null)
-                    destroyed++;
-            }
-
-            // Debug.Log(
-            //     $"[HERO PANEL] {action}" +
-            //     $" | Name: {name}" +
-            //     $" | ID: {GetEntityId()}" +
-            //     $" | Frame: {Time.frameCount}" +
-            //     $" | Active: {gameObject.activeInHierarchy}" +
-            //     $" | Pool: {(cardsPool == null ? "NULL" : "OK")}" +
-            //     $" | Cards: {equippedCards.Count}" +
-            //     $" | Destroyed: {destroyed}" +
-            //     $" | CardsParentID: {(cardsParent != null ? cardsParent.GetEntityId() : 0)}"
-            // );
-        }
         protected virtual void RecalculateStats()
         {
             if (!showCompactStats) return;
@@ -363,20 +304,17 @@ namespace MrX.UI.Armory
 
         public virtual void Clear()
         {
-            // DebugPanel("CLEAR SLOTS");
             heroPreviewBehavior.Clear();
 
             ClearSlots();
             foreach (var slot in slots)
                 if (slot?.RuneIndicators != null) slot.RuneIndicators.gameObject.SetActive(false);
-            // Debug.Log($"[HERO UNSUBSCRIBE CLEAR] ID: {debugPanelId} | Frame: {Time.frameCount}");
             GameController.ArmoryManager.OnItemEquipmentChanged -= OnItemEquipmentChanged;
             GameController.ArmoryManager.OnSelectedHeroChanged -= OnSelectedHeroChanged;
         }
 
         protected virtual void ClearSlots()
         {
-            // DebugPanel("CLEAR SLOTS");
             foreach (var card in equippedCards)
             {
                 card.gameObject.SetActive(false);

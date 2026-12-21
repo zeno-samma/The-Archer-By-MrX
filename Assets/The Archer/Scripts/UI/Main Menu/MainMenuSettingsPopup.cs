@@ -26,11 +26,15 @@ namespace MrX.UI
         [Space]
         [SerializeField] protected Button closeButton;
         [SerializeField] protected Button quitButton;
+        [SerializeField] private PrivacySettingsPanel privacy;
+
+        private IInputManager subscribedInput;
 
         public UnityAction onPopupClosed;
 
         protected virtual void Start()
         {
+            BindInput();
             soundToggle.SetToggleWithoutNotify(GameController.AudioManager.SoundVolume > 0.1f);
             musicToggle.SetToggleWithoutNotify(GameController.AudioManager.MusicVolume > 0.1f);
             vibrationToggle.SetToggleWithoutNotify(GameController.VibrationManager.IsVibrationEnabled);
@@ -89,13 +93,23 @@ namespace MrX.UI
                 graphicsToggle.onChanged += GraphicsEffectsSettings.SetReduceEffects;
             }
 
-            GameController.InputManager.onInputChanged += OnInputChanged;
-            GameController.InputManager.InputAsset.UI.Cancel.performed += OnCancelButtonPressed;
+            BindInput();
+        }
+
+        private void BindInput()
+        {
+            // OnEnable can precede input registration when the Editor reloads scripts.
+            var input = GameController.InputManager;
+            if (subscribedInput != null || input?.InputAsset == null) return;
+
+            subscribedInput = input;
+            subscribedInput.onInputChanged += OnInputChanged;
+            subscribedInput.InputAsset.UI.Cancel.performed += OnCancelButtonPressed;
         }
 
         private void OnInputChanged(InputType prevInput, InputType newInput)
         {
-            if (newInput == InputType.Gamepad)
+            if (newInput == InputType.Gamepad && (privacy == null || !privacy.Reading))
             {
                 EventSystem.current.SetSelectedGameObject(musicToggle.gameObject);
             }
@@ -117,8 +131,12 @@ namespace MrX.UI
             if (graphicsToggle != null)
                 graphicsToggle.onChanged -= GraphicsEffectsSettings.SetReduceEffects;
 
-            GameController.InputManager.onInputChanged -= OnInputChanged;
-            GameController.InputManager.InputAsset.UI.Cancel.performed -= OnCancelButtonPressed;
+            if (subscribedInput != null)
+            {
+                subscribedInput.onInputChanged -= OnInputChanged;
+                subscribedInput.InputAsset.UI.Cancel.performed -= OnCancelButtonPressed;
+                subscribedInput = null;
+            }
         }
 
         protected virtual void OnSoundToggleChanged(bool value)
@@ -140,6 +158,11 @@ namespace MrX.UI
         {
             GameController.AudioManager.PlayButtonClick();
 
+            if (privacy != null && privacy.Reading)
+            {
+                privacy.Close();
+                return;
+            }
             Hide();
         }
 

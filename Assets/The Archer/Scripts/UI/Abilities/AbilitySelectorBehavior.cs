@@ -542,8 +542,10 @@ namespace MrX.Abilities.UI
             rerollButton.Currency.OnAmountChanged += OnGoldAmountChanged;
             // Debug.Log("5 - InitRerollButton completed");
         }
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
         private void DebugSlotsHolder()
         {
+            if (!Debug.isDebugBuild) return;
             RectTransform holder = slotsHolder as RectTransform;
 
             Canvas canvas = slotsHolder.GetComponentInParent<Canvas>();
@@ -568,6 +570,7 @@ namespace MrX.Abilities.UI
                 $"\nHOLDER WORLD POSITION: {holder.position}"
             );
         }
+#endif
         internal void OpenDetails(AbilityCardBehavior target)
         {
             if (!IsOpen || !details.Ready || details.IsOpen || !AllCardsEndedAnimations()

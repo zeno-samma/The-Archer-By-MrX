@@ -112,9 +112,12 @@ namespace MrX.Drop
             foreach (var grant in rewards) AddResult(grant);
         }
 
-        private void AddResult(LuckyGrant grant)
+        private void AddResult(LuckyGrant grant) => AddToSummary(ResultItems, grant);
+
+        // Pause and victory must show the same stacks without mutating the saved receipts.
+        internal static void AddToSummary(List<LuckyGrant> summary, LuckyGrant grant)
         {
-            var row = ResultItems.Find(g => g.kind == grant.kind && (grant.kind switch
+            var row = summary.Find(g => g.kind == grant.kind && (grant.kind switch
             {
                 LuckyRewardKind.Equipment => g.itemId == grant.itemId &&
                     g.queuedEquipment == grant.queuedEquipment && g.pendingDelivery == grant.pendingDelivery,
@@ -147,9 +150,9 @@ namespace MrX.Drop
 
             // Keep the stone card in the first visible row after XP and gold.
             if (result.kind == LuckyRewardKind.Material && result.material == CraftingMaterial.RefinementEssence)
-                ResultItems.Insert(0, result);
+                summary.Insert(0, result);
             else
-                ResultItems.Add(result);
+                summary.Add(result);
         }
 
         public virtual void PickUpAllEndWaveDrop()
@@ -251,7 +254,6 @@ namespace MrX.Drop
 
         public virtual bool CanDropItem(EnemyDropData itemDropData)// Nếu muốn cho Boss rớt đồ farm nhiều lần thì bỏ qua check Save của template cũ
         {
-            Debug.Log("Tắt cơ chế 1 lần rớt đồ của Boss để có thể rớt đồ farm nhiều lần");
             // Bỏ qua check Save của template cũ để Boss có thể rớt đồ farm được nhiều lần
             // var testSave = CreateItemDropSaveData(itemDropData.ItemData);
             // return !StageSave.HasDroppedBefore(testSave);

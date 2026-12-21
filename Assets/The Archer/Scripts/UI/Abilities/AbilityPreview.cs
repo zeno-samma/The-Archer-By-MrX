@@ -76,7 +76,7 @@ namespace MrX.Abilities.UI
             {
                 Row(T("Cấp kỹ năng", "Skill level"), Rank.ToString(), Rank.ToString());
                 return Show(T("Đã tối đa", "Max level"), T("Cấp ", "Lv. ") + Rank, "", T("Không tăng thêm", "No extra gain"), "", "",
-                    T("Chọn lại không tăng chỉ số. Hãy cân nhắc thẻ khác.", "Choosing again adds no stats. Consider another card."));
+                    T("Chọn lại không tăng chỉ số. Hãy cân nhắc thẻ khác.", "Choosing this card again gives no further bonus."));
             }
             return BindProjectiles() || BindHero() || BindCompanions() || BindPassives();
         }
@@ -89,6 +89,7 @@ namespace MrX.Abilities.UI
         }
 
         private string N(float n) => Number(n, Vi);
+        private static string EnglishNoun(int count, string singular) => count == 1 ? singular : singular + "s";
         private string P(float v) => N(v * 100f) + "%";
         private string Points(float n) => N(n) + "%";
         private string Times(float n) => "×" + N(n);
@@ -123,7 +124,7 @@ namespace MrX.Abilities.UI
                 case FrontProjectileAbilityLevel x:
                     int added = x.AdditionalFrontArrowsCount - ((Previous as FrontProjectileAbilityLevel)?.AdditionalFrontArrowsCount ?? 0);
                     return T($"Thêm {added} mũi bắn thẳng. Mỗi mũi gây {P(x.FrontArrowsDamageMultiplier)} sát thương.",
-                        $"Add {added} forward arrow(s). Each arrow deals {P(x.FrontArrowsDamageMultiplier)} damage.");
+                        $"Fire {added} extra forward {EnglishNoun(added, "arrow")}. Each forward arrow deals {P(x.FrontArrowsDamageMultiplier)} of normal damage.");
                 case FourLeafCloverAbilityLevel _:
                     return T($"May mắn {Value}. Tăng cả khả năng né đòn.", $"Luck {Value}. Also improves your dodge chance.");
                 case CloseCombatAbilityLevel _:
@@ -131,28 +132,28 @@ namespace MrX.Abilities.UI
                         $"Range drops to {Value}. You attack faster and hit harder.");
                 case KillToHealAbilityLevel x:
                     return T($"Khi hạ địch, có {P(x.HealChance)} cơ hội hồi {Value.TrimStart('+')}.",
-                        $"Each kill has a {P(x.HealChance)} chance to restore {Value.TrimStart('+')}.");
+                        $"{P(x.HealChance)} chance to restore {Value.TrimStart('+')} per kill.");
                 case MultiShotAbilityLevel x:
                     return T($"Bắn thêm {x.AdditionalShotsCount} phát mỗi loạt. Sức công và tốc đánh đều giảm.",
-                        $"Add {x.AdditionalShotsCount} shot(s) per volley. Attack and attack speed decrease.");
+                        $"Fire {x.AdditionalShotsCount} extra {EnglishNoun(x.AdditionalShotsCount, "shot")} per volley. Damage per shot and attack speed decrease.");
                 case ComboAbilityLevel x:
                     return T($"Mỗi lần hạ địch nhân sức công với {N(x.AttackDamageMultiplierPerEnemyKilled)}. Tối đa {Times(x.MaxAttackDamageMultiplier)}.",
                         $"Each kill multiplies attack by {N(x.AttackDamageMultiplierPerEnemyKilled)}, up to {Times(x.MaxAttackDamageMultiplier)}.");
                 case CriticalStrikeAbilityLevel _:
                     return T("Tăng cả tỉ lệ chí mạng và sát thương khi đánh chí mạng.", "Increases both critical chance and critical damage.");
                 case FlyingWeaponAbilityLevel _:
-                    return T("Bạn có thể vừa chạy vừa bắn. Sức công và tốc đánh đều giảm.", "Shoot on the move at the cost of attack and attack speed.");
+                    return T("Bạn có thể vừa chạy vừa bắn. Sức công và tốc đánh đều giảm.", "Fire while moving, but deal less damage and attack more slowly.");
                 case QuickShotAbilityLevel _:
                     return T($"Tốc đánh {Value}. Đổi lại, sức công và cỡ đạn đều giảm.", $"Attack speed {Value}. Your shots are smaller and weaker.");
                 case BouncyShotAbilityLevel _:
                     return T($"Đạn bật lại khi gặp tường. Mỗi lần bật giữ {Rows[1].After} sát thương.",
-                        $"Arrows bounce off walls and keep {Rows[1].After} damage after each bounce.");
+                        $"Arrows retain {Rows[1].After} of their damage after each wall bounce.");
                 case TrifectaAbilityLevel _:
                     return T("Tăng đồng thời sức công, tốc đánh và HP tối đa.", "Increases attack, attack speed and max HP together.");
                 case GnomeFormAbilityLevel _:
                     return T("Cơ thể nhỏ hơn. Tốc đánh, tốc chạy và né đòn đều tăng.", "Become smaller and gain attack speed, move speed and dodge.");
                 case TitanFormAbilityLevel _:
-                    return T("Tăng sức công và HP tối đa nhưng cơ thể lớn hơn và chạy chậm hơn.", "Gain attack and max HP, but grow larger and move slower.");
+                    return T("Tăng sức công và HP tối đa nhưng cơ thể lớn hơn và chạy chậm hơn.", "Gain attack damage and max HP, but grow larger and move more slowly.");
                 case HealAbilityLevel _:
                 case CommonHealAbilityLevel _:
                 case RareHealAbilityLevel _:

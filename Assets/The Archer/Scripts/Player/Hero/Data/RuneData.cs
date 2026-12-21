@@ -89,10 +89,10 @@ namespace MrX.Armory
                     RuneBonusType.CriticalChance => $"Critical chance +{amount} pp",
                     RuneBonusType.CriticalDamage => $"Critical damage +{amount}%",
                     RuneBonusType.AttackDamage => $"Attack damage +{amount}%",
-                    RuneBonusType.DebuffDuration => $"Debuff duration +{amount}%",
+                    RuneBonusType.DebuffDuration => $"Debuffs on enemies last {amount}% longer",
                     RuneBonusType.GoldGain => $"Wave gold +{amount}%",
                     RuneBonusType.CombatExperience => $"Combat XP +{amount}%",
-                    RuneBonusType.FlatHPRecovery => $"Wave recovery +{amount}% max HP",
+                    RuneBonusType.FlatHPRecovery => $"Restore {amount}% of max HP per wave",
                     _ => string.Empty
                 };
             }

@@ -1,5 +1,6 @@
 using MrX.Easing;
 using MrX.Extensions;
+using MrX.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -42,15 +43,15 @@ namespace MrX.UI
                 ? stageData.GetCampaignCode(StageController.CurrentDifficulty)
                 : (stageId + 1).ToString();
             stageIdText.text = StageController.IsTowerRun
-                ? Localization.MenuLanguage.Text(stageData.StageName) : string.Format(stageIdFormat, number);
+                ? MenuLanguage.Text(stageData.StageName)
+                : MenuLanguage.Text(string.Format(stageIdFormat, number));
             stageIdText.ForceMeshUpdate();
 
             var halfWidth = stageIdText.preferredWidth / 2f;
             leftDecorImage.rectTransform.SetAnchoredPositionX(halfWidth + leftOffset);
             rightDecorImage.rectTransform.SetAnchoredPositionX(halfWidth + rightOffset);
 
-            objectiveText.text = StageController.IsEndlessRun
-                ? "Nightmare" : Localization.MenuLanguage.Text(stageData.StageObjective);
+            objectiveText.text = MenuLanguage.Text(StageController.IsEndlessRun ? "Nightmare" : stageData.StageObjective);
 
             canvasGroup.alpha = 0;
             canvasGroup.DoAlpha(1, fadeInDuration);

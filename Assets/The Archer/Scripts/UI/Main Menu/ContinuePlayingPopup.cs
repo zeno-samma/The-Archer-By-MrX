@@ -69,7 +69,7 @@ namespace MrX
             var code = stage.CampaignNumber > 0 ? stage.GetCampaignCode(run.Difficulty) : (index + 1).ToString();
             int total = run.NightmareRooms?.Count ?? layout.RoomsCount;
             stageName.text = stage.StageName;
-            location.text = $"Area {code} · Room {run.ActiveRoomId + 1}/{total}";
+            location.text = $"Stage {code} · Room {run.ActiveRoomId + 1}/{total}";
             if (landscape)
             {
                 int art = stage.CampaignNumber - 1;

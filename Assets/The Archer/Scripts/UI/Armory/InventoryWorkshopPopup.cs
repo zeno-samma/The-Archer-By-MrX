@@ -278,11 +278,17 @@ namespace MrX.UI
                 string block = !fusing && count > 0 ? armory.GetSalvageBlockReason(SelectedEquipment(), out reward) : null;
                 confirmButton.interactable = count > 0 && block == null;
                 if (fusing)
-                    summaryText.text = MenuLanguage.Text($"{entries.Where(entry => entry.Selected).Sum(entry => entry.Amount):N0} runes from {count:N0} groups");
+                {
+                    long output = entries.Where(entry => entry.Selected).Sum(entry => entry.Amount);
+                    summaryText.text = MenuLanguage.Code == "en" && count == 1
+                        ? output == 1 ? "1 rune from 1 group" : $"{output:N0} runes from 1 group"
+                        : MenuLanguage.Text($"{output:N0} runes from {count:N0} groups");
+                }
                 else if (showBreakdown)
                 {
                     salvageCount.text = Text($"Đã chọn {count:N0} món", $"Selected {count:N0}");
-                    salvageYield.text = Text($"+{reward?.StoneAmount ?? 0:N0} đá", $"+{reward?.StoneAmount ?? 0:N0} stones");
+                    long stones = reward?.StoneAmount ?? 0;
+                    salvageYield.text = Text($"+{stones:N0} đá", stones == 1 ? "+1 stone" : $"+{stones:N0} stones");
                     if (reward != null && reward.Gold > 0) salvageYield.text += $"\n+{GoldAmount(reward.Gold)}";
                     salvageStone.overrideSprite = summaryIcon.sprite;
                 }
@@ -291,7 +297,7 @@ namespace MrX.UI
                         ? "Choose the main slot. Uses runes of the same tier and effect from any slot."
                         : "Not enough runes of the same tier and effect.")
                     : block != null ? MenuLanguage.Text(block) : entries.Count > 0
-                        ? Text("Trang bị đã phân rã sẽ mất vĩnh viễn.", "Salvaged equipment is permanently consumed.")
+                        ? Text("Trang bị đã phân rã sẽ mất vĩnh viễn.", "Salvaged gear is permanently lost.")
                         : MenuLanguage.Text("No equipment can be salvaged.");
             }
             else
@@ -338,7 +344,8 @@ namespace MrX.UI
                 ? Text($" và {risks - 1} món khác", $" and {risks - 1} more") : "");
             riskCount.text = Text($"{count} món →", count == 1 ? "1 item →" : $"{count} items →");
             riskStone.overrideSprite = summaryIcon.sprite;
-            riskTotals.text = Text($"{reward.StoneAmount:N0} đá cường hóa", $"{reward.StoneAmount:N0} enhancement stones");
+            riskTotals.text = Text($"{reward.StoneAmount:N0} đá cường hóa",
+                reward.StoneAmount == 1 ? "1 enhancement stone" : $"{reward.StoneAmount:N0} enhancement stones");
             if (reward.Gold > 0) riskTotals.text += $"\n+{GoldAmount(reward.Gold)}";
             scroll.StopMovement();
             decision.Show(Text("XÁC NHẬN PHÂN RÃ", "CONFIRM SALVAGE"), detail,
@@ -394,7 +401,8 @@ namespace MrX.UI
                 });
             }
             titleText.text = MenuLanguage.Text("Fusion Rewards");
-            summaryText.text = MenuLanguage.Text($"{entries.Sum(entry => entry.Amount):N0} new runes");
+            long total = entries.Sum(entry => entry.Amount);
+            summaryText.text = MenuLanguage.Code == "en" && total == 1 ? "1 new rune" : MenuLanguage.Text($"{total:N0} new runes");
             summaryIcon.sprite = entries.FirstOrDefault()?.Icon;
             Finish();
         }
@@ -426,7 +434,8 @@ namespace MrX.UI
                 });
             }
             titleText.text = MenuLanguage.Text("Salvage Rewards");
-            summaryText.text = string.Format(MenuLanguage.Text("{0} items salvaged"), chosen.Length.ToString("N0"));
+            summaryText.text = MenuLanguage.Code == "en" && chosen.Length == 1 ? "1 item salvaged"
+                : string.Format(MenuLanguage.Text("{0} items salvaged"), chosen.Length.ToString("N0"));
             Finish();
         }
 

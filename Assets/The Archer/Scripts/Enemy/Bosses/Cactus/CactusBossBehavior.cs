@@ -9,7 +9,7 @@ using UnityEngine;
 
 namespace MrX.Enemy
 {
-    public class CactusBossBehavior : EnemyBehavior
+    public partial class CactusBossBehavior : EnemyBehavior
     {
         [SerializeField] protected List<CactusAttackType> attacksSequence = new List<CactusAttackType>
         {
@@ -102,6 +102,14 @@ namespace MrX.Enemy
             yield return waitForSpawnToEnd;
 
             enemyCollider.enabled = true;
+
+            if (StageController.IsTowerRun)
+            {
+                towerCombat = new TowerCombat(this, StageController.Player);
+                yield return towerCombat.Fight();
+                EndTowerCombat();
+                yield break;
+            }
 
             int i = 0;
             while (IsAlive)
@@ -406,6 +414,7 @@ namespace MrX.Enemy
 
         protected override void Defeat()
         {
+            EndTowerCombat();
             base.Defeat();
 
             StopAllCoroutines();
@@ -501,6 +510,7 @@ namespace MrX.Enemy
 
         protected override void OnDisable()
         {
+            EndTowerCombat();
             base.OnDisable();
 
             StageController.onDefeat -= OnPlayerDefeated;
@@ -508,6 +518,7 @@ namespace MrX.Enemy
 
         protected virtual void OnPlayerDefeated()
         {
+            EndTowerCombat();
             if (machineGunFiringAudioSource != null)
             {
                 machineGunFiringAudioSource.loop = false;

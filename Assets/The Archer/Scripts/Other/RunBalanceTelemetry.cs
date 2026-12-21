@@ -1,3 +1,4 @@
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
 using System;
 using System.Globalization;
 using System.IO;
@@ -44,8 +45,8 @@ namespace MrX
         {
             balanceRun = null;
             activeRoom = activeWave = null;
+            if (!Enabled) return;
             runId = id;
-            if (!Debug.isDebugBuild && !Application.isEditor) return;
 #if UNITY_EDITOR
             trial |= !string.IsNullOrEmpty(UnityEditor.SessionState.GetString(SerializationHelper.VerificationDirectoryKey, ""));
 #endif
@@ -143,3 +144,4 @@ namespace MrX
         }
     }
 }
+#endif

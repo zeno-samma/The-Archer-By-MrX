@@ -162,8 +162,10 @@ namespace MrX
 
             healthbar.ResetHP();
 
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             // Bind ONLY the player's HP bar, after initial stats and HP setup.
             RunTelemetry.BindPlayerHealthbar(healthbar);
+#endif
 
             Hero.SetMovementSpeed(Stats.MovementSpeedStat);
         }
@@ -263,21 +265,25 @@ namespace MrX
 
             if (firstEntry)
             {
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
                 // Record starting HP after all setup modifiers and any saved HP have been applied.
                 RunTelemetry.UnbindPlayerHealthbar(healthbar);
                 try
                 {
+#endif
                     if (ContinuePlayingSave.HasUnfinishedStageData)
                     {
                         heroResources.Restore(ContinuePlayingSave.HeroResources);
                         float savedHP = Mathf.Clamp(ContinuePlayingSave.HP, 0f, MaxHP);
                         if (savedHP != HP) healthbar.Subtract(HP - savedHP);
                     }
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
                 }
                 finally
                 {
                     RunTelemetry.BindPlayerHealthbar(healthbar);
                 }
+#endif
 
                 ContinuePlayingSave.HeroResources = heroResources.Snapshot;
                 onHPChanged?.Invoke();
@@ -781,7 +787,9 @@ namespace MrX
 
         protected virtual void OnDestroy()
         {
+#if UNITY_EDITOR || UNITY_INCLUDE_INSTRUMENTATION
             RunTelemetry.UnbindPlayerHealthbar(healthbar);
+#endif
 
             Stats.ArrowRangeStat.onStatChanged -= OnArrowRangeChanged;
 

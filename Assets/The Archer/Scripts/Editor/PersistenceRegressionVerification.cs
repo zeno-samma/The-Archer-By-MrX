@@ -135,8 +135,7 @@ namespace MrX.EditorTools
                     !File.Exists(backupStaging) && Read() == null,
                     "An explicit deletion must remove recovery files so an old save cannot return.");
 
-                Check(FailedLoadPreservesFiles(folder),
-                    "A session that could not load either committed file must preserve both through save and shutdown.");
+                VerifyRecovery(folder, Check);
 
                 return $"Save file protection passed {checks} isolated checks.";
             }
@@ -148,7 +147,7 @@ namespace MrX.EditorTools
             }
         }
 
-        private static bool FailedLoadPreservesFiles(string folder)
+        private static void VerifyRecovery(string folder, Action<bool, string> check)
         {
             var path = Path.Combine(folder, SaveManager.SAVE_FILE_NAME_EDITOR);
             const string brokenPrimary = "{\"saveCells\":[";
@@ -161,11 +160,60 @@ namespace MrX.EditorTools
             {
                 var manager = root.AddComponent<SaveManager>();
                 const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
-                typeof(SaveManager).GetMethod("Load", flags).Invoke(manager, null);
-                manager.GetSave<CurrencySave>(FixtureGoldHash).Deposit(999);
+                void Invoke(string method) => typeof(SaveManager).GetMethod(method, flags).Invoke(manager, null);
+                bool Blocked() => (bool)typeof(SaveManager).GetProperty("NeedsRecovery", flags).GetValue(manager);
+                int loaded = 0;
+                manager.OnSaveLoaded += () => loaded++;
+                Invoke("Load");
+                check(!manager.IsSaveLoaded && Blocked() && loaded == 0,
+                    "A failed read must not initialize any cached wallet.");
                 manager.Save();
-                typeof(SaveManager).GetMethod("ForceSave", flags).Invoke(manager, null);
-                return File.ReadAllText(path) == brokenPrimary && File.ReadAllText(path + ".bak") == brokenBackup;
+                Invoke("ForceSave");
+                Invoke("RetrySave");
+                check(File.ReadAllText(path) == brokenPrimary && File.ReadAllText(path + ".bak") == brokenBackup,
+                    "Saving, shutdown and retry must not overwrite unreadable files.");
+                File.Delete(path);
+                File.Delete(path + ".bak");
+                Invoke("RetrySave");
+                check(Blocked() && loaded == 0, "A missing storage volume on retry is not a fresh install.");
+
+                var backup = JsonUtility.ToJson(CreateFixture(125));
+                File.WriteAllText(path + ".bak", backup);
+                File.WriteAllText(path, JsonUtility.ToJson(CreateFixture(215)));
+                using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                {
+                    Invoke("RetrySave");
+                    check(Blocked() && loaded == 0, "A locked primary may contain a newer wallet than its backup.");
+                }
+                File.WriteAllText(path, brokenPrimary);
+                Invoke("RetrySave");
+                var wallet = manager.GetSave<CurrencySave>(FixtureGoldHash);
+                check(!Blocked() && loaded == 1 && wallet.Amount == 125, "Recover from a valid backup exactly once.");
+                wallet.Deposit(10);
+                Invoke("ForceSave");
+                check(!Blocked() && File.ReadAllText(path + ".bak") == backup,
+                    "Replacing the broken primary must keep its good backup.");
+
+                manager.BeginGameplayBatch();
+                wallet.Deposit(13);
+                var committed = File.ReadAllText(path);
+                Directory.CreateDirectory(path + ".tmp");
+                try
+                {
+                    Invoke("ForceSave");
+                    Invoke("RetrySave");
+                    check(Blocked() && File.ReadAllText(path) == committed && File.ReadAllText(path + ".bak") == backup,
+                        "A blocked write and failed retry must keep both committed files.");
+                }
+                finally { Directory.Delete(path + ".tmp"); }
+                Invoke("RetrySave");
+                Invoke("RetrySave");
+                check(!Blocked() && loaded == 1 && wallet.Amount == 148 &&
+                    ReferenceEquals(wallet, manager.GetSave<CurrencySave>(FixtureGoldHash)) &&
+                    GetFixtureGold(SerializationHelper.JsonDeserializeFromPath<SaveDatabase>(path)) == 148,
+                    "Retry the write without replaying the grant or replacing a cached wallet.");
+                check(File.ReadAllText(path + ".bak") == committed && manager.IsGameplayWriteDeferred,
+                    "Retry must leave normal deferred writes and backup rotation intact.");
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
         }

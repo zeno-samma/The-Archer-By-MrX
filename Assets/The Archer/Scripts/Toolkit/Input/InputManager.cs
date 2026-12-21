@@ -69,8 +69,6 @@ namespace MrX.Input
         {
             if (ActiveInput != InputType.Keyboard && Keyboard.current != null && Keyboard.current.wasUpdatedThisFrame && !Keyboard.current.CheckStateIsAtDefaultIgnoringNoise())
             {
-                Debug.Log("Switching To Keyboard");
-
                 var prevInput = ActiveInput;
                 ActiveInput = InputType.Keyboard;
 
@@ -86,8 +84,6 @@ namespace MrX.Input
                 ActiveInput == InputType.Gamepad && Gamepad.current == null ||
                 Touchscreen.current != null && Touchscreen.current.wasUpdatedThisFrame))
             {
-                Debug.Log("Switching To UI Joystick");
-
                 var prevInput = ActiveInput;
                 ActiveInput = InputType.UIJoystick;
 
@@ -125,8 +121,6 @@ namespace MrX.Input
         {
             if (ActiveInput != InputType.Gamepad)
             {
-                Debug.Log("Switching To Gamepad");
-
                 var prevInput = ActiveInput;
                 ActiveInput = InputType.Gamepad;
 

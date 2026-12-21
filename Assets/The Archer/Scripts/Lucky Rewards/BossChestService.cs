@@ -168,12 +168,15 @@ namespace MrX.Rewards
             return receipt;
         }
 
-        private static LuckyGrant CreateStoneGrant(BossStoneReward stone, double quantity) => new LuckyGrant
+        private static LuckyGrant CreateStoneGrant(BossStoneReward stone, double quantity) =>
+            CreateStoneGrant(stone.Quantity.Roll(quantity));
+
+        private static LuckyGrant CreateStoneGrant(int amount) => new LuckyGrant
         {
             kind = LuckyRewardKind.Material,
             material = CraftingMaterial.RefinementEssence,
             title = "Enhancement Stone",
-            amount = stone.Quantity.Roll(quantity)
+            amount = amount
         };
 
         public BossChestReceipt PrepareHeroShard(string token, string key, HeroShardDefinition shard, int amount)
@@ -403,6 +406,27 @@ namespace MrX.Rewards
 
             position = new Vector3(x * .001f, y * .001f, z * .001f);
             return true;
+        }
+
+        // A floor pays out once. Only the equipment roll comes from the campaign table.
+        internal void GrantTowerFloor(string token, int index, TowerRunProfile tower)
+        {
+            string key = token + ":tower:" + index;
+            var receipt = FindReceipt(token, key);
+            if (receipt == null)
+            {
+                var prize = tower.Equipment.Pick(UnityEngine.Random.value, (StageDifficulty)index, IsRegisteredEquipment);
+                int stones = tower[index].EnhancementStones;
+                var stoneBonus = stones > 0 ? CreateStoneGrant(stones) : null;
+                if (prize?.kind != LuckyRewardKind.Equipment ||
+                    (receipt = PreparePrize(token, key, prize, 0d, stoneBonus: stoneBonus)) == null)
+                {
+                    Debug.LogError($"Không thể cấp trang bị Tháp tầng {index + 1}.");
+                    return;
+                }
+            }
+            if (!receipt.collected) Claim(receipt);
+            CommitRun(token);
         }
 
         public void CommitRun(string token) => SettleRun(token);

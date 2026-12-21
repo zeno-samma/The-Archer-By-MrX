@@ -63,6 +63,12 @@ namespace MrX.UI
             canvasGroup.DoAlpha(1f, 0.3f);
         }
 
+        internal void ShowTowerCast(string vietnamese, string english)
+        {
+            if (StageController.IsTowerRun && towerName && towerHeader && towerHeader.activeSelf)
+                towerName.text = MenuLanguage.Code == "vi" ? vietnamese : english;
+        }
+
         internal void ShowEnraged()
         {
             if (bossNameText) bossNameText.text = MrX.Localization.MenuLanguage.Code == "vi" ? "CUỒNG NỘ" : "ENRAGED";
