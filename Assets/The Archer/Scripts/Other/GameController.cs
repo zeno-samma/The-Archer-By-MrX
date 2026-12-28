@@ -175,6 +175,7 @@ namespace MrX
             var stageProgress = SaveManager.GetSave<StageSave>("Stage");
             stageProgress.Init();
             stageProgress.SetDeveloperToolsSettings(developerTools);
+            WheelTrackTrial.BeginIfNeeded();
 
             var dailyQuestsDatabase = Resources.Load<Quests.DailyQuestsDatabase>(Quests.DailyQuestsDatabase.ResourcePath);
             if (dailyQuestsDatabase != null)
@@ -351,7 +352,17 @@ namespace MrX
             Progression.PlayerProgression.NotifyRunSettled(awardedXp);
         }
 
-        // A continuation or an explicit Editor test uses a prepaid entry path.
+        internal static void LoadWheelTrackTrial()
+        {
+            if (!WheelTrackTrial.InRun || instance == null || changingScene ||
+                ArmoryManager?.HasEquippedWeapon != true) return;
+            var run = SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
+            if (run.HasUnfinishedStageData) return;
+            run.Disable();
+            LoadPrepaidStage();
+        }
+
+        // Resuming, testing and the prologue do not spend campaign energy.
         private static void LoadPrepaidStage()
         {
             if (instance == null || ArmoryManager?.HasEquippedWeapon != true ||

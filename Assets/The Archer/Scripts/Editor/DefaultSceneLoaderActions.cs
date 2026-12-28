@@ -21,6 +21,7 @@ namespace MrX
         }
 
         [MenuItem(MenuPath)]
+        private static void ToggleOptionFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(ToggleOption);
         private static void ToggleOption()
         {
             if (Enabled && !SkipWarning)

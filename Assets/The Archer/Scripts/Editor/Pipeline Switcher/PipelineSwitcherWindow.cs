@@ -22,6 +22,7 @@ namespace MrX.PipelineSwitcher
         protected double startTime;
 
         [MenuItem("Tools/MrX Studio/Pipeline Switcher")]
+        private static void OpenWindowFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(OpenWindow);
         public static void OpenWindow()
         {
             PipelineSwitcherWindow wnd = GetWindow<PipelineSwitcherWindow>();

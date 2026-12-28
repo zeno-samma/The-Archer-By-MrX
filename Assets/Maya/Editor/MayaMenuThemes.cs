@@ -107,10 +107,14 @@ internal static class MayaMenuThemes
     static bool CanEdit() => !EditorApplication.isPlayingOrWillChangePlaymode &&
         !EditorApplication.isUpdating && !EditorApplication.isCompiling && !BuildPipeline.isBuildingPlayer;
 
-    [MenuItem(DefaultCommand, false, 101)] static void DefaultMenu() => Apply(Theme.Default);
-    [MenuItem(NoelCommand, false, 102)] static void NoelMenu() => Apply(Theme.Noel);
-    [MenuItem(TetCommand, false, 103)] static void TetMenu() => Apply(Theme.Tet);
-    [MenuItem(HalloweenCommand, false, 104)] static void HalloweenMenu() => Apply(Theme.Halloween);
+    [MenuItem(DefaultCommand, false, 101)] private static void DefaultMenuFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(DefaultMenu);
+    static void DefaultMenu() => Apply(Theme.Default);
+    [MenuItem(NoelCommand, false, 102)] private static void NoelMenuFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(NoelMenu);
+    static void NoelMenu() => Apply(Theme.Noel);
+    [MenuItem(TetCommand, false, 103)] private static void TetMenuFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(TetMenu);
+    static void TetMenu() => Apply(Theme.Tet);
+    [MenuItem(HalloweenCommand, false, 104)] private static void HalloweenMenuFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(HalloweenMenu);
+    static void HalloweenMenu() => Apply(Theme.Halloween);
 
     static T Load<T>(string path) where T : UnityEngine.Object
     {

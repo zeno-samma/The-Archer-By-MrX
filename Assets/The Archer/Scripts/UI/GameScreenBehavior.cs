@@ -239,6 +239,7 @@ namespace MrX.UI
 
         public virtual bool HasAnyOpenedPage()
         {
+            if (WheelTrackTrial.Picking) return true;
             return WuxingBannerOpen || pauseWindow.IsOpen || abilitySelector.IsOpen || evilChestUI.IsOpen ||
                 hpChestUI.IsOpen || stageFailedScreen.IsOpen || stageComleteScreen.IsOpen;
         }

@@ -32,6 +32,7 @@ namespace MrX.EditorTools
         private string runReadError, bossReadError;
 
         [MenuItem(MenuPath)]
+        private static void OpenFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Open);
         private static void Open()
         {
             var window = GetWindow<ProgressionBalanceWindow>();

@@ -24,12 +24,14 @@ namespace MrX.EditorTools
         }
 
         [MenuItem(PlayMenu)]
+        private static void PlayFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Play);
         public static void Play() => Play2D();
 
         [MenuItem(PlayMenu, true)]
         private static bool CanPlay() => CanPlay2D();
 
         [MenuItem(Play2DMenu)]
+        private static void Play2DFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Play2D);
         private static void Play2D()
         {
             if (!CanPlay2D()) return;
@@ -71,6 +73,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem(DefeatMenu)]
+        private static void SetBossToOneHPFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(SetBossToOneHP);
         private static void SetBossToOneHP()
         {
             var bar = FindTrialBossHealthbar();

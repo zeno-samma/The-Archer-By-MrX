@@ -24,6 +24,7 @@ namespace MrX.EditorTools
             "Assets/The Archer/Prefabs/UI/Menu Pages/Achievements Page.prefab" };
 
         [MenuItem("Tools/MrX Studio/Economy/Install Energy and Exchange Prefab")]
+        private static void InstallFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Install);
         public static void Install()
         {
             if (Application.isPlaying) throw new InvalidOperationException("Edit Mode required.");
@@ -79,6 +80,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem("Tools/MrX Studio/Localization/Import Additional Menu Translations")]
+        private static void ImportTranslationsFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(ImportTranslations);
         public static void ImportTranslations()
         {
             if (Application.isPlaying) throw new InvalidOperationException("Edit Mode required.");

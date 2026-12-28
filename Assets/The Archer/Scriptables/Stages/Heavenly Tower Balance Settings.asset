@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b2253d02ec874120be0cca0e4b4c60e9, type: 3}
   m_Name: Heavenly Tower Balance Settings
   m_EditorClassIdentifier: Assembly-CSharp::MrX.HeavenlyTowerBalanceSettings
-  baseHp: 5000
-  baseDamage: 30
+  baseHp: 10000
+  baseDamage: 42
   basePlayerDps: 170
   basePlayerHealth: 500
-  offenseExponent: 0.48
-  defenseExponent: 0.55
-  levelFloor: 0.5
-  peakFloor: 0.85
+  offenseExponent: 0.8
+  defenseExponent: 0.75
+  levelFloor: 0
+  peakFloor: 0
   floors:
   - hp: 1
     damage: 1

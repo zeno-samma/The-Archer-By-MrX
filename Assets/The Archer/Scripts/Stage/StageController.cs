@@ -298,8 +298,14 @@ namespace MrX
             ContinuePlayingSave = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
             TestingData = StageSave.GetTestingData();
 
-            IsTowerRun = GameController.IsEnteringTower(stageDatabase.TowerStage);
-            if (IsTowerRun)
+            IsTowerRun = !WheelTrackTrial.InRun && GameController.IsEnteringTower(stageDatabase.TowerStage);
+            if (WheelTrackTrial.InRun)
+            {
+                TestingData = null;
+                StageIndex = 0;
+                StageData = wheelTrackClone = WheelTrackLayout.Create(stageDatabase.GetStageData(0));
+            }
+            else if (IsTowerRun)
             {
                 TestingData = null;
                 StageIndex = StageSave.SelectedStageId;
@@ -338,23 +344,23 @@ namespace MrX
                 StageData = stageDatabase.GetStageData(StageIndex);
             }
 
-            (GameController.SaveManager as Save.SaveManager)?.BeginGameplayBatch();
+            (GameController.SaveManager as Save.SaveManager)?.BeginGameplayBatch(finalCheckpointOnly: WheelTrackTrial.InRun);
             MrX.Progression.PlayerProgression.BeginRun(ContinuePlayingSave.HasUnfinishedStageData);
             ResetResultStatistics();
 
             // The active layout may be a snapshot. Progression still uses the registered stage.
             var registeredStage = IsTowerRun ? StageData : stageDatabase.GetStageData(StageIndex);
             // Gameplay consumers (including DropManager) still read the selected index.
-            if (!IsTowerRun) StageSave.SetSelectedStageId(StageIndex);
-            CurrentDifficulty = !IsTowerRun && TestingData == null && (ContinuePlayingSave.HasUnfinishedStageData ||
+            if (!IsTowerRun && !IsTutorial) StageSave.SetSelectedStageId(StageIndex);
+            CurrentDifficulty = !IsTowerRun && !IsTutorial && TestingData == null && (ContinuePlayingSave.HasUnfinishedStageData ||
                 StageSave.CanPlayDifficulty(registeredStage, ContinuePlayingSave.Difficulty))
                 ? ContinuePlayingSave.Difficulty
                 : StageDifficulty.Basic;
             ContinuePlayingSave.RememberRun(registeredStage, CurrentDifficulty, StageData.LayoutRevision);
-            campaignTimerEnabled = !IsTowerRun && registeredStage.CampaignNumber > 0 &&
+            campaignTimerEnabled = !IsTowerRun && !IsTutorial && registeredStage.CampaignNumber > 0 &&
                 CurrentDifficulty != StageDifficulty.Nightmare && !IsEndlessRun;
 #if UNITY_EDITOR
-            campaignPacing = CampaignPacingSettings.ForRun(registeredStage, CurrentDifficulty, IsTowerRun);
+            campaignPacing = IsTutorial ? null : CampaignPacingSettings.ForRun(registeredStage, CurrentDifficulty, IsTowerRun);
             if (StageDifficultyTrial.IsActive) campaignTimerEnabled = campaignPacing != null;
 #endif
             // All campaign bosses share the clock. Only the final campaign stage gains timed rage.
@@ -362,7 +368,7 @@ namespace MrX
             bossRageEnabled = !IsTowerRun && campaignTimerEnabled && registeredStage.CampaignNumber == 10 &&
                 CurrentDifficulty is StageDifficulty.Basic or StageDifficulty.Intermediate or StageDifficulty.Hard;
             ContinuePlayingSave.IsTowerRun = IsTowerRun;
-            bool isTestRun = TestingData != null || StageDifficultyTrial.IsActive || ContinuePlayingSave.IsDeveloperStageTest;
+            bool isTestRun = IsTutorial || TestingData != null || StageDifficultyTrial.IsActive || ContinuePlayingSave.IsDeveloperStageTest;
             if (isTestRun) MarkDailyAchievementTrial();
             WuxingEncounter.BeginRun(ContinuePlayingSave, GameController.CharacterBaseStats);
             if (StageData.PcCombatProfile != null)
@@ -401,8 +407,20 @@ namespace MrX
             Instantiate(playerPrefab);
         }
 
+        private StageData wheelTrackClone;
+        internal static bool IsTutorial => instance != null && instance.wheelTrackClone != null;
+
+        private static void FinishWheelTrackTrial(bool won)
+        {
+            IsResultFinalized = true;
+            instance.heroSkill?.End();
+            GameScreen.PrepareForResult();
+            if (won) WheelTrackTrial.Win();
+            else WheelTrackTrial.Lose();
+        }
         private void OnDestroy()
         {
+            if (wheelTrackClone) Destroy(wheelTrackClone);
             if (instance == this)
             {
                 WuxingEncounter.EndRun();
@@ -565,8 +583,12 @@ namespace MrX
                     heroSkill?.Begin(Player, GameController.ArmoryManager.EquippedHero, ContinuePlayingSave);
                 CameraManager.TeleportCamera(Player.transform);
 
-                ContinuePlayingSave.Enable();
-                hasDeployedPet = Pets.PetSystem.AttachToRun();
+                // An interrupted tutorial starts over. Never resume these waves as stage 1-1.
+                if (!IsTutorial)
+                {
+                    ContinuePlayingSave.Enable();
+                    hasDeployedPet = Pets.PetSystem.AttachToRun();
+                }
             });
 
             StageSave.ClearTestingData();
@@ -671,6 +693,13 @@ namespace MrX
         public static void OnExitReached(RoomExitBehavior roomExitBehavior)//người chơi đã đi đến cổng thoát
         {
             if (instance == null || IsResultFinalized || settlingResult || instance.roomTransitionPending || CurrentRoomIndex >= ActiveRoomCount) return;
+            if (IsTutorial)
+            {
+                if (Room && Room.CurrentWaveIndex == Room.RoomData.Waves.Length - 1 &&
+                    ContinuePlayingSave.KilledAllEnemies && Room.AliveEnemiesCount == 0 && !WheelTrackTrial.Picking)
+                    FinishWheelTrackTrial(true);
+                return;
+            }
             if (IsEndlessRun && IsLastRoom)
             {
                 instance.roomTransitionPending = true;
@@ -791,6 +820,11 @@ namespace MrX
         public static void OnHeroDied()// người chơi đã chết
         {
             if (IsResultFinalized || settlingResult) return;
+            if (IsTutorial)
+            {
+                FinishWheelTrackTrial(false);
+                return;
+            }
             if (IsTowerRun || !Player.TryToRevive()) FinishDefeat();
         }
 
@@ -810,6 +844,11 @@ namespace MrX
         public static void ForceFail()
         {
             if (IsResultFinalized || settlingResult) return;
+            if (IsTutorial)
+            {
+                FinishWheelTrackTrial(false);
+                return;
+            }
             onDefeat?.Invoke();
 
             FinalizeRunRewards("Loss");

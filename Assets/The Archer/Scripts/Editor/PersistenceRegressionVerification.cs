@@ -14,6 +14,7 @@ namespace MrX.EditorTools
         private const int FixtureUnreadCellHash = 1489;
 
         [MenuItem("Tools/MrX Studio/Save/Run File Protection Checks")]
+        private static void RunProtectedFileChecksFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(RunProtectedFileChecks);
         public static void RunProtectedFileChecks() => Debug.Log(VerifyProtectedFiles());
 
         public static string VerifyProtectedFiles()
@@ -136,6 +137,7 @@ namespace MrX.EditorTools
                     "An explicit deletion must remove recovery files so an old save cannot return.");
 
                 VerifyRecovery(folder, Check);
+                VerifyPlayerReset(folder, Check);
 
                 return $"Save file protection passed {checks} isolated checks.";
             }
@@ -214,8 +216,65 @@ namespace MrX.EditorTools
                     "Retry the write without replaying the grant or replacing a cached wallet.");
                 check(File.ReadAllText(path + ".bak") == committed && manager.IsGameplayWriteDeferred,
                     "Retry must leave normal deferred writes and backup rotation intact.");
+                check(!(bool)typeof(SaveManager).GetMethod("TryResetPlayerProgress", flags).Invoke(manager, null),
+                    "A player reset cannot interrupt a pending game transaction.");
             }
             finally { UnityEngine.Object.DestroyImmediate(root); }
+        }
+
+        [Serializable]
+        private sealed class GraphicsFixture : ISave
+        {
+            public bool useLowEffects;
+            public void Flush() { }
+        }
+
+        private static void VerifyPlayerReset(string folder, Action<bool, string> check)
+        {
+            string path = Path.Combine(folder, SaveManager.SAVE_FILE_NAME_EDITOR);
+            if (SerializationHelper.GetPersistentFilePath(SaveManager.SAVE_FILE_NAME_EDITOR) != path)
+                throw new InvalidOperationException("Player reset verification requires isolated save files.");
+
+            var profile = CreateFixture(415);
+            profile.GetSave<ContinuePlayingSave>("Continue Playing").Enable();
+            profile.GetSave<Localization.LanguageSave>("Language Settings").code = "vi";
+            profile.GetSave<Vibration.VibrationSave>("Vibration").IsVibrationEnabled = false;
+            profile.GetSave<InputSave>("Input").ActiveInput = MrX.Input.InputType.Gamepad;
+            profile.GetSave<GraphicsFixture>("Graphics Effects").useLowEffects = true;
+            profile.Flush();
+            SerializationHelper.JsonSerializeToPath(profile, path);
+
+            var root = new GameObject("Isolated player reset fixture");
+            root.SetActive(false);
+            try
+            {
+                var manager = root.AddComponent<SaveManager>();
+                const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+                typeof(SaveManager).GetField("saveType", flags).SetValue(manager, MrX.Save.SaveType.SaveFile);
+                bool Reset() => (bool)typeof(SaveManager).GetMethod("TryResetPlayerProgress", flags).Invoke(manager, null);
+                typeof(SaveManager).GetMethod("Load", flags).Invoke(manager, null);
+                manager.GetSave<Audio.AudioSave>("Audio").MusicVolume = 0.25f;
+                check(manager.GetSave<ContinuePlayingSave>("Continue Playing").HasUnfinishedStageData &&
+                    manager.GetSave<CurrencySave>(FixtureGoldHash).Amount == 415, "Load the isolated player before resetting.");
+                check(Reset() && !Reset(), "Player reset must commit only once.");
+                typeof(SaveManager).GetMethod("ForceSave", flags).Invoke(manager, null);
+            }
+            finally { UnityEngine.Object.DestroyImmediate(root); }
+
+            check(File.ReadAllText(path) == File.ReadAllText(path + ".bak"),
+                "Both profiles must contain the reset result, even after a final save.");
+            var fresh = SerializationHelper.JsonDeserializeFromPath<SaveDatabase>(path);
+            fresh.Init();
+            check(fresh.GetSave<CurrencySave>(FixtureGoldHash).Amount == 0 &&
+                fresh.GetSave<CurrencySave>(FixtureUnreadCellHash).Amount == 0 &&
+                !fresh.GetSave<ContinuePlayingSave>("Continue Playing").HasUnfinishedStageData,
+                "A reset clears wallets, unread progress and the run checkpoint.");
+            check(fresh.GetSave<Audio.AudioSave>("Audio").MusicVolume == 0.25f &&
+                fresh.GetSave<Localization.LanguageSave>("Language Settings").code == "vi" &&
+                !fresh.GetSave<Vibration.VibrationSave>("Vibration").IsVibrationEnabled &&
+                fresh.GetSave<InputSave>("Input").ActiveInput == MrX.Input.InputType.Gamepad &&
+                fresh.GetSave<GraphicsFixture>("Graphics Effects").useLowEffects,
+                "A reset preserves current and unread device preferences.");
         }
 
         private static SaveDatabase CreateFixture(int gold)

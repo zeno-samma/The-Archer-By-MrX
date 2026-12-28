@@ -2,15 +2,15 @@
 
 ## Cách hoạt động
 
-Ba ví Năng lượng, Gold, Gem xuất hiện trên Stage, Armory, Upgrades, Forge, Daily Quests và Achievements. Nút **+** sau năng lượng/gold mở bảng giá; chỉ bấm **Mua** trong bảng mới trừ gem. X, Escape hoặc gamepad Cancel đóng bảng. Bảng mua khóa điều hướng menu và phím tắt Stage trong lúc mở.
+Bản offline tắt mua năng lượng bằng đá quý. Ví năng lượng vẫn hiển thị số hiện có. Nút **+** của vàng vẫn mở bảng giá, chỉ trừ đá quý khi bấm **Mua**. X, Escape hoặc gamepad Cancel đóng bảng.
 
 - Hồ sơ chưa từng có năng lượng được khởi tạo đầy một lần. Mặc định **30 năng lượng**.
-- Start một run mới trừ `Energy Cost` của stage. Thiếu năng lượng không tăng số lượt thử, không chuyển scene và mở bảng mua. Nhấn Start lặp trong lúc chuyển màn không trừ thêm.
+- Vào lượt mới sẽ trừ `Energy Cost` của màn. Nếu thiếu năng lượng, trò chơi thông báo chờ hồi phục, giữ nguyên số lượt thử và màn hiện tại. Nhấn Start lặp trong lúc chuyển màn không trừ thêm.
 - Tiếp tục run dang dở không trừ năng lượng lại. Công cụ vào stage thử nghiệm trực tiếp của Editor giữ đường đi thử nghiệm cũ.
 - Mặc định hồi **5 năng lượng mỗi giờ**, tính theo giờ đã trôi qua từ khi bắt đầu thiếu năng lượng. Không phải mỗi lần đồng hồ chuyển sang giờ mới.
 - Khi đóng game, giờ đã trôi qua vẫn được tính lúc mở lại; phần thời gian lẻ được giữ. Khi đầy, dừng hồi và không tích trữ các giờ chờ. Khi tiêu từ mức đầy, bắt đầu đồng hồ mới.
-- Gói mua mặc định: **10 năng lượng / 20 gem**, **1.000 gold / 10 gem**. Giá và số lượng thay được trong Inspector. Gói năng lượng vượt sức chứa bị từ chối toàn bộ, không trừ gem và không bán một phần gói với nguyên giá.
-- Mua năng lượng tối đa **5 lần/ngày** mặc định, reset **00:00 UTC+7**. Chỉnh `dailyEnergyPurchaseLimit` và `purchaseResetUtcOffsetHours` trong cấu hình; 0 lượt tắt mua năng lượng. Chỉ mua thành công mới tính lượt; giữ số lượt qua reload, đồng hồ lùi không reset. Gold không dùng hạn mức này. Bảng mua có số lượt còn lại và khóa nút khi hết.
+- Gói vàng mặc định đổi 10 đá quý lấy 1.000 vàng.
+- Giữ **Daily Energy Purchase Limit** bằng **0** trong bản offline. Mọi nút mua năng lượng đều ẩn và giao dịch bị chặn trước khi trừ đá quý. Tham số giá và hạn mức cũ vẫn còn để xem xét khi triển khai chế độ online. Số lượt mua đã lưu không ảnh hưởng đến hồi năng lượng.
 - Tiền và đồng hồ hồi dùng UTC của thiết bị. Nếu đồng hồ lùi, không cấp năng lượng cho khoảng thời gian lùi đó.
 
 Ví cập nhật qua event; đồng hồ hiển thị được kiểm tra mỗi giây, không ghi save mỗi giây. Năng lượng đã trừ được lưu trước khi tải run. Mua thành công và hồi đủ một giờ mới yêu cầu lưu; trong Game scene, yêu cầu ghi vẫn đi qua cơ chế gom save/checkpoint đang có.
@@ -19,11 +19,11 @@ Ví cập nhật qua event; đồng hồ hiển thị được kiểm tra mỗi 
 
 | Muốn chỉnh | File / nơi chỉnh |
 | --- | --- |
-| Trần năng lượng, lượng hồi mỗi giờ, lượng mua và giá gem | `Assets/The Archer/Resources/Menu Economy Settings.asset` |
+| Trần năng lượng, lượng hồi mỗi giờ, lượng mua và giá gem | `Assets/The Archer/Scriptables/Resources/Menu Economy Settings.asset` |
 | Chi phí của mỗi màn | Chọn asset tại `Assets/The Archer/Scriptables/Stages/Stage Data 00X.asset` → **Run Energy / Energy Cost**; hoặc Tools → MrX Studio → Stage Creator → **Run Energy Cost** |
 | Bố cục, màu, chữ, nút và bảng mua | `Assets/The Archer/Prefabs/UI/Menu Pages/Menu Economy.prefab` |
 | Đổi icon ví | Currency `energy` trong `Assets/The Archer/Scriptables/Currencies Database.asset` và Image trong prefab ví |
-| Bản dịch | `Assets/The Archer/Resources/Menu Translations.asset` |
+| Bản dịch | `Assets/The Archer/Scriptables/Resources/Menu Translations.asset` |
 
 Giữ giá và lượng mua dương, trần và lượng hồi lớn hơn 0. Chi phí run bằng 0 cho phép màn miễn phí. Đặt chi phí cao hơn trần có thể khiến màn không vào được với sức chứa cấu hình hiện tại.
 
@@ -48,7 +48,7 @@ Tools → MrX Studio → Economy → **Install Energy and Exchange Prefab** dàn
 
 Ba trang Upgrades, Achievements và Forge đã được bổ sung tiêu đề, mô tả, trạng thái, thông báo và các mẫu có số liệu động. Tên trang bị của các công thức hiện có cũng được bổ sung. Chuỗi nhiều dòng được đối chiếu theo khoảng trắng; `{0}` và `{1}` giữ số liệu riêng và ưu tiên mẫu cụ thể trước mẫu tổng quát.
 
-`Assets/The Archer/Resources/Menu Translation Additions.txt` là dữ liệu nhập ban đầu gồm năm cột Anh/Việt/Tây Ban Nha/Bồ Đào Nha/Pháp. Sau khi nhập, chỉnh bảng `.asset` trong Inspector. Tools → MrX Studio → Localization → **Import Additional Menu Translations** chỉ thêm khóa mới, giữ nội dung đã chỉnh của khóa cũ và bổ sung glyph font cần thiết. Nội dung mới do bạn thêm về sau cần thêm bản dịch tương ứng; không tự dịch tên dữ liệu hoặc đổi ID gameplay.
+`Assets/The Archer/Scriptables/Resources/Menu Translation Additions.txt` là dữ liệu nhập ban đầu gồm năm cột Anh/Việt/Tây Ban Nha/Bồ Đào Nha/Pháp. Sau khi nhập, chỉnh bảng `.asset` trong Inspector. Tools → MrX Studio → Localization → **Import Additional Menu Translations** chỉ thêm khóa mới, giữ nội dung đã chỉnh của khóa cũ và bổ sung glyph font cần thiết. Nội dung mới do bạn thêm về sau cần thêm bản dịch tương ứng; không tự dịch tên dữ liệu hoặc đổi ID gameplay.
 
 ## Xác minh trong Unity Editor ngày 20/10/2026
 

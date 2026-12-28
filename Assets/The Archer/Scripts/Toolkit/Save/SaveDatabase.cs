@@ -47,6 +47,23 @@ namespace MrX.Save
             }
         }
 
+        internal string CreatePreferencesSnapshot()
+        {
+            // Keep only device preferences. Future progression cells must start fresh too.
+            var preferences = new HashSet<int>
+            {
+                "Audio".GetHashCode(), "Vibration".GetHashCode(), "Input".GetHashCode(),
+                "Graphics Effects".GetHashCode(), "Language Settings".GetHashCode()
+            };
+            var fresh = new SaveDatabase
+            {
+                saveCellsList = saveCellsList.FindAll(cell => preferences.Contains(cell.Hash))
+            };
+            // Include unsaved toggles and preserve the JSON of settings not read this session.
+            fresh.Flush();
+            return JsonUtility.ToJson(fresh);
+        }
+
         public T GetSave<T>(int hash) where T : ISave, new()
         {
             foreach(var cell in saveCellsList) 

@@ -19,6 +19,7 @@ namespace MrX.EditorTools
     public static class ArmoryUpgradeVerification
     {
         [MenuItem("Tools/MrX Studio/UI/Verify Bag Stats and Upgrades")]
+        private static void RunFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Run);
         public static void Run() { Debug.Log(Verify()); }
         public static string Verify()
         {

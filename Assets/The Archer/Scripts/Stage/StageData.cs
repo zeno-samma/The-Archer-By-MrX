@@ -276,6 +276,20 @@ namespace MrX
             return rooms[index];
         }
 
+        internal StageData CloneForTutorial(params WaveData[] waves)
+        {
+            var copy = Instantiate(this);
+            copy.hideFlags = HideFlags.DontSave;
+            copy.energyCost = 0;
+            copy.showStageObjective = false;
+            copy.showAbilitySelector = false;
+            copy.scaleEnemiesToPlayerLevel = false;
+            copy.enemyPcLevel = 1;
+            copy.rooms.RemoveRange(1, copy.rooms.Count - 1);
+            copy.rooms[0].SetTutorialWaves(waves);
+            return copy;
+        }
+
         public virtual PurchasedCondition GetPurchaseUnlockCondition()
         {
             for(int i = 0; i < unlockConditions.Count; i++)

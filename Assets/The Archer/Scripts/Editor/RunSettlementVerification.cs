@@ -188,17 +188,19 @@ namespace MrX.EditorTools
                 }
 
                 var nightmare = stage.NightmareBossStoneReward;
-                check(nightmare.ChancePercent == 5 * (stage.CampaignNumber + 1) &&
+                check(nightmare.ChancePercent == 100 && nightmare.Quantity.Min == 4 && nightmare.Quantity.Max == 8 &&
                     table.GetPrizes(StageDifficulty.Nightmare).Count == 0,
-                    "Campaign Nightmare uses the selected stage's stone chance with no equipment pool");
+                    "Every campaign Nightmare boss guarantees 4-8 stones without equipment");
                 var nightmareToken = stage.GetCampaignCode(StageDifficulty.Nightmare);
-                double limit = nightmare.ChancePercent / 100d;
-                var hit = service.PrepareFromDrops(nightmareToken, "boss-stone", null, 0, limit - .0001, 0, nightmare);
-                var miss = service.PrepareFromDrops(nightmareToken, "boss-miss", null, 0, limit, 0, nightmare);
-                check(hit?.grant.kind == LuckyRewardKind.Material && hit.grant.material == CraftingMaterial.RefinementEssence &&
-                    hit.grant.amount == nightmare.Quantity.Min && hit.bonuses == null && miss == null &&
-                    service.PrepareFromDrops(nightmareToken, "boss-miss", null, 0, 0, 0, nightmare) == null,
-                    "Nightmare grants only stones on success and retains a failed roll");
+                var first = service.CollectNightmareBossStone(nightmareToken, "boss", nightmare, 1, 0);
+                check(first?.kind == LuckyRewardKind.Material && first.material == CraftingMaterial.RefinementEssence &&
+                    first.amount == 4 && service.GetCollected(nightmareToken).Single() == first,
+                    "A single kill counts before the rest of the room is cleared, even at roll 1");
+                var partner = service.CollectNightmareBossStone(nightmareToken, "partner", nightmare, 0, 1);
+                check(partner?.kind == LuckyRewardKind.Material && partner.material == CraftingMaterial.RefinementEssence &&
+                    partner.amount == 8 && service.CollectNightmareBossStone(nightmareToken, "boss", nightmare, 0, 1) == null &&
+                    service.GetCollected(nightmareToken).Sum(grant => grant.amount) == 12,
+                    "The partner rolls independently and replaying a kill cannot grant stones twice");
             }
         }
 

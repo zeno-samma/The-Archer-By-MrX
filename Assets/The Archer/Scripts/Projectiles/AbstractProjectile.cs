@@ -74,7 +74,10 @@ namespace MrX.Projectile
 
         protected virtual void RefreshProjectileGraphics()
         {
-            bool reduced = GraphicsEffectsSettings.ReduceEffects;
+            // Preserve moving shots and trails at both quality levels. Area attacks
+            // still use their lightweight marker, beam or explicit warning.
+            bool reduced = GraphicsEffectsSettings.ReduceEffects &&
+                (UsesGroundMarker || UsesBeamBody || AttackWarning != null);
             if (reduced)
             {
                 var warning = AttackWarning;

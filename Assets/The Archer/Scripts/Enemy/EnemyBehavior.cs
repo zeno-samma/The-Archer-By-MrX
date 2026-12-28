@@ -159,6 +159,7 @@ namespace MrX.Enemy
 
         public bool UseDrop { get; protected set; }
         private bool bossChestDropped;
+        private bool isNightmarePartner;
         private Vector3 lootSpawnPosition;
         private int lootSpawnIndex = -1;
         private int waveSpawnIndex = -1;
@@ -281,6 +282,7 @@ namespace MrX.Enemy
         internal void SpawnNightmarePartner(Vector3 position, Quaternion rotation)
         {
             Spawn(position, rotation, useDrop: false);
+            isNightmarePartner = true;
             Damage = (float)Damage * 0.65f;
             CollisionDamage = Damage * collisionDamageMultiplier;
             healthbar.Init(healthbar.MaxHP * 0.7f);
@@ -288,6 +290,7 @@ namespace MrX.Enemy
 
         public virtual void Spawn(Vector3 position, Quaternion rotation, bool useDrop = true)
         {
+            isNightmarePartner = false;
             bossChestDropped = false; lootSpawnPosition = position; lootSpawnIndex = -1;
             var map = StageController.CurrentRoomStage;
             SetMapLighting(map.EnemyBodyLighting, map.EnemySpecularLighting);
@@ -753,6 +756,13 @@ namespace MrX.Enemy
 
         }
 
+        internal void CollectNightmareBossStone()
+        {
+            // A partner has no ordinary drops. Summons with drops disabled stay ineligible.
+            if (!UseDrop && !isNightmarePartner) return;
+            StageController.DropManager.CollectNightmareBossStone(Data.EnemyType, lootSpawnIndex, lootSpawnPosition);
+        }
+
         private void DropConfiguredBossRewards()
         {
             var config = Resources.Load<Crafting.CraftingDatabase>(Crafting.CraftingDatabase.ResourcePath);
@@ -793,13 +803,10 @@ namespace MrX.Enemy
             // Đặt dòng này lên trên cùng để xem hàm có được gọi tới không
             // Debug.Log($"[TỔNG KIỂM TRA DROP] Quái: {gameObject.name} | Gọi hàm Drop: CÓ | UseDrop: {UseDrop}");
             if (!UseDrop) return;
-            if (Data.IsBoss && !StageController.IsTowerRun && !bossChestDropped)
+            if (Data.IsBoss && !StageController.IsTowerRun && !StageController.IsCampaignNightmare && !bossChestDropped)
             {
                 bossChestDropped = true;
-                if (StageController.IsCampaignNightmare)
-                    StageController.DropManager.DropNightmareBossStone(Data.EnemyType, lootSpawnIndex, lootSpawnPosition, transform.position);
-                else
-                    DropConfiguredBossRewards();
+                DropConfiguredBossRewards();
             }
 
             int counter = 0;

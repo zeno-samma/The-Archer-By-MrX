@@ -22,6 +22,7 @@ namespace MrX.Currency
         }
 
         [MenuItem("Tools/MrX Studio/Migration/Migrate from Cost to Price")]
+        private static void RunCheckMenuFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(RunCheckMenu);
         private static void RunCheckMenu()
         {
             RunCheck(false);

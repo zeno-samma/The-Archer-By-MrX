@@ -9,6 +9,7 @@ namespace MrX.ReadMe
         protected ReadMe readme;
 
         [MenuItem("Tools/MrX Studio/Readme", priority = 2000)]
+        private static void OpenWindowFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(OpenWindow);
         public static void OpenWindow()
         {
             string[] guids = AssetDatabase.FindAssets("t:ReadMe");

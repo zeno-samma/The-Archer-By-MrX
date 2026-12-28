@@ -240,7 +240,7 @@ namespace MrX.Drop
             }
             if (drop is BossChestDropBehavior chest && chest.Reward != null)
             {
-                if (HasAliveIndicators) itemsQueue.Enqueue(chest.Reward); else SpawnRewardIndicator(chest.Reward);
+                ShowRewardIndicator(chest.Reward);
                 if (chest.Reward.kind is LuckyRewardKind.Equipment or LuckyRewardKind.Fragments)
                 {
                     GameController.DailyQuestsManager?.Record(Quests.DailyQuestType.CollectItems);
@@ -290,6 +290,12 @@ namespace MrX.Drop
 
                 itemText.onIndicatorHidden += OnItemTextIndicatorHidden;
             }
+        }
+
+        private void ShowRewardIndicator(LuckyGrant grant)
+        {
+            if (HasAliveIndicators) itemsQueue.Enqueue(grant);
+            else SpawnRewardIndicator(grant);
         }
 
         private void SpawnRewardIndicator(LuckyGrant grant)
@@ -363,15 +369,12 @@ namespace MrX.Drop
             return run.IsEndlessRun ? $"{key}:endless:{run.EndlessCycle}" : key;
         }
 
-        internal void DropNightmareBossStone(EnemyType enemyType, int spawnIndex, Vector3 spawnPosition, Vector3 dropPosition)
+        internal void CollectNightmareBossStone(EnemyType enemyType, int spawnIndex, Vector3 spawnPosition)
         {
-            var stone = StageController.NightmareBossStoneReward;
-            if (stone.ChancePercent <= 0) return;
-
             var key = GetBossLootKey(ContinuePlayingSave, enemyType, spawnIndex, spawnPosition);
-            var receipt = GameController.ArmoryManager.BossChests.PrepareFromDrops(ContinuePlayingSave.RunToken,
-                key, null, 0, Random.value, Random.value, stone);
-            DropBossChest(receipt, dropPosition);
+            var reward = GameController.ArmoryManager.BossChests.CollectNightmareBossStone(
+                ContinuePlayingSave.RunToken, key, StageController.NightmareBossStoneReward, Random.value, Random.value);
+            if (reward != null) ShowRewardIndicator(reward);
         }
 
         public BossChestDropBehavior DropBossChest(BossChestReceipt receipt, Vector3 position)

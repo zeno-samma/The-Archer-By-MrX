@@ -28,9 +28,15 @@ namespace MrX.Currency
         public CurrencySave Gems { get; private set; }
         public event Action Changed;
         public bool Ready => Settings != null && Settings.maximumEnergy > 0 && Settings.energyPerHour > 0 && Energy != null && Gold != null && Gems != null;
+        public bool EnergyPurchasesEnabled => Ready && Settings.dailyEnergyPurchaseLimit > 0;
         public int RemainingEnergyPurchases
         {
-            get { EnsurePurchaseDay(); return Math.Max(0, Settings.dailyEnergyPurchaseLimit - recovery.energyPurchases); }
+            get
+            {
+                if (!EnergyPurchasesEnabled) return 0;
+                EnsurePurchaseDay();
+                return Math.Max(0, Settings.dailyEnergyPurchaseLimit - recovery.energyPurchases);
+            }
         }
         private void EnsurePurchaseDay()
         {
@@ -110,6 +116,8 @@ namespace MrX.Currency
         {
             if (busy) return ExchangeResult.Busy;
             if (!Ready || Gems == null || Gold == null || (currencyId != "gold" && currencyId != "energy")) return ExchangeResult.InvalidConfiguration;
+            // A stale offer must not charge gems, touch recovery or roll the saved purchase day.
+            if (currencyId == "energy" && !EnergyPurchasesEnabled) return ExchangeResult.DailyLimit;
             Refresh();
             int amount = currencyId == "energy" ? Settings.energyPurchaseAmount : Settings.goldPurchaseAmount;
             int price = currencyId == "energy" ? Settings.energyGemPrice : Settings.goldGemPrice;

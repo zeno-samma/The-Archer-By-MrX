@@ -9,6 +9,7 @@ namespace MrX.EditorTools
     public static class RuneSocketVerification
     {
         [MenuItem("Tools/MrX Studio/UI/Verify Rune Socket Migration")]
+        private static void RunFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Run);
         public static void Run() => Debug.Log(Verify());
 
         public static string Verify()
@@ -20,11 +21,28 @@ namespace MrX.EditorTools
 
             Require(!RuneBalanceSettings.CanSocketAtLevel(39) && RuneBalanceSettings.CanSocketAtLevel(40),
                 "The campaign account level gate must open at 40.");
-            Require(RuneInventory.Available.All(r => r.BonusType != RuneBonusType.ExtraFrontArrow),
-                "Extra arrows are still in the active catalog.");
-            foreach (var slot in new[] { EquipmentSlot.Talisman, EquipmentSlot.Bracers, EquipmentSlot.Charm, EquipmentSlot.Belt })
-                Require(!RuneInventory.HasRunesFor(slot),
-                    $"Unexpected rune pool for {slot}.");
+            Require(RuneInventory.Available.All(r => r != null && r.BonusType != RuneBonusType.ExtraFrontArrow),
+                "Destroyed or retired rune in the active catalog.");
+            var effects = Enum.GetValues(typeof(RuneBonusType)).Cast<RuneBonusType>()
+                .Where(effect => effect != RuneBonusType.None && effect != RuneBonusType.ExtraFrontArrow).ToArray();
+            foreach (ItemType item in Enum.GetValues(typeof(ItemType)))
+            {
+                var slot = item.ToEquipmentSlot();
+                Require(slot != EquipmentSlot.SecondRing && slot.ToItemType() == item && RuneInventory.HasRunesFor(slot),
+                    $"Invalid or missing rune slot for {item}.");
+                foreach (var effect in effects)
+                {
+                    Require(RuneBalanceSettings.MaxPerSlot(effect) == 1 && RuneBalanceSettings.MaxCopies(effect) == 6,
+                        $"Unexpected stacking limits for {effect}.");
+                    for (var tier = RuneQuality.Standard; tier <= RuneQuality.Mythic; tier++)
+                    {
+                        var rune = RuneInventory.Resolve(slot, effect, tier);
+                        Require(rune != null && rune.Icon != null && rune.BonusAmount > 0 &&
+                            EquipmentRuneSockets.IsCompatible(slot, rune) && RuneInventory.Find(rune.Id) == rune,
+                            $"Missing or invalid rune for {slot}, {effect}, {tier}.");
+                    }
+                }
+            }
 
             // IDs from the original weapon pool and the previous generated tier format.
             const string arrow = "4a91d3eafdec570683feb5846822a25d";

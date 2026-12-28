@@ -13,6 +13,7 @@ namespace MrX.EditorTools
         private const string EnhancementPath = "Assets/The Archer/Scriptables/Resources/Equipment/Equipment Enhancement.prefab";
 
         [MenuItem("Tools/MrX Studio/UI/Build Equipment Enhancement Popup")]
+        private static void BuildEnhancementFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(BuildEnhancement);
         public static void BuildEnhancement()
         {
             var root = PrefabUtility.LoadPrefabContents(EnhancementPath);

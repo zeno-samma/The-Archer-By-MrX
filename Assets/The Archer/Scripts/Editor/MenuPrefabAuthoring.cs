@@ -30,6 +30,7 @@ namespace MrX.EditorTools
             throw new System.Exception(field);
         }
         [MenuItem("Tools/MrX Studio/UI/Install Authored Menu Prefabs")]
+        private static void InstallFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Install);
         public static void Install()
         {
             if (EditorApplication.isPlaying) throw new System.Exception("Exit Play Mode before authoring.");

@@ -22,11 +22,11 @@ MonoBehaviour:
   journeyBossPrefab: {fileID: 0}
   journeyHeroOffset: {x: 2.45, y: 0, z: 4.2}
   journeyHeroYaw: -67
-  stageName: "Dry Well Desert"
+  stageName: Dry Well Desert
   campaignNumber: 1
   energyCost: 0
   showStageObjective: 1
-  stageObjective: "Clear a path past the dry well and track the prisoner convoy."
+  stageObjective: Clear a path past the dry well and track the prisoner convoy.
   stageMusic: {fileID: 11400000, guid: b1ff3aeba1a032048b384624765ff9df, type: 2}
   showAbilitySelector: 1
   pcCombatProfile: {fileID: 0}
@@ -56,10 +56,10 @@ MonoBehaviour:
   nightmareBossHpFactor: 2.375
   nightmareBossDamageFactor: 1.3664
   nightmareBossStoneReward:
-    chance: 10
+    chance: 100
     quantity:
-      minimum: 1
-      maximum: 2
+      minimum: 4
+      maximum: 8
   basicStarRewards:
     oneStar:
       heroCards: 50

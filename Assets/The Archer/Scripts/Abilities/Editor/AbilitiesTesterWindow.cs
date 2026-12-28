@@ -26,6 +26,7 @@ namespace MrX.Abilities
         protected TestingPresetsListContainer testingPresetsListContainer;
 
         [MenuItem("Tools/MrX Studio/Abilities Tester #a")]
+        private static void OpenWindowFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(OpenWindow);
         public static void OpenWindow()
         {
             AbilitiesTesterWindow wnd = GetWindow<AbilitiesTesterWindow>();

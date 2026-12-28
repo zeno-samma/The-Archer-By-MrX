@@ -2,6 +2,10 @@
 
 ## Sửa bố cục
 
+Trên Android, chỉnh **Main Menu → MainMenu_Android → Responsive Frame** trong scene. Khung điều khiển bám vùng an toàn. **Full Screen Backdrop** giữ nền Phiêu lưu, **Page Backdrops** quản lý nền các trang còn lại trừ Trang bị. Tỉ lệ dương giữ tỉ lệ ảnh và cắt phần dư theo pivot. Giá trị 0 cho nền giãn phủ màn hình. Tránh gắn thêm Aspect Ratio Fitter vào cùng một nền. Trang bị dùng `ArmoryResponsiveLayout` riêng.
+
+Để kiểm tra, chạy `MrX.EditorTools.ResponsivePlaytest.VerifyMenuCoverage()` trong Edit Mode. Bài kiểm tra mở bản xem trước của scene và đo 9 lớp nền ở 6 cấu hình, gồm màn 720 × 1604 có vùng khuyết 65 px phía trên.
+
 Menu có hai bố cục lưu trong prefab: ngang **3840 × 2160**, dọc **1080 × 2160**. Khi đổi hướng, script áp vị trí/kích thước đã lưu; không tạo cây UI runtime. Khung thiết kế thu phóng đồng nhất trong vùng an toàn, hình nền phủ màn hình và giữ tỉ lệ. Tablet/màn hình rộng có thể có thêm khoảng nền quanh khung để giữ tỉ lệ các phần tử.
 
 Ở dọc, Stage xếp hero, preview, phần thưởng và Start theo chiều trên xuống; Armory đặt chỉ số/túi dưới hero; Upgrades đặt lựa chọn/chỉ số phía trên danh sách. Quest/Achievements đặt danh sách dưới tiêu đề; Forge đặt nguyên liệu trên công thức. Inventory có 4 cột ở dọc, 6 cột ở ngang. Vòng quay, bảng mua và chọn ngôn ngữ có vị trí dọc riêng.
@@ -21,7 +25,7 @@ Inventory và Upgrades hỗ trợ con lăn; kéo cảm ứng vẫn hoạt độn
 
 Bảng dịch hiện có **210 mục**, gồm tiêu đề/mô tả năm quest, tiến độ, thời gian reset, trạng thái và thông báo nhận thưởng bằng en/vi/es/pt/fr. Quest mới cần thêm bản dịch trong `Menu Translations.asset`; xem [Menu Languages](Menu%20Languages.md).
 
-Mua năng lượng mặc định tối đa **5 lần/ngày**. Trong `Resources/Menu Economy Settings.asset`, chỉnh **Daily Energy Purchase Limit** và **Purchase Reset Utc Offset Hours**. Reset mặc định **00:00 UTC+7**; giới hạn 0 tắt mua năng lượng. Bảng mua hiển thị số lượt còn lại, khóa nút khi hết. Chỉ giao dịch thành công tính lượt; thiếu gem, đầy năng lượng, cấu hình sai không tính lượt. Gold không dùng hạn mức này. Lượt đã dùng lưu cùng giao dịch, giữ qua reload. Đồng hồ lùi không reset lượt; đây là giờ thiết bị, chưa xác thực thời gian máy chủ.
+Bản offline đặt **Daily Energy Purchase Limit** bằng **0**. Xem [Năng lượng và đổi gem](Energy%20and%20Gem%20Exchange.md) để biết cấu hình và cách xử lý khi thiếu năng lượng.
 
 ## Stage mặc định và resume
 
@@ -47,7 +51,7 @@ Các đường dẫn sau bắt đầu từ gốc repository.
 | ID stage đang chơi | `Assets/The Archer/Scripts/Stage/ContinuePlayingSave.cs` |
 | Resume đúng stage | `Assets/The Archer/Scripts/Stage/StageController.cs` |
 
-## Xác minh
+## Xác minh phiên bản trước khi tắt mua năng lượng
 
 Kiểm tra Unity Editor qua MCP dùng hồ sơ riêng: mua đủ 5 lượt, chặn lượt 6 không mất gem, giữ hạn mức sau reload; reset UTC+7, đồng hồ lùi, thiếu tiền và đầy năng lượng. Logic/reference đạt 1.355 điều kiện; bảng dịch đạt 1.323 điều kiện (bao gồm reference prefab, không phải số kịch bản gameplay độc lập). Quest có 50 đối chiếu tiêu đề/mô tả trực tiếp qua năm ngôn ngữ.
 

@@ -21,6 +21,7 @@ namespace MrX.EditorTools
         private static readonly Color Ember = Hex(0xFFCF88);
 
         [MenuItem("Tools/MrX Studio/Forge/Create Database If Missing")]
+        private static void CreateDatabaseFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(CreateDatabase);
         public static void CreateDatabase()
         {
             var path = Folder + "/Forge Page Database.asset";
@@ -38,6 +39,7 @@ namespace MrX.EditorTools
             AssetDatabase.CreateAsset(database, path); AssetDatabase.SaveAssets(); Selection.activeObject = database;
         }
         [MenuItem("Tools/MrX Studio/Forge/Build Editable Page Prefab")]
+        private static void BuildPrefabFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(BuildPrefab);
         public static void BuildPrefab()
         {
             var database = AssetDatabase.LoadAssetAtPath<ForgePageDatabase>(Folder + "/Forge Page Database.asset");

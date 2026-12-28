@@ -27,6 +27,7 @@ namespace MrX.Combat
         private Vector2 scroll;
 
         [MenuItem("Tools/MrX Studio/Combat/Tra cứu tăng trưởng quái và boss")]
+        private static void OpenFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Open);
         private static void Open()
         {
             var window = GetWindow<PcNpcGrowthReferenceWindow>();

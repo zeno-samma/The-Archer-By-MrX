@@ -19,6 +19,7 @@ namespace MrX.EditorTools
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
         private static Func<string> finishAnimation;
         [MenuItem("Tools/MrX Studio/Lucky Rewards/Run Isolated Checks")]
+        private static void RunFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Run);
         public static void Run() { Debug.Log(Verify()); }
         public static string Verify()
         {
@@ -477,9 +478,14 @@ namespace MrX.EditorTools
                         if (Mathf.Abs(slices[i].sector.fillAmount - 1f / slices.Length) > .00001f || slices[i].label.gameObject.activeSelf)
                             throw new Exception("Visual sectors must be equal and percentages hidden");
                         float midpoint = (i + .5f) * 360 / slices.Length * Mathf.Deg2Rad;
-                        var anchor = Vector2.one * .5f + new Vector2(Mathf.Sin(midpoint), Mathf.Cos(midpoint)) * .31f;
-                        if (Vector2.Distance(slices[i].icon.rectTransform.anchorMin, anchor) > .0001f)
-                            throw new Exception("Reward icons must be evenly spaced");
+                        using var spec = new SerializedObject(slices[i]);
+                        float radius = spec.FindProperty("prizeRadius").floatValue;
+                        var rect = slices[i].icon.rectTransform;
+                        // The icon may span multiple anchors. Its pivot marks the centre of the prize.
+                        var pivotAnchor = rect.anchorMin + Vector2.Scale(rect.anchorMax - rect.anchorMin, rect.pivot);
+                        var expectedPivot = Vector2.one * .5f + new Vector2(Mathf.Sin(midpoint), Mathf.Cos(midpoint)) * radius;
+                        if (!(radius > 0 && radius <= .5f) || Vector2.Distance(pivotAnchor, expectedPivot) > .0001f)
+                            throw new Exception("Reward icon pivot must match the sector midpoint and configured radius");
                     }
                     if (Mathf.Abs(disc.rect.width - disc.rect.height) > 1) throw new Exception("Wheel must remain circular");
                     return "Wheel animation: exact winning angle, unscaled time at timeScale=0, " + slices.Length + " configured prefab slices, circular layout and saved result passed.";

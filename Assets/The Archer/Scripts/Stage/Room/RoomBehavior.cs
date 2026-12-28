@@ -149,6 +149,11 @@ namespace MrX
             }
 
             yield return new WaitForSeconds(RoomData.FirstWaveStartDelay);
+            if (StageController.IsTutorial)
+            {
+                yield return WheelTrackTrial.WaitForMarker();
+                if (StageController.IsResultFinalized) yield break;
+            }
 
             // Mixed rooms can change the walkable geometry at every transition.
             if (StageController.IsNightmareAssault && !skipEnemies)
@@ -498,6 +503,11 @@ namespace MrX
                 yield return new WaitUntil(() => !WaitForLevelUpToEnd);
             }
 
+            if (StageController.IsTutorial && CurrentWaveIndex == 0)
+            {
+                yield return WheelTrackTrial.PickAbility();
+                if (StageController.IsResultFinalized) yield break;
+            }
             if (StageController.IsTowerRun && CurrentWaveIndex + 1 < RoomData.Waves.Length)
             {
                 var view = StageController.GameScreen.GetComponentInChildren<UI.MayaTowerView>(true);
@@ -608,7 +618,7 @@ namespace MrX
         {
             var completion = StageController.NightmareRoomCompletion ??
                 (StageController.CurrentNightmareCycle * StageController.StageData.RoomsCount + StageController.CurrentRoomIndex + 1);
-            if (ContinuePlayingSave.AchievementRoomWatermark < completion)
+            if (!StageController.IsTutorial && ContinuePlayingSave.AchievementRoomWatermark < completion)
             {
                 ContinuePlayingSave.AchievementRoomWatermark = completion;
                 GameController.AchievementsManager?.Record(Achievements.AchievementMetric.RoomsCompleted,
@@ -695,10 +705,21 @@ namespace MrX
         protected virtual void ProcessDefeatedEnemy(EnemyBehavior enemy)
         {
             enemy.UnsubscribeOnDefeat(OnEnemyDefeated);
+            // A training kill advances the wave but grants no drops or quest credit.
+            if (StageController.IsTutorial)
+            {
+                aliveEnemies.Remove(enemy);
+                return;
+            }
 
             if (aliveEnemies.Remove(enemy))
             {
-                if (enemy.Data != null && enemy.Data.IsBoss && ActiveBossCount > 0) ActiveBossCount--;
+                if (enemy.Data != null && enemy.Data.IsBoss)
+                {
+                    if (ActiveBossCount > 0) ActiveBossCount--;
+                    if (!enemy.IsAlive && !StageController.IsResultFinalized && StageController.IsCampaignNightmare)
+                        enemy.CollectNightmareBossStone();
+                }
                 if (StageController.Tower is TowerRunProfile tower && !StageController.IsResultFinalized &&
                     enemy.Data != null && enemy.Data.IsBoss && !enemy.IsAlive)
                 {
@@ -720,7 +741,7 @@ namespace MrX
                     GameController.AchievementsManager?.Record(Achievements.AchievementMetric.BossesDefeated, countForDay: false);
             }
 
-            // Pay the primary boss only after its partner and reinforcements are defeated.
+            // Only ordinary drops and XP wait for the partner and reinforcements.
             if ((NightmarePartner != null || StageController.IsNightmareAssault) &&
                 enemy.Data != null && enemy.Data.IsBoss && enemy.UseDrop)
             {
@@ -766,9 +787,6 @@ namespace MrX
                     deferredBossDrop.Drop(CurrentWave.WaveDropExperience / CurrentWave.EnemySpawns.Count);
                     deferredBossDrop = null;
                 }
-                if (NightmarePartner != null)
-                    StageController.DropManager.DropNightmareBossStone(NightmarePartner.EnemyType, -1,
-                        nightmarePartnerPosition, nightmarePartnerPosition);
 
                 onAllEnemiesDefeated?.Invoke();
 

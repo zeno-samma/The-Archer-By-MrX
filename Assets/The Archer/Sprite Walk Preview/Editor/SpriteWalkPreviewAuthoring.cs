@@ -31,6 +31,7 @@ namespace MrX.SpritePreview.Editor
         private static readonly Color Panel = new Color32(14, 30, 38, 248);
 
         [MenuItem("Tools/MrX Studio/Sprite Walk Preview/Build Assets")]
+        private static void BuildFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Build);
         public static void Build()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play Mode to build preview assets.");
@@ -44,6 +45,7 @@ namespace MrX.SpritePreview.Editor
         }
 
         [MenuItem("Tools/MrX Studio/Sprite Walk Preview/Open Playtest")]
+        private static void OpenPlaytestFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(OpenPlaytest);
         public static void OpenPlaytest()
         {
             if (EditorApplication.isPlaying) return;

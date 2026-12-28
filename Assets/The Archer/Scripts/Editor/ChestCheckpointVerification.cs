@@ -10,6 +10,7 @@ namespace MrX.EditorTools
         private const BindingFlags InstanceMembers = BindingFlags.Instance | BindingFlags.NonPublic;
 
         [MenuItem("Tools/MrX Studio/Save/Run Chest Checkpoint Checks")]
+        private static void RunChecksFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(RunChecks);
         public static void RunChecks() => Debug.Log(Verify());
 
         public static string Verify()

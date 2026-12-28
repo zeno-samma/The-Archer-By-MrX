@@ -64,6 +64,7 @@ namespace MrX.StageCreator
         }
 
         [MenuItem(WuxingTrialMenu)]
+        private static void StartWuxingTrialFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(StartWuxingTrial);
         public static void StartWuxingTrial()
         {
             if (!CanStart)

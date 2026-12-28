@@ -22,6 +22,7 @@ namespace MrX.EditorTools
         private const BindingFlags Flags = BindingFlags.Instance | BindingFlags.NonPublic;
 
         [MenuItem("Tools/MrX Studio/Stage/Verify Developer Tools")]
+        private static void RunVerificationFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(RunVerification);
         public static void RunVerification() => Debug.Log(Verify());
 
         [MenuItem("Tools/MrX Studio/Stage/Verify Developer Tools", true)]

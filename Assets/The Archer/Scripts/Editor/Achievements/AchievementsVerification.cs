@@ -18,6 +18,7 @@ namespace MrX.EditorTools
         private const BindingFlags PrivateInstance = BindingFlags.Instance | BindingFlags.NonPublic;
 
         [MenuItem("Tools/MrX Studio/Achievements/Run Logic Checks")]
+        private static void RunFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Run);
         public static void Run() { Debug.Log(Verify()); }
 
         public static string Verify()

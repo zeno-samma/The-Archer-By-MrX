@@ -21,6 +21,7 @@ namespace MrX.EditorTools
         private static bool CanPlay() => !EditorApplication.isPlayingOrWillChangePlaymode;
 
         [MenuItem(MenuPath)]
+        private static void PlayFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Play);
         public static void Play()
         {
             if (!StageDifficultyPlaytest.CanStart)

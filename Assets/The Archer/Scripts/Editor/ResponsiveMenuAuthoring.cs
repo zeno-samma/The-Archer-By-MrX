@@ -17,6 +17,7 @@ namespace MrX.EditorTools
         private static ResponsiveMenuLayout profile;
         private static Transform root;
         [MenuItem("Tools/MrX Studio/UI/Install Portrait and Landscape Layouts")]
+        private static void InstallFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Install);
         public static void Install()
         {
             if(Application.isPlaying)throw new InvalidOperationException("Edit Mode required.");

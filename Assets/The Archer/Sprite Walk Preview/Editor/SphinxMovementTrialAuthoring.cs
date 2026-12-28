@@ -31,6 +31,7 @@ namespace MrX.SpritePreview.Editor
         }
 
         [MenuItem(MenuPath)]
+        private static void PlayFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Play);
         public static void Play()
         {
             if (!CanPlay() || !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;

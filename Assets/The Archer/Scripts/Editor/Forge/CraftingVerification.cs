@@ -17,6 +17,7 @@ namespace MrX.EditorTools
     {
         private const BindingFlags Fields = BindingFlags.NonPublic | BindingFlags.Instance;
         [MenuItem("Tools/MrX Studio/Forge/Run Crafting Checks")]
+        private static void RunFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Run);
         public static void Run() { Debug.Log(Verify()); }
         public static string Verify()
         {

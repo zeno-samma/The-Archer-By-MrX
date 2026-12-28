@@ -16,6 +16,7 @@ namespace MrX.EditorTools
         private const string DailyRowPath = MenuPrefabAuthoring.Folder + "/Daily Achievement Row.prefab";
 
         [MenuItem("Tools/MrX Studio/Achievements/Create Database If Missing")]
+        private static void CreateDatabaseFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(CreateDatabase);
         public static void CreateDatabase()
         {
             var path = Folder + "/Achievements Database.asset";
@@ -45,6 +46,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem("Tools/MrX Studio/Achievements/Build Editable Page Prefab")]
+        private static void BuildPrefabFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(BuildPrefab);
         public static void BuildPrefab()
         {
             var database = AssetDatabase.LoadAssetAtPath<AchievementsDatabase>(Folder + "/Achievements Database.asset");

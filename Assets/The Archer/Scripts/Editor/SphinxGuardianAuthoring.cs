@@ -29,6 +29,7 @@ namespace MrX.EditorTools
         };
 
         [MenuItem("Tools/MrX Studio/Enemies/Create or Update Sphinx Guardian Prefab")]
+        private static void BuildFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Build);
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)

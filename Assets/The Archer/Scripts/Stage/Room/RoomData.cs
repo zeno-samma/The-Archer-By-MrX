@@ -16,6 +16,13 @@ namespace MrX
         [SerializeField] protected WaveData[] waves;
         public WaveData[] Waves => waves;
 
+        internal void SetTutorialWaves(WaveData[] encounters)
+        {
+            groupId = 0;
+            delayBetweenWaves = 1.1f;
+            waves = encounters;
+        }
+
         [SerializeField] protected Vector3 playerSpawnPoint;
         public Vector3 PlayerSpawnPoint => playerSpawnPoint;
 
@@ -135,6 +142,13 @@ namespace MrX
 
         [SerializeField] protected Vector3 localScale;
         public Vector3 LocalScale => localScale;
+
+        internal TransformData(Vector3 position)
+        {
+            this.position = position;
+            rotation = Quaternion.identity;
+            localScale = Vector3.one;
+        }
 
         public TransformData(Transform instanceTransform)
         {

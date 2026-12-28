@@ -34,20 +34,20 @@ namespace MrX
         }
 
         [Header("Nền cấp 1 (Level 1 baseline)")]
-        [SerializeField, Min(1)] private int baseHp = 5000;
-        [SerializeField, Min(1)] private int baseDamage = 30;
+        [SerializeField, Min(1)] private int baseHp = 10000;
+        [SerializeField, Min(1)] private int baseDamage = 42;
         [SerializeField, Min(1)] private float basePlayerDps = 170f;
         [SerializeField, Min(1)] private float basePlayerHealth = 500f;
 
         [Header("Cân bằng (Scaling)")]
-        [SerializeField, Range(0, 1), Tooltip("HP boss tăng theo lũy thừa của sát thương mỗi giây. 0,48 cho phép nâng đồ vẫn rút ngắn trận.")]
-        private float offenseExponent = .48f;
+        [SerializeField, Range(0, 1), Tooltip("Máu boss tăng theo sát thương kỳ vọng mỗi giây khi vào Tháp. Số mũ dưới 1 giúp nâng đồ vẫn rút ngắn trận.")]
+        private float offenseExponent = .8f;
         [SerializeField, Range(0, 1), Tooltip("Công boss tăng theo máu hiệu dụng của người chơi, đã tính giảm sát thương.")]
-        private float defenseExponent = .55f;
-        [SerializeField, Range(.1f, 1f), Tooltip("Sàn sức mạnh so với chuẩn cùng cấp (minimum power).")]
-        private float levelFloor = .5f;
-        [SerializeField, Range(0, 1), Tooltip("Sàn so với sức mạnh cao nhất đã mang vào trận, lưu riêng cho từng hero.")]
-        private float peakFloor = .85f;
+        private float defenseExponent = .75f;
+        [SerializeField, Range(0, 1), Tooltip("Sàn sức mạnh theo chuẩn cùng cấp. Đặt 0 để dùng cả chỉ số thấp hơn chuẩn.")]
+        private float levelFloor = 0f;
+        [SerializeField, Range(0, 1), Tooltip("Sàn theo sức mạnh cao nhất của hero. Đặt 0 để chỉ xét bộ đồ hiện tại.")]
+        private float peakFloor = 0f;
 
         [Header("Ba tầng cố định (Fixed floors)")]
         [SerializeField] private Floor[] floors =
@@ -121,7 +121,8 @@ namespace MrX
             float damage = baseDamage * floor.damage * (health / basePlayerHealth) *
                 Mathf.Pow(Mathf.Max(levelFloor, defense / health), defenseExponent);
             float tempo = index == 1 ? totemTempo : index == 2 ? golemTempo : 1f;
-            return new TowerFloorStats(Mathf.RoundToInt(hp), Mathf.RoundToInt(damage), floor.seconds, tempo, floor.enhancementStones);
+            return new TowerFloorStats(Mathf.Max(1, Mathf.RoundToInt(hp)), Mathf.Max(1, Mathf.RoundToInt(damage)),
+                floor.seconds, tempo, floor.enhancementStones);
         }
     }
 

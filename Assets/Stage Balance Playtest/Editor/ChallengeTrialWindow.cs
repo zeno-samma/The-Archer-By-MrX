@@ -12,6 +12,7 @@ namespace MrX.EditorTools
         [SerializeField] private bool timedCampaign;
 
         [MenuItem("Tools/MrX Studio/Challenge Playtest")]
+        private static void OpenFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Open);
         private static void Open()
         {
             GetWindow<ChallengeTrialWindow>("Challenge Playtest");

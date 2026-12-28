@@ -14,6 +14,7 @@ namespace MrX.EditorTools
         internal const string ShopIconPath = "Assets/The Archer/Sprites/UI/Main Menu/ui_dock_shop_market.png";
 
         [MenuItem("Tools/MrX Studio/Shop/Apply Shop Icon")]
+        private static void ApplyShopIconFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(ApplyShopIcon);
         public static void ApplyShopIcon()
         {
             var icon = AssetDatabase.LoadAssetAtPath<Sprite>(ShopIconPath);
@@ -31,6 +32,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem("Tools/MrX Studio/Shop/Install Shop in Main Menu")]
+        private static void InstallFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Install);
         public static void Install()
         {
             var scene = UnityEngine.SceneManagement.SceneManager.GetActiveScene();

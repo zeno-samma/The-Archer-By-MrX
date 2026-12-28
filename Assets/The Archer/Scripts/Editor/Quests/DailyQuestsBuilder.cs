@@ -11,6 +11,7 @@ namespace MrX.EditorTools
         private const string PrefabPath = MenuPrefabAuthoring.Folder + "/Daily Quests Page.prefab";
 
         [MenuItem("Tools/MrX Studio/Daily Quests/Build Editable Page Prefab")]
+        private static void BuildPrefabFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(BuildPrefab);
         public static void BuildPrefab()
         {
             var database = AssetDatabase.LoadAssetAtPath<DailyQuestsDatabase>(Folder + "/Daily Quests Database.asset");
@@ -27,6 +28,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem("Tools/MrX Studio/Daily Quests/Select Database")]
+        private static void SelectDatabaseFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(SelectDatabase);
         public static void SelectDatabase()
         { Selection.activeObject = AssetDatabase.LoadAssetAtPath<DailyQuestsDatabase>(Folder + "/Daily Quests Database.asset"); }
     }

@@ -56,6 +56,14 @@ namespace MrX.Enemy
             }
         }
 
+        private bool practiceSeedSent;
+        private bool IsDodgeLesson => StageController.IsTutorial && StageController.Room && StageController.Room.CurrentWaveIndex == 1;
+
+        public override void TakeDamage(float damage, DamageType damageType, bool isCrit = false, bool disableSound = false)
+        {
+            if (IsDodgeLesson && !practiceSeedSent) return;
+            base.TakeDamage(damage, damageType, isCrit, disableSound);
+        }
         protected override IEnumerator BehaviorCoroutine()
         {
             GraphicsEffectsSettings.PlayEffect(spawnParticle);
@@ -159,6 +167,15 @@ namespace MrX.Enemy
                 projectile.transform.DoLocalScale(Vector3.one, 0.05f);
                 projectile.Target = Target.transform;
                 projectile.transform.rotation = Quaternion.LookRotation((Target.transform.position - projectileSpawnPosition.position).SetY(0).normalized);
+                if (IsDodgeLesson && !practiceSeedSent)
+                {
+                    practiceSeedSent = true;
+                    projectile.Target = null;
+                    projectile.LaunchFromEnemy(0f, 0);
+                    if (projectile is MrX.Projectile.SimpleProjectile seed) seed.Speed = 4f;
+                    PlayShootingEffects();
+                    return;
+                }
                 projectile.LaunchFromEnemy(ScaleDamageAgainstPlayer(ProjectileDamage), Accuracy, Element);
                 PlayShootingEffects();
                 return;
@@ -207,6 +224,7 @@ namespace MrX.Enemy
 
         protected override void OnDisable()
         {
+            practiceSeedSent = false;
             nightmareShotLocked = false;
             base.OnDisable();
         }

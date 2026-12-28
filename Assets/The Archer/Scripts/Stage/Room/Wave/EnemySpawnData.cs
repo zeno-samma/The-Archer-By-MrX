@@ -21,6 +21,13 @@ namespace MrX
         [SerializeField] protected EnemyOverrideData overrideData;
         public EnemyOverrideData OverrideData => overrideData;
 
+        internal EnemySpawnData(EnemyType type, Vector3 position, float health, float damage)
+        {
+            enemyType = type;
+            transformData = new TransformData(position);
+            overrideData = new EnemyOverrideData(health, damage);
+        }
+
         public EnemySpawnData(EnemyType enemyType, Transform instanceTransform)
         {
             this.enemyType = enemyType;
@@ -171,6 +178,13 @@ namespace MrX
             additionalDrop?.Count > 0 || dropOverrides?.Count > 0 || removeDrop?.Count > 0;
 
         public EnemyOverrideData() { }
+
+        internal EnemyOverrideData(float health, float damage)
+        {
+            overrideHP = overrideDamage = true;
+            hp = health;
+            this.damage = damage;
+        }
 
         public EnemyOverrideData(EnemyOverridesBehavior overridesBehavior)
         {

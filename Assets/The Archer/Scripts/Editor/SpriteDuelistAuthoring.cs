@@ -35,6 +35,7 @@ namespace MrX.EditorTools
         };
 
         [MenuItem("Tools/MrX Studio/Enemies/Create or Update Sprite Duelist Prefab")]
+        private static void BuildFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Build);
         public static void Build()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -62,6 +63,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem(SpawnMenu)]
+        private static void SpawnInCurrentRoomFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(SpawnInCurrentRoom);
         public static void SpawnInCurrentRoom()
         {
             if (!CanSpawn()) return;

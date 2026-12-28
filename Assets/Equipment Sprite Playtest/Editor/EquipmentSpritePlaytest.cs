@@ -66,6 +66,7 @@ namespace MrX.EditorTools
             SceneManager.GetSceneByPath(MainMenu).isLoaded;
 
         [MenuItem(MenuPath)]
+        private static void StartFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Start);
         private static void Start()
         {
             foreach (var sample in Samples) LoadItem(sample.path, sample.level);

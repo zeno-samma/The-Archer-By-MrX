@@ -47,8 +47,20 @@ namespace MrX.Save
         internal bool NeedsRecovery => fileWritesBlocked || writeFailed;
         private bool resettingLocalProfile;
         public bool IsGameplayWriteDeferred { get; private set; }
-        public void BeginGameplayBatch() { IsGameplayWriteDeferred = true; }
-        public void CommitGameplayBatch() { IsGameplayWriteDeferred = false; Save(false); }
+        private bool finalCheckpointOnly;
+        public void BeginGameplayBatch(bool finalCheckpointOnly = false)
+        {
+            IsGameplayWriteDeferred = true;
+            this.finalCheckpointOnly = finalCheckpointOnly;
+        }
+
+        public void CommitGameplayBatch()
+        {
+            IsGameplayWriteDeferred = false;
+            if (!finalCheckpointOnly) { Save(false); return; }
+            finalCheckpointOnly = false;
+            ForceSave();
+        }
         private Thread activeSaveThread;
 
         protected bool isSaving = false;
@@ -118,6 +130,7 @@ namespace MrX.Save
         {
             SaveDatabase = new SaveDatabase();
             SaveDatabase.Init();
+            WheelTrackTrialReward.InitializeNewProfile(SaveDatabase);
 
             LogSave("New save is created");
 
@@ -131,10 +144,11 @@ namespace MrX.Save
 
             if (saveType == SaveType.SaveFile)
             {
-                var database = LoadSave();
+                var database = LoadSave(out bool firstUse);
                 if (fileWritesBlocked) return;
                 SaveDatabase = database;
                 SaveDatabase.Init();
+                if (firstUse) WheelTrackTrialReward.InitializeNewProfile(SaveDatabase);
                 LogSave("Save file is loaded");
             }
             else
@@ -144,6 +158,7 @@ namespace MrX.Save
                 if (SaveDatabase == null) SaveDatabase = new SaveDatabase();
 
                 SaveDatabase.Init();
+                if (!PlayerPrefs.HasKey("save")) WheelTrackTrialReward.InitializeNewProfile(SaveDatabase);
 
                 LogSave("Loaded SaveDatabase from PlayerPrefs");
             }
@@ -153,10 +168,12 @@ namespace MrX.Save
             OnSaveLoaded?.Invoke();
         }
 
-        private SaveDatabase LoadSave()
+        private SaveDatabase LoadSave(out bool firstUse)
         {
+            firstUse = false;
 #if UNITY_WEBGL && !UNITY_EDITOR
             string jsonObject = load(SAVE_FILE_NAME);
+            firstUse = string.IsNullOrEmpty(jsonObject);
             if(!string.IsNullOrEmpty(jsonObject))
             {
                 try
@@ -219,6 +236,7 @@ namespace MrX.Save
                 Debug.LogWarning("Cannot safely load the profile. Waiting for a retry without changing the save files.");
                 return null;
             }
+            firstUse = saveDatabase == null;
             return saveDatabase ?? new SaveDatabase();
 #endif
 #endif
@@ -355,7 +373,9 @@ namespace MrX.Save
 
         private void ForceSave()
         {
-            if (SaveDatabase == null || fileWritesBlocked || resettingLocalProfile) return;
+            // A short tutorial always restarts from its menu snapshot. Neither Android
+            // pause/quit nor an encounter checkpoint may leak a partial run into 1-1.
+            if (finalCheckpointOnly || SaveDatabase == null || fileWritesBlocked || resettingLocalProfile) return;
             // A previous worker must finish before the final snapshot, otherwise
             // its older data could overwrite the last synchronous save on exit.
             if (activeSaveThread != null && activeSaveThread.IsAlive) activeSaveThread.Join();
@@ -477,9 +497,13 @@ namespace MrX.Save
             PlayerPrefs.Save();
         }
 
-        internal bool TryResetLocalProfile()
+        internal bool TryResetLocalProfile() => TryResetProfile(keepPreferences: false);
+
+        internal bool TryResetPlayerProgress() => TryResetProfile(keepPreferences: true);
+
+        private bool TryResetProfile(bool keepPreferences)
         {
-            if (!CanResetLocalProfile) return false;
+            if (!CanResetLocalProfile || (keepPreferences && shuttingDown)) return false;
             resettingLocalProfile = true;
             try
             {
@@ -487,7 +511,25 @@ namespace MrX.Save
                 if (activeSaveThread != null && activeSaveThread.IsAlive) activeSaveThread.Join();
                 activeSaveThread = null;
                 isSaving = false;
-                ResetLocalProfileData(Application.isEditor ? SAVE_FILE_NAME_EDITOR : SAVE_FILE_NAME);
+                string fileName = Application.isEditor ? SAVE_FILE_NAME_EDITOR : SAVE_FILE_NAME;
+                if (keepPreferences)
+                {
+                    string snapshot = SaveDatabase.CreatePreferencesSnapshot();
+                    if (saveType == SaveType.PlayerPrefs)
+                    {
+                        PlayerPrefs.SetString("save", snapshot);
+                        PlayerPrefs.Save();
+                    }
+                    else
+                    {
+                        SerializationHelper.ReplacePersistentProfile(fileName, snapshot);
+                    }
+                }
+                else
+                {
+                    ResetLocalProfileData(fileName);
+                }
+                // Cached managers still own old cells. Block saves until the app exits.
                 savePending = false;
                 return true;
             }

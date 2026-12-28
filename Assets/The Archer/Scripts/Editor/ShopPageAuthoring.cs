@@ -23,6 +23,7 @@ namespace MrX.EditorTools
         private static readonly string[] Categories = { "New items", "Promotions", "Limited time", "Common items" };
 
         [MenuItem("Tools/MrX Studio/Shop/Build Editable Shop Page")]
+        private static void BuildPrefabFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(BuildPrefab);
         public static void BuildPrefab()
         {
             if (EditorApplication.isPlaying) throw new InvalidOperationException("Exit Play Mode before authoring the shop.");

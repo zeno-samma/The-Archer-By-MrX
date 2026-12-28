@@ -72,6 +72,21 @@ namespace MrX.Armory
             return null;
         }
 
+#if UNITY_EDITOR
+        [UnityEditor.InitializeOnLoadMethod]
+        private static void RegisterEditorReset()
+        {
+            UnityEditor.EditorApplication.playModeStateChanged -= OnPlayModeChanged;
+            UnityEditor.EditorApplication.playModeStateChanged += OnPlayModeChanged;
+        }
+
+        private static void OnPlayModeChanged(UnityEditor.PlayModeStateChange state)
+        {
+            // Unity destroys the generated tiers on exit, but static lookups can outlive them.
+            if (state == UnityEditor.PlayModeStateChange.EnteredEditMode) ResetInventory();
+        }
+#endif
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetInventory()
         {

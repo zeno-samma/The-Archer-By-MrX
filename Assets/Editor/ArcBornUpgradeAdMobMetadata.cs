@@ -20,6 +20,7 @@ internal static class ArcBornUpgradeAdMobMetadata
     };
 
     [MenuItem("Tools/ArcBorn/Upgrade AdMob Metadata")]
+    private static void UpgradeMetadataFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(UpgradeMetadata);
     private static void UpgradeMetadata()
     {
         string projectRoot = Path.GetDirectoryName(Application.dataPath);

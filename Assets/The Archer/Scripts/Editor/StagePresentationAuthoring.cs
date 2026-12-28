@@ -19,6 +19,7 @@ namespace MrX.EditorTools
         private static void Set(Object target, string field, object value)
         { var so = new SerializedObject(target); so.FindProperty(field).objectReferenceValue = (Object)value; so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(target); }
         [MenuItem("Tools/MrX Studio/Stage/Install Developer Tools and Editor Preview")]
+        private static void InstallFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Install);
         public static void Install()
         {
             if (EditorApplication.isPlaying) throw new System.Exception("Exit Play Mode first.");

@@ -1,8 +1,12 @@
 # MrX Studio — Hướng dẫn bộ công cụ The Archer
 
-Menu của dự án nằm tại **Tools → MrX Studio**. Chọn **Tools Guide** để mở tài liệu này; **Readme** cũng có nút mở hướng dẫn. Tên namespace hiện tại là `MrX`, ví dụ `MrX.Armory`, `MrX.UI`, `MrX.EditorTools`.
+Mở **Tools → ArcBorn - Bảng công cụ** để tìm và chạy lệnh. Dùng **Ghim** để giữ lệnh ở đầu danh sách. Chọn **Đã ghim** để chỉ xem các mục yêu thích, hoặc **Đã dùng** và sắp xếp theo **Lượt dùng** để xem những lệnh bạn gọi thường nhất. Mỗi dòng có đường dẫn giúp phân biệt các lệnh trùng tên.
 
-Tài liệu đối chiếu source ngày 19/10/2026. Các tên lệnh dưới đây giữ đúng cách viết trong menu. Lệnh màu xám thường do đang ở sai chế độ Play/Edit; xem cột điều kiện. Console hiển thị kết quả các lệnh kiểm tra.
+Bảng đếm mỗi lần bạn gọi một lệnh từ menu Tools, phím tắt gắn với lệnh hoặc nút **Chạy**. Một lần gọi vẫn được tính nếu sau đó bạn hủy trong hộp thoại riêng của lệnh. Mở bảng, tìm kiếm, ghim và các lần công cụ tự gọi hàm bên trong đều không tăng số lượt. Tỷ lệ của từng lệnh được tính trên tổng lượt gọi của tất cả lệnh hiện có, kể cả khi bạn đang lọc. Dấu **—** nghĩa là chưa có lượt nào. Số liệu bắt đầu khi cài bộ đếm và được lưu riêng trên máy trong UserSettings/ArcBornToolUsage.asset.
+
+Các đường dẫn cũ vẫn dùng được. **Tools → MrX Studio → Tools Guide** mở tài liệu này. **Readme** cũng có nút mở hướng dẫn. Lệnh màu xám thường phụ thuộc vào chế độ Play/Edit hoặc đối tượng đang chọn. Danh sách chi tiết dưới đây được đối chiếu từ 19/10/2026. Bảng trong Unity đọc trực tiếp các lệnh hiện có.
+
+**Đặt lại dữ liệu trong game** nằm ở Cài đặt bên cạnh nút thoát. Chọn **Hủy** để quay lại. Chọn **Xóa tiến trình** để xóa tiến trình trên máy, bao gồm tiền, vật phẩm, trang bị và lượt chơi dở. Game sẽ đóng. Mở lại để bắt đầu từ đầu với ngôn ngữ, âm thanh, rung, điều khiển và hiệu ứng đã chọn. Nếu game chưa thể đặt lại, hãy đóng thông báo rồi thử lại.
 
 ## 1. Chọn công cụ theo công việc
 
@@ -78,7 +82,7 @@ Thẻ ngẫu nhiên từ thưởng qua ải, rương sao và vòng quay chỉ d�
 | **Get Currencies (1K)** | Đang Play, chọn một lần | Cộng **1.000 cho từng currency đã đăng ký**, gồm gold và gem. Ở menu cấp vào ví lâu dài; khi StageController đang loaded cấp vào ví gameplay. Không phải chỉ cấp gold. |
 | **Get Currencies (10K)** | Đang Play, chọn một lần | Tương tự trên, mỗi loại cộng 10.000. Muốn chọn riêng Gold/Gem hoặc item thì dùng DEV. |
 | **Open All Stages** | Đang Play | Mở khóa tất cả stage trong Stage Database, sau đó tự thoát Play. Không đánh dấu đã hoàn thành tất cả stage. |
-| **Delete Save File** | Đã thoát Play | Xóa save theo cơ chế SaveManager **và gọi PlayerPrefs.DeleteAll()**. Đây là lệnh xóa tiến trình, không phải dọn cache giao diện; không dùng trong luồng test thông thường. Sao lưu hồ sơ cần giữ trước khi chủ động dùng. |
+| **Delete Save File** | Đã thoát Play | Sau khi bạn xác nhận, Unity xóa bản lưu và PlayerPrefs của dự án trong Editor. Sao lưu hồ sơ cần giữ trước khi dùng. |
 
 Các lệnh cấp tiền/mở stage làm thay đổi tiến trình đang dùng. Lệnh cấp tiền nhanh không tự gọi Save ngay tại chỗ; dựa vào luồng save chung. Nút DEV lưu sau mỗi lần cấp và kiểm tra số lượng/tràn số nên phù hợp hơn khi cần cấp chính xác.
 

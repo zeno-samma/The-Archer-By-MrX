@@ -13,6 +13,7 @@ namespace MrX.EditorTools
     public static class MenuEconomyVerification
     {
         [MenuItem("Tools/MrX Studio/Economy/Run Energy Logic Checks")]
+        private static void RunFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Run);
         public static void Run() { Debug.Log(Verify()); }
         public static string Verify()
         {
@@ -21,6 +22,30 @@ namespace MrX.EditorTools
             var config=ScriptableObject.CreateInstance<MenuEconomySettings>();
             try
             {
+                var offlineWallets = new Wallets();
+                var offlineSaves = new Saves();
+                long offlineTime = 1000000;
+                var offline = new MenuEconomyService(config, offlineWallets, offlineSaves, () => offlineTime);
+                check(!offline.EnergyPurchasesEnabled && offline.RemainingEnergyPurchases == 0,
+                    "New settings disable energy purchases");
+                offlineWallets.Gems.Deposit(100);
+                check(offline.TrySpendForNewRun(15), "Stage costs still apply with purchases disabled");
+                var recovery = offlineSaves.GetSave<EnergyRecoverySave>("Energy Recovery");
+                recovery.purchaseDay = 1;
+                recovery.energyPurchases = 2;
+                int before = offlineSaves.Writes;
+                offlineTime += 3600;
+                check(offline.Buy("energy") == ExchangeResult.DailyLimit &&
+                    offlineWallets.Gems.Amount == 100 && offlineWallets.Energy.Amount == 15 &&
+                    offlineSaves.Writes == before && recovery.purchaseDay == 1 && recovery.energyPurchases == 2,
+                    "A disabled energy purchase leaves wallets, recovery and old quotas intact");
+                check(offline.Refresh() && offlineWallets.Energy.Amount == 20,
+                    "Natural energy recovery still works with purchases disabled");
+                check(offline.Buy("gold") == ExchangeResult.Success && offlineWallets.Gold.Amount == 1000 &&
+                    offlineWallets.Gems.Amount == 90, "Gold exchange still works with energy purchases disabled");
+
+                // Exercise the existing pack and daily quota with an explicitly enabled test config.
+                config.dailyEnergyPurchaseLimit = 5;
                 var wallets=new Wallets();var saves=new Saves();long now=100000;
                 var service=new MenuEconomyService(config,wallets,saves,()=>now);
                 check(service.Ready&&wallets.Energy.Amount==30,"Initial energy cap");
@@ -82,6 +107,8 @@ namespace MrX.EditorTools
                     check(root!=null&&root.GetComponentsInChildren<MrX.UI.MenuEconomyPanel>(true).Length==1,"Exactly one economy prefab per page");
                     foreach(var tr in root.GetComponentsInChildren<Transform>(true))check(GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(tr.gameObject)==0,"Missing script in "+path);
                 }
+                var liveSettings = Resources.Load<MenuEconomySettings>(MenuEconomySettings.ResourcePath);
+                check(liveSettings != null, "Menu economy settings available");
                 var menu = EditorSceneManager.OpenPreviewScene("Assets/The Archer/Scenes/Main Menu.unity");
                 try
                 {
@@ -91,6 +118,10 @@ namespace MrX.EditorTools
                         {
                             var stagePage = screen.GetComponentInChildren<MainMenuStagesPageBehavior>(true);
                             check(stagePage != null, "Journey page on " + screen.name);
+                            if (liveSettings.dailyEnergyPurchaseLimit == 0)
+                                foreach (var button in screen.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+                                    if (button.name == "Buy Energy")
+                                        check(!button.gameObject.activeSelf, "Energy offer hidden on " + screen.name);
                             int sharedWallets = 0;
                             foreach (var panel in screen.GetComponentsInChildren<MenuEconomyPanel>(true))
                                 if (panel.transform.parent == stagePage.transform.parent && panel.gameObject.activeSelf) sharedWallets++;

@@ -15,6 +15,7 @@ namespace MrX.EditorTools
     public static class DailyQuestsVerification
     {
         [MenuItem("Tools/MrX Studio/Daily Quests/Run Logic Checks")]
+        private static void RunFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Run);
         public static void Run() { Debug.Log(Verify()); }
 
         public static string Verify()

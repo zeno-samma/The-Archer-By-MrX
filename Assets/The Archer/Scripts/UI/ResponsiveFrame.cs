@@ -16,6 +16,15 @@ namespace MrX.UI
             [Min(0)] public float designWidth;
             [Min(0)] public float minimumHeight;
             public RectTransform fullScreenBackdrop;
+            public PageBackdrop[] pageBackdrops;
+        }
+
+        [Serializable]
+        private struct PageBackdrop
+        {
+            public RectTransform target;
+            [Min(0), Tooltip("Zero stretches to the display. A positive width/height ratio covers it, cropping around the pivot.")]
+            public float aspectRatio;
         }
 
         [Serializable]
@@ -63,6 +72,11 @@ namespace MrX.UI
             previousSafeArea = safeArea;
             previousCanvasSize = size;
 
+            ApplyLayout(pixels, safeArea, size);
+        }
+
+        private void ApplyLayout(Vector2Int pixels, Rect safeArea, Vector2 size)
+        {
             var normalized = SafeAreaManager.Normalize(safeArea, pixels);
             var safe = new Rect(Vector2.Scale(normalized.position, size), Vector2.Scale(normalized.size, size));
             foreach (var region in regions)
@@ -75,10 +89,28 @@ namespace MrX.UI
                 Place(region.frame, safe.center, visibleSize / scale);
                 region.frame.localScale = Vector3.one * scale;
 
+                // Keep controls in the safe frame. Backdrops cover the display but travel
+                // with their page during transitions, even when the insets are asymmetric.
+                Vector2 origin = (visibleSize * .5f - safe.center) / scale;
+                Vector2 display = size / scale;
                 if (region.fullScreenBackdrop)
+                    Place(region.fullScreenBackdrop, origin + display * .5f, display);
+
+                if (region.pageBackdrops == null) continue;
+                foreach (var backdrop in region.pageBackdrops)
                 {
-                    Vector2 regionOrigin = safe.center - visibleSize * .5f;
-                    Place(region.fullScreenBackdrop, (size * .5f - regionOrigin) / scale, size / scale);
+                    var target = backdrop.target;
+                    if (!target) continue;
+                    var cover = display;
+                    if (backdrop.aspectRatio > 0)
+                    {
+                        cover.x = Mathf.Max(display.x, display.y * backdrop.aspectRatio);
+                        cover.y = Mathf.Max(display.y, display.x / backdrop.aspectRatio);
+                    }
+
+                    target.anchorMin = target.anchorMax = Vector2.zero;
+                    target.sizeDelta = cover;
+                    target.anchoredPosition = origin + Vector2.Scale(display, target.pivot);
                 }
             }
 
@@ -101,6 +133,9 @@ namespace MrX.UI
             Mathf.Min(available.x / designWidth, available.y / minimumHeight);
 
 #if UNITY_EDITOR
+        public void ApplyPreviewLayout(Vector2Int pixels, Rect safeArea) =>
+            ApplyLayout(pixels, safeArea, ((RectTransform)transform).rect.size);
+
         public bool TryGetPreviewSize(Transform content, Vector2 available, out Vector2 size)
         {
             foreach (var region in regions)

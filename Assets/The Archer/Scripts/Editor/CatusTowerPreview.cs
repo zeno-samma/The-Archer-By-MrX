@@ -58,29 +58,41 @@ namespace MrX.EditorTools
 
         static CatusTowerPreview() => EditorApplication.playModeStateChanged += PlayChanged;
         [MenuItem(GolemMenu+"Auto play")]
+        private static void AutoGolemFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(AutoGolem);
         public static void AutoGolem() => Launch(true, "", golem:true);
         [MenuItem(GolemMenu+"Manual play")]
+        private static void ManualGolemFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(ManualGolem);
         public static void ManualGolem() => Launch(false, "", golem:true);
         [MenuItem(GolemMenu+"Manual play - 3 fixed floors")]
+        private static void FixedGolemTowerFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(FixedGolemTower);
         public static void FixedGolemTower() => FixedTower();
         [MenuItem(GolemMenu+"Auto play - 3 fixed floors")]
+        private static void AutoFixedTowerFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(AutoFixedTower);
         public static void AutoFixedTower() => Launch(true,"",allFloors:true,golem:true);
         [MenuItem(GolemMenu+"Smoke test - heal between floors")]
+        private static void SmokeFixedTowerFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(SmokeFixedTower);
         public static void SmokeFixedTower() => Launch(true,"",allFloors:true,golem:true,healFloors:true);
         [MenuItem(TotemMenu+"Auto play")]
+        private static void AutoTotemFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(AutoTotem);
         public static void AutoTotem() => Launch(true, "", totem:true);
         [MenuItem(TotemMenu+"Manual play - 3 fixed floors")]
+        private static void FixedTowerFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(FixedTower);
         public static void FixedTower() => Launch(false,"",allFloors:true,totem:true);
         static bool FixedFloors => SessionState.GetBool(Key+".fixed",false);
         [MenuItem(TotemMenu+"Manual play")]
+        private static void ManualTotemFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(ManualTotem);
         public static void ManualTotem() => Launch(false, "", totem:true);
         [MenuItem(Menu+"Auto play")]
+        private static void AutoFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Auto);
         public static void Auto() => Launch(true, "");
         [MenuItem(Menu+"Auto play Catus in full tower")]
+        private static void FullTowerFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(FullTower);
         public static void FullTower() => Launch(true, "", true);
         [MenuItem(Menu+"Record bloom trial %#F9")]
+        private static void RecordPreviewFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(RecordPreview);
         public static void RecordPreview() => Launch(true, Path.GetFullPath("Temp/Verification/CatusMain-" + DateTime.UtcNow.ToString("yyyyMMdd-HHmmss")));
         [MenuItem(Menu+"Manual play")]
+        private static void ManualFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Manual);
         public static void Manual() => Launch(false, "");
         public static void Launch(bool autoplay, string recordingFolder, bool allFloors=false, bool totem=false, bool golem=false, bool healFloors=false)
         {

@@ -22,6 +22,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem(MenuPath)]
+        private static void PlayFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Play);
         public static void Play()
         {
             if (!StageDifficultyPlaytest.CanStart)
@@ -47,6 +48,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem(DefeatTestMenu)]
+        private static void SetTrialEnemyToOneHPFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(SetTrialEnemyToOneHP);
         private static void SetTrialEnemyToOneHP()
         {
             var enemy = GetTrialEnemy();

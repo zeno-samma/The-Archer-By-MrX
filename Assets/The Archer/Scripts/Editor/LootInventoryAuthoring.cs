@@ -18,6 +18,7 @@ namespace MrX.EditorTools
         public const string Folder = "Assets/The Archer/Scriptables/Boss Chest Rewards";
         public const string EmptyPath = "Assets/The Archer/Sprites/UI/Armory/ui_inventory_empty.png";
         [MenuItem("Tools/MrX Studio/Loot/Install Loot and Inventory Assets")]
+        private static void InstallFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Install);
         public static void Install()
         {
             if (EditorApplication.isPlaying) throw new System.Exception("Exit Play first.");

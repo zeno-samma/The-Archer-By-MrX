@@ -11,6 +11,7 @@ namespace MrX.EditorTools
         private const string Folder = "Assets/The Archer/Resources";
         private const string DropPath = Folder + "/Crafting Drop.prefab";
         [MenuItem("Tools/MrX Studio/Forge/Install Crafting Assets")]
+        private static void InstallFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Install);
         public static void Install()
         {
             var path = Folder + "/Crafting Database.asset";
@@ -35,6 +36,7 @@ namespace MrX.EditorTools
         // Explicit authoring action: preserves every original ItemLevel, price,
         // GUID, hero/weapon mapping and any recipe already enabled by the author.
         [MenuItem("Tools/MrX Studio/Forge/Enable Default Recipes For Registered Items")]
+        private static void EnableRecipesFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(EnableRecipes);
         public static void EnableRecipes()
         {
             var database = AssetDatabase.LoadAssetAtPath<ArmoryDatabase>("Assets/The Archer/Scriptables/Armory/Armory Database.asset");

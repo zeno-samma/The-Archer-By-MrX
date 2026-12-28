@@ -148,6 +148,13 @@ namespace MrX.Rewards
             return PreparePrize(token, key, new LuckyPrize { kind = LuckyRewardKind.Equipment, item = selected.ItemData }, quantity);
         }
 
+        // Record each kill now so a defeat before the room clears still pays at settlement.
+        public LuckyGrant CollectNightmareBossStone(string token, string key, BossStoneReward stone, double roll, double quantity)
+        {
+            var receipt = PrepareFromDrops(token, key, null, 0, roll, quantity, stone);
+            return Claim(receipt) ? receipt.grant : null;
+        }
+
         private static bool IsStoneRoll(double roll, double equipmentPercent, BossStoneReward stone)
         {
             double limit = equipmentPercent + stone.ChancePercent;

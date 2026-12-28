@@ -7,9 +7,13 @@ namespace MrX.Save
     public static class SaveActionsMenu
     {
         [MenuItem("Tools/MrX Studio/Delete Save File", priority = 3)]
+        private static void DeleteSaveFileFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(DeleteSaveFile);
         private static void DeleteSaveFile()
         {
-            PlayerPrefs.DeleteAll();
+            if (!EditorUtility.DisplayDialog("Xóa dữ liệu thử trong Unity?",
+                "Thao tác này sẽ xóa bản lưu và mọi tùy chọn PlayerPrefs của dự án trong Editor. Không thể hoàn tác.",
+                "Xóa dữ liệu", "Hủy")) return;
+
             SaveManager.DeleteSaveFile();
         }
 
@@ -20,6 +24,7 @@ namespace MrX.Save
         }
 
         [MenuItem("Tools/MrX Studio/Open All Stages", priority = 2)]
+        private static void OpenAllStagesFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(OpenAllStages);
         private static void OpenAllStages()
         {
             var stageSave = GameController.SaveManager.GetSave<StageSave>("Stage");
@@ -51,6 +56,7 @@ namespace MrX.Save
         }
 
         [MenuItem("Tools/MrX Studio/Get Currencies (1K)", priority = 1)]
+        private static void GetGoldFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(GetGold);
         private static void GetGold()
         {
             var currencies = GameController.CurrenciesManager.GetAllCurrencies(StageController.IsLoaded);
@@ -67,6 +73,7 @@ namespace MrX.Save
         }
 
         [MenuItem("Tools/MrX Studio/Get Currencies (10K)", priority = 1)]
+        private static void GetGoldBigFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(GetGoldBig);
         private static void GetGoldBig()
         {
             var currencies = GameController.CurrenciesManager.GetAllCurrencies(StageController.IsLoaded);

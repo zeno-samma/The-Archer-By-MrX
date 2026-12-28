@@ -22,8 +22,10 @@ namespace MrX.UI
         private void Start()
         {
             service = GameController.MenuEconomy;
+            if (energyPlus) energyPlus.gameObject.SetActive(service?.EnergyPurchasesEnabled == true);
             if (service == null || !service.Ready) { enabled = false; return; }
-            energyPlus.onClick.AddListener(ShowEnergyOffer); goldPlus.onClick.AddListener(() => Open("gold"));
+            if (energyPlus && service.EnergyPurchasesEnabled) energyPlus.onClick.AddListener(ShowEnergyOffer);
+            goldPlus.onClick.AddListener(() => Open("gold"));
             buyButton.onClick.AddListener(Buy); closeButton.onClick.AddListener(Close);
             service.Energy.OnAmountChanged += WalletChanged; service.Gold.OnAmountChanged += WalletChanged; service.Gems.OnAmountChanged += WalletChanged;
             Refresh();
@@ -61,15 +63,11 @@ namespace MrX.UI
 
         internal void ShowEnergyOffer() => Open("energy");
 
-        public void ShowInsufficientEnergy()
-        {
-            Open("energy");
-            feedback.text = "Not enough energy. Wait for recovery or buy more with gems.";
-        }
         private void Open(string currencyId)
         {
             var screen = GameController.MainMenuScreenBehavior;
-            if (service == null || !screen.IsDockEnabled || modal.activeSelf) return;
+            if (service == null || !screen || !screen.IsDockEnabled || modal.activeSelf) return;
+            if (currencyId == "energy" && !service.EnergyPurchasesEnabled) return;
             offeredCurrency = currencyId; ownsDock = true;
             previousSelection = EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
             screen.DisableDock(); (screen.CurrentPage as MainMenuStagesPageBehavior)?.SetLanguageModalInput(true);

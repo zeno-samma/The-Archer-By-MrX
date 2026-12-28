@@ -134,6 +134,8 @@ namespace MrX.EditorTools
                     "FX_Hit_SiWangQuanZhang_DiMian" or
                     "FX_TianFa_Dian" or
                     "FX_TianFa_DiMian" => (5, 2),
+                string name when name.StartsWith("AB01_", System.StringComparison.Ordinal) => (4, 4),
+                string name when name.StartsWith("AB02_", System.StringComparison.Ordinal) => (3, 3),
                 _ => (0, 0)
             };
 

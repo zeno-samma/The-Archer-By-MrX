@@ -64,7 +64,7 @@ namespace MrX.Abilities
 
         private void RefreshTrails()
         {
-            bool show = IsLaunched && GraphicsEffectsSettings.IsHigh;
+            bool show = IsLaunched;
             bool critical = show && IsCriticalHit;
             StatusEffectType? element = show && !critical && appliedStatusEffects.Count > 0
                 ? appliedStatusEffects[^1].Type

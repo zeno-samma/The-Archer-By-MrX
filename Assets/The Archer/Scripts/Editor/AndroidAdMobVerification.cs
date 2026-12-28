@@ -18,6 +18,7 @@ namespace MrX.EditorTools
         public int callbackOrder => -2;
 
         [MenuItem("Tools/MrX Studio/Release/Check Android ads")]
+        private static void CheckMenuFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(CheckMenu);
         private static void CheckMenu() => Debug.Log(Verify());
 
         public void OnPreprocessBuild(BuildReport report)

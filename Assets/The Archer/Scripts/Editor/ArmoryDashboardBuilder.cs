@@ -8,6 +8,7 @@ namespace MrX.EditorTools
     {
         public const string Path = "Assets/The Archer/Resources/Armory Dashboard Database.asset";
         [MenuItem("Tools/MrX Studio/Armory/Create Dashboard Settings If Missing")]
+        private static void CreateFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Create);
         public static void Create()
         {
             var data = AssetDatabase.LoadAssetAtPath<ArmoryDashboardDatabase>(Path);

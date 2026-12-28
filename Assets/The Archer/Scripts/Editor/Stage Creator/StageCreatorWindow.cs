@@ -114,6 +114,7 @@ namespace MrX.StageCreator
         #endregion
 
         [MenuItem("Tools/MrX Studio/Stage Creator #s")]
+        private static void OpenWindowFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(OpenWindow);
         public static void OpenWindow()
         {
             StageCreatorWindow wnd = GetWindow<StageCreatorWindow>();

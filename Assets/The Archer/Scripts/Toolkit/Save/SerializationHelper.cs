@@ -271,9 +271,13 @@ namespace MrX.Save
         {
             var blank = new SaveDatabase();
             blank.Init();
-            string snapshot = JsonUtility.ToJson(blank);
+            ReplacePersistentProfile(fileName, JsonUtility.ToJson(blank));
+        }
+
+        internal static void ReplacePersistentProfile(string fileName, string snapshot)
+        {
             if (!TryParseSnapshot<SaveDatabase>(snapshot, string.Empty, out _))
-                throw new InvalidDataException("Refusing to reset with an invalid empty save.");
+                throw new InvalidDataException("Refusing to reset with an invalid profile.");
 
             string path = GetPersistentFilePath(fileName);
             string backup = path + BackupSuffix;

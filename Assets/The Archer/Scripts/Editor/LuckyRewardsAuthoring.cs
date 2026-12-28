@@ -33,6 +33,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem("Tools/MrX Studio/Lucky Rewards/Install Missing Assets and Stage Shortcuts")]
+        private static void InstallFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Install);
         public static void Install()
         {
             if (EditorApplication.isPlaying) throw new System.Exception("Exit Play Mode before authoring UI.");

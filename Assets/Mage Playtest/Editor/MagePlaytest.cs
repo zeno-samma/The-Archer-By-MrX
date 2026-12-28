@@ -37,6 +37,7 @@ namespace MrX.EditorTools
             SceneManager.GetSceneByPath(MainMenuPath).isLoaded;
 
         [MenuItem(MenuPath)]
+        private static void StartFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Start);
         internal static void Start()
         {
             if (!CanStart() || SessionState.GetBool(ActiveKey, false)) return;

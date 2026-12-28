@@ -19,6 +19,7 @@ namespace MrX.EditorTools
         private static readonly Color Green = new Color32(168, 236, 202, 255);
 
         [MenuItem("Tools/MrX Studio/UI/Build Equipment Tooltip")]
+        private static void BuildFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Build);
         public static void Build()
         {
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/The Archer/Scriptables/Resources/Menu Latin Font.asset");
@@ -105,6 +106,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem("Tools/MrX Studio/UI/Build Equipped Tooltip Actions")]
+        private static void BuildEquippedActionsFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(BuildEquippedActions);
         public static void BuildEquippedActions()
         {
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/The Archer/Scriptables/Resources/Menu Latin Font.asset");
@@ -219,6 +221,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem("Tools/MrX Studio/UI/Build Full Equipment Comparison")]
+        private static void BuildComparisonFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(BuildComparison);
         public static void BuildComparison()
         {
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/The Archer/Scriptables/Resources/Menu Latin Font.asset");
@@ -304,6 +307,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem("Tools/MrX Studio/UI/Build Equipped Item Detail Content")]
+        private static void BuildEquippedDetailsFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(BuildEquippedDetails);
         public static void BuildEquippedDetails()
         {
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/The Archer/Scriptables/Resources/Menu Latin Font.asset");
@@ -347,6 +351,7 @@ namespace MrX.EditorTools
         }
 
         [MenuItem("Tools/MrX Studio/UI/Build Equipped Set Text")]
+        private static void BuildEquippedSetTextFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(BuildEquippedSetText);
         public static void BuildEquippedSetText()
         {
             var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/The Archer/Scriptables/Resources/Menu Latin Font.asset");

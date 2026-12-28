@@ -28,6 +28,17 @@ namespace MrX.UI
         [SerializeField] protected Button quitButton;
         [SerializeField] private PrivacySettingsPanel privacy;
 
+        [Header("Reset Data")]
+        [SerializeField] private Button resetDataButton;
+        [SerializeField] private CanvasGroup settingsControls;
+        [SerializeField] private GameObject resetConfirmation;
+        [SerializeField] private Button cancelResetButton;
+        [SerializeField] private Button confirmResetButton;
+        [SerializeField] private GameObject resetWarning;
+        [SerializeField] private GameObject resetError;
+
+        private bool ResetOpen => resetConfirmation && resetConfirmation.activeSelf;
+        private bool resetCommitted;
         private IInputManager subscribedInput;
 
         public UnityAction onPopupClosed;
@@ -87,6 +98,12 @@ namespace MrX.UI
 
             closeButton.onClick.AddListener(OnCloseButtonClicked);
             quitButton.onClick.AddListener(OnQuitButtonClicked);
+            if (resetDataButton)
+            {
+                resetDataButton.onClick.AddListener(OpenReset);
+                cancelResetButton.onClick.AddListener(CancelReset);
+                confirmResetButton.onClick.AddListener(ConfirmReset);
+            }
             if (graphicsToggle != null)
             {
                 graphicsToggle.SetToggleWithoutNotify(GraphicsEffectsSettings.ReduceEffects);
@@ -109,6 +126,11 @@ namespace MrX.UI
 
         private void OnInputChanged(InputType prevInput, InputType newInput)
         {
+            if (newInput == InputType.Gamepad && ResetOpen)
+            {
+                if (!resetCommitted) cancelResetButton.Select();
+                return;
+            }
             if (newInput == InputType.Gamepad && (privacy == null || !privacy.Reading))
             {
                 EventSystem.current.SetSelectedGameObject(musicToggle.gameObject);
@@ -128,6 +150,13 @@ namespace MrX.UI
 
             closeButton.onClick.RemoveListener(OnCloseButtonClicked);
             quitButton.onClick.RemoveListener(OnQuitButtonClicked);
+            if (resetDataButton)
+            {
+                resetDataButton.onClick.RemoveListener(OpenReset);
+                cancelResetButton.onClick.RemoveListener(CancelReset);
+                confirmResetButton.onClick.RemoveListener(ConfirmReset);
+                if (ResetOpen && !resetCommitted) SetResetOpen(false);
+            }
             if (graphicsToggle != null)
                 graphicsToggle.onChanged -= GraphicsEffectsSettings.SetReduceEffects;
 
@@ -158,6 +187,11 @@ namespace MrX.UI
         {
             GameController.AudioManager.PlayButtonClick();
 
+            if (ResetOpen)
+            {
+                CancelReset();
+                return;
+            }
             if (privacy != null && privacy.Reading)
             {
                 privacy.Close();
@@ -166,7 +200,58 @@ namespace MrX.UI
             Hide();
         }
 
+        private void SetResetOpen(bool open)
+        {
+            settingsControls.interactable = settingsControls.blocksRaycasts = !open;
+            resetConfirmation.SetActive(open);
+        }
+
+        private void OpenReset()
+        {
+            if (ResetOpen || !quitButton.enabled || (privacy && privacy.Reading) ||
+                GameController.IsChangingScene) return;
+
+            bool ready = !Rewards.AdPrivacy.Busy &&
+                GameController.SaveManager is Save.SaveManager saves && saves.CanResetLocalProfile;
+            resetWarning.SetActive(ready);
+            resetError.SetActive(!ready);
+            confirmResetButton.interactable = ready;
+            SetResetOpen(true);
+            cancelResetButton.Select();
+        }
+
+        private void CancelReset()
+        {
+            if (!ResetOpen || resetCommitted) return;
+            SetResetOpen(false);
+            resetDataButton.Select();
+        }
+
+        private void ConfirmReset()
+        {
+            if (!ResetOpen || resetCommitted || !confirmResetButton.IsInteractable()) return;
+            confirmResetButton.interactable = false;
+            if (GameController.IsChangingScene || Rewards.AdPrivacy.Busy ||
+                !(GameController.SaveManager is Save.SaveManager saves) || !saves.TryResetPlayerProgress())
+            {
+                resetWarning.SetActive(false);
+                resetError.SetActive(true);
+                cancelResetButton.Select();
+                return;
+            }
+
+            // The persistent managers still hold the previous profile until a fresh launch.
+            resetCommitted = true;
+            cancelResetButton.interactable = false;
+            ExitGame();
+        }
+
         protected virtual void OnQuitButtonClicked()
+        {
+            if (!ResetOpen) ExitGame();
+        }
+
+        private static void ExitGame()
         {
 #if UNITY_EDITOR
             EditorApplication.isPlaying = false;

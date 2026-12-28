@@ -1050,7 +1050,16 @@ namespace MrX.UI
             }
             if (!GameController.TryStartNewRun(stage, selectedDifficulty) &&
                 GameController.MenuEconomy?.Energy?.CanAfford(stage.EnergyCost) == false)
-                screen.GetEconomyPanel()?.ShowInsufficientEnergy();
+            {
+                var panel = screen.GetEconomyPanel();
+                if (GameController.MenuEconomy.EnergyPurchasesEnabled && panel)
+                    panel.ShowEnergyOffer();
+                else
+                {
+                    screen.InfoPopup.Show(MenuLanguage.Text("Not enough energy. Wait for recovery."));
+                    ListenForInfoPopupClose();
+                }
+            }
         }
 
         protected virtual void OnPurchaseButtonClicked()

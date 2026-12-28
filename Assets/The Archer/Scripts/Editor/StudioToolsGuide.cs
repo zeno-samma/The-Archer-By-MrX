@@ -9,6 +9,7 @@ namespace MrX.EditorTools
         public const string GuidePath = "Docs/MrX Studio Tools.md";
 
         [MenuItem("Tools/MrX Studio/Tools Guide", priority = 1999)]
+        private static void OpenFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Open);
         public static void Open()
         {
             string path = Path.GetFullPath(GuidePath);

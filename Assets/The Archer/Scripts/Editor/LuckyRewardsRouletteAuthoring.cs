@@ -21,6 +21,7 @@ namespace MrX.EditorTools
         private static TMP_FontAsset wheelFont;
 
         [MenuItem("Tools/MrX Studio/Lucky Rewards/Upgrade Roulette Prefab")]
+        private static void UpgradeRoulettePrefabFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(UpgradeRoulettePrefab);
         public static void UpgradeRoulettePrefab()
         {
             if (EditorApplication.isPlayingOrWillChangePlaymode)
@@ -195,6 +196,9 @@ namespace MrX.EditorTools
             progress.fillAmount = 0;
             Assign(spec, "milestoneProgress", progress);
 
+            var checkIcon = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Maya/Approved5/Check.png");
+            if (!checkIcon) throw new InvalidOperationException("Missing Lucky Wheel milestone check sprite.");
+
             int count = table.wheelEvent?.milestones?.Count ?? 0;
             var views = spec.FindProperty("milestoneViews");
             views.arraySize = count;
@@ -213,7 +217,7 @@ namespace MrX.EditorTools
                 Set(entry, "amount", WheelText(cell, "Amount", "×" + reward.prize.minimumAmount, 31, .4f, .055f, .91f, .45f,
                     Color.white, true));
                 var earned = WheelFrame(cell, "Claimed Badge", new Color32(66, 133, 102, 255), .05f, .69f, .21f, .969f);
-                WheelText(earned, "Check", "✓", 27, 0, 0, 1, 1, Color.white, true);
+                Icon(earned, "Check", checkIcon, 0, 0, 1, 1);
                 earned.gameObject.SetActive(false);
                 Set(entry, "earned", earned.gameObject);
             }

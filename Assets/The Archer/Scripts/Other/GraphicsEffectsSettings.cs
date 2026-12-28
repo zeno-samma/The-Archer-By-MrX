@@ -10,7 +10,7 @@ namespace MrX
         private static ISaveManager saves;
         private static Preference preference;
 
-        public static bool ReduceEffects => preference?.UseLowEffects ?? true;
+        public static bool ReduceEffects => preference?.UseLowEffects ?? false;
         public static bool IsHigh => !ReduceEffects;
         public static event Action Changed;
 
@@ -46,7 +46,7 @@ namespace MrX
         [Serializable]
         private sealed class Preference : ISave
         {
-            [SerializeField] private bool useLowEffects = true;
+            [SerializeField] private bool useLowEffects;
 
             public bool UseLowEffects
             {

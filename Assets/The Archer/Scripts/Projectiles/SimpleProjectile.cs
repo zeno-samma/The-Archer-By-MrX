@@ -96,21 +96,19 @@ namespace MrX.Projectile
             bounceSweepOrigin = previousPhysicsPosition;
 
             IsLaunched = true;
-            bool showTrails = ShowExtraProjectileEffects;
 
             for (int i = 0; i < trailsToDisableOnHit.Count; i++)
             {
                 trailsToDisableOnHit[i].Clear();
-                trailsToDisableOnHit[i].enabled = showTrails;
+                trailsToDisableOnHit[i].enabled = true;
             }
         }
 
         protected override void RefreshProjectileGraphics()
         {
             base.RefreshProjectileGraphics();
-            bool showTrails = IsLaunched && ShowExtraProjectileEffects;
             foreach (var trail in trailsToDisableOnHit)
-                if (trail != null) trail.enabled = showTrails;
+                if (trail != null) trail.enabled = IsLaunched;
         }
 
         public override void Hide()

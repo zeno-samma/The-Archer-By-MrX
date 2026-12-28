@@ -37,17 +37,17 @@ Hai chế độ Alpha Test và Open dùng chung `Assets/The Archer/Scriptables/S
 
 | Tầng | Boss | HP mẫu | Công mẫu | Tốc độ chiêu | Đồng hồ | Trang bị | Vàng gốc | Đá cường hoá |
 |---|---|---:|---:|---:|---:|---|---:|---:|
-| 1 | Catus | 5.000 | 30 | ×1 | 03:00 | Common | 25 | 3 |
-| 2 | Totem | 6.750 | 39 | ×1,10 | 03:00 | Uncommon | 40 | 5 |
-| 3 | Ancient Golem | 8.750 | 49,5 trước làm tròn | ×1,20 | 03:00 | Rare | 60 | 7 |
+| 1 | Mighty Cactus | 10.000 | 42 | ×1 | 03:00 | Common | 25 | 3 |
+| 2 | Totem | 13.500 | 55 | ×1,10 | 03:00 | Uncommon | 40 | 5 |
+| 3 | Ancient Golem | 17.500 | 69 | ×1,20 | 03:00 | Rare | 60 | 7 |
 
 Mỗi boss trao số Đá cường hoá cấp 1 cố định trong trường `enhancementStones` của tầng, cùng lúc với trang bị. Số đá tích lũy sau từng tầng lần lượt là 3, 8 và 15. Thua ở tầng sau vẫn giữ đá của các tầng đã vượt.
 
 Game chốt cấp tài khoản, hero, trang bị, rune và nâng cấp vĩnh viễn khi vào Tháp. Thẻ kỹ năng và thay đổi sức mạnh trong lượt không tăng lại chỉ số boss. Đồng hồ tính riêng từ lúc boss tham chiến, dừng khi tạm dừng, chọn kỹ năng và chuyển tầng. Người chơi mang lượng máu còn lại sang tầng kế tiếp, vẫn được hưởng hồi phục từ rune.
 
 - Chuẩn theo cấp dùng `s = (cấp − 1) / 11`, sát thương chuẩn `D = basePlayerDps + 100s + 11s²` và máu chuẩn `H = basePlayerHealth + 160s`.
-- Sát thương kỳ vọng tính từ công, tốc độ đánh, xác suất và hệ số chí mạng. Máu hiệu dụng tính từ HP tối đa chia cho hệ số sát thương nhận giới hạn trong 0,5–1. Hai chỉ số được xét độc lập, có sàn 50% chuẩn cùng cấp và 85% đỉnh đã ghi cho từng hero khi vào Tháp hoặc chiến dịch thường có cân bằng theo cấp. Dữ liệu cũ chưa có đỉnh sẽ ghi từ lần vào trận tiếp theo.
-- Máu boss bằng `baseHp × hệ số tầng × D/basePlayerDps × (sát thương kỳ vọng/D)^0,48`. Công boss dùng công thức tương ứng với máu hiệu dụng, H và số mũ 0,55. Làm tròn sau khi nhân. Đòn phạt theo phần trăm máu giữ quy tắc riêng.
+- Sát thương kỳ vọng mỗi giây bằng công vật lý hoặc phép của hero × tốc đánh × [1 + xác suất chí mạng × (hệ số sát thương chí mạng − 1)]. Máu hiệu dụng bằng máu tối đa chia cho hệ số sát thương nhận, với hệ số giới hạn trong khoảng 0,5–1. Tháp dùng chỉ số lúc vào trận. Hai tuỳ chọn `levelFloor` và `peakFloor` đều bằng 0 nên bộ đồ cũ và ngưỡng tối thiểu theo cấp không thay thế sức mạnh hiện tại.
+- Máu boss bằng `10.000 × hệ số máu tầng × D/170 × (sát thương kỳ vọng mỗi giây/D)^0,8`. Công boss bằng `42 × hệ số công tầng × H/500 × (máu hiệu dụng/H)^0,75`. Làm tròn sau khi nhân, tối thiểu 1. Cùng cấp, tăng gấp đôi sát thương kỳ vọng khiến máu boss tăng khoảng 74%. Tăng gấp đôi máu hiệu dụng khiến công boss tăng khoảng 68%. Đòn phạt theo phần trăm máu giữ quy tắc riêng.
 - `sets` gồm mười mốc cấp tối đa, theo thứ tự 10, 20, …, 100. Cấp 1–10 nhận bộ 1, cấp 11–20 nhận bộ 2, đến cấp 91–100 nhận bộ 10. Mỗi boss trao một bản trang bị riêng theo trọng số trong bảng `Stage NN Boss Rewards` của màn tương ứng. Không thay đổi điều kiện mặc. Đồ trùng vẫn vào túi, túi đầy thì vào hàng chờ. Lưu ngay khi hạ boss. Khi thua tầng tiếp theo vẫn giữ phần thưởng đã đạt.
 
 Trong Unity Editor, mở Main Menu ở Edit Mode. Vào **Tools → MrX Studio → Trial → Ancient Golem - Tower** rồi chọn **Manual play - 3 fixed floors** hoặc **Auto play - 3 fixed floors** để kiểm tra cấu hình thật bằng save riêng. Nhấn F6 để chuyển quyền điều khiển trong trận. Chế độ **Smoke test - heal between floors** chỉ dùng để kiểm tra chuyển tầng với hồi máu bổ sung.

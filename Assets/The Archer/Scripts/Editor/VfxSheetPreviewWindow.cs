@@ -63,6 +63,7 @@ namespace MrX.EditorTools
         private bool CanTrashSheet => sheet && sheetPath.StartsWith(RootFolder + "/", StringComparison.OrdinalIgnoreCase);
 
         [MenuItem(MenuPath)]
+        private static void OpenFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Open);
         private static void Open() => GetWindow<VfxSheetPreviewWindow>("Xem thử VFX");
 
         [MenuItem(ContextPath, true)]

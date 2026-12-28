@@ -15,6 +15,7 @@ namespace MrX.EditorTools
     {
         private const BindingFlags Fields = BindingFlags.Instance | BindingFlags.NonPublic;
         [MenuItem("Tools/MrX Studio/Forge/Run Level Upgrade Checks")]
+        private static void RunFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Run);
         public static void Run() { Debug.Log(Verify()); }
         public static string Verify()
         {

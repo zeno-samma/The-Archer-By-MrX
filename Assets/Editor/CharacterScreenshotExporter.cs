@@ -5,6 +5,7 @@ using UnityEngine;
 public static class CharacterScreenshotExporter
 {
     [MenuItem("Tools/Character/Export PNG")]
+    private static void ExportPNGFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(ExportPNG);
     private static void ExportPNG()
     {
         RenderTexture source = Selection.activeObject as RenderTexture;

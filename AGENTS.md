@@ -208,9 +208,10 @@ XP đi qua `ExperienceManager`; khi đủ ngưỡng, UI chờ drop/thông báo c
 
 `UpgradesManager` giữ level nâng cấp lâu dài, tạo behavior khi vào stage và dọn khi thoát. `ArmoryManager` quản lý item/hero mở khóa, level và trang bị. Mỗi trang bị nhặt được tạo một bản riêng ở Lv.1, có chỉ số ngẫu nhiên và mức cường hóa riêng. Túi đầy sẽ giữ món trong hàng chờ.
 
-- Loadout có sáu vị trí gồm vũ khí, áo giáp, mũ, giày, nhẫn và dây chuyền. Chỉ một hero được chọn và loadout phải có weapon hợp lệ. Trang bị phải được tháo vào túi trước khi xóa. Vũ khí sở hữu cuối cùng được bảo vệ.
+- Loadout có mười vị trí gồm vũ khí, áo giáp, mũ, giày, nhẫn, dây chuyền, phù, giáp tay, bội và thắt lưng. Chỉ một hero được chọn và loadout phải có weapon hợp lệ. Trang bị phải được tháo vào túi trước khi xóa. Vũ khí sở hữu cuối cùng được bảo vệ.
 - Ability gắn với hero/item được lấy ở **level hiện tại**, không tự cộng dồn mọi level trước. Muốn giữ ability qua level sau phải cấu hình tiếp ở level đó.
-- Mỗi vị trí trang bị có năm lỗ khảm và mở sẵn lỗ đầu tiên. Người chơi dùng búa để đục lần lượt các lỗ còn lại. Lỗ và rune thuộc vị trí nên được giữ khi tháo hoặc đổi trang bị. Hiệu ứng rune chỉ hoạt động khi vị trí đó đang có trang bị. Khảm/tháo dùng danh sách `Rune Inventory` chung với tab Rune của Armory. Mỗi rune khai báo vị trí tương thích tại `Target Slot`.
+- Từ cấp tài khoản 40, mỗi vị trí trang bị có năm lỗ khảm và mở sẵn lỗ đầu tiên. Người chơi dùng búa để đục lần lượt các lỗ còn lại. Lỗ và rune thuộc vị trí nên được giữ khi tháo hoặc đổi trang bị. Hiệu ứng rune chỉ hoạt động khi vị trí đó đang có trang bị. Khảm/tháo dùng danh sách `Rune Inventory` chung với tab Rune của Armory. Mỗi rune khai báo vị trí tương thích tại `Target Slot`.
+- Cả 10 vị trí dùng 9 hiệu ứng × 6 phẩm chất (90 rune cơ sở, 540 biến thể tính cả cơ sở). Mỗi hiệu ứng tối đa một viên trên mỗi vị trí, sáu viên trên nhân vật và chịu trần chỉ số trong `Rune Balance Settings`. Ghép giữ vị trí viên chính. Không cấp sẵn rune mới. Giữ ID `SecondRing` và rune thêm mũi tên để đọc dữ liệu cũ, không đưa vào nhóm rơi. Kiểm tra bằng `Verify Rune Socket Migration` sau khi thoát Play Mode.
 - Vũ khí cần mapping animation theo cặp hero và weapon; thêm prefab/data mà thiếu mapping chưa đủ để dùng được.
 - Không xóa permanent upgrade hoặc Armory khi bắt đầu run mới.
 - Testing preset có `EnabledInEditor` và `EnabledInBuild` riêng; tránh để cấu hình thử nghiệm cấp ability ngoài ý muốn trong bản phát hành.
@@ -464,3 +465,11 @@ Stage có Language Picker prefab với tối đa năm mã en/vi/es/pt/fr, save r
 - Menu luôn chọn Stage 1 mỗi lần tải scene. ContinuePlayingSave.stageContentId giữ stage của run và migration từ lựa chọn cũ; StageController khôi phục index gameplay để DropManager vẫn đọc đúng stage.
 - Mua năng lượng mặc định 5 lần/ngày, reset 00:00 UTC+7 cấu hình Inspector; chỉ thành công mới tính lượt. Save Energy Recovery giữ purchaseDay/energyPurchases; gold không giới hạn theo quota này.
 - Bảng dịch 210 mục gồm Quest hiện tại. Xem Docs/Responsive Menu and Daily Updates.md để sửa profile, cấu hình và tra đường dẫn.
+
+## Hướng dẫn đầu game Dấu bánh xe
+
+- `GameController.Start` gọi `WheelTrackTrial.BeginIfNeeded` sau khi đọc hồ sơ. `SaveManager` chỉ khởi tạo trạng thái Pending trong ô lưu `Wheel Track Trial` khi tạo hồ sơ mới. Hồ sơ cũ thiếu ô này và hồ sơ giữ tùy chọn sau Reset Data được miễn hướng dẫn. Giữ giá trị Exempt = 0, Won = 1, Skipped = 2, Pending = 3.
+- `WheelTrackLayout` tạo bản sao tạm của phòng sa mạc đầu tiên với ba đợt. Đây là lượt miễn năng lượng, không ghi tiến trình 1-1. Thoát ứng dụng giữa lượt sẽ bắt đầu lại hướng dẫn. Thua có thể thử lại. Thắng ghi trạng thái Won và 100 vàng vào cùng bản lưu. Xác nhận bỏ qua ghi Skipped và không nhận vàng.
+- Chỉnh giao diện tại `Assets/The Archer/Prefabs/UI/Resources/Onboarding/Dau banh xe.prefab`. Tranh đôi `Assets/The Archer/Sprites/Onboarding/Ryuen.png` dùng ASTC 5×5 trên Android, chất lượng 100, không mipmap. Giữ cả hai nửa của tranh và các tham chiếu trong prefab. Khi đổi lời thoại, đồng bộ bản tiếng Anh trong `WheelTrackTrial`.
+- Hồ sơ mới dùng hiệu ứng đầy đủ. Sau khi thắng, gợi ý giảm hiệu ứng nếu có 16 trong 20 mẫu nửa giây dưới 25 FPS khi chiến đấu. Bỏ qua khoảng dừng, tải cảnh và mất tiêu điểm. Tùy chọn do người chơi quyết định.
+- Dùng **Tools → MrX Studio → Trial → Dấu bánh xe** trong scene Main Menu để kiểm tra với hồ sơ thử riêng. Sau khi dừng Play, kiểm tra nhật ký xác nhận dữ liệu gốc không thay đổi.

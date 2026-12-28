@@ -49,6 +49,7 @@ namespace MrX.EditorTools
         private static bool CanOpen() => StageDifficultyPlaytest.CanStart && !StageDifficultyTrial.IsActive;
 
         [MenuItem(MenuPath)]
+        private static void OpenFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(Open);
         public static void Open() => OpenTrial(false);
 
         public static void OpenForVerification() => OpenTrial(true);

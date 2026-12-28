@@ -83,8 +83,9 @@ namespace MrX.EditorTools
         private Adjustment dragStart;
         private bool editingBackdrop;
 
-        [MenuItem(MenuPath, false, 30)]
         [MenuItem(ToolsPath)]
+        private static void OpenSelectionFromTools() => global::MrX.EditorTools.ArcBornToolUsage.Run(OpenSelection);
+        [MenuItem(MenuPath, false, 30)]
         private static void OpenSelection() => Open(SelectedPanel);
 
         [MenuItem(MenuPath, true)]

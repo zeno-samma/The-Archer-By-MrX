@@ -31,7 +31,7 @@ namespace MrX.UI
         {
             var service = GameController.MenuEconomy;
             if (!isActiveAndEnabled || !group || !group.interactable || !group.blocksRaycasts ||
-                !amount || !add || service?.Ready != true)
+                !amount || service?.Ready != true)
             {
                 Unbind();
                 return;
@@ -41,7 +41,11 @@ namespace MrX.UI
             Unbind();
             economy = service;
             economy.Energy.OnAmountChanged += Refresh;
-            add.onClick.AddListener(OpenOffer);
+            if (add)
+            {
+                add.gameObject.SetActive(economy.EnergyPurchasesEnabled);
+                if (economy.EnergyPurchasesEnabled) add.onClick.AddListener(OpenOffer);
+            }
             Refresh(economy.Energy);
         }
 

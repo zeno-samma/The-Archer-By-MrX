@@ -6,7 +6,7 @@ Trong **Phiêu lưu**, nút **!** mở bảng của ải và độ khó đang ch
 
 Armory Database đăng ký 10 món Common cho mỗi ải, từ Cactus đến Pháp Sư Xương. Sunwood Bow Common của ải 1 là vũ khí khởi đầu. Các bộ ở bậc khác còn lưu trong dự án để có thể đăng ký lại.
 
-Bảng thưởng boss đang dùng ở Cơ bản, Trung bình và Khó quay 10 món Common của chính ải đó. Bảng Ác Mộng riêng của ải 7 cũng dùng Common. Tỷ lệ rơi trang bị, Huyền Tinh và quà kèm lấy từ cấu hình hiện có. Các trọng số của nhiều bậc ở cùng vị trí được cộng lại, nên mỗi món trong 10 món Common có trọng số bằng nhau.
+Bảng thưởng boss đang dùng ở Cơ bản, Trung bình và Khó quay 10 món Common của chính ải đó. Tỷ lệ rơi trang bị, Huyền Tinh và quà kèm lấy từ cấu hình hiện có. Các trọng số của nhiều bậc ở cùng vị trí được cộng lại, nên mỗi món trong 10 món Common có trọng số bằng nhau.
 
 Các bảng `Stage NN Boss Rewards.asset` nằm trong **Scriptables → Stages → ArcBorn Campaign**. Trang bị nằm trong **Scriptables → Armory → Items → Equipment Sets → ArcBorn Bosses → Stage NN → Common**.
 
@@ -48,11 +48,11 @@ Khi trúng Huyền Tinh, số lượng được quay đều từ mức tối thi
 
 | Ải | Cơ bản | Trung bình | Khó | Ác Mộng |
 | --- | ---: | ---: | ---: | ---: |
-| 1 | 1–2 | 1–3 | 1–4 | 1–2 |
-| 2 | 2–3 | 2–4 | 2–5 | 2–3 |
-| 3 | 3–4 | 4–5 | 5–6 | 3–4 |
+| 1 | 1–2 | 1–3 | 1–4 | 4–8 |
+| 2 | 2–3 | 2–4 | 2–5 | 4–8 |
+| 3 | 3–4 | 4–5 | 5–6 | 4–8 |
 
-Ở Ác Mộng, mỗi boss có cơ hội **25%** theo ải đã chọn khi vào lượt chơi. Nếu bảng trang bị của boss vượt 75%, tỷ lệ từng món giảm theo cùng tỷ lệ để chừa 25% cho Huyền Tinh. Trong phòng hai boss, lượt quay Huyền Tinh của boss phụ được tính riêng sau khi dọn phòng.
+Trong **Ác Mộng ở cả 10 ải**, mỗi lần hạ boss, game tự ghi nhận **4–8 viên đá cường hoá cấp 1** với tỷ lệ **100%**. Mỗi boss được tính riêng, kể cả khi phòng được trộn từ ải khác. Hạ cả hai boss trong một phòng nhận **8–16 viên**. Nếu hạ một boss rồi thua, bạn vẫn giữ phần của boss đó. Đá được cộng vào túi khi kết thúc lượt chơi.
 
 ## Thưởng chắc chắn
 
@@ -85,7 +85,7 @@ Phòng và đợt được đánh số từ 1 theo thứ tự trong asset nguồ
 1. Trong **Stage Creator**, mở ải, phòng và đợt tương ứng. Chọn boss rồi mở **Enemy Overrides Behavior → Boss Chest Rewards**.
 2. Trong asset **Boss Chest Rewards**, đặt **Tỷ lệ rơi trang bị (%)**, **Tỷ lệ rơi Huyền Tinh cấp 1 (%)** và **Số lượng Huyền Tinh cấp 1** trong mỗi độ khó. Mỗi món nhận phần tỷ lệ trang bị theo trọng số của nó trong độ khó đang xét.
 3. Dùng **Quay rune theo bậc độ khó** để chọn rune ngẫu nhiên. Dùng **Bonus Hammers** và cấu hình rơi thẻ của boss để chỉnh búa và thẻ. Sửa XP và vàng trong cấu hình đợt quái. Nút **!** hiển thị các phần thưởng này.
-4. Với Ác Mộng, chỉnh **Huyền Tinh mỗi boss Ác Mộng** trong phần thiết lập Ác Mộng của ải ở Stage Creator.
+4. Với Ác Mộng, chỉnh **Đá cường hoá mỗi boss Ác Mộng** trong phần thiết lập Ác Mộng của ải ở Stage Creator.
 
 - [Dữ liệu ải 1](../Assets/The%20Archer/Scriptables/Stages/Stage%20Data%20003.asset)
 - [Dữ liệu ải 2](../Assets/The%20Archer/Scriptables/Stages/Stage%20Data%20002.asset)
