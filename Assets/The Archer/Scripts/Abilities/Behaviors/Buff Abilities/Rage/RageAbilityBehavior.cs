@@ -6,8 +6,8 @@ namespace MrX.Abilities
     {
         [SerializeField] protected ParticleSystem rageParticle;
 
-        protected StatMultiplier attackDamageMultiplier = 1;
-        protected StatMultiplier attackSpeedMultiplier = 1;
+        protected StatMultiplier attackDamageMultiplier = StatMultiplier.Temporary();
+        protected StatMultiplier attackSpeedMultiplier = StatMultiplier.Temporary();
 
         protected bool isAbilityActive = false;
 

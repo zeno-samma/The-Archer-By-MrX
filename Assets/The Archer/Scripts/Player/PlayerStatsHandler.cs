@@ -80,7 +80,7 @@ namespace MrX.Player
 
         public MultiplicativeStat MagnetismStat { get; protected set; } = 0;
 
-        public StatMultiplier SlowDownMultiplier { get; protected set; } = 1;
+        public StatMultiplier SlowDownMultiplier { get; protected set; } = StatMultiplier.Temporary();
 
         #endregion
 
@@ -140,6 +140,7 @@ namespace MrX.Player
         private float rolledCriticalChance;
         private float rolledHPRecovery;
         public float CriticalChance => CritChanceStat.Value + rolledCriticalChance;
+        public float StableCriticalChance => CritChanceStat.StableValue + rolledCriticalChance;
         public float HPRecovery => HPRecoveryStat.Value + rolledHPRecovery;
         public float Accuracy { get; private set; }
         public int DodgeRating { get; private set; }

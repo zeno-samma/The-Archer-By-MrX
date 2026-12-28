@@ -150,8 +150,8 @@ namespace MrX.Player
         {
             buffRemaining = remaining;
             shotRemaining = 0f;
-            speedBuff = fury.AttackSpeedMultiplier;
-            damageBuff = fury.DamageMultiplier;
+            speedBuff = StatMultiplier.Temporary(fury.AttackSpeedMultiplier);
+            damageBuff = StatMultiplier.Temporary(fury.DamageMultiplier);
             caster.SetFuryShooting(true);
             player.Stats.AttackSpeedStat.AddMultiplier(speedBuff);
             player.Stats.AttackDamageStat.AddMultiplier(damageBuff);

@@ -132,16 +132,20 @@ namespace MrX.Abilities.UI
             if (old <= 0) return false;
             float relative = factor / old;
             string numbers = Change(name, current, relative);
-            string coefficient = T("Hệ số thẻ", "Card multiplier");
-            Row(coefficient, Times(old), Times(factor));
+            string bonus = T("Thưởng từ thẻ", "Card bonus");
+            Row(bonus, Delta(old), Delta(factor));
             if (name == Health)
             {
-                Row(T("HP hiện tại", "Current HP"), N(HP), N(HP), 0);
-                return Show(name, numbers, "+" + N(current * (relative - 1)) + " HP", T("Vẫn còn ", "Still at ") + N(HP) + " HP\n" + T("Không hồi máu","No healing"), "", "",
+                Row(T("HP hiện tại", "Current HP"), H(HP), H(HP), 0);
+                return Show(name, numbers, "+" + HealthGain(current, current * relative) + " HP", T("Vẫn còn ", "Still at ") + H(HP) + " HP\n" + T("Không hồi máu","No healing"), "", "",
                     T("Tăng giới hạn HP. Phần HP mới cần được hồi thêm.", "Raises max HP without restoring any HP."));
             }
-            return Show(name, numbers, Delta(relative), coefficient, Pair(Times(old), Times(factor)), "",
-                T("Hệ số mới thay hệ số cũ. Mức tăng hiển thị so với chỉ số hiện tại.", "The new multiplier replaces the previous one. The gain is relative to your current stat."));
+            // On a level-up, a relative percentage would contradict the card bonus next to it. Show the amount instead.
+            string gain = previous == null ? Delta(factor) : "+" + (name == Power
+                ? A(StatNumber.Attack(current * relative) - StatNumber.Attack(current)) : N(current * (relative - 1)));
+            return Show(name, numbers, gain, bonus, Pair(Delta(old), Delta(factor)), "",
+                T("Thưởng mới thay thưởng cũ của thẻ này. Chỉ số không tính các hiệu ứng tạm thời đang bật.",
+                  "The new bonus replaces this card's previous one. Stats leave out temporary effects that are active."));
         }
     }
 }

@@ -6,7 +6,7 @@ namespace MrX.Abilities
     public class ComboAbilityBehavior : AbilityBehavior<ComboAbilityData, ComboAbilityLevel>
     {
         [SerializeField] protected string comboTextFormat = "COMBO x{0}";
-        protected StatMultiplier attackDamageMultiplier = 1;
+        protected StatMultiplier attackDamageMultiplier = StatMultiplier.Temporary();
 
         protected float defeatTime;
         protected int comboCounter;

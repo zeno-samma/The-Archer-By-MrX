@@ -57,11 +57,12 @@ namespace MrX.Abilities.UI
             bool vi = MenuLanguage.Code == "vi";
             string N(float n) => AbilityPreview.Number(n,vi);
             hpLabel.text = vi ? "Sinh lực" : "Health";
-            hp.text = N(player.HP) + "/" + N(player.MaxHP);
+            hp.text = StatNumber.Health(player.HP) + "/" + StatNumber.Health(player.MaxHP);
             atkLabel.text = vi ? "Sức công" : "Attack";
-            atk.text = N(player.Damage);
+            // Leave out short effects such as Ranger Fury, otherwise the same build shows a different attack on every level-up.
+            atk.text = StatNumber.Attack(player.Stats.AttackDamageStat.StableValue).ToString();
             speedLabel.text = vi ? "Tốc đánh" : "Atk speed";
-            speed.text = N(player.Stats.AttackSpeedStat.Value) + (vi ? "/giây" : "/sec");
+            speed.text = N(player.Stats.AttackSpeedStat.StableValue) + (vi ? "/giây" : "/sec");
             hint.text = vi ? "Nhấn i để xem chi tiết    ·    Chạm thẻ để chọn" : "Tap i for details    ·    Tap a card to choose";
         }
 

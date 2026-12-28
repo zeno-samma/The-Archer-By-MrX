@@ -101,7 +101,7 @@ namespace MrX.UI
         {
             var text = new StringBuilder(1024);
             AppendHeading(text, "Combat");
-            AppendNumber(text, Total.UsesMagicAttack ? "Magic Attack" : "Physical Attack", Total.AttackDamageStat.Value);
+            AppendNumber(text, Total.UsesMagicAttack ? "Magic Attack" : "Physical Attack", StatNumber.Attack(Total.AttackDamageStat.Value));
             if (Total.PhysicalAttackPercent != 0f)
                 AppendNumber(text, "Physical Attack Bonus", Total.PhysicalAttackPercent, "%");
             if (Total.MagicAttackPercent != 0f)
@@ -116,7 +116,7 @@ namespace MrX.UI
 
             text.AppendLine();
             AppendHeading(text, "Survival");
-            AppendNumber(text, "Max HP", Total.MaxHPStat.Value);
+            AppendNumber(text, "Max HP", StatNumber.Health(Total.MaxHPStat.Value));
             AppendNumber(text, "Max Mana", Total.MaxMana);
             AppendNumber(text, "Max Stamina", Total.MaxStamina);
             AppendNumber(text, "Movement Speed", Total.MovementSpeedStat.Value);

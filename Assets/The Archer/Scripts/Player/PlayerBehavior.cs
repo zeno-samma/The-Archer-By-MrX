@@ -99,7 +99,7 @@ namespace MrX
 
         protected IEasingCoroutine slowDownEasingCoroutine;
         public AnimationCurve DistanceDamageMultiplierCurve { get; set; }
-        protected StatMultiplier hurryMovementStatMultiplier = 1;
+        protected StatMultiplier hurryMovementStatMultiplier = StatMultiplier.Temporary();
 
         protected List<StatusEffect> projectileStatusEffects = new List<StatusEffect>();
         protected List<InvincibilityData> invincibilities = new List<InvincibilityData>();
@@ -108,9 +108,9 @@ namespace MrX
 
         public bool IsPlaying { get; protected set; } = false;
 
-        protected StatMultiplier PoisonedDamageMultiplier { get; set; } = 1;
-        private readonly StatMultiplier elementSlowMultiplier = 1f;
-        private readonly StatMultiplier elementWeakenMultiplier = 1f;
+        protected StatMultiplier PoisonedDamageMultiplier { get; set; } = StatMultiplier.Temporary();
+        private readonly StatMultiplier elementSlowMultiplier = StatMultiplier.Temporary();
+        private readonly StatMultiplier elementWeakenMultiplier = StatMultiplier.Temporary();
         private float elementHurtUntil, elementSlowUntil, elementStunUntil, elementWeakenUntil;
         private IgniteStatusEffect elementBurn;
         internal bool IsElementStunned => Time.time < elementStunUntil;

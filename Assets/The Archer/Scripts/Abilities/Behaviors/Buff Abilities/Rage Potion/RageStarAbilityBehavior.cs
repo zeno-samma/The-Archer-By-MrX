@@ -14,8 +14,8 @@ namespace MrX.Abilities
         protected bool isAbilityActive = false;
         protected float abilityStartTime = 0f;
 
-        protected StatMultiplier attackSpeedMultiplier = 1;
-        protected StatAdder critChangeAdder = 0;
+        protected StatMultiplier attackSpeedMultiplier = StatMultiplier.Temporary();
+        protected StatAdder critChangeAdder = StatAdder.Temporary();
 
         public override void Init(AbilityData data, int levelId)
         {

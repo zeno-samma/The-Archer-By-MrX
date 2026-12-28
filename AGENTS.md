@@ -1,6 +1,6 @@
 # The Archer Roguelike — Mô tả dự án và quy tắc phát triển
 
-> Áp dụng cho toàn bộ repository, dành cho người phát triển và trợ lý AI. Hiện trạng bên dưới được đối chiếu với source, scene, prefab, ScriptableObject và các phần liên quan của tài liệu đi kèm vào ngày **18/10/2026**. Đây là kết quả đọc tĩnh, chưa phải xác nhận Play Mode hoặc build thành công.
+> Áp dụng cho toàn bộ repository, dành cho người phát triển và trợ lý AI. Hiện trạng bên dưới được đối chiếu với source, scene, prefab, ScriptableObject và các phần liên quan của tài liệu đi kèm vào ngày **18/10/2026**. Mục 3, 4, 5.2, 12 và các số liệu liên quan ở mục 14–19 được đối chiếu lại ngày **28/12/2026**. Đây là kết quả đọc tĩnh, chưa phải xác nhận Play Mode hoặc build thành công.
 
 ## 1. Mục đích và cách dùng
 
@@ -18,7 +18,7 @@ Tài liệu này là bản đồ để hiểu dự án, chọn đúng nơi thay 
 
 ## 2. Bản chất và định hướng gameplay
 
-The Archer là game hành động roguelike 3D có tiến trình lâu dài giữa các lượt chơi, phát triển từ template **October Studio**. Namespace chủ đạo là `MrX`. Người chơi điều khiển nhân vật qua các phòng, vượt qua từng đợt quái, chọn ability trong trận, thu thập vật phẩm và cải thiện trang bị/nâng cấp giữa các lượt.
+The Archer, phát hành trên Android với tên **ArcBorn**, là game hành động roguelike 3D có tiến trình lâu dài giữa các lượt chơi, phát triển từ template **October Studio**. Namespace chủ đạo là `MrX`. Người chơi điều khiển nhân vật qua các phòng, vượt qua từng đợt quái, chọn ability trong trận, thu thập vật phẩm và cải thiện trang bị/nâng cấp giữa các lượt.
 
 Vòng chơi cốt lõi:
 
@@ -45,9 +45,13 @@ Nguyên tắc thiết kế khi phát triển:
 | Camera | Cinemachine `6.6.0` | `Packages/manifest.json` |
 | Navigation | AI Navigation `2.0.14` | `Packages/manifest.json` |
 | UI | uGUI và TextMesh Pro; công cụ Editor có dùng UI Toolkit | Source và package hiện có |
-| Assembly | Chưa có `.asmdef` riêng trong Assets | Cấu trúc source hiện tại |
+| Assembly | Source của game chưa có `.asmdef` riêng. Trong Assets chỉ có `GoogleMobileAds.Editor.asmdef` của SDK quảng cáo | Cấu trúc source hiện tại |
+| Android | Gói `com.mrx.arcborn`, IL2CPP, ARM64, API tối thiểu 26, API đích 36 | `ProjectSettings/ProjectSettings.asset` |
+| Hồ sơ build | `ArcBorn - Google Play AAB` và `ArcBorn - Development APK` (gói `com.mrx.arcborn.dev`) | `Assets/Settings/Build Profiles` |
 
-URP asset đang được Graphics Settings tham chiếu nằm trong `Assets/The Archer/Scriptables/URP`. Các asset PC/Mobile ở `Assets/Settings` không tự chứng minh chúng là pipeline đang dùng. Cấu hình Android tồn tại, nhưng chưa xác nhận build target đang active trong Editor.
+URP asset đang được Graphics Settings tham chiếu nằm trong `Assets/The Archer/Scriptables/URP`. Các asset PC/Mobile ở `Assets/Settings` không tự chứng minh chúng là pipeline đang dùng. Chưa xác nhận build target đang active trong Editor.
+
+**Phiên bản phát hành nằm trong hồ sơ build.** Mỗi hồ sơ giữ bản Player Settings riêng, gồm số phiên bản, mã gói và khóa ký. Ngày 28/12/2026, hồ sơ Google Play ghi `1.0.5` (mã 5), còn `ProjectSettings.asset` ghi `1.0.1` (mã 2). Khi phát hành, tăng số trong hồ sơ Google Play. `Assets/Editor/ArcBornAndroidBuild.cs` dừng build khi hồ sơ, loại gói, mã gói hoặc khóa ký không khớp. Không ghi mật khẩu khóa vào dự án.
 
 ### 3.2. Bản đồ thư mục
 
@@ -62,11 +66,14 @@ URP asset đang được Graphics Settings tham chiếu nằm trong `Assets/The 
 | `Assets/The Archer/Scripts/Toolkit` | Save, currency, input, audio, vibration, pool, easing và tiện ích |
 | `Assets/The Archer/Scripts/Editor` | Stage Creator, khởi động scene, Pipeline Switcher và các công cụ khác |
 | `Assets/The Archer/The Archer Documentation.pdf` | Tài liệu template gốc; cần đối chiếu với bản đã tùy biến |
+| `Assets/Maya` | Tranh, thành phần UI và script giao diện bổ sung của ArcBorn |
+| `Assets/GoogleMobileAds`, `Assets/Plugins` | SDK quảng cáo và tích hợp nền tảng |
+| `Assets/* Playtest` | Công cụ và nội dung thử nghiệm, không tính là nội dung chơi được |
 | `Packages`, `ProjectSettings` | Package và cấu hình dự án cần quản lý cùng source |
 | `Library`, `Temp`, `Logs`, `obj`, các file project IDE sinh tự động | Dữ liệu phát sinh; không chỉnh trực tiếp để sửa gameplay |
 | `UserSettings` | Trạng thái cá nhân của Editor; tránh đưa vào thay đổi tính năng nếu không liên quan |
 
-Source gameplay được chia thành `Abilities`, `Armory`, `Chest`, `Drop`, `Enemy`, `Experience`, `Player`, `Projectiles`, `Quests`, `Stage`, `Stats`, `Status Effects`, `UI`, `Upgrades`, cùng `Other`, `Particles`, `Toolkit` và `Editor`.
+Source gameplay được chia thành `Abilities`, `Achievements`, `Armory`, `Chest`, `Combat`, `Crafting`, `Development`, `Drop`, `Enemy`, `Experience`, `Localization`, `Lucky Rewards`, `Pets`, `Player`, `Progression`, `Projectiles`, `Quests`, `Stage`, `Stats`, `Status Effects`, `UI`, `Upgrades`, cùng `Other`, `Particles`, `Toolkit` và `Editor`.
 
 ## 4. Nội dung đang được sử dụng
 
@@ -74,25 +81,35 @@ Các số dưới đây là ảnh chụp tại ngày khảo sát, không phải 
 
 | Nội dung | Đang đăng ký |
 | --- | --- |
-| Stage | 4 |
-| Room / Wave | 58 / 134 |
-| Enemy | 22 mục: 16 thường, gồm hai cấp slime con, và 6 boss |
+| Stage | 10 ải chiến dịch và Thiên Tầng Tháp ở `towerStage` |
+| Room / Wave | 145 / 305 trong chiến dịch, 1.720 điểm sinh quái. Tháp có thêm 1 phòng, 3 wave |
+| Enemy | 28 mục: 18 thường và 10 boss. ID 17 và 109 đang trống |
 | Ability | 80 |
 | Rarity ability | Common, Rare, Mystic, Legendary; trọng số hiện tại `50 / 30 / 15 / 5` |
-| Item | 14; bốn slot Weapon, Armor, Helmet, Ring |
-| Hero | 1: Ranger |
-| Permanent upgrade | 9 |
-| Chest | 3 loại: Good, Health, Evil |
-| Currency | 1 ID: `gold` |
+| Item | 300: 10 vị trí, mỗi vị trí 30 món; chia theo 10 bộ ải, mỗi bộ ba phẩm |
+| Hero | 2: Ranger chơi được, Mage chưa mở |
+| Permanent upgrade | 9 trong dữ liệu, 7 đang mở. `UpgradesDatabase.IsAvailable` loại HPRecovery và Revive |
+| Chest trong trận | 2 loại trong Chests Database: Good, Evil. Health còn trong enum và source |
+| Currency | 6 ID: `gold`, `gem`, `energy`, `silver_chest_key`, `gold_chest_key`, `socket_hammer` |
 
-| Stage | Asset trong `Scriptables/Stages` | Room | Wave |
-| --- | --- | ---: | ---: |
-| Secret Chambers | `Stage Data 001.asset` | 28 | 34 |
-| Ancient Temple | `Stage Data 002.asset` | 1 | 33 |
-| Secrets Pyramid | `Stage Data 003.asset` | 28 | 34 |
-| Forgotten Tombs | `Stage Data 004.asset` | 1 | 33 |
+Thứ tự ải theo `Stage Database.asset`, không theo số trong tên file:
 
-`Armory Database` hiện chỉ đăng ký Ranger qua `Hero Data 003.asset`. Archer và Thief vẫn có asset nhưng không nằm trong danh sách hero đang dùng. Loadout mặc định từ dữ liệu hiện tại là Ranger, Signature Bow và Dragon's Breath Plate. Không dùng mô tả hero/stage của tài liệu template gốc để thay thế dữ liệu hiện tại.
+| Ải | Tên trong dữ liệu | Asset trong `Scriptables/Stages` | Room | Wave | Điểm sinh |
+| ---: | --- | --- | ---: | ---: | ---: |
+| 1 | Dry Well Desert | `Stage Data 003.asset` | 28 | 28 | 121 |
+| 2 | Ancient Temple | `Stage Data 002.asset` | 1 | 33 | 155 |
+| 3 | Amber Hive Forest | `Stage Data 007 - Haunted House.asset` | 28 | 28 | 121 |
+| 4 | Blue Vein Mine | `ArcBorn Campaign/Stage 04.asset` | 1 | 33 | 187 |
+| 5 | Ice Mirror Lake | `ArcBorn Campaign/Stage 05.asset` | 28 | 28 | 148 |
+| 6 | Square of Masks | `ArcBorn Campaign/Stage 06.asset` | 1 | 33 | 187 |
+| 7 | Broken Bridge Outpost | `ArcBorn Campaign/Stage 07.asset` | 28 | 28 | 175 |
+| 8 | Ashen Citadel | `ArcBorn Campaign/Stage 08.asset` | 1 | 33 | 215 |
+| 9 | Street Without Bells | `ArcBorn Campaign/Stage 09.asset` | 28 | 28 | 175 |
+| 10 | Haunted Castle | `ArcBorn Campaign/Stage 10.asset` | 1 | 33 | 236 |
+
+`Armory Database` đăng ký Ranger (`Hero Data 003.asset`) và Mage (`Mage.asset`). Mage có `unlockAccountLevel = -1`, cả 30 vũ khí đang giới hạn cho lớp của Ranger và 30 cặp hoạt ảnh của Mage còn trống. Hồ sơ khởi đầu `openStarterProfile` gồm 10 món Common của ải 1, trong đó có Sunwood Bow. Không dùng mô tả hero/stage của tài liệu template gốc để thay thế dữ liệu hiện tại.
+
+Có dữ liệu nhưng chưa mở cho người chơi: Cửa hàng và Forge (`openShowShop`, `openShowForge` đang tắt), Pets (`Pet Dock Item` đang tắt) và Daily Quests (không có nút trên dock Android).
 
 ## 5. Kiến trúc và vòng đời
 
@@ -117,7 +134,7 @@ Quy tắc vòng đời:
 
 ### 5.2. Khởi động và chuyển scene
 
-Build Settings đăng ký theo thứ tự `Main Menu` (0), `Loading Screen` (1), `Game` (2). `Main Menu` là bootstrap của luồng chuẩn, chứa các dịch vụ dùng chung và dữ liệu menu. `GameController.LoadStage()` chuyển qua loading rồi tải Game; chiều về menu chuyển tiền gameplay sang ví lâu dài và lưu dữ liệu.
+Build Settings đăng ký theo thứ tự `Main Menu` (0), `Game` (1), `Loading Screen` (2). `Main Menu` là bootstrap của luồng chuẩn, chứa các dịch vụ dùng chung và dữ liệu menu. `GameController.TryStartNewRun()` kiểm tra điều kiện rồi chuyển qua loading và tải Game; chiều về menu chuyển tiền gameplay sang ví lâu dài và lưu dữ liệu.
 
 `DefaultSceneLoader` trong Editor mặc định đặt scene bắt đầu Play là Main Menu; có toggle tại `Tools/MrX Studio/Default Scene Loader Enabled`. Đọc trạng thái toggle thực tế nếu Play bắt đầu khác scene đang mở.
 
@@ -137,7 +154,7 @@ Hệ số HP/damage enemy hiện tính riêng theo công thức: **hệ số g�
 - Không để wave chờ vô hạn vì enemy/chest đã biến mất nhưng chưa báo kết thúc vòng đời.
 - Ác Mộng dùng `Mix Nightmare Rooms` trên Stage Database. Run mới rút phòng chiến đấu từ các stage đã mở, kể cả các stage mở thử bằng DEV. Điều kiện vào Ác Mộng của stage đang chọn vẫn xét riêng. Các phòng đầu ưu tiên mỗi stage nguồn một lần. Mỗi vòng có ba phòng boss, cách nhau 7–9 lượt chạm trán. Một wave chiến đấu trong room nhiều wave được dùng như một phòng riêng trong run trộn.
 - `NightmareRoomPlan` lưu nguồn stage, phiên bản bố cục, thứ tự phòng và các mục còn lại trong kho rút. Khi tiếp tục run, khôi phục kế hoạch đã lưu và xác minh bố cục trước khi vào Game. Checkpoint Ác Mộng tạo trước bản thử dùng dữ liệu xáo trộn cũ.
-- Cặp boss thử nghiệm là Cactus và Skeleton Warrior. Cả hai dùng chung hệ Ngũ hành của lượt chạm trán. Phòng chờ đủ hai boss và quái phụ. Rương boss chính chỉ cấp khi hoàn tất lượt chạm trán.
+- Cặp boss thử nghiệm là Cactus và Skeleton Warrior. Cả hai dùng chung hệ Ngũ hành của lượt chạm trán. Phòng chờ đủ hai boss và quái phụ. Ác Mộng không dùng rương boss của chiến dịch. Đá cường hóa được ghi nhận ngay khi từng boss bị hạ, kể cả boss đi cùng: 100%, 4–8 viên ở cả 10 ải. Phần rơi thường và XP chờ hoàn tất lượt chạm trán.
 - Khi summon enemy, dùng `Room.SpawnAdditionalEnemy` hoặc tích hợp tương đương để room theo dõi đúng số quái.
 - Khi đổi thứ tự hoặc số lượng room/wave, kiểm tra dữ liệu shuffle và chỉ số đã lưu trong run cũ.
 - Các bố cục ải dùng wave quái thường ở vị trí từng có Evil Chest. Wave đã có quái giữ đội hình và bỏ rương. Save cũ đang ở wave chỉ có rương sẽ chơi đợt quái thay thế nếu phần thưởng wave chưa được ghi nhận. Nhóm xáo trộn, chỉ số room/wave và mốc thưởng 50%/100% HP dùng như trước.
@@ -164,6 +181,8 @@ Quy tắc combat:
 `MultiplicativeStat` kết hợp initial value, các multiplier và child stat bằng phép nhân. `AdditiveStat` cộng initial value, các adder và child stat. Stat có event và có thể được nhiều hệ thống giữ reference.
 
 - Thêm buff bằng `StatMultiplier`/`StatAdder`, lưu reference và gỡ đúng đối tượng đã thêm. Không thêm modifier trong `Clear` và không thay toàn bộ đối tượng stat đang được hệ khác theo dõi.
+- `Value` là chỉ số dùng khi chiến đấu. `StableValue` bỏ các hiệu ứng tạm và dùng cho bảng Lên cấp, thẻ kỹ năng. Hiệu ứng có thời hạn hoặc theo điều kiện phải tạo bằng `StatMultiplier.Temporary()` hoặc `StatAdder.Temporary()`. Ví dụ: Ranger Fury, Combo, Rage, Painful Power, Perfect Stance, Rage Star, trúng độc, suy yếu và làm chậm. Thưởng giữ đến hết lượt dùng `StatMultiplier` thường.
+- `StatNumber` làm tròn Sức công và HP khi hiển thị ở kho đồ và bảng Lên cấp. HP làm tròn lên để khớp thanh máu.
 - HP/damage cơ sở được tổng hợp từ hero và item; các stat khác có quy tắc cộng/nhân riêng trong `PlayerStatsHandler`. Kiểm tra cách tổng hợp trước khi thêm stat mới.
 - Crit/dodge của player dùng phần trăm `0–100`; resistance của status effect dùng tỷ lệ `0–1`.
 - `DamageReduction` hiện là hệ số nhân sát thương nhận, không tự diễn giải thành phần trăm giảm damage.
@@ -297,7 +316,7 @@ Một nội dung chỉ hoàn thành khi dữ liệu đã được đăng ký đ�
 ### 12.1. Tùy biến có chủ đích cần nhận diện
 
 - `Scripts/Drop/DropManager.cs`, `CanDropItem`: luôn trả `true`; comment nêu mục đích cho boss rơi item lặp để farm. Không tự khôi phục khóa rơi một lần của template khi chỉnh loot khác.
-- `Scripts/Other/ConsoleTimer.cs`: đo thời gian phòng; được gắn trong Game scene. `RoomBehavior` và `StageController` gọi trực tiếp khi bắt đầu/kết thúc phòng hoặc kết thúc run.
+- `Scripts/Other/ConsoleTimer.cs`: toàn bộ nội dung đang được chú thích lại và không còn gắn trong Game scene. Dùng `RunTelemetry` khi cần đo phòng/wave.
 - `Scripts/Armory/ArmoryManager.cs`, `UnlockItem`: đăng ký listener equip ngay sau mở khóa item.
 - `Scripts/UI/Main Menu/MainMenuStagesPageBehavior.cs`: trang stage đã tích hợp hero panel.
 
@@ -307,19 +326,13 @@ Các mục sau là đầu mối cần kiểm tra khi tác vụ chạm đến ph�
 
 | Vị trí | Quan sát |
 | --- | --- |
-| `AbilitiesManager.GetAbilitiesForSelector`, `GoodChestBehavior` | `selectedRarity = selectedRarity++` không tăng rarity như ý đồ nhánh code |
-| `Armory/WeaponBehavior`, vòng lặp tạo nhiều mũi | Nhân trực tiếp biến damage khi crit có thể ảnh hưởng mũi phía sau cùng hàng |
-| `Player/PlayerStatsHandler.Init` | Crit damage multiplier lấy từ `StatType.DamageReduction`; cần phân biệt ý nghĩa dữ liệu và công thức |
-| `Player/Hero/HeroBehavior.OnDestroy` | Một số listener visuals dùng `+=` thay vì hủy đăng ký |
-| Một số `UpgradeBehavior.Clear`, `TrifectaAbilityBehavior.Clear` | Có lệnh thêm modifier tại nhánh dọn thay vì gỡ modifier |
-| `Chest/HealthChestBehavior` | Vòng chọn ability có điều kiện counter nhưng không tăng counter |
-| `Player/EnemiesDetector` và weapon range | Chỉ thị range, bán kính detector và lifetime đạn chưa dùng chung một cơ chế cập nhật |
-| `Projectiles/SimpleProjectile.ResetOverrides` | Một số field như target bỏ qua, piercing, ignore obstacles không được reset ở đây; cần kiểm tra caller khi tái dùng |
-| `Other/ConsoleTimer`, `Room/RoomBehavior` | Tổng thời gian chưa reset khi in; ResetSession chưa xóa kết quả; key timer lấy icon của wave hiện tại ở cả đầu/cuối phòng có thể khác nhau |
-| `RoomBehavior.EndWave` | Delay có phép trừ timestamp tuyệt đối; cần kiểm tra thời gian chờ dự kiến khi sửa pacing wave |
-| Một số file runtime, ví dụ `HeroData`, `Int`, `Price` | Có import `UnityEditor` ngoài điều kiện biên dịch; cần kiểm tra khi build player |
+| `Player/EnemiesDetector`, `Armory/WeaponBehavior` | Bán kính detector và vòng chỉ thị cùng theo `ArrowRangeStat`. Lifetime đạn chỉ tính lại theo tầm khi stat này đã có modifier, nên cần thử cả lúc chưa có modifier |
+| `Toolkit/Save/SaveManager`, `SaveDatabase` | Khóa save dùng `string.GetHashCode()`. Thử đọc save cũ trước khi nâng Unity hoặc đổi scripting backend |
+| `Packages/manifest.json` | `com.coplaydev.unity-mcp` theo nhánh `#main`. Cập nhật package có thể đổi phiên bản, khi đó cần chỉnh phiên bản máy chủ trong cấu hình MCP cho khớp |
 
-Danh sách này không thay thế review toàn diện. Đọc lại code hiện tại trước khi xử lý vì các mục có thể đã được sửa sau ngày khảo sát; cập nhật hoặc bỏ mục đã hết hiệu lực.
+Đối chiếu source ngày 28/12/2026 cho thấy các mục khảo sát cũ sau đã được xử lý: tăng rarity trong `AbilitiesManager` và `GoodChestBehavior`, crit nhân dồn giữa nhiều mũi, crit damage lấy nhầm `DamageReduction`, hủy đăng ký event ở `HeroBehavior`, gỡ modifier khi `Clear`, chọn ability ở `HealthChestBehavior`, `SimpleProjectile.ResetOverrides`, delay ở `RoomBehavior.EndWave` và import `UnityEditor` ngoài điều kiện biên dịch.
+
+Danh sách này không thay thế review toàn diện. Đọc lại code hiện tại trước khi xử lý và bỏ mục đã hết hiệu lực.
 
 ## 13. Xác minh thay đổi và cách bàn giao
 
@@ -344,9 +357,10 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 ## 14. Nhiệm vụ hằng ngày — bổ sung ngày 19/10/2026
 
 - `Scripts/Quests` chứa database, save và manager; `Scripts/UI/Main Menu/Quests` chứa page. `GameController` khởi tạo manager sau khi save sẵn sàng; menu đăng ký `MainMenuPageType.DailyQuests = 3`, giữ nguyên các giá trị enum cũ.
-- Cấu hình/icon ở `Assets/The Archer/Resources/Daily Quests Database.asset`; prefab chỉnh được ở cùng thư mục, tên `Daily Quests Page.prefab`. Không đổi tên hoặc di chuyển hai asset này ra khỏi Resources nếu chưa sửa đường dẫn tải tương ứng.
+- Cấu hình/icon ở `Assets/The Archer/Scriptables/Resources/Daily Quests Database.asset`; prefab chỉnh được tại `Assets/The Archer/Prefabs/UI/Menu Pages/Daily Quests Page.prefab`. Không đổi tên hoặc di chuyển database ra khỏi Resources nếu chưa sửa đường dẫn tải tương ứng.
+- Ngày 28/12/2026, dock Android không có nút Daily Quests nên người chơi chưa vào được trang này. Manager vẫn được khởi tạo.
 - Menu dùng prefab có sẵn; nếu chưa có prefab thì tạo view từ cấu hình. Dock thay ô hình cuộn giấy `ui_5` bằng tab QUESTS có chức năng; không thêm một hàng dock mới.
-- Năm nhiệm vụ mặc định là hoàn thành stage 3 lần, hạ 50 quái, nhặt 3 item, đăng nhập và nâng hero một lần. Source chưa có resource node/gem; không trình bày chúng như tài nguyên đã được triển khai. Phần thưởng hiện dùng ví gold lâu dài.
+- Năm nhiệm vụ mặc định là hoàn thành stage 3 lần, hạ 50 quái, nhặt 3 item, đăng nhập và nâng hero một lần. Source chưa có resource node; không trình bày nó như tài nguyên đã được triển khai. Phần thưởng hiện dùng ví gold lâu dài.
 - Hook tiến độ nằm trong `StageController.OnExitReached`, `RoomBehavior.ProcessDefeatedEnemy`, `DropManager.OnDropPickedUp` và setter `HeroSaveData.Level`. Không cộng lại các sự kiện này khi chỉ phục hồi save.
 - Ngày reset mặc định là 00:00 UTC+7, đổi được trong database. Đồng hồ và tiến độ dùng cùng ranh giới ngày; ngày lùi không được mở lại thưởng đã nhận. Chưa có thời gian máy chủ để chống người dùng chỉnh đồng hồ tiến lên.
 - Mốc rương mở theo số nhiệm vụ hoàn thành, không đợi nhận thưởng từng nhiệm vụ. Cả thưởng nhiệm vụ và thưởng rương đều nhận một lần trong ngày. Reward được manager đọc từ database, kiểm tra ví trước khi đánh dấu đã nhận.
@@ -380,12 +394,12 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 - Trang `UI/Main Menu/Forge/ForgePageBehavior` đăng ký qua ô búa `ui_4` trên dock, enum mới `MainMenuPageType.Forge = 5`. `Resources/Forge Page Database.asset` giữ reference art/Armory và `Resources/Forge Page.prefab` là giao diện chỉnh được. Menu tự cài trang khi chạy, không cần lưu lại Main Menu scene.
 - Nâng level vẫn nằm ở popup Stage/Armory, dùng nguyên `ItemData.ItemLevels`: giá, stat, rarity và ability chỉnh trực tiếp trong Inspector. `Armory/EquipmentForge.cs` xử lý mua level qua `ArmoryManager.Forge`; tên API được giữ để tương thích nhưng không còn là cơ chế của trang Forge. Không chuyển mốc level vào công thức rèn.
 - `TryUpgrade(id, expectedLevel)` kiểm tra sở hữu, index save, MAX, giá và ví lâu dài, từ chối yêu cầu cũ/lồng nhau. `CurrencySave.TryWithdrawAndCommit` commit số dư/level nhất quán rồi phát sự kiện, lưu ngay sau mua; popup có chặn nhấp liên tiếp bằng unscaled time. Save level cũ và equip state được giữ.
-- Trang Forge dùng `Scripts/Crafting/EquipmentCrafting` để mở khóa trang bị chưa sở hữu ở index level 0 (Lv.1). Mỗi ItemData có phần `Crafting` độc lập trong Inspector: bật/tắt, số mảnh riêng theo ID của chính món đó (mặc định 30), bốn material costs (mặc định 10/5/3/2). Đã khởi tạo công thức cho 14 item đang đăng ký, chỉ thêm field crafting, không sửa ItemLevels/GUID/prefab. Món đã sở hữu hiển thị OWNED và không thể rèn bản trùng hoặc tăng level qua Forge.
+- Trang Forge dùng `Scripts/Crafting/EquipmentCrafting` để mở khóa trang bị chưa sở hữu ở index level 0 (Lv.1). Mỗi ItemData có phần `Crafting` độc lập trong Inspector: bật/tắt, số mảnh riêng theo ID của chính món đó và material costs. Cả 300 item đang đăng ký đã bật công thức, yêu cầu 0 mảnh, dùng Wood/Iron/Leather với ba mức 6/3/1, 10/4/1 và 16/6/2. Trang Forge đang ẩn bằng `openShowForge`. Món đã sở hữu hiển thị OWNED và không thể rèn bản trùng hoặc tăng level qua Forge.
 - Save `Crafting Inventory` lưu kho lâu dài, key `fragment:<ItemData.Id>` và `material:iron/crystal/scroll/leather`, bộ đếm long chống tràn. Không đổi ID hoặc enum đã serialize. Ghép kiểm tra đầy đủ mọi điều kiện trước khi trừ, commit cả chi phí/sở hữu trước callback, không tự equip. Save ngay sau rèn, chống lặp/lồng nhau; item mới vẫn đi qua UnlockItem để gắn listener và ghi thành tựu sở hữu.
 - `ArmoryManager` tạo CraftingManager sau InitItems/InitHeroes. Manager nhận sự kiện nhặt đồ/ghép, gộp ghi kho tối đa một lần mỗi hai giây khi có tiến độ, tự tắt khi idle. Kho tham gia cơ chế save chung khi mất focus/thoát. Nguyên liệu đã nhặt được giữ khi thua/bỏ run; loot chưa nhặt không được cấp. Không chuyển chúng lần nữa qua GrantPickedUpItems hoặc ví gameplay.
 - `Resources/Crafting Database.asset` cấu hình bốn material/icon và profile loot quái thường, boss, rương. Mặc định thử nghiệm: quái thường 12% rơi một đơn vị, boss/rương 100% rơi 2–4; mỗi lần rơi là một stack. Đây là cấu hình ban đầu, chưa phải cân bằng cuối. Fragment target chỉ chọn món chưa sở hữu có công thức hợp lệ; hết target thì rơi nguyên liệu. Đồ nguyên chiếc và phần thưởng ability của rương hiện có vẫn được giữ.
 - Hook quái nằm trong nhánh aliveEnemies.Remove thành công của RoomBehavior và tôn trọng UseDrop. Hook rương nằm trong animation mở hoàn tất, dùng cờ chống lặp/reset mỗi Spawn. DropType.CraftingResource = 5 được nối cuối enum, prefab `Resources/Crafting Drop.prefab` dùng pool riêng trong DropManager. Gọi DropCrafting với payload, không cấu hình loại này vào EnemyData.Drops/gọi generic Drop. Payload/cờ pickup/callback spawn trễ được dọn khi tắt object; HideAllDrop đã đổi sang duyệt ngược để dọn đủ.
-- Forge hiển thị công thức gồm cả món chưa sở hữu, mảnh X/30, bốn ô vật liệu, stat đầu ra từ ItemLevels[0] và trạng thái FORGE/OWNED. Không dùng giá vàng hoặc preview level kế tiếp ở trang này. Weapon hiển thị ATK/CRIT/ATK Speed theo dữ liệu/default thực tế; không tạo chỉ số Power giả. UI uGUI/TMP dùng ui_slot Sliced, material pastel dùng chung, bảy hàng stat tái sử dụng, dirty/event updates, tắt component khi ẩn, điều hướng gamepad và khóa dock cho Settings.
+- Forge hiển thị công thức gồm cả món chưa sở hữu, số mảnh, ô vật liệu, stat đầu ra từ ItemLevels[0] và trạng thái FORGE/OWNED. Không dùng giá vàng hoặc preview level kế tiếp ở trang này. Weapon hiển thị ATK/CRIT/ATK Speed theo dữ liệu/default thực tế; không tạo chỉ số Power giả. UI uGUI/TMP dùng ui_slot Sliced, material pastel dùng chung, bảy hàng stat tái sử dụng, dirty/event updates, tắt component khi ẩn, điều hướng gamepad và khóa dock cho Settings.
 - `Tools/MrX Studio/Forge/Install Crafting Assets` chỉ tạo cấu hình/prefab còn thiếu. `Enable Default Recipes For Registered Items` là thao tác authoring tường minh để bật công thức mặc định cho các item chưa bật; không chạy tự động khi vào game. `Build Editable Page Prefab` thay hierarchy theo builder: đưa chỉnh tay cần giữ trở lại builder trước khi chạy. Đổi icon/hình đe trong database cần dựng lại prefab.
 - Kiểm tra: `Run Crafting Checks` cho công thức/kho/ghép; `Run Level Upgrade Checks` cho đường nâng level cũ. `CraftingVerification.VerifyLiveButtons/VerifyLiveLoot` dùng save, kho và pool tạm để thử UI/loot/rương; không cấp tài nguyên hay xóa save người chơi. Hướng dẫn authoring và giới hạn kiểm tra ở `Docs/Crafting.md`.
 
@@ -394,7 +408,7 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 
 - Các mục UI tự dựng hoặc rebuild theo builder ở phần 14–16 mô tả cách triển khai trước đây. Quy trình hiện tại ưu tiên prefab chỉnh trực tiếp; xem `Docs/Menu UI Prefabs.md`. Không rebuild để cập nhật chỉnh tay.
 - Năm trang và dock nằm trong `Assets/The Archer/Prefabs/UI/Menu Pages`. Scene Main Menu tham chiếu instance trực tiếp trong danh sách pages/dockItems. Không còn runtime Install/fallback dựng UI. Ba prefab chuyển từ Resources giữ nguyên GUID. Canvas asset bật để xem trong Prefab Mode; visibility runtime được MainMenuScreenBehavior thiết lập.
-- Upgrades dùng UpgradeDashboardPage và PermanentUpgradeService: giữ 9 UpgradeData/ID/mốc giá; chọn hàng xem trước hiệu ứng và chỉ số sau một cấp; kiểm tra ví, giá, stale level, maximum và reentry trước khi mua, lưu ngay sau commit. Không thêm Combat Power hoặc upgrade không tồn tại trong database.
+- Upgrades dùng UpgradeDashboardPage và PermanentUpgradeService: giữ 9 UpgradeData/ID/mốc giá, trong đó 7 nhánh đang mở; chọn hàng xem trước hiệu ứng và chỉ số sau một cấp; kiểm tra ví, giá, stale level, maximum và reentry trước khi mua, lưu ngay sau commit. Không thêm Combat Power hoặc upgrade không tồn tại trong database.
 - ArmoryStatsSnapshot sử dụng overload PlayerStatsHandler.Init(heroLevel, itemLevels) dùng chung với gameplay, rồi áp 9 permanent upgrades theo đơn vị behavior hiện có. Đây là chỉ số loadout giữa các lượt, chưa áp ability/buff trong trận. Crit/dodge theo 0–100; DamageReduction là hệ số nhận damage. Không thay công thức crit damage cũ ngoài phạm vi.
 - ArmorySave bổ sung sức chứa mặc định 40 và pendingEquipment; không đổi ID/key cũ. Túi tính toàn bộ ItemData đã sở hữu gồm đồ đang mặc. Mua thêm 10 ô bằng vàng, giá Inspector mặc định 100, giới hạn mặc định 200 tại Resources/Armory Dashboard Database. Save cũ quá 40 giữ nguyên đồ. Trang bị nhận khi đầy được lưu chờ, rèn chặn trước khi tiêu tài nguyên.
 - Armory dùng ô inventory đã vẽ trong prefab, tái sử dụng theo vùng cuộn; hộp thoại và footer hero cũng có sẵn trong prefab. Compact stats của HeroPanel chỉ tắt riêng tại Armory để tránh hiển thị đồng thời hai bộ số khác cách tổng hợp; Stage giữ thiết lập cũ.
@@ -404,7 +418,7 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 ## 18. Vòng quay, rương gem — bổ sung 19/10/2026
 
 - Currency mới `gem` được nối sau `gold` trong Currencies Database, dùng manager/save/indicator cũ, không đổi gold/default currency. Gem mới mặc định 0, không tự cấp tiền để test.
-- Scripts/Lucky Rewards có LuckyRewardTable, LuckyRewardsService và delivery sang currency/Armory/kho crafting. Hai bảng tại Scriptables/Lucky Rewards; giá thử nghiệm 10 gem/vòng quay và 30 gem/rương, tất cả quà/quantity/weights chỉnh Inspector. Weight chuẩn hóa theo tổng, không hardcode 100. Equipment quantity 1. Mỗi món vào túi thành một bản riêng, túi đầy dùng pendingEquipment.
+- Scripts/Lucky Rewards có LuckyRewardTable, LuckyRewardsService và delivery sang currency/Armory/kho crafting. Các bảng tại Scriptables/Lucky Rewards; tất cả quà/quantity/weights chỉnh Inspector. Vòng quay dùng video có thưởng, tối đa 3 lượt/ngày theo UTC+7, mùa 7 ngày. Rương ở sảnh là Warrior (50 gem hoặc chìa bạc) và Glory (250 gem hoặc chìa vàng) qua `EquipmentChestService`. `Gem Chest.asset` là cấu hình cũ. Weight chuẩn hóa theo tổng, không hardcode 100. Equipment quantity 1. Mỗi món vào túi thành một bản riêng, túi đầy dùng pendingEquipment.
 - Stage Lucky Rewards prefab đặt trực tiếp vào Stage Page. Popup, row và wheel slice đều là prefab trong Prefabs/UI/Lucky Rewards; runtime chỉ binding và instance prefab view khi tăng reward entries, không dựng component/UI. Hai ảnh đính kèm đã import Sprite. Wheel sector/icon chia đều theo số quà đang bật; weight chỉ quyết định chọn thưởng và phần trăm bên phải. Kim dừng đúng midpoint ô của prize đã chọn, không suy xác suất từ diện tích ô.
 - Save `Lucky Rewards` giữ sequence/receipt ID và giá trị. Trừ gem và cấp/lưu quà trước animation. Chưa xác nhận receipt thì không mua tiếp. Đóng/thoát giữa animation, mở lại chỉ hiển thị receipt, Continue không grant lại. Không đồng nhất receipt với hàng đợi grant; quà đã được cấp. Giữ save key/ID.
 - Service từ chối cấu hình/ví/quà không hợp lệ, overflow và số dư thiếu trước thanh toán; có guard reentry. Popup khóa dock, hỗ trợ Cancel và unscaled animation. Chỉ là kinh tế offline theo save hiện có, không phải giao dịch máy chủ.
@@ -412,7 +426,7 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 
 ## 19. Công cụ DEV và Stage preview — bổ sung 19/10/2026
 
-- Prefabs/UI/Stage/Developer Tools.prefab chứa bảng cấp Gold/Gem và trang bị từ Armory Database, không dựng UI bằng runtime code. Scriptables/Developer Tools Settings.asset có công tắc chung, quyền dùng ở development/release và các mức tiền. Mặc định cho Editor/development, ẩn và chặn cấp ở release. Tắt Tools Enabled hoặc GameObject để bỏ công cụ khỏi màn hình.
+- Prefabs/UI/Stage/Developer Tools.prefab chứa bảng cấp Gold/Gem và trang bị từ Armory Database, không dựng UI bằng runtime code. Scriptables/Developer Tools Settings.asset có công tắc chung, quyền dùng ở development/release và các mức tiền. Ngày 28/12/2026, `toolsEnabled`, `alphaTest`, `resetMobileProfileOnStartup` và quyền dùng ở cả development lẫn release đều tắt; `open` bật nên game đọc `openStarterProfile` và nhóm `openShow…`. Tắt Tools Enabled hoặc GameObject để bỏ công cụ khỏi màn hình.
 - DeveloperGrantService kiểm tra quyền mỗi lần cấp, số lượng dương, currency gold/gem, ItemData đã đăng ký, overflow và reentry. Dùng LuckyRewardDelivery để cấp từng món và đưa vào hàng chờ khi túi đầy. Lưu ngay với save key hiện có. DEV thao tác thật ghi vào hồ sơ, còn kiểm tra dùng dữ liệu riêng.
 - Stage Page.prefab là variant của trang Stage cũ, giữ nested Hero Panel/Stage Panel và được scene tham chiếu trực tiếp. HeroPreviewBehavior có AspectRatioFitter tùy chọn: ảnh tĩnh đúng aspect trước Play, render texture vuông khi chạy. StageHeroIdentity cập nhật tên/cấp qua event. Ảnh mẫu từ StageDatabase[0] có sẵn trong prefab và được ẩn khi selector khởi tạo icon thật.
 - Hướng dẫn tại Docs/Developer Tools and Stage Preview.md. Không chạy công cụ thiết lập ban đầu để ghi đè chỉnh sửa Prefab Mode. Các popup bật sorting override cho Canvas lồng sẵn khi mở để chắn đúng UI phía sau.
@@ -435,7 +449,7 @@ Mục này thay thế mô tả profile loot và bốn nguyên liệu trước đ
 - Lucky Wheel/Gem Chest đang cấu hình currency và ba nguyên liệu; không có item/mảnh đang bật. Mỗi mảnh theo item ID hoặc vật liệu là một stack trong Armory ALL, hiển thị số lượng và xem chi tiết khi bấm. Chỉ equipment chiếm sức chứa túi.
 - Ô trống dùng ui_inventory_empty.png từ ảnh người dùng; icon trắng đầy đủ, không vũ khí mờ/text cộng đè. Forge có ba material view được lưu trong prefab. Không tạo UI runtime.
 - Công cụ chuyển cấu hình: Tools/MrX Studio/Loot/Install Loot and Inventory Assets. Chỉ dùng authoring tường minh ở Edit Mode, xem diff sau khi chạy.
-- Kiểm tra 19/10 đã sửa rarity increment, crit damage bị nhân dồn giữa nhiều mũi, đăng ký event hero khi hủy, cleanup modifier upgrade/Trifecta, chọn ability Health Chest khi ít lựa chọn, reset projectile pool, callback drop trễ và nhiều yêu cầu save liên tiếp. Các dòng mô tả các lỗi này ở bảng khảo sát 12.2 là lịch sử trước bản sửa; xem báo cáo xác minh. Những mục còn lại chưa mặc nhiên được xem là đã sửa.
+- Kiểm tra 19/10 đã sửa rarity increment, crit damage bị nhân dồn giữa nhiều mũi, đăng ký event hero khi hủy, cleanup modifier upgrade/Trifecta, chọn ability Health Chest khi ít lựa chọn, reset projectile pool, callback drop trễ và nhiều yêu cầu save liên tiếp. Mục 12.2 đã được đối chiếu lại ngày 28/12/2026; xem báo cáo xác minh cho đợt sửa 19/10.
 
 ## Kết toán phần thưởng — cập nhật 19/10/2026 sau kiểm tra run
 
@@ -448,12 +462,12 @@ Mục này thay thế mô tả cấp/lưu ngay khi tạo/nhặt rương boss ở
 
 ## Ngôn ngữ menu — 20/10/2026
 
-Stage có Language Picker prefab với tối đa năm mã en/vi/es/pt/fr, save riêng Language Settings. Bảng Menu Translations trong Resources giữ nội dung; font Latin/Vietnamese SDF đóng tĩnh từ font có sẵn. LocalizedMenuScope trên các trang/dock chỉ binding nhãn và giữ dữ liệu động, không tạo UI runtime. Phạm vi hiện tại là Stage và nhãn menu chung; nội dung chưa có bản dịch giữ tiếng Anh. Xem Docs/Menu Languages.md.
+Stage có Language Picker prefab, save riêng Language Settings. `MenuLanguage.Codes` hiện chỉ mở `en` và `vi`; bảng dịch còn trường es/pt/fr nhưng người chơi không chọn được. Bảng Menu Translations trong Resources giữ nội dung; font Latin/Vietnamese SDF đóng tĩnh từ font có sẵn. LocalizedMenuScope trên các trang/dock chỉ binding nhãn và giữ dữ liệu động, không tạo UI runtime. Phạm vi hiện tại là Stage và nhãn menu chung; nội dung chưa có bản dịch giữ tiếng Anh. Xem Docs/Menu Languages.md.
 
 ## Năng lượng, đổi gem và bản dịch mở rộng — 20/10/2026
 
 - Currency `energy` được thêm sau gold/gem, không thay ID cũ. MenuEconomyService dùng ví hiện có và save `Energy Recovery` để hồi theo giờ thực UTC, kể cả offline, dừng tại trần và không tích trữ hồi khi đầy. Hồ sơ cũ được khởi tạo đầy một lần. Cấu hình tại Resources/Menu Economy Settings.
-- GameController.TryStartNewRun kiểm tra stage mở khóa, số năng lượng và guard chuyển màn trước khi tăng attempts/chuyển scene/lưu. Resume và đường testing Editor trực tiếp không tính phí lần nữa. StageData.energyCost chỉnh Inspector từng stage và Stage Creator.
+- GameController.TryStartNewRun kiểm tra stage mở khóa, số năng lượng và guard chuyển màn trước khi tăng attempts/chuyển scene/lưu. Resume và đường testing Editor trực tiếp không tính phí lần nữa. StageData.energyCost chỉnh Inspector từng stage và Stage Creator; cả 10 ải và Tháp đang đặt 0.
 - Menu Economy.prefab đặt trong sáu trang; các ví cũ được ẩn có giữ reference. Nút + sau gold/energy mở bảng xác nhận dùng gem, chặn số âm/overflow/thiếu tiền, đầy năng lượng và callback reentry. Bố cục/sprite/font chỉnh prefab; runtime chỉ binding.
 - Menu Translations mở rộng cho Upgrades/Achievements/Forge và các tên trang bị đang dùng. Normalize khoảng trắng xử lý mô tả nhiều dòng; template nhiều placeholder ưu tiên mẫu cụ thể, giữ số liệu động. Nguồn nhập mới Menu Translation Additions.txt không ghi đè bản dịch Inspector đã sửa.
 - Xem Docs/Energy and Gem Exchange.md và Editor/MenuEconomyVerification.cs. Kiểm tra dùng save/đồng hồ/ví riêng; không cấp tài nguyên vào save thật.
@@ -462,9 +476,9 @@ Stage có Language Picker prefab với tối đa năm mã en/vi/es/pt/fr, save r
 
 - Sáu trang và dock có ResponsiveMenuLayout lưu profile ngang/dọc trong prefab; ResponsiveMenuSurface chỉ chọn profile và fit đồng nhất vào safe area bằng UnityEngine.Device.Screen để hỗ trợ Device Simulator. Ngang 3840×2160, dọc 1080×2160; không dựng UI runtime. Preview/Capture trong Inspector hỗ trợ chỉnh trực tiếp; giữ profile khi chạy lại installer.
 - UI/ScrollWheel đã nối InputSystemUIInputModule, viewport nhận raycast. Inventory 6 cột ngang/4 cột dọc, tiếp tục tái sử dụng view. Touch drag vẫn giữ.
-- Menu luôn chọn Stage 1 mỗi lần tải scene. ContinuePlayingSave.stageContentId giữ stage của run và migration từ lựa chọn cũ; StageController khôi phục index gameplay để DropManager vẫn đọc đúng stage.
-- Mua năng lượng mặc định 5 lần/ngày, reset 00:00 UTC+7 cấu hình Inspector; chỉ thành công mới tính lượt. Save Energy Recovery giữ purchaseDay/energyPurchases; gold không giới hạn theo quota này.
-- Bảng dịch 210 mục gồm Quest hiện tại. Xem Docs/Responsive Menu and Daily Updates.md để sửa profile, cấu hình và tra đường dẫn.
+- Menu chọn ải cao nhất đã mở mỗi lần tải scene (`SelectHighestUnlockedEntry`). Khi có run dở tiếp tục được, menu chọn ải của run đó. ContinuePlayingSave.stageContentId giữ stage của run và migration từ lựa chọn cũ; StageController khôi phục index gameplay để DropManager vẫn đọc đúng stage.
+- Mua năng lượng đang tắt: `dailyEnergyPurchaseLimit = 0` ẩn nút mua và chặn giao dịch. Đặt số lớn hơn 0 để mở lại; hạn mức reset 00:00 UTC+7 cấu hình Inspector và chỉ thành công mới tính lượt. Save Energy Recovery giữ purchaseDay/energyPurchases; gold không giới hạn theo quota này.
+- Bảng dịch gồm cả Quest. Xem Docs/Responsive Menu and Daily Updates.md để sửa profile, cấu hình và tra đường dẫn.
 
 ## Hướng dẫn đầu game Dấu bánh xe
 

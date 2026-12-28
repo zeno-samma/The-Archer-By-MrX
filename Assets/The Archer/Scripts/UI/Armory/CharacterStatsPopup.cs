@@ -126,7 +126,7 @@ namespace MrX.UI
                     "critChance" => Percent(stats.CriticalChance),
                     "critDamage" => Factor(stats.CritDamageMultiplierStat.Value),
                     "frontArrows" => Points(stats.FrontArrowsCountStat.Value),
-                    "maxHealth" => Points(stats.MaxHPStat.Value),
+                    "maxHealth" => Points(StatNumber.Health(stats.MaxHPStat.Value)),
                     "maxMana" => Points(stats.MaxMana),
                     "maxStamina" => Points(stats.MaxStamina),
                     "movementSpeed" => stats.MovementSpeedStat.Value.ToString("0.##"),

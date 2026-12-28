@@ -8,6 +8,23 @@ namespace MrX
         protected int initialValue;
         public int Value { get; protected set; }
 
+        /// <summary>Value without temporary effects, for stat previews. Combat must keep using <see cref="Value"/>.</summary>
+        public int StableValue
+        {
+            get
+            {
+                int result = initialValue;
+
+                foreach (var adder in adders)
+                    if (!adder.IsTemporary) result += adder.Value;
+
+                foreach (var child in childrenStats)
+                    result += child.StableValue;
+
+                return result;
+            }
+        }
+
         protected List<StatAdder> adders = new List<StatAdder>();
         protected List<AdditiveStat> childrenStats = new List<AdditiveStat>();
 

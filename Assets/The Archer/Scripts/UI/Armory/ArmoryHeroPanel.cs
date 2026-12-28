@@ -142,8 +142,8 @@ namespace MrX.UI.Armory
         {
             if (!showCompactStats) return;
             var totals = ArmoryStatsSnapshot.Current().Total;
-            damageLabel.SetAmount((int)totals.AttackDamageStat.Value);
-            hpLabel.SetAmount((int)totals.MaxHPStat.Value);
+            damageLabel.SetAmount(StatNumber.Attack(totals.AttackDamageStat.Value));
+            hpLabel.SetAmount(StatNumber.Health(totals.MaxHPStat.Value));
 
             statsPanelRect.SetSizeDeltaX(damageLabel.Width + hpLabel.Width + statsPanelSpacing + statsPanelPadding * 2f);
             damageLabel.RectTransform.SetAnchoredPositionX(statsPanelPadding);

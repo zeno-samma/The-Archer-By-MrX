@@ -31,11 +31,12 @@ namespace MrX.Abilities.UI
         private readonly AbilityLevel Level, Previous;
         private readonly PlayerStatsHandler stats;
         private readonly float MaxHP, HP;
-        private float Attack => stats.AttackDamageStat.Value;
-        private float Speed => stats.AttackSpeedStat.Value;
-        private float MoveSpeed => stats.MovementSpeedStat.Value;
+        // Cards last the whole run, so compare them without short effects such as Ranger Fury.
+        private float Attack => stats.AttackDamageStat.StableValue;
+        private float Speed => stats.AttackSpeedStat.StableValue;
+        private float MoveSpeed => stats.MovementSpeedStat.StableValue;
         private float Dodge => stats.DodgeChancePercent;
-        private float Crit => stats.CriticalChance;
+        private float Crit => stats.StableCriticalChance;
         private float Range => stats.ArrowRangeStat.Value;
         private float Healing => stats.HealingStat.Value;
         public string Lead, Value, Caption, Note, Gain, Loss, Explanation;
@@ -89,6 +90,10 @@ namespace MrX.Abilities.UI
         }
 
         private string N(float n) => Number(n, Vi);
+        private static string A(float attack) => StatNumber.Attack(attack).ToString(CultureInfo.InvariantCulture);
+        private static string H(float health) => StatNumber.Health(health).ToString(CultureInfo.InvariantCulture);
+        private static int HealthGain(float before, float after) => StatNumber.Health(after) - StatNumber.Health(before);
+        private string Stat(string label, float n) => label == Power || label == PeakPower ? A(n) : label == Health ? H(n) : N(n);
         private static string EnglishNoun(int count, string singular) => count == 1 ? singular : singular + "s";
         private string P(float v) => N(v * 100f) + "%";
         private string Points(float n) => N(n) + "%";
@@ -97,6 +102,7 @@ namespace MrX.Abilities.UI
         private string Pair(string a, string b) => a + " → " + b;
         private string Seconds(float s) => N(s) + T(" giây", "s");
         private string Power => T("Sức công", "Attack");
+        private string PeakPower => T("Công tối đa", "Max attack");
         private string Health => T("HP tối đa", "Max HP");
         private string Rate => T("Tốc đánh", "Atk speed");
         private string Move => T("Tốc chạy", "Move speed");
@@ -110,9 +116,9 @@ namespace MrX.Abilities.UI
         private void Add(string label, string amount, int tone = 1) => Row(label, "—", amount, tone);
         private string Change(string label, float before, float factor)
         {
-            var after = N(before * factor);
-            Row(label, N(before), after, factor >= 1 ? 1 : -1);
-            return Pair(N(before), after);
+            string start = Stat(label, before), after = Stat(label, before * factor);
+            Row(label, start, after, factor >= 1 ? 1 : -1);
+            return Pair(start, after);
         }
 
         // Keep the main trade-off readable without repeating the table as a row of numbers.
@@ -160,7 +166,7 @@ namespace MrX.Abilities.UI
                 case MysticHealAbilityLevel _:
                 case LegendaryHealAbilityLevel _:
                     return HP >= MaxHP ? T("HP đã đầy. Chọn thẻ này sẽ không hồi thêm máu.", "HP is full. This card will not restore any HP.")
-                        : T($"Bạn còn thiếu {N(MaxHP - HP)} HP. Thực nhận {Value} HP.", $"Missing {N(MaxHP - HP)} HP. Restores {Value.TrimStart('+')} HP.");
+                        : T($"Bạn còn thiếu {HealthGain(HP, MaxHP)} HP. Thực nhận {Value} HP.", $"Missing {HealthGain(HP, MaxHP)} HP. Restores {Value.TrimStart('+')} HP.");
                 default:
                     return Lead + "  " + Value + (string.IsNullOrEmpty(Caption) ? "" : "\n" + Caption);
             }

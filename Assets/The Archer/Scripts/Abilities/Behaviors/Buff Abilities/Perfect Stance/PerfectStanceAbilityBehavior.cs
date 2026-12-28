@@ -4,8 +4,8 @@ namespace MrX.Abilities
 {
     public class PerfectStanceAbilityBehavior : AbilityBehavior<PerfectStanceAbilityData, PerfectStanceAbilityLevel>
     {
-        protected StatMultiplier attackDamageMultiplier = 1;
-        protected StatMultiplier attackSpeedMultiplier = 1;
+        protected StatMultiplier attackDamageMultiplier = StatMultiplier.Temporary();
+        protected StatMultiplier attackSpeedMultiplier = StatMultiplier.Temporary();
 
         protected float lastTimeMoved;
         protected bool isParticleShown = false;

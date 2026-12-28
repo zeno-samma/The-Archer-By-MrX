@@ -7,7 +7,7 @@ namespace MrX.Abilities
     {
         [SerializeField] protected ParticleSystem painfulPowerParticle;
 
-        protected StatMultiplier attackDamageMultiplier = 1;
+        protected StatMultiplier attackDamageMultiplier = StatMultiplier.Temporary();
 
         protected IEasingCoroutine delayEasingCoroutine;
 

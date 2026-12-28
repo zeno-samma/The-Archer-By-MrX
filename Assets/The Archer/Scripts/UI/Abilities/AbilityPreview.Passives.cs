@@ -32,10 +32,10 @@ namespace MrX.Abilities.UI
                     return Pickup(x.Chance, Power, Attack, x.AttackDamageMultiplier);
                 case CureAbilityLevel x:
                     float healed = Mathf.Min(MaxHP - HP, MaxHP * Healing * x.MaxHealthProportionHeal);
-                    Row(T("HP hiện tại","Current HP"),N(HP),N(HP + healed));
+                    Row(T("HP hiện tại","Current HP"),H(HP),H(HP + healed));
                     Change(Health, MaxHP, x.MaxHPMultiplier);
-                    return Show(T("Hồi trước","Heal first"), "+" + N(healed) + " HP", T("rồi tăng trần","then raise cap"),
-                        Health + " " + Delta(x.MaxHPMultiplier), N(HP + healed) + " / " + N(MaxHP * x.MaxHPMultiplier) + " HP", "",
+                    return Show(T("Hồi trước","Heal first"), "+" + HealthGain(HP, HP + healed) + " HP", T("rồi tăng trần","then raise cap"),
+                        Health + " " + Delta(x.MaxHPMultiplier), H(HP + healed) + " / " + H(MaxHP * x.MaxHPMultiplier) + " HP", "",
                         T("Hồi theo giới hạn cũ trước khi tăng HP tối đa. Phần HP mới cần được hồi thêm.", "You heal before your max HP increases. The extra HP starts empty."));
                 case HealEnhancementAbilityLevel x:
                     Change(Health, MaxHP, x.MaxHPMultiplier);
@@ -78,7 +78,7 @@ namespace MrX.Abilities.UI
                         T("Bảng thể hiện chỉ số khi kích hoạt. Hồi vượt ngưỡng sẽ mất cả hai hiệu ứng.", "Shown while active. Healing above the threshold removes both boosts."));
                 case ComboAbilityLevel x:
                     Change(Power, Attack, x.AttackDamageMultiplierPerEnemyKilled);
-                    Change(T("Công tối đa","Max attack"), Attack, x.MaxAttackDamageMultiplier);
+                    Change(PeakPower, Attack, x.MaxAttackDamageMultiplier);
                     Add(Duration,Seconds(x.AbilityDuration));
                     return Show(T("Mỗi lần hạ địch","Per kill"),Times(x.AttackDamageMultiplierPerEnemyKilled),Power,
                         T("Giữ ","Lasts ") + Seconds(x.AbilityDuration), T("Tối đa ","Up to ") + Times(x.MaxAttackDamageMultiplier),"",
@@ -125,10 +125,11 @@ namespace MrX.Abilities.UI
             // Accessing Float.Value would roll a second, unrelated random amount.
             float HealAt(float f) => Mathf.Min(Mathf.Max(0, MaxHP - HP), MaxHP * f * Healing);
             float min = HealAt(proportion.Min), max = HealAt(proportion.Max);
-            string Span(float a, float b) => Mathf.Approximately(a,b) ? N(a) : N(a) + "–" + N(b);
-            Row(T("HP hiện tại","Current HP"),N(HP),Span(HP + min, HP + max));
-            Row(Health,N(MaxHP),N(MaxHP),0);
-            return Show(T("Hồi ngay","Heal now"),"+" + Span(min,max), "HP", Span(proportion.Min * 100,proportion.Max * 100) + "% " + Health,"","",
+            string Span(string a, string b) => a == b ? a : a + "–" + b;
+            Row(T("HP hiện tại","Current HP"),H(HP),Span(H(HP + min), H(HP + max)));
+            Row(Health,H(MaxHP),H(MaxHP),0);
+            return Show(T("Hồi ngay","Heal now"),"+" + Span(HealthGain(HP, HP + min).ToString(), HealthGain(HP, HP + max).ToString()), "HP",
+                Span(N(proportion.Min * 100),N(proportion.Max * 100)) + "% " + Health,"","",
                 T("Đã tính thưởng hồi máu và giới hạn ở lượng máu còn thiếu.", "Includes healing bonuses and is capped by missing HP."));
         }
 

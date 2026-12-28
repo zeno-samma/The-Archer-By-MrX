@@ -363,6 +363,9 @@ namespace MrX.UI
             float[] basic = { b.AttackDamageStat.Value, b.MaxHPStat.Value, b.CriticalChance, b.MovementSpeedStat.Value };
             for (int i = 0; i < 4; i++)
             {
+                // Attack and health read as whole numbers, the same way they do during a run.
+                if (i == 0) { values[i] = StatNumber.Attack(values[i]); basic[i] = StatNumber.Attack(basic[i]); }
+                else if (i == 1) { values[i] = StatNumber.Health(values[i]); basic[i] = StatNumber.Health(basic[i]); }
                 string unit = i == 2 ? "%" : ""; statValues[i].text = values[i].ToString("0.##") + unit;
                 bonuses[i].text = "(" + (values[i] >= basic[i] ? "+" : "") + (values[i] - basic[i]).ToString("0.##") + unit + ")";
             }

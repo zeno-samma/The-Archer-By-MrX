@@ -64,7 +64,7 @@ namespace MrX.Abilities.UI
 
         private bool Spirit(float factor, float delay, string effect, string explanation, float duration = 0)
         {
-            Add(T("Công mỗi phát","Per shot"),N(Attack * factor));
+            Add(T("Công mỗi phát","Per shot"),A(Attack * factor));
             Add(T("Chu kỳ bắn","Shot interval"),Seconds(delay));
             if (duration > 0) Add(Duration,Seconds(duration));
             return Show(T("Mỗi phát bắn","Per shot"),P(factor),T("Sức công","of ATK"),Every(delay),effect,"",

@@ -25,15 +25,15 @@ namespace MrX.Abilities.UI
                 case RearShotAbilityLevel x:
                     var rear = Previous as RearShotAbilityLevel;
                     return AddArrows(T("Bắn về sau","Rear arrows"),stats.RearArrowsCountStat.Value,x.BackArrowsCount-(rear?.BackArrowsCount??0),
-                        x.BackArrowsDamageMultiplier,rear?.BackArrowsDamageMultiplier??1,stats.RearArrowDamageStat.Value);
+                        x.BackArrowsDamageMultiplier,rear?.BackArrowsDamageMultiplier??1,stats.RearArrowDamageStat.StableValue);
                 case DiagonalShotAbilityLevel x:
                     var diag = Previous as DiagonalShotAbilityLevel;
                     return AddArrows(T("Chéo mỗi bên","Per side"),stats.DiagonalArrowsCountStat.Value,x.DiagonalArrowsCount-(diag?.DiagonalArrowsCount??0),
-                        x.DiagonalArrowsDamageMultiplier,diag?.DiagonalArrowsDamageMultiplier??1,stats.DiagonalArrowDamageStat.Value);
+                        x.DiagonalArrowsDamageMultiplier,diag?.DiagonalArrowsDamageMultiplier??1,stats.DiagonalArrowDamageStat.StableValue);
                 case FrontProjectileAbilityLevel x:
                     var front = Previous as FrontProjectileAbilityLevel;
                     return AddArrows(T("Mũi bắn thẳng","Front arrows"),stats.FrontArrowsCountStat.Value,x.AdditionalFrontArrowsCount-(front?.AdditionalFrontArrowsCount??0),
-                        x.FrontArrowsDamageMultiplier,front?.FrontArrowsDamageMultiplier??1,stats.FrontArrowDamageStat.Value,true);
+                        x.FrontArrowsDamageMultiplier,front?.FrontArrowsDamageMultiplier??1,stats.FrontArrowDamageStat.StableValue,true);
                 case SniperAbilityLevel x when x.DistanceDamageMultiplierCurve.length > 0:
                     var end = End(x.DistanceDamageMultiplierCurve);
                     Row(Damage,P(x.DistanceDamageMultiplierCurve.Evaluate(0)),P(end.value));
@@ -141,8 +141,8 @@ namespace MrX.Abilities.UI
             string each = T("Công mỗi mũi","Per arrow");
             Row(title,N(count),N(next));
             Row(T("Hệ số mỗi mũi","Per-arrow factor"),count==0?"—":P(old),P(factor),count>0 && factor<old?-1:1);
-            Row(each,count==0?"—":N(damage),N(after),count>0 && after<damage?-1:1);
-            if (front) Row(T("Nếu trúng đủ","All hits"),N(damage * count),N(after * next),after * next<damage * count?-1:1);
+            Row(each,count==0?"—":A(damage),A(after),count>0 && after<damage?-1:1);
+            if (front) Row(T("Nếu trúng đủ","All hits"),A(damage * count),A(after * next),after * next<damage * count?-1:1);
             string coefficient = count==0 ? P(factor) : Pair(P(old),P(factor));
             return Show(title,Pair(N(count),N(next)),"+"+N(added)+T(" mũi mỗi loạt"," per volley"),each,
                 factor>=old||count==0?coefficient:"", factor<old&&count>0?coefficient:"",
@@ -171,7 +171,7 @@ namespace MrX.Abilities.UI
         private bool Meteor(float delay,float factor)
         {
             delay *= stats.MeteorSpawnDelayStat.Value;
-            Add(Damage,N(Attack*factor));
+            Add(Damage,A(Attack*factor));
             Add(Cooldown,Seconds(delay));
             return Show(T("Thiên thạch","Meteor"),P(factor),T("Sức công","of ATK"),Every(delay),T("Địch ngẫu nhiên","Random enemy"),"",
                 T("Rơi gần một địch ngẫu nhiên. Chỉ mục tiêu trong vùng va chạm mới nhận sát thương.", "Falls near a random enemy. Only targets inside the impact area take damage."));

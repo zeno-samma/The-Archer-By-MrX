@@ -9,6 +9,23 @@ namespace MrX
         public float InitialValue => initialValue;
         public float Value { get; protected set; }
 
+        /// <summary>Value without temporary effects, for stat previews. Combat must keep using <see cref="Value"/>.</summary>
+        public float StableValue
+        {
+            get
+            {
+                float result = initialValue;
+
+                foreach (var multiplier in multipliers)
+                    if (!multiplier.IsTemporary) result *= multiplier.Value;
+
+                foreach (var child in childrenStats)
+                    result *= child.StableValue;
+
+                return result;
+            }
+        }
+
         protected List<StatMultiplier> multipliers = new List<StatMultiplier>();
         protected List<MultiplicativeStat> childrenStats = new List<MultiplicativeStat>();
 
