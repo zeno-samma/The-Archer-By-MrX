@@ -4,6 +4,11 @@ namespace MrX.Pool
 {
     public class PoolComponent<T> : Pool<T> where T : Component
     {
+        /// <summary>
+        /// The most copies this pool may hold, or 0 for no limit. GetEntity returns null when they are all in use.
+        /// </summary>
+        public int MaxSize { get => maxSize; set => maxSize = value; }
+
         public PoolComponent(string name, GameObject prefab, int startingSize, Transform parent = null, bool dontDestroyOnLoad = false) : base(name, prefab, startingSize, parent, dontDestroyOnLoad)
         {
             for (int i = 0; i <= startingSize; i++)
@@ -43,6 +48,7 @@ namespace MrX.Pool
         public override T GetEntity()
         {
             var entity = base.GetEntity();
+            if (entity == null) return null;
 
             entity.gameObject.SetActive(true);
 

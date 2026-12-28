@@ -581,6 +581,10 @@ namespace MrX
 
         protected virtual void OnAbilitiesSelectorClosed()
         {
+            // One wave can give several level-ups. Leave the room only after the last choice.
+            if (StageController.ExperienceManager.WillLevelUp(0f) ||
+                StageController.GameScreen.AbiltiesSelector.HasPendingLevelUp) return;
+
             StageController.GameScreen.AbiltiesSelector.onClosed -= OnAbilitiesSelectorClosed;
             WaitForLevelUpToEnd = false;
         }

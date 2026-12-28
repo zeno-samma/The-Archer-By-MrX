@@ -6,6 +6,8 @@ namespace MrX.Particles
 {
     public class ParticlesManager : MonoBehaviour
     {
+        private const int DefaultPoolSize = 5;
+
         protected Dictionary<GameObject, PoolComponent<ParticleSystem>> particlesPools = new Dictionary<GameObject, PoolComponent<ParticleSystem>>();
 
         protected virtual void Awake()
@@ -33,8 +35,16 @@ namespace MrX.Particles
         public virtual void RegisterParticle(GameObject particlePrefab)
         {
             if (particlePrefab == null || particlesPools.ContainsKey(particlePrefab)) return;
-            var pool = GraphicsEffectsSettings.IsHigh ? new PoolComponent<ParticleSystem>(particlePrefab.name, particlePrefab, 5) : null;
-            particlesPools.Add(particlePrefab, pool);
+            particlesPools.Add(particlePrefab, GraphicsEffectsSettings.IsHigh ? CreatePool(particlePrefab) : null);
+        }
+
+        private static PoolComponent<ParticleSystem> CreatePool(GameObject particlePrefab)
+        {
+            int limit = particlePrefab.TryGetComponent<ParticleDisablerBehavior>(out var disabler) ? disabler.MaxActiveCopies : 0;
+
+            // The pool creates one copy more than its starting size.
+            int startingSize = limit > 0 ? limit - 1 : DefaultPoolSize;
+            return new PoolComponent<ParticleSystem>(particlePrefab.name, particlePrefab, startingSize) { MaxSize = limit };
         }
 
         public virtual ParticleSystem GetParticle(GameObject particlePrefab)
@@ -44,7 +54,7 @@ namespace MrX.Particles
 
             if (pool == null)
             {
-                pool = new PoolComponent<ParticleSystem>(particlePrefab.name, particlePrefab, 5);
+                pool = CreatePool(particlePrefab);
                 particlesPools[particlePrefab] = pool;
             }
             return pool.GetEntity();

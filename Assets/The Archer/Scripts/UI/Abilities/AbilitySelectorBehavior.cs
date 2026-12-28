@@ -113,6 +113,11 @@ namespace MrX.Abilities.UI
         private UnityAction onChestClosed;
         private UnityAction onChestDecisionCommitted;
         private bool usesRunRollSettings;
+        private int pendingLevelUps;
+        private Coroutine levelUpCoroutine;
+
+        // Level-ups that still have to show their ability choice.
+        internal bool HasPendingLevelUp => pendingLevelUps > 0;
 
         protected ContinuePlayingSave ContinuePlayingSave { get; set; }
 
@@ -193,23 +198,24 @@ namespace MrX.Abilities.UI
         protected virtual void OnXpLevelChanged(int level)
         {
             if (StageController.IsResultFinalized) return;
-            gameObject.SetActive(true);
-            if (IsOpen)
-            {
-                StartCoroutine(WaitForSelectorToHide(Open));
-            }
-            else
-            {
-                StartCoroutine(WaitForDrop(Open));
-            }
-
+            pendingLevelUps++;
+            OpenNextLevelUp();
         }
 
-        protected virtual IEnumerator WaitForSelectorToHide(UnityAction action)
+        // Closing the selector disables this object and stops its coroutines, so waiting level-ups are counted.
+        private void OpenNextLevelUp()
         {
-            yield return new WaitUntil(() => !IsOpen);
+            if (pendingLevelUps == 0 || IsOpen || StageController.IsResultFinalized) return;
+            gameObject.SetActive(true);
+            if (levelUpCoroutine != null) StopCoroutine(levelUpCoroutine);
+            levelUpCoroutine = StartCoroutine(WaitForDrop(OpenLevelUp));
+        }
 
-            action?.Invoke();
+        private void OpenLevelUp()
+        {
+            if (IsOpen || pendingLevelUps == 0) return;
+            pendingLevelUps--;
+            Open();
         }
 
         protected virtual IEnumerator WaitForDrop(UnityAction action)
@@ -847,6 +853,7 @@ namespace MrX.Abilities.UI
             onChestDecisionCommitted = null;
             chestClosed?.Invoke();
             onClosed?.Invoke();
+            OpenNextLevelUp();
         }
 
         protected virtual void ResetUI()
@@ -896,6 +903,7 @@ namespace MrX.Abilities.UI
             if (rerollButton.Currency != null) rerollButton.Currency.OnAmountChanged -= OnGoldAmountChanged;
             onChestClosed = null;
             onChestDecisionCommitted = null;
+            pendingLevelUps = 0;
             onClosed = null; IsOpen = false; gameObject.SetActive(false);
         }
 

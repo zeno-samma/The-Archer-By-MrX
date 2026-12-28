@@ -59,6 +59,7 @@ namespace MrX.Weapon
             if (StageController.IsLoaded)
             {
                 StageController.ProjectilesManager.RegisterProjectile(projectilePrefab);
+                if (projectilePrefab.TryGetComponent<SimpleProjectile>(out var projectile)) projectile.RegisterHitEffect();
             }
         }
 

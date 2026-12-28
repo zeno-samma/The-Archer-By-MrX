@@ -10,6 +10,7 @@ namespace MrX.Pool
         protected GameObject prefab;
         protected Transform parent;
         protected bool dontDestroyOnLoad;
+        protected int maxSize;
 
         protected abstract T CreateEntity();
         protected abstract void InitEntity(T entity);
@@ -53,6 +54,8 @@ namespace MrX.Pool
                     return entities[i];
                 }
             }
+
+            if (maxSize > 0 && entities.Count >= maxSize) return default;
 
             var newEntity = AddNewEntity();
             return newEntity;

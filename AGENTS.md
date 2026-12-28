@@ -9,9 +9,10 @@ Hướng dẫn thao tác menu **Tools → MrX Studio**: [MrX Studio Tools](Docs/
 Tài liệu này là bản đồ để hiểu dự án, chọn đúng nơi thay đổi và giữ các hệ thống liên quan hoạt động nhất quán. Phần **hiện trạng** mô tả source đang có; phần **quy tắc** định hướng công việc tiếp theo. Các điểm bất nhất đã biết không được xem là thiết kế cần giữ nguyên.
 
 - Yêu cầu trực tiếp của người dùng quyết định mục tiêu và phạm vi công việc. Nếu khác tài liệu này, thực hiện theo yêu cầu đó và cập nhật tài liệu khi phù hợp.
+- **Đánh giá trước khi làm (từ 28/12/2026).** Sau khi nhận nhiệm vụ, trợ lý AI ước tính lượng token và dung lượng cần dùng, so với phần còn lại rồi báo cáo là đủ hay không. Chỉ thực hiện khi người dùng duyệt. Nếu không được duyệt, giữ nguyên dự án và chờ nhiệm vụ khác. Trước khi được duyệt, chỉ đọc ở mức cần để ước tính. Báo cáo gồm hạn mức 5 giờ và hạn mức tuần của tài khoản, phần ngữ cảnh còn lại của phiên, cùng dung lượng ổ đĩa khi nhiệm vụ cần đến, ví dụ build. Ghi rõ số nào là ước tính. Câu hỏi trả lời được ngay thì trả lời luôn.
 - Với mỗi công việc, cập nhật phần trăm đã hoàn thành và phần trăm còn lại trong quá trình thực hiện, kèm bước đang làm. Khi chưa biết chính xác khối lượng, ghi rõ đây là ước tính và nêu mốc đã kiểm chứng. Chỉ báo 100% khi hoàn thành cả phần kiểm tra và bàn giao theo yêu cầu.
 - Trước khi sửa, đọc thay đổi đang có và các file liên quan. Giữ công việc của người dùng; không hoàn tác thay đổi ngoài phạm vi.
-- Chủ động hoàn thành các bước cần thiết trong phạm vi đã được giao. Không đặt thêm bước xin xác nhận cho thao tác đọc, sửa hoặc kiểm tra thông thường đã được cho phép.
+- Khi nhiệm vụ đã được duyệt, chủ động hoàn thành các bước cần thiết trong phạm vi đó. Không đặt thêm bước xin xác nhận cho thao tác đọc, sửa hoặc kiểm tra thông thường đã được cho phép.
 - Khi thiếu thông tin, kiểm tra source, dữ liệu và reference trước. Chỉ hỏi những điểm thực sự ảnh hưởng đến kết quả mà không thể suy ra hợp lý.
 - Giữ thay đổi tập trung; không gộp nâng phiên bản, đổi kiến trúc diện rộng hoặc cân bằng lại toàn game vào một tác vụ nhỏ.
 - Khi hiện trạng khác tài liệu, ưu tiên bằng chứng từ source và asset đang được sử dụng. Không suy ra tính năng đã hoạt động chỉ vì có file hoặc tên tương ứng.
@@ -206,6 +207,7 @@ Enemy, projectile, drop, particle, audio và môi trường sử dụng các poo
 - Dùng vòng đời trả về pool đang có; không `Destroy` để trả một object về pool.
 - Phân biệt `Hide` có thể có hiệu ứng/delay với `Clear` cần dọn ngay. Không giả định hai đường đi luôn phát cùng callback.
 - Dừng hoặc vô hiệu hóa callback trễ của lần dùng trước để chúng không tác động lần dùng mới.
+- `ParticleDisablerBehavior` trên prefab hiệu ứng có `Particle Lifetime` (thời gian bật) và `Max Active Copies` (số bản tạo sẵn, cũng là số bản tối đa chạy cùng lúc, 0 là không giới hạn). Khi đủ số bản, hiệu ứng thêm bị bỏ qua, nên nơi gọi `GetParticle` phải chấp nhận kết quả null. `vfx_arrow_hit` đang đặt 0,5 giây và 60 bản. Vũ khí đăng ký sẵn hiệu ứng này khi vào ải.
 
 ## 8. Ability, XP, Armory và nâng cấp lâu dài
 
@@ -221,6 +223,7 @@ XP đi qua `ExperienceManager`; khi đủ ngưỡng, UI chờ drop/thông báo c
 - Rarity được chọn theo trọng số cấu hình; không hardcode tổng luôn bằng 100.
 - Curve XP hiện có 31 ngưỡng; hàm lấy XP clamp vào ngưỡng cuối. Đây không tự động là giới hạn level.
 - Khi đổi XP/level, xét việc nhận nhiều level cùng lúc, popup pause và save đang có XPLevel vượt chiều dài cấu hình mới.
+- Một wave có thể cho nhiều level, thường gặp ở boss Ác Mộng. `AbilitySelectorBehavior` đếm các lượt chọn còn chờ và mở lần lượt từng bảng. `RoomBehavior` chỉ rời phòng sau lượt chọn cuối. Tấm phủ chuyển phòng trong `GameScreenBehavior` chạy theo thời gian thực để không chặn thao tác khi game đang dừng.
 - Ability tức thời cho gold/hồi máu và state tích lũy cần kiểm tra resume để không nhận thưởng lại ngoài ý đồ. Save type/level không tự lưu mọi timer hoặc stack riêng trong behavior.
 
 ### 8.2. Tiến trình lâu dài

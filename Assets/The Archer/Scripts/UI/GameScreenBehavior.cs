@@ -212,16 +212,17 @@ namespace MrX.UI
             pauseWindow.Show();
         }
 
+        // Fades use real time. A cover frozen by a paused game would block every button under it.
         public virtual void FadeInOut(UnityAction hiddenAction, UnityAction finishAction)
         {
             blackFadeImage.gameObject.SetActive(true);
             blackFadeImage.SetAlpha(0);
 
-            blackFadeImage.DoAlpha(1, 0.3f).SetOnFinish(() =>
+            blackFadeImage.DoAlpha(1, 0.3f).SetUnscaledTime(true).SetOnFinish(() =>
             {
                 hiddenAction?.Invoke();
 
-                blackFadeImage.DoAlpha(0, 0.3f).SetOnFinish(() =>
+                blackFadeImage.DoAlpha(0, 0.3f).SetUnscaledTime(true).SetOnFinish(() =>
                 {
                     finishAction?.Invoke();
 
@@ -234,7 +235,7 @@ namespace MrX.UI
         {
             blackFadeImage.gameObject.SetActive(true);
             blackFadeImage.SetAlpha(1);
-            blackFadeImage.DoAlpha(0, 0.2f).SetOnFinish(() => blackFadeImage.gameObject.SetActive(false));
+            blackFadeImage.DoAlpha(0, 0.2f).SetUnscaledTime(true).SetOnFinish(() => blackFadeImage.gameObject.SetActive(false));
         }
 
         public virtual bool HasAnyOpenedPage()

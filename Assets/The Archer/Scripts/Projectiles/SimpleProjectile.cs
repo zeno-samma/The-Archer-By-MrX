@@ -81,8 +81,16 @@ namespace MrX.Projectile
 
         protected virtual void Start()
         {
-            if (onDeathParticlePrefab != null) StageController.ParticlesManager.RegisterParticle(onDeathParticlePrefab);
+            RegisterHitEffect();
             if (splitProjectilePrefab != null) StageController.ProjectilesManager.RegisterProjectile(splitProjectilePrefab);
+        }
+
+        /// <summary>
+        /// Can be called on the prefab, so the effect is ready before the first shot.
+        /// </summary>
+        internal void RegisterHitEffect()
+        {
+            if (onDeathParticlePrefab != null) StageController.ParticlesManager.RegisterParticle(onDeathParticlePrefab);
         }
 
         public override void Launch(float damage)
