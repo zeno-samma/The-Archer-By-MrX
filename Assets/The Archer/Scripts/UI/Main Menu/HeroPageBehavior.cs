@@ -40,6 +40,10 @@ namespace MrX.UI
             if (showcase)
             {
                 showcase.Details.onClick.AddListener(PreviewDetails);
+                showcase.Previous.onClick.AddListener(PreviewPrevious);
+                showcase.Next.onClick.AddListener(PreviewNext);
+                showcase.Upgrade.onClick.AddListener(PreviewUpgrade);
+                showcase.Choose.onClick.AddListener(ChoosePreview);
                 MenuLanguage.Changed += OnLanguageChanged;
             }
             if (upgradePopupRoot)
@@ -106,25 +110,55 @@ namespace MrX.UI
         private void RefreshPreview()
         {
             if (showcase && preview && Armory)
-                showcase.Bind(Armory, preview, Preview);
+                showcase.Bind(Armory, preview);
         }
 
-        private void Preview(HeroData hero)
+        private bool CanUsePreview => preview && canvasGroup.interactable && !details.gameObject.activeSelf;
+
+        private void PreviewPrevious() => Browse(-1);
+
+        private void PreviewNext() => Browse(1);
+
+        private void Browse(int step)
         {
-            if (!hero || details.gameObject.activeSelf || !canvasGroup.interactable) return;
-            preview = hero;
+            var heroes = Armory.GetAllHeroDataList();
+            if (!CanUsePreview || heroes.Count == 0) return;
+            preview = heroes[(heroes.IndexOf(preview) + step + heroes.Count) % heroes.Count];
             RefreshPreview();
         }
 
         private void PreviewDetails()
         {
-            if (preview && canvasGroup.interactable && !details.gameObject.activeSelf) Show(preview);
+            if (CanUsePreview) Show(preview);
+        }
+
+        private void PreviewUpgrade()
+        {
+            if (!CanUsePreview) return;
+            selected = preview;
+            OpenUpgradePopup();
+        }
+
+        private void ChoosePreview()
+        {
+            if (!CanUsePreview) return;
+            bool chosen = TrySelect(preview);
+            RefreshPreview();
+            if (chosen && EventSystem.current)
+                EventSystem.current.SetSelectedGameObject(showcase.Next.gameObject);
         }
 
         private void OnDestroy()
         {
             MenuLanguage.Changed -= OnLanguageChanged;
-            if (showcase) showcase.Details.onClick.RemoveListener(PreviewDetails);
+            if (showcase)
+            {
+                showcase.Details.onClick.RemoveListener(PreviewDetails);
+                showcase.Previous.onClick.RemoveListener(PreviewPrevious);
+                showcase.Next.onClick.RemoveListener(PreviewNext);
+                showcase.Upgrade.onClick.RemoveListener(PreviewUpgrade);
+                showcase.Choose.onClick.RemoveListener(ChoosePreview);
+            }
             if (closeButton) closeButton.onClick.RemoveListener(Close);
             if (selectButton) selectButton.onClick.RemoveListener(SelectHero);
             if (upgradeButton) upgradeButton.onClick.RemoveListener(OpenUpgradePopup);
@@ -267,7 +301,7 @@ namespace MrX.UI
 
         private void OpenUpgradePopup()
         {
-            if (upgradePopup == null || upgradeFromLevel >= 0 || !selected || !details.gameObject.activeInHierarchy) return;
+            if (upgradePopup == null || upgradeFromLevel >= 0 || !selected) return;
             var save = Armory.GetHeroSave(selected.Id);
             if (!HasNextLevel(selected, save)) return;
 
@@ -276,6 +310,8 @@ namespace MrX.UI
             upgradeFromLevel = save.Level;
             wasPageInteractable = canvasGroup.interactable;
             canvasGroup.interactable = false;
+            // The details page has already locked the dock. The hero page has not.
+            if (!details.gameObject.activeSelf) GameController.MainMenuScreenBehavior.DisableDock();
             upgradePopup.Show(selected, upgradeFromLevel, save, price, observedUpgradeCurrency);
             if (observedUpgradeCurrency != null)
                 observedUpgradeCurrency.OnAmountChanged += OnUpgradeBalanceChanged;
@@ -305,8 +341,10 @@ namespace MrX.UI
             cancelUpgradeAction = null;
             upgradePopup.Hide();
             canvasGroup.interactable = wasPageInteractable;
+            bool fromDetails = details && details.gameObject.activeSelf;
+            if (!fromDetails && GameController.MainMenuScreenBehavior) GameController.MainMenuScreenBehavior.EnableDock();
             if (restoreSelection && EventSystem.current)
-                EventSystem.current.SetSelectedGameObject(upgradeButton.gameObject);
+                EventSystem.current.SetSelectedGameObject((fromDetails || !showcase ? upgradeButton : showcase.Upgrade).gameObject);
         }
 
         private void OnDisable() => CloseUpgradePopup(false);
@@ -314,13 +352,13 @@ namespace MrX.UI
         private void UpgradeHero()
         {
             var hero = selected;
-            if (upgradeFromLevel < 0 || !hero || !details.gameObject.activeInHierarchy) return;
+            if (upgradeFromLevel < 0 || !hero) return;
 
             var save = Armory.GetHeroSave(hero.Id);
             if (save?.Level != upgradeFromLevel)
             {
                 CloseUpgradePopup(false);
-                Show(hero);
+                ShowUpgradeResult(hero);
                 return;
             }
             if (!TryUpgradeWithCards(hero))
@@ -332,6 +370,19 @@ namespace MrX.UI
 
             CloseUpgradePopup(false);
             RefreshSlots();
+            ShowUpgradeResult(hero);
+        }
+
+        // Stays on the page that opened the popup.
+        private void ShowUpgradeResult(HeroData hero)
+        {
+            if (showcase && !details.gameObject.activeSelf)
+            {
+                RefreshPreview();
+                if (EventSystem.current)
+                    EventSystem.current.SetSelectedGameObject((showcase.Upgrade.gameObject.activeSelf ? showcase.Upgrade : showcase.Details).gameObject);
+                return;
+            }
             Show(hero);
             if (EventSystem.current)
                 EventSystem.current.SetSelectedGameObject((upgradeButton.interactable ? upgradeButton : closeButton).gameObject);
@@ -363,14 +414,19 @@ namespace MrX.UI
             if (selected == null) return;
             var save = Armory.GetHeroSave(selected.Id);
             if (save?.IsUnlocked != true || Armory.EquippedHero == selected) return;
-            if (Armory.GetHeroSelectionBlockReason(selected.Id) != null)
-            {
-                RefreshSelectButton(selected, save);
-                return;
-            }
+            if (TrySelect(selected)) Show(selected);
+            else RefreshSelectButton(selected, save);
+        }
+
+        private bool TrySelect(HeroData hero)
+        {
+            var save = Armory.GetHeroSave(hero.Id);
+            if (save?.IsUnlocked != true || Armory.EquippedHero == hero ||
+                Armory.GetHeroSelectionBlockReason(hero.Id) != null) return false;
             save.IsEquipped = true;
-            if (save.IsEquipped) GameController.SaveManager.Save(false);
-            Show(selected);
+            if (!save.IsEquipped) return false;
+            GameController.SaveManager.Save(false);
+            return true;
         }
 
         private void Close()

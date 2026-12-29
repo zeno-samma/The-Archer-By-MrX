@@ -67,6 +67,9 @@ namespace MrX.UI
             resumeLabel, quitLabel, quitWarning, xpTotal, goldTotal, emptySkills;
         [SerializeField] private Image goldIcon;
         [SerializeField] private Slider roomProgress;
+        [SerializeField, InspectorName("Hình boss và chữ còn bao xa đến boss")] private GameObject bossGoal;
+        [SerializeField, InspectorName("Chữ còn bao xa đến boss")] private TMP_Text bossGoalLabel;
+        [SerializeField, InspectorName("Trang trí nhường chỗ cho chữ này")] private GameObject[] bossGoalReplaces;
         [SerializeField] private GameObject currencySummary;
         [SerializeField] private ScrollRect skillScroll;
         [SerializeField] private MayaDecision decision = new();
@@ -238,6 +241,10 @@ namespace MrX.UI
             var stage = StageController.StageData;
             pauseTitle.text = Copy.Text("TẠM DỪNG", "PAUSED");
             string stageCode;
+            bool hasProgress = StageController.TryGetRunProgress(out var progress);
+            bool showsBoss = hasProgress && progress.BossStep > 0;
+            if (bossGoal) bossGoal.SetActive(showsBoss);
+            foreach (var decoration in bossGoalReplaces) decoration.SetActive(!showsBoss);
             if (StageController.IsTowerRun)
             {
                 var floor = MayaTowerView.ActiveFloor;
@@ -254,8 +261,18 @@ namespace MrX.UI
                     : (StageController.StageIndex + 1).ToString();
                 stageCode = Copy.Text($"Ải {code}", $"Stage {code}");
                 stageLabel.text = $"{stageCode}  ·  {MenuLanguage.Text(stage.StageName)}";
-                roomLabel.text = Copy.Text("Phòng", "Room") + $" {current}/{total}";
-                roomProgress.SetValueWithoutNotify(current / (float)total);
+                if (hasProgress)
+                {
+                    bool vi = MenuLanguage.Code == "vi";
+                    roomLabel.text = progress.Label(vi);
+                    if (bossGoalLabel) bossGoalLabel.text = progress.BossLabel(vi);
+                    roomProgress.SetValueWithoutNotify(progress.PartToBoss);
+                }
+                else
+                {
+                    roomLabel.text = Copy.Text("Phòng", "Room") + $" {current}/{total}";
+                    roomProgress.SetValueWithoutNotify(current / (float)total);
+                }
             }
             quitContext = $"{stageCode}  ·  {roomLabel.text}";
             rewardsTitle.text = Copy.Text("Đã thu thập", "Collected");

@@ -74,7 +74,7 @@ URP asset đang được Graphics Settings tham chiếu nằm trong `Assets/The 
 | `Library`, `Temp`, `Logs`, `obj`, các file project IDE sinh tự động | Dữ liệu phát sinh; không chỉnh trực tiếp để sửa gameplay |
 | `UserSettings` | Trạng thái cá nhân của Editor; tránh đưa vào thay đổi tính năng nếu không liên quan |
 
-Source gameplay được chia thành `Abilities`, `Achievements`, `Armory`, `Chest`, `Combat`, `Crafting`, `Development`, `Drop`, `Enemy`, `Experience`, `Localization`, `Lucky Rewards`, `Pets`, `Player`, `Progression`, `Projectiles`, `Quests`, `Stage`, `Stats`, `Status Effects`, `UI`, `Upgrades`, cùng `Other`, `Particles`, `Toolkit` và `Editor`.
+Source gameplay được chia thành `Abilities`, `Achievements`, `Armory`, `Chest`, `Combat`, `Crafting`, `Development`, `Drop`, `Enemy`, `Experience`, `Localization`, `Lucky Rewards`, `Pets`, `Player`, `Progression`, `Projectiles`, `Quests`, `Skill Tree`, `Stage`, `Stats`, `Status Effects`, `UI`, `Upgrades`, cùng `Other`, `Particles`, `Toolkit` và `Editor`.
 
 ## 4. Nội dung đang được sử dụng
 
@@ -90,6 +90,7 @@ Các số dưới đây là ảnh chụp tại ngày khảo sát, không phải 
 | Item | 300: 10 vị trí, mỗi vị trí 30 món; chia theo 10 bộ ải, mỗi bộ ba phẩm |
 | Hero | 2: Ranger chơi được, Mage chưa mở |
 | Permanent upgrade | 9 trong dữ liệu, 7 đang mở. `UpgradesDatabase.IsAvailable` loại HPRecovery và Revive |
+| Cây kỹ năng | 16 ô, tổng 99 điểm, ba nhánh Lướt, Mưa Tên và Bị động |
 | Chest trong trận | 2 loại trong Chests Database: Good, Evil. Health còn trong enum và source |
 | Currency | 6 ID: `gold`, `gem`, `energy`, `silver_chest_key`, `gold_chest_key`, `socket_hammer` |
 
@@ -245,10 +246,11 @@ XP đi qua `ExperienceManager`; khi đủ ngưỡng, UI chờ drop/thông báo c
 | Khóa/nhóm save | Trạng thái |
 | --- | --- |
 | `Stage` | Stage đã chọn, mở khóa, hoàn thành, số lần thử và thông tin liên quan |
-| `Continue Playing` | Run đang dở: room/wave, thứ tự shuffle, HP, XP, reroll, revive và item đã nhặt |
+| `Continue Playing` | Run đang dở: room/wave, thứ tự shuffle, HP, XP, reroll, revive, item đã nhặt và hồi chiêu của Lướt, Mưa Tên (`runSkills`) |
 | `Abilities Save` | Ability type/level của run để phục hồi |
 | `Armory` | Hero và trang bị, cấp, món đang đeo, số lỗ đã mở và rune khảm theo từng vị trí trang bị |
 | `Upgrades Save` | Level nâng cấp lâu dài |
+| `Skill Tree` | Cờ đã mở cây kỹ năng và cấp từng ô theo ID chuỗi |
 | `Crafting Inventory` | Mảnh riêng theo ItemData ID và bốn nguyên liệu rèn lâu dài |
 | `Daily Quests` | Tiến độ nhiệm vụ, ngày reset và cờ nhận thưởng nhiệm vụ/mốc hằng ngày |
 | `Daily Achievements` | Tiến độ và cờ nhận thưởng của toàn bộ trang Thành tựu theo ngày UTC |
@@ -264,6 +266,7 @@ Quy tắc tương thích dữ liệu:
 - Kiểm tra giới hạn level/index từ save trước khi truy cập data. Khi giảm số level hoặc xóa nội dung, xử lý save cũ thay vì để truy cập ngoài mảng.
 - Run đang dở cần giữ nhất quán HP, XP, room/wave, shuffle, ability, reroll, item và tiền gameplay. Việc resume không được tự nhân đôi phần thưởng.
 - Không xóa save thực tế của người dùng để làm bước kiểm tra mặc định. Dùng dữ liệu thử nghiệm riêng khi cần.
+- **Tools → MrX Studio → Lưu data** (`Scripts/Editor/SaveDataWindow.cs`) cất và nạp lại các mốc hồ sơ Editor tại `Documents/ArcBorn Lưu data`. Đây là dữ liệu cân bằng của người dùng, không xóa hoặc sửa. Khi đổi khóa hoặc cấu trúc save, giữ khả năng đọc các bản này.
 
 Quy tắc kinh tế:
 
@@ -305,7 +308,7 @@ Quy tắc kinh tế:
 | Projectile | Lớp nền phù hợp, prefab, registration/pool, target/layer/collision, damage/effect, reset và Hide/Clear |
 | Status effect | Enum/mapping, logic tick, target handler, resistance/duration/cooldown, VFX/audio/shader, apply/remove và damage/text type nếu có |
 | Item | ID ổn định, ItemData/levels, stat/ability, rarity/icon/price, Armory Database, unlock/drop và UI |
-| Hero | ID ổn định, HeroData/levels, prefab, Animator/events, model/shader, animation mapping với weapon hỗ trợ, Armory Database và UI |
+| Hero | ID ổn định, HeroData/levels, mục Giới thiệu ở trang Anh hùng, prefab, Animator/events, model/shader, animation mapping với weapon hỗ trợ, Armory Database và UI |
 | Weapon | WeaponData/prefab, projectile registration, animation mapping hero–weapon, spawn point, range, stat và hiệu ứng |
 | Permanent upgrade | Enum ID, UpgradeData/levels/price, behavior prefab, Upgrades Database, UI và cleanup khi thoát stage |
 | UI / Popup | Controller hiện có, reference, event lifecycle, input navigation, pause/unscaled time, safe area và trình bày dữ liệu |
@@ -482,6 +485,34 @@ Stage có Language Picker prefab, save riêng Language Settings. `MenuLanguage.C
 - Menu chọn ải cao nhất đã mở mỗi lần tải scene (`SelectHighestUnlockedEntry`). Khi có run dở tiếp tục được, menu chọn ải của run đó. ContinuePlayingSave.stageContentId giữ stage của run và migration từ lựa chọn cũ; StageController khôi phục index gameplay để DropManager vẫn đọc đúng stage.
 - Mua năng lượng đang tắt: `dailyEnergyPurchaseLimit = 0` ẩn nút mua và chặn giao dịch. Đặt số lớn hơn 0 để mở lại; hạn mức reset 00:00 UTC+7 cấu hình Inspector và chỉ thành công mới tính lượt. Save Energy Recovery giữ purchaseDay/energyPurchases; gold không giới hạn theo quota này.
 - Bảng dịch gồm cả Quest. Xem Docs/Responsive Menu and Daily Updates.md để sửa profile, cấu hình và tra đường dẫn.
+
+## Trang Anh hùng — 29/12/2026
+
+- Giao diện nằm tại `Character_List/Maya portraits` trong `MainMenu_Android.prefab`, script `HeroShowcase` chỉ gán dữ liệu. Hai mũi tên lướt vòng qua mọi hero trong Armory Database theo thứ tự đăng ký. Lướt không đổi hero đang dùng, chỉ nút chọn dưới cùng mới đổi và lưu. Prefab vẽ sẵn 10 chấm vị trí.
+- Nút dưới cùng có ba biến thể trong `Hero choice`: `In use`, `Choose`, `Locked`. Khi túi đầy, nút chọn bị khóa và hiện lý do. Nút Nâng cấp mở thẳng bảng nâng cấp. Chạm ảnh hero để mở trang chi tiết.
+- Độ khó, số vạch, ưu điểm và nhược điểm nhập tại **Giới thiệu ở trang Anh hùng** trên từng HeroData, gồm tiếng Việt và tiếng Anh, tối đa ba dòng mỗi bên. Chúng chỉ để hiển thị. Khi đổi chỉ số hoặc thêm hero, sửa lại các dòng này cho khớp. Con số cạnh vạch và phần chênh lệch luôn đọc từ `HeroLevel`, so với hero đang dùng ở cùng cấp của hero đang xem.
+- Mép dưới của nút chọn đặt ở 13% chiều cao màn hình để thanh menu không che trên máy tính bảng.
+
+## Lướt và cây kỹ năng — 29/12/2026
+
+- **Lướt** có sẵn cho mọi hero, tốn thể lực và có hồi chiêu riêng. Hướng lướt theo cần điều khiển, khi thả cần thì theo hướng nhân vật đang nhìn. `PlayerBehavior.TryDash` tự dừng ở tường và vật cản. Lướt không làm nhân vật kiệt sức vì cần đủ thể lực mới dùng được.
+- **Mưa Tên** học trong cây, tốn nội lực. Tên trút xuống chỗ quái đang ngắm thành 5 đợt trong 2 giây, làm chậm quái thường và ghim chân ở đợt đầu. Boss chỉ nhận sát thương. Sát thương đi qua `EnemyBehavior.TakeDamage`, làm chậm qua `EnemyBehavior.Slow`, ghim chân qua `EnemyBehavior.Stun`. Hero tầm xa không dùng kỹ năng buộc phải áp sát quái.
+- `RunSkillController` trong `Run Rage HUD.prefab` điều khiển cả hai nút. `HeroSkillController` gọi `Begin` và `End`. Nút Mưa Tên chỉ hiện khi đã học. Hiệu ứng nằm ở `Prefabs/Player/Arrow Rain Zone.prefab`.
+- Trang Nâng cấp chuyển thành **Nâng cấp kỹ năng** khi tài khoản đạt cấp 50 và cả 7 nâng cấp vĩnh viễn đang mở đều tối đa. Khi đã mở thì giữ mở. Chỉ số của các nâng cấp vĩnh viễn vẫn có tác dụng.
+- Điểm kỹ năng đọc từ `PcCharacterBaseStats` theo cấp tài khoản, mỗi cấp một điểm từ cấp 2. Save chỉ giữ cấp của từng ô, còn điểm đã dùng luôn tính lại từ dữ liệu. Đặt lại điểm miễn phí và trả đủ điểm.
+- Mọi con số, tên, mô tả và ảnh nằm ở `Scriptables/Resources/Skill Tree Database.asset`. Ô tiếp theo mở khi ô trước đã tối đa. Giữ nguyên ID ô như `dash_swift` hoặc `impact_unlock` và giá trị số của `SkillNodeEffect`. Đổi số cấp hoặc giá điểm sẽ đổi số điểm đã dùng của hồ sơ cũ.
+- Sửa giao diện tại `Prefabs/UI/Menu Pages/Skill Tree Panel.prefab` và `Skill Tree Node.prefab`. Mỗi trạng thái có khung riêng: đã học, có thể học, đang khóa.
+- Mục tiêu cân bằng: cả cây tăng tổng sát thương không quá 12%. Khi sửa số ở nhánh Mưa Tên, ô Thuần thục hoặc Sát chiêu, đo lại vì Cuồng Nộ của Ranger cũng được cộng. Bảng số và kết quả đo nằm ở [Skill Tree](Docs/Skill%20Tree.md).
+
+## Thanh tiến trình đến boss — 29/12/2026
+
+- Thanh nằm phía trên màn hình trong trận, chỉ đường tới boss gần nhất. Mỗi ô là một **đợt** ở ải một phòng (2, 4, 6, 8, 10), là một **phòng** ở ải 28 phòng (1, 3, 5, 7, 9) và Ác Mộng. Thiên Tầng Tháp và Dấu bánh xe không dùng thanh này.
+- `StageController.TryGetRunProgress` là nơi duy nhất quyết định lượt chơi đếm theo gì, đang ở đâu và boss ở đâu. Vị trí boss được tìm theo dữ liệu quái, không ghi cứng số 28 hoặc 33. Ở Ác Mộng, số phòng tính trong vòng hiện tại, và hạ xong một boss thì thanh chuyển sang boss kế tiếp.
+- `WaveTrackView` (prefab `Prefabs/UI/Game/Wave Track.prefab`, đặt cạnh Wave Panel trong Game scene) luôn hiện khi đang đánh, ẩn khi chọn kỹ năng, khi boss ra và khi có kết quả. Phần vàng chạy theo số quái đã hạ và không chạy lùi khi có quái được gọi thêm. Thanh chỉ có ô số và hình boss, không ghi chữ, theo yêu cầu của người dùng để đỡ che màn hình. Số bằng chữ nằm ở bảng tạm dừng và màn thua.
+- Trên bảng tạm dừng, chữ ghi vị trí trong cả ải hoặc cả vòng, còn thanh dài tính từ boss trước đến boss gần nhất.
+- Khi thua, vị trí được giữ ở `ResultProgress` vì chỉ số trong save đã bị xóa lúc kết toán. Màn thua của Ác Mộng vẫn dùng cách ghi riêng.
+- Hoạt cảnh hiện rồi ẩn của `WavePanelBehavior` chỉ còn chạy ở lượt không dùng thanh này.
+- Cách sửa giao diện: [Menu UI Prefabs](Docs/Menu%20UI%20Prefabs.md).
 
 ## Hướng dẫn đầu game Dấu bánh xe
 

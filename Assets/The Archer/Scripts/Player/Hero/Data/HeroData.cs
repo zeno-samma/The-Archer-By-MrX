@@ -47,6 +47,10 @@ namespace MrX.Armory
         [SerializeField] private RuntimeAnimatorController menuAnimatorController;
 
         [Space]
+        [Tooltip("Độ khó, số vạch, ưu điểm và nhược điểm hiển thị ở trang Anh hùng. Không ảnh hưởng chỉ số chiến đấu.")]
+        [SerializeField, InspectorName("Giới thiệu ở trang Anh hùng")] private HeroProfile profile = new HeroProfile();
+
+        [Space]
         [SerializeField] protected bool isDefaultHero;
         [SerializeField] protected bool isUnlockedByDefault;
         [SerializeField, Min(-1), InspectorName("Cấp tài khoản mở hero (unlockAccountLevel)")]
@@ -70,6 +74,7 @@ namespace MrX.Armory
         public float MaxStaminaBonus => maxStaminaBonus;
         public MenuHeroAnimationSequence MenuAnimationSequence => menuAnimationSequence;
         public RuntimeAnimatorController MenuAnimatorController => menuAnimatorController;
+        public HeroProfile Profile => profile;
 
         public bool IsDefaultHero => isDefaultHero;
         public bool IsUnlockedByDefault => isUnlockedByDefault;

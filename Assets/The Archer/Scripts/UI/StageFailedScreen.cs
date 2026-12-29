@@ -234,6 +234,12 @@ namespace MrX.UI
                 StageController.CurrentDifficulty != StageDifficulty.Nightmare;
             roomProgress.SetActive(visible);
             if (!visible) return;
+            if (StageController.ResultProgress is RunProgress reached)
+            {
+                roomCaption.text = reached.Label(StageResultText.Vietnamese);
+                roomFill.fillAmount = reached.Step / (float)reached.Total;
+                return;
+            }
             int count = rooms.RoomOrder.Count;
             string progress = $"{index + 1}/{count}";
             roomCaption.text = StageResultText.Vietnamese ? $"Phòng {progress}" : $"Room {progress}";

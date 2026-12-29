@@ -21,8 +21,31 @@ MonoBehaviour:
   prefab: {fileID: 2871642077371499471, guid: ffbaf018340d2ad49bdcd74b719def69, type: 3}
   activeSkill: {fileID: 11400000, guid: 65b612eeb49c494084e880be1a7b5636, type: 2}
   usesMagicAttack: 1
+  maxManaBonus: 0
+  maxStaminaBonus: 0
   menuAnimationSequence: {fileID: 11400000, guid: d47cd455c99a487691c722253d9f8ec3, type: 2}
   menuAnimatorController: {fileID: 9100000, guid: 63b5c97df3d433d45a688f262c334dde, type: 2}
+  profile:
+    difficulty: 1
+    attackBars: 4
+    healthBars: 3
+    attackSpeedBars: 3
+    movementSpeedBars: 4
+    criticalBars: 4
+    strengths:
+    - vietnamese: "S\u1EE9c c\xF4ng cao nh\u1EA5t"
+      english: Highest attack
+    - vietnamese: "Ch\xED m\u1EA1ng cao"
+      english: High crit chance
+    - vietnamese: "K\u1EF9 n\u0103ng n\u1ED5 lan 3,5 m"
+      english: Skill hits a 3.5 m area
+    weaknesses:
+    - vietnamese: "M\xE1u th\u1EA5p h\u01A1n"
+      english: Lower HP
+    - vietnamese: "B\u1EAFn v\xE0 ch\u1EA1y ch\u1EADm h\u01A1n"
+      english: Slower shots and moves
+    - vietnamese: "K\u1EF9 n\u0103ng h\u1ED3i l\xE2u"
+      english: Long skill cooldown
   isDefaultHero: 0
   isUnlockedByDefault: 0
   unlockAccountLevel: -1

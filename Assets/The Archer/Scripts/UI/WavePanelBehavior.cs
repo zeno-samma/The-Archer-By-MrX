@@ -11,6 +11,9 @@ namespace MrX.UI
         [SerializeField] protected RectTransform panelRect;
         [SerializeField] protected RectTransform maskRect;
         [SerializeField] protected AnimationCurve movementCurve;
+        [SerializeField, InspectorName("Thanh tiến trình đến boss")] private WaveTrackView track;
+
+        public WaveTrackView Track => track;
 
         protected PoolComponent<WaveIndicatorBehavior> waveIndicatorPool;
 
@@ -23,6 +26,8 @@ namespace MrX.UI
 
         public virtual void Animate()
         {
+            // The track already shows this during the whole fight.
+            if (track != null && track.IsTracking) return;
             StartCoroutine(AnimationCoroutine());
         }
 

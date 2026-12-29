@@ -5,7 +5,7 @@ namespace MrX.Progression
 {
     public static class PlayerProgression
     {
-        private const string SaveKey = "ArcBorn Player Progression";
+        public const string SaveKey = "ArcBorn Player Progression";
         private static PlayerProgressionSave activeRun;
 
         private static PlayerProgressionSave Profile =>

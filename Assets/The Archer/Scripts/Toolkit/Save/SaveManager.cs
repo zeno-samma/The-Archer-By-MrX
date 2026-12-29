@@ -452,6 +452,31 @@ namespace MrX.Save
             }
         }
 
+#if UNITY_EDITOR
+        /// <summary>
+        /// Editor tools: copies the live progress without writing the profile. Not available during a run.
+        /// </summary>
+        public bool TryCaptureEditorSnapshot(out string snapshot)
+        {
+            snapshot = null;
+            if (!IsSaveLoaded || SaveDatabase == null || NeedsRecovery || resettingLocalProfile || IsGameplayWriteDeferred) return false;
+
+            SaveDatabase.Flush();
+            snapshot = JsonUtility.ToJson(SaveDatabase);
+            return true;
+        }
+
+        /// <summary>
+        /// Editor tools: replaces the profile and its backup outside Play Mode.
+        /// </summary>
+        public static void ReplaceEditorProfile(string snapshot)
+        {
+            if (Application.isPlaying) throw new InvalidOperationException("Exit Play Mode before replacing the profile.");
+
+            SerializationHelper.ReplacePersistentProfile(SAVE_FILE_NAME_EDITOR, snapshot);
+        }
+#endif
+
         public static void DeleteSaveFile()
         {
 #if UNITY_WEBGL && !UNITY_EDITOR

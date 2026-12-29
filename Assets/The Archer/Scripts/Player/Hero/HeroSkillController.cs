@@ -2,6 +2,7 @@ using System;
 using MrX.Armory;
 using MrX.Enemy;
 using MrX.Projectile;
+using MrX.Skills;
 using UnityEngine;
 
 namespace MrX.Player
@@ -17,6 +18,7 @@ namespace MrX.Player
     public sealed class HeroSkillController : MonoBehaviour
     {
         [SerializeField] private UI.RunRageBar view;
+        [SerializeField, Tooltip("Lướt và Mưa Tên, dùng chung cho mọi hero.")] private RunSkillController sharedSkills;
 
         private PlayerBehavior player;
         private HeroBehavior caster;
@@ -26,12 +28,14 @@ namespace MrX.Player
         private float cooldownRemaining;
         private float buffRemaining;
         private float shotRemaining;
+        private float cooldownDuration;
         private StatMultiplier speedBuff;
         private StatMultiplier damageBuff;
 
         public void Begin(PlayerBehavior runPlayer, HeroData hero, ContinuePlayingSave run)
         {
             End();
+            if (sharedSkills != null) sharedSkills.Begin(runPlayer, run);
             if (hero == null || runPlayer == null || run == null || !(runPlayer.Hero is HeroBehavior runHero)) return;
 
             var configuredSkill = hero.ActiveSkill;
@@ -50,12 +54,13 @@ namespace MrX.Player
             checkpoint = run;
             heroId = hero.Id;
             skill = configuredSkill;
+            cooldownDuration = skill.Cooldown * SkillTree.SkillCooldownMultiplier;
             player.SubscribeOnDefeat(OnPlayerDefeated);
 
             if (checkpoint.HasUnfinishedStageData && checkpoint.HeroSkill.heroId == heroId)
             {
                 var saved = checkpoint.HeroSkill;
-                cooldownRemaining = Mathf.Clamp(saved.cooldownRemaining, 0f, skill.Cooldown);
+                cooldownRemaining = Mathf.Clamp(saved.cooldownRemaining, 0f, cooldownDuration);
                 if (skill is RangerFurySkillData fury && saved.buffRemaining > 0f)
                     ApplyFury(fury, Mathf.Min(saved.buffRemaining, fury.Duration));
             }
@@ -83,7 +88,7 @@ namespace MrX.Player
             RefreshView();
         }
 
-        private bool CanUseControls =>
+        internal static bool CanUseControls(PlayerBehavior player) =>
             player != null && player.IsPlaying && player.IsAlive && player.IsMovingAlowed && !player.IsElementStunned && Time.timeScale > 0f &&
             StageController.CanUseHeroSkillInput && !WuxingEncounter.IsPreviewing &&
             StageController.GameScreen != null && !StageController.GameScreen.HasAnyOpenedPage();
@@ -91,7 +96,7 @@ namespace MrX.Player
         private void OnCastPressed()
         {
             // Revalidate here as well as in the HUD so repeated clicks cannot spend mana twice.
-            if (skill == null || !CanUseControls || cooldownRemaining > 0f || buffRemaining > 0f ||
+            if (skill == null || !CanUseControls(player) || cooldownRemaining > 0f || buffRemaining > 0f ||
                 player.Mana < skill.ManaCost)
                 return;
 
@@ -105,7 +110,7 @@ namespace MrX.Player
                 ApplyFury(fury, fury.Duration);
             }
 
-            cooldownRemaining = skill.Cooldown;
+            cooldownRemaining = cooldownDuration;
             RecordProgress();
             RefreshView();
         }
@@ -118,7 +123,7 @@ namespace MrX.Player
                 if (buffRemaining <= 0f) RemoveFury();
             }
 
-            if (buffRemaining <= 0f || !CanUseControls || !StageController.CanCastHeroSkill || player.MovedThisFrame)
+            if (buffRemaining <= 0f || !CanUseControls(player) || !StageController.CanCastHeroSkill || player.MovedThisFrame)
                 return;
 
             shotRemaining -= deltaTime;
@@ -132,7 +137,7 @@ namespace MrX.Player
             if (!MageIceOrbProjectile.CanLaunchAt(player, target)) return false;
 
             var orb = StageController.ProjectilesManager.GetProjectile<MageIceOrbProjectile>(iceOrb.ProjectilePrefab);
-            if (orb == null || !orb.LaunchAt(player, target, player.Damage * iceOrb.DamageMultiplier,
+            if (orb == null || !orb.LaunchAt(player, target, player.Damage * iceOrb.DamageMultiplier * SkillTree.SkillDamageMultiplier,
                 Mathf.Clamp(player.Stats.CriticalChance + iceOrb.BonusCriticalChance, 0f, 100f),
                 player.Stats.CritDamageMultiplierStat.Value, iceOrb.Radius, iceOrb.TravelSpeed))
                 return false;
@@ -151,7 +156,8 @@ namespace MrX.Player
             buffRemaining = remaining;
             shotRemaining = 0f;
             speedBuff = StatMultiplier.Temporary(fury.AttackSpeedMultiplier);
-            damageBuff = StatMultiplier.Temporary(fury.DamageMultiplier);
+            // Fury already fires more arrows, so the skill tree only raises its own damage bonus.
+            damageBuff = StatMultiplier.Temporary(1f + (fury.DamageMultiplier - 1f) * SkillTree.SkillDamageMultiplier);
             caster.SetFuryShooting(true);
             player.Stats.AttackSpeedStat.AddMultiplier(speedBuff);
             player.Stats.AttackDamageStat.AddMultiplier(damageBuff);
@@ -189,12 +195,12 @@ namespace MrX.Player
         {
             if (view == null || skill == null || player == null) return;
 
-            bool canUseControls = CanUseControls;
+            bool canUseControls = CanUseControls(player);
             bool hasMana = player.Mana >= skill.ManaCost;
             bool hasTarget = !(skill is MageIceOrbSkillData) ||
                 (canUseControls && hasMana && cooldownRemaining <= 0f &&
                     MageIceOrbProjectile.CanLaunchAt(player, player.ClosestEnemy));
-            view.ShowState(cooldownRemaining, skill.Cooldown, buffRemaining, canUseControls, hasMana, hasTarget);
+            view.ShowState(cooldownRemaining, cooldownDuration, buffRemaining, canUseControls, hasMana, hasTarget);
         }
 
         private void OnPlayerDefeated(IDefeatable _)
@@ -205,6 +211,7 @@ namespace MrX.Player
 
         public void End()
         {
+            if (sharedSkills != null) sharedSkills.End();
             RemoveFury();
             if (player != null) player.UnsubscribeOnDefeat(OnPlayerDefeated);
             player = null;

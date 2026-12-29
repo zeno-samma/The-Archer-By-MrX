@@ -98,6 +98,7 @@ namespace MrX
         public virtual void Init(RoomData roomData, int waveIndex, bool waitForAbilitySelector, bool loadShuffle, bool loadWithoutEnemies)
         {
             RoomData = roomData;
+            waveEnemyCount = 0;
 
             SpawnRoomPrefabs();
             InitExits();
@@ -191,6 +192,17 @@ namespace MrX
         #endregion
 
         private int pendingEnemySpawns;
+        private int waveEnemyCount;
+
+        /// <summary>False between two waves, until the enemies of the new wave are placed.</summary>
+        internal bool IsWaveSpawned => waveEnemyCount > 0;
+
+        /// <summary>Defeated part of the current wave, from 0 to 1. Summoned enemies can lower it.</summary>
+        internal float WaveCleared => waveEnemyCount > 0
+            ? Mathf.Clamp01(1f - (aliveEnemies.Count + pendingEnemySpawns) / (float)waveEnemyCount) : 0f;
+
+        /// <summary>Defeated part of the whole room, from 0 to 1.</summary>
+        internal float RoomCleared => (CurrentWaveIndex + WaveCleared) / RoomData.Waves.Length;
 
         public void LoadWave(bool skipEnemies = false)
         {
@@ -327,6 +339,7 @@ namespace MrX
                 RecordWaveTelemetry(skipEnemies, enemyCount, enemiesDatabase, reinforcements, pattern);
 #endif
             pendingEnemySpawns = skipEnemies ? 0 : enemyCount;
+            waveEnemyCount = enemyCount;
             WaitForLevelUpToEnd = false;
 
             if (skipEnemies) StageController.DropManager.RestorePendingBossChests();
@@ -529,6 +542,7 @@ namespace MrX
                     StageController.GameScreen.WavePanel.Animate();
                 }
 
+                waveEnemyCount = 0;
                 do
                 {
                     CurrentWaveIndex++;

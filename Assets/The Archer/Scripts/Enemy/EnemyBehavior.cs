@@ -82,6 +82,10 @@ namespace MrX.Enemy
 
         private ContinuePlayingSave.BossCheckpoint bossCheckpoint;
         private float freezeSpeed = 1f;
+        private float stunSpeed = 1f;
+        private float slowSpeed = 1f;
+        private float slowUntil;
+        private Coroutine stunCoroutine, slowCoroutine;
         private float towerAnimationSpeed = 1f;
         internal bool IsBossEnraged { get; private set; }
         protected float BossTempo => IsBossEnraged ? 1.5f : 1f;
@@ -112,8 +116,8 @@ namespace MrX.Enemy
 
         private void ApplyCombatSpeed()
         {
-            if (animator != null) animator.speed = freezeSpeed * BossTempo * towerAnimationSpeed;
-            LookAtPlayerMultiplier = freezeSpeed * BossMoveSpeed;
+            if (animator != null) animator.speed = freezeSpeed * stunSpeed * slowSpeed * BossTempo * towerAnimationSpeed;
+            LookAtPlayerMultiplier = freezeSpeed * stunSpeed * slowSpeed * BossMoveSpeed;
             if (navigationHandler != null) navigationHandler.SetMovementSpeedMultiplier(LookAtPlayerMultiplier);
         }
 
@@ -202,11 +206,13 @@ namespace MrX.Enemy
         protected virtual void OnDisable()
         {
             bossCheckpoint = null;
-            if (IsBossEnraged || freezeSpeed != 1f || towerAnimationSpeed != 1f)
+            stunCoroutine = slowCoroutine = null;
+            if (IsBossEnraged || freezeSpeed != 1f || stunSpeed != 1f || slowSpeed != 1f || towerAnimationSpeed != 1f)
             {
                 towerAnimationSpeed = 1f;
                 IsBossEnraged = false;
                 freezeSpeed = 1f;
+                stunSpeed = slowSpeed = 1f;
                 ApplyCombatSpeed();
             }
             if (hasMapLightingOverride) SetMapLighting(Vector3.one, 1f);
@@ -502,6 +508,61 @@ namespace MrX.Enemy
             knockbackCoroutine = null;
         }
 
+        /// <summary>Holds a normal enemy still. Bosses are not affected.</summary>
+        internal void Stun(float duration)
+        {
+            if (duration <= 0f || !IsAlive || !isActiveAndEnabled || Data.IsBoss) return;
+            if (stunCoroutine != null) StopCoroutine(stunCoroutine);
+            stunCoroutine = StartCoroutine(StunCoroutine(duration));
+        }
+
+        /// <summary>Slows a normal enemy. Calling again extends the time and never stacks. Bosses are not affected.</summary>
+        internal void Slow(float ratio, float duration)
+        {
+            if (ratio <= 0f || duration <= 0f || !IsAlive || !isActiveAndEnabled || Data.IsBoss) return;
+            slowUntil = Time.time + duration;
+            if (slowSpeed != 1f - ratio)
+            {
+                slowSpeed = 1f - ratio;
+                ApplyCombatSpeed();
+            }
+            if (slowCoroutine == null) slowCoroutine = StartCoroutine(SlowCoroutine());
+        }
+
+        private IEnumerator SlowCoroutine()
+        {
+            while (Time.time < slowUntil) yield return null;
+            slowCoroutine = null;
+            EndSlow();
+        }
+
+        private void EndSlow()
+        {
+            if (slowCoroutine != null) StopCoroutine(slowCoroutine);
+            slowCoroutine = null;
+            if (slowSpeed == 1f) return;
+            slowSpeed = 1f;
+            ApplyCombatSpeed();
+        }
+
+        private IEnumerator StunCoroutine(float duration)
+        {
+            stunSpeed = 0f;
+            ApplyCombatSpeed();
+            yield return new WaitForSeconds(duration);
+            stunCoroutine = null;
+            EndStun();
+        }
+
+        private void EndStun()
+        {
+            if (stunCoroutine != null) StopCoroutine(stunCoroutine);
+            stunCoroutine = null;
+            if (stunSpeed == 1f) return;
+            stunSpeed = 1f;
+            ApplyCombatSpeed();
+        }
+
         protected virtual IEnumerator HitEffectCoroutine()
         {
             float duration = hitScaleDuration;
@@ -523,6 +584,8 @@ namespace MrX.Enemy
         protected virtual void Defeat()
         {
             StopCoroutine(behaviorCoroutine);
+            EndStun();
+            EndSlow();
 
             if (animatorParameters.Contains(DEFEAT_TRIGGER)) animator.SetTrigger(DEFEAT_TRIGGER);
 

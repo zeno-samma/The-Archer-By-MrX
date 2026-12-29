@@ -1,11 +1,12 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace MrX.UI
 {
-    public sealed class RunRageBar : MonoBehaviour
+    public sealed class RunRageBar : MonoBehaviour, IPointerDownHandler
     {
         [SerializeField] private Button castButton;
         [SerializeField] private Image icon;
@@ -16,13 +17,16 @@ namespace MrX.UI
         [SerializeField] private TMP_Text countdownLabel;
         [SerializeField] private TMP_Text skillNameLabel;
         [SerializeField] private TMP_Text statusLabel;
+        [SerializeField, InspectorName("Chữ báo thiếu (không bắt buộc)")] private TMP_Text shortageLabel;
+        [SerializeField, InspectorName("Tốn thể lực thay vì nội lực")] private bool usesStamina;
+        [SerializeField, InspectorName("Dùng ngay khi chạm")] private bool castOnPress;
 
         private enum DisplayState { Unset, Ready, NoMana, NoTarget, Cooldown, Unavailable }
 
         private DisplayState displayedState;
         private int displayedCooldown = -1;
         private int displayedBuff = -1;
-        private int manaCost;
+        private int resourceCost;
         private Sprite defaultIcon;
         private Material readyIconMaterial;
         private bool defaultArtCaptured;
@@ -42,10 +46,18 @@ namespace MrX.UI
             }
 
             icon.sprite = skillIcon != null ? skillIcon : defaultIcon;
-            manaCost = Mathf.Max(0, Mathf.CeilToInt(cost));
+            resourceCost = Mathf.Max(0, Mathf.CeilToInt(cost));
             skillNameLabel.text = string.IsNullOrWhiteSpace(skillName) ? "Hero Skill" : skillName;
             displayedState = DisplayState.Unset;
             gameObject.SetActive(true);
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (!castOnPress || eventData.button != PointerEventData.InputButton.Left || !castButton.interactable) return;
+            // The press already casts, so releasing it must not cast again.
+            eventData.eligibleForClick = false;
+            castAction?.Invoke();
         }
 
         public void ShowState(float cooldownRemaining, float cooldownDuration, float buffRemaining,
@@ -84,19 +96,25 @@ namespace MrX.UI
             displayedBuff = buffSeconds;
             countdownLabel.text = isCoolingDown ? cooldownSeconds.ToString() : string.Empty;
             bool vi = Localization.MenuLanguage.Code == "vi";
-            statusLabel.text = state switch
+            string unit = vi ? (usesStamina ? "thể lực" : "nội lực") : usesStamina ? "SP" : "MP";
+            string status = state switch
             {
-                DisplayState.Ready when vi && manaCost > 0 => $"{manaCost} nội lực",
-                DisplayState.NoMana when vi => $"Cần {manaCost} nội lực",
+                DisplayState.Ready when vi && resourceCost > 0 => $"{resourceCost} {unit}",
+                DisplayState.NoMana when shortageLabel != null => vi ? $"Thiếu {unit}" : $"Need {resourceCost} {unit}",
+                DisplayState.NoMana when vi => $"Cần {resourceCost} {unit}",
                 DisplayState.NoTarget when vi => "Ngoài tầm",
                 DisplayState.Cooldown when vi && buffSeconds > 0 => $"Còn {buffSeconds} giây",
                 DisplayState.Cooldown when buffSeconds > 0 => $"Buff {buffSeconds}s",
-                DisplayState.NoMana => $"Need {manaCost} MP",
+                DisplayState.Cooldown => vi ? "Đang hồi" : "Cooldown",
+                DisplayState.NoMana => $"Need {resourceCost} {unit}",
                 DisplayState.NoTarget => "No target in range",
-                DisplayState.Ready when manaCost > 0 => $"Ready · {manaCost} MP",
+                DisplayState.Ready when resourceCost > 0 => $"Ready · {resourceCost} {unit}",
                 DisplayState.Ready => "Ready",
                 _ => string.Empty
             };
+            bool isShort = shortageLabel != null && state == DisplayState.NoMana;
+            statusLabel.text = isShort ? string.Empty : status;
+            if (shortageLabel != null) shortageLabel.text = isShort ? status : string.Empty;
         }
 
         public void Hide()

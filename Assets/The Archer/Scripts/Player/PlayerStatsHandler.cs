@@ -1,6 +1,7 @@
 using MrX.Armory;
 using MrX.Combat;
 using MrX.Progression;
+using MrX.Skills;
 using MrX.StatusEffects;
 using System.Collections.Generic;
 using UnityEngine;
@@ -105,6 +106,7 @@ namespace MrX.Player
         public float DamageTakenToManaPercent { get; private set; }
         public float CriticalDamageTakenReductionPercent { get; private set; }
         internal float ManaRecoveryMultiplier => Mathf.Max(0f, 1f + manaRecoveryEfficiencyPercent / 100f);
+        internal float StaminaRecoveryMultiplier { get; private set; } = 1f;
         private float basePhysicalAttackMin;
         private float basePhysicalAttackMax;
         private float baseMagicAttackMin;
@@ -349,6 +351,8 @@ namespace MrX.Player
             UsesMagicAttack = hero != null && hero.UsesMagicAttack;
             maxMana = characterBase.HasValue ? pc.Mana + (hero?.MaxManaBonus ?? 0f) : HeroRunResources.DefaultMaxMana;
             maxStamina = characterBase.HasValue ? pc.Stamina + (hero?.MaxStaminaBonus ?? 0f) : HeroRunResources.DefaultMaxStamina;
+            maxStamina += SkillTree.GetBonus(SkillNodeEffect.MaxStamina);
+            StaminaRecoveryMultiplier = 1f + SkillTree.GetBonus(SkillNodeEffect.StaminaRecovery);
 
             var maxHP = pc.HitPoints + heroLevel.GetStatValue(StatType.HP);
             maxLifePercent = maxManaPercent = 0f;
@@ -372,7 +376,8 @@ namespace MrX.Player
             PhysicalAttackSpeedRating = 0f;
             basePhysicalAttackMin = basePhysicalAttackMax = baseMagicAttackMin = baseMagicAttackMax = 0;
             weaponBaseAttackBonus = weaponBaseAttackPercent = criticalDamageBonusPercent = 0f;
-            lifeRecoveryEfficiencyPercent = manaRecoveryEfficiencyPercent = CriticalDamageTakenReductionPercent = 0f;
+            lifeRecoveryEfficiencyPercent = CriticalDamageTakenReductionPercent = 0f;
+            manaRecoveryEfficiencyPercent = SkillTree.GetBonus(SkillNodeEffect.ManaRecovery) * 100f;
             MeleeReflectPercent = 0;
             DamageTakenToManaPercent = 0f;
             allResistancePoints = 0f;

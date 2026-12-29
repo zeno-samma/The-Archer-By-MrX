@@ -1,0 +1,235 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 203584a29f54e0045bc94ef59dfc4205, type: 3}
+  m_Name: Skill Tree Database
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.Skills.SkillTreeDatabase
+  requiredAccountLevel: 50
+  dash:
+    vietnameseName: "L\u01B0\u1EDBt"
+    englishName: Dash
+    icon: {fileID: 21300000, guid: fd34014d57bf0514bab873d45a2c204c, type: 3}
+    distance: 5
+    duration: 0.2
+    cooldown: 5
+    staminaCost: 150
+    firstShotWindow: 2
+    particlePrefab: {fileID: 5555426555033695311, guid: f09c350cad13af548a1e67ce5c7cdbab, type: 3}
+    sound: {fileID: 11400000, guid: 61993b72bb6a21d419f4981f494a65f3, type: 2}
+  arrowRain:
+    vietnameseName: "M\u01B0a T\xEAn"
+    englishName: Arrow Rain
+    icon: {fileID: 21300000, guid: 5dcfaf699eb320847bb577b2f5add354, type: 3}
+    damageMultiplier: 1
+    radius: 2.5
+    leadDistance: 1
+    waves: 5
+    firstWaveDelay: 0.35
+    waveInterval: 0.4
+    slow: 0.3
+    cooldown: 21
+    manaCost: 100
+    guardDuration: 2
+    zonePrefab: {fileID: 7776986605046535188, guid: 67e68d4a57ec6d849b374b76de59ec7f, type: 3}
+    sound: {fileID: 11400000, guid: fab7cd9e32904194aa1479e0c046e973, type: 2}
+  nodes:
+  - id: dash_swift
+    branch: 0
+    effect: 0
+    vietnameseName: "L\u01B0\u1EDBt nhanh"
+    englishName: Swift Dash
+    vietnameseDescription: "Gi\u1EA3m th\u1EDDi gian h\u1ED3i c\u1EE7a L\u01B0\u1EDBt."
+    englishDescription: Dash recovers faster.
+    icon: {fileID: 21300000, guid: 568302ee843cd9141bda92fb92e09855, type: 3}
+    maxRank: 5
+    pointsPerRank: 1
+    valuePerRank: 0.3
+    prerequisiteId: 
+  - id: dash_stride
+    branch: 0
+    effect: 1
+    vietnameseName: "S\u1EA3i xa"
+    englishName: Long Stride
+    vietnameseDescription: "T\u0103ng qu\xE3ng \u0111\u01B0\u1EDDng c\u1EE7a m\u1ED7i l\u1EA7n L\u01B0\u1EDBt."
+    englishDescription: Dash travels farther.
+    icon: {fileID: 21300000, guid: 3923ad0d7b826204cbe30b01f0879551, type: 3}
+    maxRank: 4
+    pointsPerRank: 1
+    valuePerRank: 0.375
+    prerequisiteId: dash_swift
+  - id: dash_light
+    branch: 0
+    effect: 2
+    vietnameseName: "Nh\u1EB9 g\xF3t"
+    englishName: Light Step
+    vietnameseDescription: "M\u1ED7i l\u1EA7n L\u01B0\u1EDBt t\u1ED1n \xEDt th\u1EC3 l\u1EF1c h\u01A1n."
+    englishDescription: Dash costs less stamina.
+    icon: {fileID: 21300000, guid: e0afa32d9420ef14583c5a27162c817b, type: 3}
+    maxRank: 3
+    pointsPerRank: 2
+    valuePerRank: 10
+    prerequisiteId: dash_swift
+  - id: dash_phantom
+    branch: 0
+    effect: 3
+    vietnameseName: "Th\xE2n \u1EA3o"
+    englishName: Phantom
+    vietnameseDescription: "Kh\xF4ng nh\u1EADn s\xE1t th\u01B0\u01A1ng trong kho\u1EA3nh kh\u1EAFc v\u1EEBa L\u01B0\u1EDBt."
+    englishDescription: Take no damage for a moment as you dash.
+    icon: {fileID: 21300000, guid: fdc9f36f230e26e4cb0e1c2c8a101eca, type: 3}
+    maxRank: 2
+    pointsPerRank: 3
+    valuePerRank: 0.075
+    prerequisiteId: dash_stride
+  - id: dash_momentum
+    branch: 0
+    effect: 4
+    vietnameseName: "\u0110\xE0 t\u1EA5n c\xF4ng"
+    englishName: Momentum
+    vietnameseDescription: "Ph\xE1t b\u1EAFn \u0111\u1EA7u ti\xEAn sau khi L\u01B0\u1EDBt m\u1EA1nh h\u01A1n."
+    englishDescription: The first shot after a Dash hits harder.
+    icon: {fileID: 21300000, guid: 89ccaa78b97dbc843ba9c5e701fa9c64, type: 3}
+    maxRank: 2
+    pointsPerRank: 4
+    valuePerRank: 0.15
+    prerequisiteId: dash_light
+  - id: impact_unlock
+    branch: 1
+    effect: 10
+    vietnameseName: "M\u01B0a T\xEAn"
+    englishName: Arrow Rain
+    vietnameseDescription: "Tr\xFAt t\xEAn xu\u1ED1ng ch\u1ED7 qu\xE1i \u0111ang ng\u1EAFm, l\xE0m ch\u1EADm qu\xE1i th\u01B0\u1EDDng trong v\xF9ng."
+    englishDescription: Rain arrows on your target and slow normal enemies in the area.
+    icon: {fileID: 21300000, guid: 5dd704f29d5ffb64199ad2d0b2514fe4, type: 3}
+    maxRank: 1
+    pointsPerRank: 3
+    valuePerRank: 1
+    prerequisiteId: 
+  - id: impact_wide
+    branch: 1
+    effect: 12
+    vietnameseName: "Lan r\u1ED9ng"
+    englishName: Wide Rain
+    vietnameseDescription: "V\xF9ng t\xEAn r\u01A1i r\u1ED9ng h\u01A1n."
+    englishDescription: Arrows cover a wider area.
+    icon: {fileID: 21300000, guid: 74a985a6b85ad9b419fd92abb191319f, type: 3}
+    maxRank: 4
+    pointsPerRank: 1
+    valuePerRank: 0.25
+    prerequisiteId: impact_unlock
+  - id: impact_power
+    branch: 1
+    effect: 11
+    vietnameseName: "Uy l\u1EF1c"
+    englishName: Heavy Arrows
+    vietnameseDescription: "M\u1ED7i m\u0169i t\xEAn g\xE2y th\xEAm s\xE1t th\u01B0\u01A1ng."
+    englishDescription: Every arrow hits harder.
+    icon: {fileID: 21300000, guid: 145375994ed8e86408b52045f45998c6, type: 3}
+    maxRank: 5
+    pointsPerRank: 2
+    valuePerRank: 0.1
+    prerequisiteId: impact_unlock
+  - id: impact_haste
+    branch: 1
+    effect: 13
+    vietnameseName: "H\u1ED3i nhanh"
+    englishName: Quick Recovery
+    vietnameseDescription: "Gi\u1EA3m th\u1EDDi gian h\u1ED3i c\u1EE7a M\u01B0a T\xEAn."
+    englishDescription: Arrow Rain recovers faster.
+    icon: {fileID: 21300000, guid: 08d242e753a96cc4698990183f1ca453, type: 3}
+    maxRank: 4
+    pointsPerRank: 2
+    valuePerRank: 0.5
+    prerequisiteId: impact_power
+  - id: impact_stun
+    branch: 1
+    effect: 14
+    vietnameseName: "Ghim ch\xE2n"
+    englishName: Pin Down
+    vietnameseDescription: "\u0110\u1EE3t t\xEAn \u0111\u1EA7u ghim qu\xE1i th\u01B0\u1EDDng t\u1EA1i ch\u1ED7. Boss kh\xF4ng b\u1ECB ghim."
+    englishDescription: The first arrows pin normal enemies in place. Bosses are not affected.
+    icon: {fileID: 21300000, guid: 3ba21efec4b780049a0700c673070647, type: 3}
+    maxRank: 2
+    pointsPerRank: 4
+    valuePerRank: 0.4
+    prerequisiteId: impact_wide
+  - id: passive_endurance
+    branch: 2
+    effect: 20
+    vietnameseName: "D\u1EBBo dai"
+    englishName: Endurance
+    vietnameseDescription: "T\u0103ng th\u1EC3 l\u1EF1c t\u1ED1i \u0111a."
+    englishDescription: More maximum stamina.
+    icon: {fileID: 21300000, guid: 8c33cb3822f181742952b7a33d6eac25, type: 3}
+    maxRank: 4
+    pointsPerRank: 1
+    valuePerRank: 25
+    prerequisiteId: 
+  - id: passive_focus
+    branch: 2
+    effect: 22
+    vietnameseName: "T\u1EADp trung"
+    englishName: Focus
+    vietnameseDescription: "N\u1ED9i l\u1EF1c h\u1ED3i nhanh h\u01A1n."
+    englishDescription: Mana recovers faster.
+    icon: {fileID: 21300000, guid: 51a7a51abd8cf664b9495fc7db9c2f33, type: 3}
+    maxRank: 3
+    pointsPerRank: 2
+    valuePerRank: 0.08
+    prerequisiteId: 
+  - id: passive_wind
+    branch: 2
+    effect: 21
+    vietnameseName: "H\u1ED3i s\u1EE9c"
+    englishName: Second Wind
+    vietnameseDescription: "Th\u1EC3 l\u1EF1c h\u1ED3i nhanh h\u01A1n."
+    englishDescription: Stamina recovers faster.
+    icon: {fileID: 21300000, guid: 2faacc3db6d375548897f74188bfbae3, type: 3}
+    maxRank: 4
+    pointsPerRank: 1
+    valuePerRank: 0.1
+    prerequisiteId: passive_endurance
+  - id: passive_mastery
+    branch: 2
+    effect: 23
+    vietnameseName: "Thu\u1EA7n th\u1EE5c"
+    englishName: Mastery
+    vietnameseDescription: "K\u1EF9 n\u0103ng hero v\xE0 M\u01B0a T\xEAn h\u1ED3i nhanh h\u01A1n."
+    englishDescription: Hero skill and Arrow Rain recover faster.
+    icon: {fileID: 21300000, guid: d3614358f749a584abc13eafda238c6e, type: 3}
+    maxRank: 5
+    pointsPerRank: 2
+    valuePerRank: 0.01
+    prerequisiteId: passive_focus
+  - id: passive_guard
+    branch: 2
+    effect: 25
+    vietnameseName: "H\u1ED9 th\xE2n"
+    englishName: Guard
+    vietnameseDescription: "Nh\u1EADn \xEDt s\xE1t th\u01B0\u01A1ng h\u01A1n trong 2 gi\xE2y sau khi d\xF9ng M\u01B0a T\xEAn."
+    englishDescription: Take less damage for 2 seconds after using Arrow Rain.
+    icon: {fileID: 21300000, guid: b248664d14beaa04b902ad0201be8fa1, type: 3}
+    maxRank: 1
+    pointsPerRank: 3
+    valuePerRank: 0.1
+    prerequisiteId: passive_wind
+  - id: passive_finisher
+    branch: 2
+    effect: 24
+    vietnameseName: "S\xE1t chi\xEAu"
+    englishName: Finisher
+    vietnameseDescription: "T\u0103ng s\xE1t th\u01B0\u01A1ng M\u01B0a T\xEAn v\xE0 chi\xEAu c\u1EE7a hero. V\u1EDBi Cu\u1ED3ng N\u1ED9, ch\u1EC9 ph\u1EA7n t\u0103ng c\xF4ng c\u1EE7a chi\xEAu \u0111\u01B0\u1EE3c c\u1ED9ng."
+    englishDescription: Stronger Arrow Rain and hero skill. Fury only raises its own attack bonus.
+    icon: {fileID: 21300000, guid: 1bd6e839ae111014a9b8b191298f112a, type: 3}
+    maxRank: 5
+    pointsPerRank: 2
+    valuePerRank: 0.02
+    prerequisiteId: passive_mastery

@@ -118,6 +118,15 @@ namespace MrX
 
         protected bool isWaitingForRevive = false;
 
+        [Header("Dash")]
+        [SerializeField] private TrailRenderer dashTrail;
+        private const float MinDashDistance = 1f;
+        private const float DashBodyRadius = 0.4f;
+        private Vector3 dashStep;
+        private float dashDuration, dashRemaining, dashImmuneUntil, dashShotUntil;
+        private float dashShotMultiplier = 1f;
+        internal bool IsDashing => dashRemaining > 0f;
+
         protected virtual void Awake()
         {
             ContinuePlayingSave = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
@@ -195,6 +204,82 @@ namespace MrX
             return drained;
         }
 
+        /// <summary>Starts a short dash along the joystick, or forward when it is idle. Walls shorten the path.</summary>
+        internal bool TryDash(float distance, float duration, float staminaCost, float immunity)
+        {
+            if (!IsPlaying || !IsAlive || !IsMovingAlowed || IsDashing || IsElementStunned || Stamina < staminaCost) return false;
+
+            var input = GameController.InputManager.MovementValue.X0Y();
+            var direction = (input.sqrMagnitude > 0.01f ? input : transform.forward).SetY(0).normalized;
+            if (!TryGetDashStep(direction, distance, out var step) || !heroResources.TrySpendStamina(staminaCost)) return false;
+
+            ContinuePlayingSave.HeroResources = heroResources.Snapshot;
+            dashStep = step;
+            dashDuration = dashRemaining = Mathf.Max(0.05f, duration * step.magnitude / distance);
+            dashImmuneUntil = Time.time + immunity;
+            if (dashTrail != null && !GraphicsEffectsSettings.ReduceEffects)
+            {
+                dashTrail.Clear();
+                dashTrail.emitting = true;
+            }
+            transform.rotation = Quaternion.LookRotation(step.normalized, Vector3.up);
+            return true;
+        }
+
+        private bool TryGetDashStep(Vector3 direction, float distance, out Vector3 step)
+        {
+            step = GetClearStep(direction * distance, out var wallNormal);
+            if (step.magnitude >= MinDashDistance) return true;
+
+            // Already touching a wall: slide along it instead of wasting the button press.
+            var slide = Vector3.ProjectOnPlane(direction, wallNormal).SetY(0);
+            if (wallNormal == Vector3.zero || slide.magnitude < 0.3f) return false;
+            step = GetClearStep(slide.normalized * distance, out _);
+            return step.magnitude >= MinDashDistance;
+        }
+
+        private Vector3 GetClearStep(Vector3 step, out Vector3 wallNormal)
+        {
+            var clear = (navigationHandler.GetReachablePoint(transform.position + step, out wallNormal) - transform.position).SetY(0);
+            float length = clear.magnitude;
+            if (length > 0f && Physics.SphereCast(transform.position + Vector3.up * 1.1f, DashBodyRadius, clear / length, out var wall,
+                length, LayerMask.GetMask("Obstacle"), QueryTriggerInteraction.Ignore))
+            {
+                wallNormal = wall.normal;
+                clear *= wall.distance / length;
+            }
+
+            return clear;
+        }
+
+        private void AdvanceDash()
+        {
+            float time = Mathf.Min(Time.deltaTime, dashRemaining);
+            dashRemaining -= time;
+            transform.position += dashStep * (time / dashDuration);
+            if (!IsDashing) EndDash();
+        }
+
+        private void EndDash()
+        {
+            dashRemaining = 0f;
+            if (dashTrail != null) dashTrail.emitting = false;
+        }
+
+        internal void SetDashShot(float bonus, float window)
+        {
+            dashShotMultiplier = 1f + bonus;
+            dashShotUntil = Time.time + window;
+        }
+
+        /// <summary>Damage factor for the next shot. Only the first shot after a dash gets the bonus.</summary>
+        internal float TakeDashShotMultiplier()
+        {
+            float multiplier = Time.time < dashShotUntil ? dashShotMultiplier : 1f;
+            dashShotUntil = 0f;
+            return multiplier;
+        }
+
         protected virtual void Start()
         {
             StageController.DoAfterRoomLoaded(() => StageController.Room.OnExitSpawned += OnExitSpawned);
@@ -245,6 +330,8 @@ namespace MrX
             onHurryDeactivated?.Invoke();
 
             IsMovingAlowed = true;
+            EndDash();
+            if (dashTrail != null) dashTrail.Clear();
 
             navigationHandler.Enable();
             navigationHandler.Teleport(spawnPoint);
@@ -337,22 +424,30 @@ namespace MrX
                 }
             }
 
+            if (IsDashing && (!IsMovingAlowed || WuxingEncounter.IsPreviewing || IsElementStunned)) EndDash();
             if (!IsMovingAlowed) return;
 
             var input = WuxingEncounter.IsPreviewing || IsElementStunned ? Vector3.zero : GameController.InputManager.MovementValue.X0Y();
-            var joystickPower = input.magnitude;
+            var joystickPower = IsDashing ? 1f : input.magnitude;
 
             float movementBlend = IsExhausted ? Mathf.Min(joystickPower, HeroRunResources.WalkBlend) : joystickPower;
             if (Time.timeScale > 0.1f) Hero.SetMovementBlend(movementBlend);
 
             if (!Mathf.Approximately(joystickPower, 0) && Time.timeScale > 0)
             {
-                var movement = IsExhausted ? Vector3.ClampMagnitude(input, exhaustedWalkSpeed) : input;
-                var frameMovement = movement * Time.deltaTime * Hero.Speed;
+                if (IsDashing)
+                {
+                    AdvanceDash();
+                }
+                else
+                {
+                    var movement = IsExhausted ? Vector3.ClampMagnitude(input, exhaustedWalkSpeed) : input;
+                    var frameMovement = movement * Time.deltaTime * Hero.Speed;
 
-                transform.position += frameMovement;
+                    transform.position += frameMovement;
 
-                transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(input.normalized, Vector3.up), Time.deltaTime * 10);
+                    transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(input.normalized, Vector3.up), Time.deltaTime * 10);
+                }
 
                 if (!MovedThisFrame) onStartedMoving?.Invoke();
                 MovedThisFrame = true;
@@ -395,7 +490,8 @@ namespace MrX
             if (!IsMovingAlowed && !hasEquipmentRecovery) return;
 
             if (IsMovingAlowed)
-                heroResources.Advance(deltaTime, manaRecoveryPerSecond * Stats.ManaRecoveryMultiplier, staminaRecoveryPerSecond,
+                heroResources.Advance(deltaTime, manaRecoveryPerSecond * Stats.ManaRecoveryMultiplier,
+                    staminaRecoveryPerSecond * Stats.StaminaRecoveryMultiplier,
                     Stats.StaminaRecoveryPerFiveSeconds);
 
             float lifeRecovered = hasEquipmentRecovery
@@ -464,9 +560,10 @@ namespace MrX
             if (HP <= 0) return false;
             if (StageController.Room.AliveEnemiesCount == 0) return false;
 
-            onTakenDamage?.Invoke(IsInvincible ? 0 : damage);
+            bool isImmune = IsInvincible || Time.time < dashImmuneUntil;
+            onTakenDamage?.Invoke(isImmune ? 0 : damage);
 
-            if (IsInvincible) return false;
+            if (isImmune) return false;
 
             Hero.PlayHitEffect(disableSound);
 

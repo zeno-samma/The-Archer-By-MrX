@@ -25,8 +25,30 @@ MonoBehaviour:
   maxStaminaBonus: 0
   menuAnimationSequence: {fileID: 11400000, guid: d47cd455c99a487691c722253d9f8ec3, type: 2}
   menuAnimatorController: {fileID: 9100000, guid: 63b5c97df3d433d45a688f262c334dde, type: 2}
+  profile:
+    difficulty: 0
+    attackBars: 3
+    healthBars: 4
+    attackSpeedBars: 5
+    movementSpeedBars: 5
+    criticalBars: 3
+    strengths:
+    - vietnamese: "B\u1EAFn nhanh nh\u1EA5t"
+      english: Fastest attack
+    - vietnamese: "Ch\u1EA1y nhanh, d\u1EC5 n\xE9 \u0111\xF2n"
+      english: Fast, dodges easily
+    - vietnamese: "M\xE1u cao h\u01A1n Ph\xE1p s\u01B0"
+      english: More HP than the Mage
+    weaknesses:
+    - vietnamese: "M\u1ED7i ph\xE1t b\u1EAFn y\u1EBFu h\u01A1n"
+      english: Weaker single shots
+    - vietnamese: "Ch\xED m\u1EA1ng th\u1EA5p"
+      english: Low crit chance
+    - vietnamese: "K\u1EF9 n\u0103ng kh\xF4ng n\u1ED5 lan"
+      english: No area damage skill
   isDefaultHero: 1
   isUnlockedByDefault: 1
+  unlockAccountLevel: 0
   heroLevels:
   - cost: 0
     price:

@@ -58,6 +58,17 @@ namespace MrX
             navmeshAgent.isStopped = true;
         }
 
+        public override Vector3 GetReachablePoint(Vector3 destination, out Vector3 wallNormal)
+        {
+            if (navmeshAgent.isOnNavMesh && navmeshAgent.Raycast(destination, out var edge))
+            {
+                wallNormal = edge.normal;
+                return edge.position;
+            }
+
+            return base.GetReachablePoint(destination, out wallNormal);
+        }
+
         public override bool HasReachedDestination()
         {
             return Vector3.Distance(navmeshAgent.transform.position, navmeshAgent.destination) <= navmeshAgent.stoppingDistance;

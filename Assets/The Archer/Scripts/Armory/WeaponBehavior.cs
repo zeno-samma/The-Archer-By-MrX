@@ -172,6 +172,7 @@ namespace MrX.Weapon
         {
             var stats = StageController.Player.Stats;
             float attackDamage = StageController.PcCombat != null ? stats.AttackDamageStat.Value : stats.RollWeaponAttack();
+            attackDamage *= StageController.Player.TakeDashShotMultiplier();
             Shoot(target, projectileSpawn.position, direction.NormalizeXZ(), stats.FrontArrowsCountStat, frontArrowSpacing, RowDamage(stats.FrontArrowDamageStat));
 
             if (stats.RearArrowsCountStat > 0)

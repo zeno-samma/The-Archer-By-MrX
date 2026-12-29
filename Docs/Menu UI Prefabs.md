@@ -41,6 +41,21 @@ Cấu hình tại `Assets/The Archer/Resources/Armory Dashboard Database.asset`:
 - Trang bị mới nhận khi đầy túi được giữ trong danh sách chờ, giao sau khi mở rộng. Rèn bị chặn khi đầy trước khi trừ mảnh/nguyên liệu. Nguyên liệu và mảnh có kho riêng, không chiếm ô trang bị.
 - Nâng level trang bị vẫn sử dụng ItemLevels và popup Stage/Armory cũ. Không chuyển nâng level sang rèn.
 
+## Thanh tiến trình đến boss trong trận
+
+Dùng cho mọi ải và Ác Mộng. Mỗi ô là một đợt ở ải một phòng, là một phòng ở ải 28 phòng và Ác Mộng. Sửa trong Prefab Mode, script chỉ gán số và bật đúng trạng thái.
+
+| Muốn sửa | Mở |
+| --- | --- |
+| Khung, thanh chạy, hình boss, vị trí các ô | `Assets/The Archer/Prefabs/UI/Game/Wave Track.prefab` |
+| Hình ô số: `Done` (đã qua), `Current` (đang đánh), `Upcoming` (chưa tới) | `Assets/The Archer/Prefabs/UI/Game/Wave Node.prefab` |
+| Hình boss và dòng "Còn … nữa đến boss" ở bảng tạm dừng | `Boss goal` trong `Assets/The Archer/Prefabs/UI/Game/Pause Menu.prefab` |
+| Ảnh ô số, rãnh, phần vàng, dấu ba chấm | `Assets/The Archer/Sprites/UI/Wave Track` |
+
+- Phần vàng tự chạy theo vị trí các ô đang vẽ. Giữ các ô, hình boss và `Fill` cùng nằm trực tiếp trong `Wave Track`.
+- Muốn hiện nhiều hoặc ít hơn 5 ô, thêm hoặc bớt ô rồi kéo vào danh sách **Các ô, từ trái sang phải**.
+- `Boss goal` đang tắt sẵn trong prefab. Bật tạm để xem khi sửa, rồi tắt lại.
+
 ## Kiểm tra
 
 `Tools/MrX Studio/UI/Verify Bag Stats and Upgrades` kiểm tra dữ liệu thử riêng: save cũ, giao dịch túi, bấm lặp, cấp tối đa, các phép tổng hợp chỉ số và giá nâng cấp theo từng mốc. Các kiểm tra Crafting/Stage-Armory cũ tiếp tục áp dụng.

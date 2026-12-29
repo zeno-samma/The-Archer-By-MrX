@@ -22,6 +22,13 @@ namespace MrX
 
         public abstract void SetMovementSpeedMultiplier(float multiplier);
 
+        /// <summary>Farthest walkable point on the straight way to the destination.</summary>
+        public virtual Vector3 GetReachablePoint(Vector3 destination, out Vector3 wallNormal)
+        {
+            wallNormal = Vector3.zero;
+            return destination;
+        }
+
         public abstract void SetRotationAllowed(bool allowed);
 
         public virtual IEnumerator WaitUntilReachedDestination()

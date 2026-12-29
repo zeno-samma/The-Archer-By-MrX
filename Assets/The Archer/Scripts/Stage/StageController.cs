@@ -130,6 +130,8 @@ namespace MrX
         public static int ResultNightmareKills { get; private set; }
         public static bool ResultWasDeveloperStageTest { get; private set; }
         public static bool ResultWasEndless { get; private set; }
+        /// <summary>Wave or room reached when the run ended. Null for the tower and the tutorial.</summary>
+        public static RunProgress? ResultProgress { get; private set; }
         public static bool ResultUnlockedNightmare { get; private set; }
 
         private static void ResetResultStatistics()
@@ -141,6 +143,7 @@ namespace MrX
             ResultEndlessWaves = ResultNightmareBestWave = ResultNightmareKills = 0;
             ResultWasDeveloperStageTest = false;
             ResultWasEndless = ResultUnlockedNightmare = false;
+            ResultProgress = null;
         }
 
         internal static void RecordDamageDealt(float amount)
@@ -175,6 +178,48 @@ namespace MrX
 
         private static int GetEndlessWaveNumber(WaveData wave) =>
             EndlessWaveOffset + RoomsShuffler.GetShuffledWaveIndex(wave) + 1;
+
+        /// <summary>
+        /// Progress to the next boss. One-room stages are counted in waves, other stages and Nightmare in rooms.
+        /// The tower and the tutorial have their own display.
+        /// </summary>
+        public static bool TryGetRunProgress(out RunProgress progress)
+        {
+            progress = default;
+            if (Room == null || !Room.IsLoaded || StageData == null || IsTowerRun || IsTutorial ||
+                (IsEndlessRun && !HasMixedNightmareRoom)) return false;
+
+            bool countsRooms = HasMixedNightmareRoom || StageData.RoomsCount > 1;
+            int total = countsRooms ? ActiveRoomCount : RoomsShuffler.GetWaveCount();
+            int index = countsRooms ? CurrentRoomIndex : Room.CurrentWaveIndex;
+            if (total <= 1 || index < 0 || index >= total) return false;
+
+            int bossStep = 0, sectionStart = 1;
+            for (int i = 0; i < total && bossStep == 0; i++)
+            {
+                if (!HasBoss(countsRooms, i)) continue;
+                if (i < index) sectionStart = i + 2;
+                else bossStep = i + 1;
+            }
+
+            progress = new RunProgress(index + 1, total, bossStep, sectionStart, countsRooms);
+            return true;
+        }
+
+        private static bool HasBoss(bool isRoom, int index)
+        {
+            if (!isRoom) return HasBoss(RoomsShuffler.GetWaveData(0, index));
+            foreach (var wave in RoomsShuffler.GetRoomData(index).Waves)
+                if (HasBoss(wave)) return true;
+            return false;
+        }
+
+        private static bool HasBoss(WaveData wave)
+        {
+            foreach (var spawn in wave.EnemySpawns)
+                if (EnemiesSpawner.EnemiesDatabase.GetEnemy(spawn.EnemyType).IsBoss) return true;
+            return false;
+        }
 
         public static IProjectilesManager ProjectilesManager { get; protected set; }
         public static PlayerBehavior Player { get; protected set; }
@@ -882,6 +927,7 @@ namespace MrX
 #endif
                 ResultNightmareKills = ContinuePlayingSave.NightmareKills;
                 ResultWasEndless = IsEndlessRun;
+                ResultProgress = TryGetRunProgress(out var reached) ? reached : (RunProgress?)null;
                 if (ResultWasEndless)
                 {
                     var registeredStage = instance.stageDatabase.GetStageData(StageIndex);

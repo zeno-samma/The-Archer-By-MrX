@@ -74,6 +74,16 @@ namespace MrX.Player
             return true;
         }
 
+        /// <summary>Pays for an action. Unlike draining, this never leaves the hero exhausted.</summary>
+        internal bool TrySpendStamina(float cost)
+        {
+            if (float.IsNaN(cost) || cost < 0f || state.stamina < cost) return false;
+
+            state.stamina -= cost;
+            state.staminaRecoveryDelay = StaminaRecoveryDelay;
+            return true;
+        }
+
         internal bool RestoreMana(float amount)
         {
             if (!float.IsFinite(amount) || amount <= 0f || state.mana >= MaxMana) return false;

@@ -178,7 +178,7 @@ namespace MrX.EditorTools
                 label == "Apply Shop Icon" || label.StartsWith("Enable Default Recipes")) return Group.Maintenance;
             if (path.StartsWith("Tools/Run Telemetry/") || path.StartsWith("Tools/Debug/") ||
                 label.StartsWith("Get Currencies") || label == "Open All Stages" || label == "Delete Save File" ||
-                label == "Default Scene Loader Enabled") return Group.Utilities;
+                label == "Lưu data" || label == "Default Scene Loader Enabled") return Group.Utilities;
             return Group.Design;
         }
 

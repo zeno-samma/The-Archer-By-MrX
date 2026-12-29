@@ -131,6 +131,7 @@ namespace MrX.UI
         {
             pauseButton.transform.DoLocalScale(Vector3.zero, 0.3f).SetUnscaledTime(true).SetEasing(EasingType.CubicIn);
             goldIndicatorRect.DoLocalScale(Vector3.zero, 0.3f).SetUnscaledTime(true).SetEasing(EasingType.CubicIn);
+            if (wavePanel.Track != null) wavePanel.Track.SetAllowed(false);
         }
 
         public void PrepareForResult()
@@ -147,6 +148,7 @@ namespace MrX.UI
         {
             pauseButton.transform.DoLocalScale(Vector3.one, 0.3f).SetUnscaledTime(true).SetEasing(EasingType.CubicOut);
             goldIndicatorRect.DoLocalScale(Vector3.one, 0.3f).SetUnscaledTime(true).SetEasing(EasingType.CubicOut);
+            if (wavePanel.Track != null) wavePanel.Track.SetAllowed(true);
         }
 
         protected virtual void OnSettingsButtonClicked(UnityEngine.InputSystem.InputAction.CallbackContext obj)

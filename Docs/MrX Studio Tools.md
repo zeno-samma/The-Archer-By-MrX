@@ -24,6 +24,7 @@ Các đường dẫn cũ vẫn dùng được. **Tools → MrX Studio → Tools 
 | Chỉnh stage, phòng, wave, spawn | **Stage Creator** |
 | Thử ability trong trận | **Abilities Tester** |
 | Phát thử sprite sheet và kiểm tra từng khung VFX | **VFX Sheet Preview** |
+| Giữ một mốc tiến trình để cân bằng và quay lại sau | **Lưu data** |
 | Kiểm tra logic sau thay đổi | Các lệnh **Run ... Checks** hoặc **UI → Verify Bag Stats and Upgrades** khi không Play |
 
 Các đường dẫn rút gọn trong tài liệu đều nằm dưới `Assets/The Archer`, trừ thư mục `Docs` ở gốc repository.
@@ -82,9 +83,23 @@ Thẻ ngẫu nhiên từ thưởng qua ải, rương sao và vòng quay chỉ d�
 | **Get Currencies (1K)** | Đang Play, chọn một lần | Cộng **1.000 cho từng currency đã đăng ký**, gồm gold và gem. Ở menu cấp vào ví lâu dài; khi StageController đang loaded cấp vào ví gameplay. Không phải chỉ cấp gold. |
 | **Get Currencies (10K)** | Đang Play, chọn một lần | Tương tự trên, mỗi loại cộng 10.000. Muốn chọn riêng Gold/Gem hoặc item thì dùng DEV. |
 | **Open All Stages** | Đang Play | Mở khóa tất cả stage trong Stage Database, sau đó tự thoát Play. Không đánh dấu đã hoàn thành tất cả stage. |
+| **Lưu data** | Lưu: ở menu khi Play hoặc đã thoát Play. Nạp lại: đã thoát Play | Lưu một bản hồ sơ kèm cấp tài khoản, cấp hero và ghi chú. **Nạp lại** thay hồ sơ trong Unity bằng bản đã chọn, sau khi tự cất hồ sơ hiện tại. |
 | **Delete Save File** | Đã thoát Play | Sau khi bạn xác nhận, Unity xóa bản lưu và PlayerPrefs của dự án trong Editor. Sao lưu hồ sơ cần giữ trước khi dùng. |
 
 Các lệnh cấp tiền/mở stage làm thay đổi tiến trình đang dùng. Lệnh cấp tiền nhanh không tự gọi Save ngay tại chỗ; dựa vào luồng save chung. Nút DEV lưu sau mỗi lần cấp và kiểm tra số lượng/tràn số nên phù hợp hơn khi cần cấp chính xác.
+
+### Lưu data
+
+Mở **Tools → MrX Studio → Lưu data**. Phần trên cho biết hồ sơ hiện tại đang ở cấp nào, đã qua đến ải nào, còn bao nhiêu thẻ hero, vàng và ngọc.
+
+1. Nhập **Ghi chú** nếu cần, ví dụ `trước 5-1`. Dòng **Tên bản lưu** cho xem trước tên, ví dụ `Cấp 58 · Ranger 5 · trước 5-1`.
+2. Bấm **Lưu data**. Bản mới hiện ở đầu danh sách, kèm ngày giờ lưu.
+3. Để quay về một mốc, thoát Play rồi bấm **Nạp lại** ở bản đó.
+
+- Trong trận, công cụ tạm khóa nút lưu. Về menu rồi bấm **Làm mới**.
+- Khi chơi thử bằng hồ sơ riêng, công cụ không lưu và không nạp để tránh lẫn dữ liệu.
+- Các bản lưu nằm ở `Documents/ArcBorn Lưu data`, ngoài dự án. **Delete Save File** không xóa chúng. Bấm **Mở thư mục** để xóa hoặc chép sang máy khác.
+- Mỗi bản chứa toàn bộ file hồ sơ của game. PlayerPrefs của Editor không nằm trong bản lưu.
 
 ## 3. Achievements — thành tựu
 
