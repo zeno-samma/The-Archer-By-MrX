@@ -17,8 +17,12 @@ namespace MrX.Skills
 
         [SerializeField] private bool unlocked;
         [SerializeField] private List<Entry> ranks = new List<Entry>();
+        // Both stay false in older saves, so an account that already opened the tree gets no late message.
+        [SerializeField] private bool halfwayNoticeSeen, unlockNoticePending;
 
         internal bool Unlocked { get => unlocked; set => unlocked = value; }
+        internal bool HalfwayNoticeSeen { get => halfwayNoticeSeen; set => halfwayNoticeSeen = value; }
+        internal bool UnlockNoticePending { get => unlockNoticePending; set => unlockNoticePending = value; }
 
         internal int GetRank(string id)
         {

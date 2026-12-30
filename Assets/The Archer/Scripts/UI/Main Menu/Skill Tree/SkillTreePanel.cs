@@ -45,10 +45,24 @@ namespace MrX.UI
         [SerializeField] private Button upgradeButton;
         [SerializeField] private GameObject upgradeReady, upgradeBlocked, upgradeMaximum;
         [SerializeField] private TMP_Text upgradeReadyLabel, upgradeBlockedLabel, upgradeMaximumLabel;
+        [Header("Xem trước khi cây chưa mở")]
+        [SerializeField, InspectorName("Hàng điểm, ẩn khi xem trước")] private GameObject pointsRow;
+        [SerializeField, InspectorName("Bảng điều kiện")] private RectTransform previewBanner;
+        [SerializeField] private SkillGoalView previewGoal;
+        [SerializeField] private TMP_Text previewGainTitle, previewGain, previewGainUnit;
+        [SerializeField] private Button previewBack;
+        [SerializeField] private TMP_Text previewBackLabel;
+        [SerializeField, Min(0f), InspectorName("Khoảng cách dưới bảng điều kiện")] private float previewGap = 12f;
+        [SerializeField, Min(0f), InspectorName("Phần đầu khối nội dung được bảng che")] private float previewContentTop = 88f;
+
+        /// <summary>The player leaves the preview and goes back to the permanent upgrades.</summary>
+        public event Action BackRequested;
+
+        internal GameObject PreviewFocus => previewBack.gameObject;
 
         private SkillTreeNode selected;
         private float resetConfirmUntil;
-        private bool vi;
+        private bool vi, preview;
 
         private void Awake()
         {
@@ -59,6 +73,7 @@ namespace MrX.UI
             }
             upgradeButton.onClick.AddListener(Upgrade);
             resetButton.onClick.AddListener(ResetPoints);
+            previewBack.onClick.AddListener(LeavePreview);
         }
 
         private void OnEnable()
@@ -66,8 +81,8 @@ namespace MrX.UI
             SkillTree.Changed += Refresh;
             MenuLanguage.Changed += Refresh;
             PlayerProgression.Changed += Refresh;
+            GameController.InputManager.InputAsset.UI.Cancel.performed += OnBackPressed;
             resetConfirmUntil = 0f;
-            Fit();
             Refresh();
         }
 
@@ -76,6 +91,14 @@ namespace MrX.UI
             SkillTree.Changed -= Refresh;
             MenuLanguage.Changed -= Refresh;
             PlayerProgression.Changed -= Refresh;
+            if (GameController.InputManager != null) GameController.InputManager.InputAsset.UI.Cancel.performed -= OnBackPressed;
+        }
+
+        private void OnBackPressed(UnityEngine.InputSystem.InputAction.CallbackContext context) => LeavePreview();
+
+        private void LeavePreview()
+        {
+            if (preview && CanPress) BackRequested?.Invoke();
         }
 
         private void OnRectTransformDimensionsChange() => Fit();
@@ -87,7 +110,17 @@ namespace MrX.UI
             var space = ((RectTransform)transform).rect.size;
             var size = content.rect.size;
             if (space.x <= 0f || space.y <= 0f || size.x <= 0f || size.y <= 0f) return;
-            content.localScale = Vector3.one * Mathf.Min(space.x / size.x, space.y / size.y);
+            float scale = Mathf.Min(space.x / size.x, space.y / size.y), top = 0f;
+            if (preview)
+            {
+                // The banner needs more room than the points row it replaces, so the tree below shrinks a little.
+                previewBanner.localScale = Vector3.one * scale;
+                float banner = (previewBanner.rect.height + previewGap) * scale;
+                scale = Mathf.Min(scale, (space.y - banner) / (size.y - previewContentTop));
+                top = banner - previewContentTop * scale;
+            }
+            content.localScale = Vector3.one * scale;
+            content.anchoredPosition = new Vector2(content.anchoredPosition.x, -top);
         }
 
         private void Update()
@@ -134,37 +167,65 @@ namespace MrX.UI
             var database = SkillTree.Database;
             if (database == null || database.Nodes.Count == 0) return;
             vi = MenuLanguage.Code == "vi";
-            if (selected == null) selected = database.Nodes[0];
+            preview = !SkillTree.IsUnlocked;
+            if (selected == null) selected = preview ? FirstOf(SkillNodeEffect.ArrowRainUnlock) : database.Nodes[0];
+            pointsRow.SetActive(!preview);
+            previewBanner.gameObject.SetActive(preview);
+            Fit();
 
             foreach (var view in nodes)
             {
                 var node = database.Find(view.NodeId);
                 view.gameObject.SetActive(node != null);
-                if (node != null) view.Show(node, node == selected, vi);
+                if (node != null) view.Show(node, node == selected, vi, preview);
             }
 
             foreach (var header in branches)
             {
-                int spent = 0, total = 0;
+                int spent = 0, total = 0, squares = 0;
                 foreach (var node in database.Nodes)
                 {
                     if (node.Branch != header.branch) continue;
                     spent += SkillTree.GetRank(node) * node.PointsPerRank;
                     total += node.MaxRank * node.PointsPerRank;
+                    squares++;
                 }
                 header.title.text = BranchName(header.branch).ToUpper(Culture);
-                header.points.text = $"{spent}/{total} " + (vi ? "điểm" : "points");
+                header.points.text = preview ? squares + (vi ? " ô" : " skills") : $"{spent}/{total} " + (vi ? "điểm" : "points");
+            }
+
+            if (preview)
+            {
+                previewGoal.Show(SkillTree.Goal, vi);
+                previewGainTitle.text = vi ? "Khi mở nhận" : "You will get";
+                previewGain.text = SkillTree.PointsAtUnlock.ToString();
+                previewGainUnit.text = vi ? "điểm kỹ năng" : "skill points";
+                previewBackLabel.text = vi ? "Quay lại" : "Back";
             }
 
             pointsTitle.text = vi ? "Điểm còn lại" : "Points left";
             pointsLeft.text = SkillTree.AvailablePoints.ToString();
-            pointsUsed.text = (vi ? "Đã dùng " : "Used ") + $"{SkillTree.SpentPoints}/{SkillTree.EarnedPoints} · " +
-                (vi ? "Cấp " : "Lv. ") + PlayerProgression.Current.Level;
+            pointsUsed.text = (vi ? "Đã dùng " : "Used ") + $"{SkillTree.SpentPoints}/{SkillTree.EarnedPoints} · " + LevelOrNextPoints();
             resetIdleLabel.text = vi ? "Đặt lại điểm" : "Reset points";
             resetConfirmLabel.text = vi ? "Chạm lần nữa" : "Tap again";
-            resetButton.gameObject.SetActive(SkillTree.SpentPoints > 0);
+            resetButton.gameObject.SetActive(!preview && SkillTree.SpentPoints > 0);
             ShowResetButton();
             ShowDetails();
+        }
+
+        // With nothing left to buy, say which level brings the next points.
+        private string LevelOrNextPoints()
+        {
+            if (!SkillTree.CanSpendPoints && !SkillTree.IsComplete && SkillTree.TryGetNextPoints(out int level, out int points))
+                return (vi ? "Lên cấp " : "Reach Lv. ") + level + ": +" + Points(points);
+            return (vi ? "Cấp " : "Lv. ") + PlayerProgression.Current.Level;
+        }
+
+        private static SkillTreeNode FirstOf(SkillNodeEffect effect)
+        {
+            foreach (var node in SkillTree.Database.Nodes)
+                if (node.Effect == effect) return node;
+            return SkillTree.Database.Nodes[0];
         }
 
         private void ShowDetails()
@@ -208,7 +269,8 @@ namespace MrX.UI
             upgradeBlocked.SetActive(!ready && !isMax);
             upgradeReadyLabel.text = (rank == 0 ? (vi ? "HỌC" : "LEARN") : vi ? "NÂNG CẤP" : "UPGRADE") + " · " + Points(selected.PointsPerRank).ToUpper(Culture);
             upgradeMaximumLabel.text = vi ? "Đã đạt cấp tối đa" : "Max level";
-            upgradeBlockedLabel.text = state == SkillUpgradeResult.NeedsPrerequisite ? (vi ? "Đang khóa" : "Locked")
+            upgradeBlockedLabel.text = preview ? SkillTree.Goal.GetLockLabel(vi)
+                : state == SkillUpgradeResult.NeedsPrerequisite ? (vi ? "Đang khóa" : "Locked")
                 : vi ? $"Cần {Points(selected.PointsPerRank)}" : $"Needs {Points(selected.PointsPerRank)}";
         }
 

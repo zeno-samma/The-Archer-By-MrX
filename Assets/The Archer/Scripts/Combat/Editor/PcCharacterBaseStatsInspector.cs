@@ -5,6 +5,8 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using MrX.Armory;
+using MrX.Progression;
+using MrX.Skills;
 using UnityEditor;
 using UnityEngine;
 
@@ -28,6 +30,7 @@ namespace MrX.Combat
             DrawElementalDamage();
             DrawAutoPotential();
             DrawLevelUpRewards();
+            DrawTreeSkillPoints(stats);
 
             var levels = serializedObject.FindProperty("levels");
             int count = levels.arraySize;
@@ -50,7 +53,7 @@ namespace MrX.Combat
                         if (selectedLevel > 1 && row.name == nameof(PcCharacterBaseStats.LevelStats.PotentialPoints))
                             DrawLevelReward(row, stats.PotentialPointsPerLevel);
                         else if (selectedLevel > 1 && row.name == nameof(PcCharacterBaseStats.LevelStats.SkillPoints))
-                            DrawLevelReward(row, stats.SkillPointsPerLevel);
+                            DrawLevelReward(row, stats.GetSkillPointReward(selectedLevel));
                         else
                             EditorGUILayout.PropertyField(row, labels[row.name]);
                     } while (row.NextVisible(false));
@@ -98,7 +101,34 @@ namespace MrX.Combat
                     "Dùng từ cấp tài khoản 2. Điểm nhận được phân bổ theo tỷ trọng của lớp hero."));
             EditorGUILayout.PropertyField(serializedObject.FindProperty("skillPointsPerLevel"),
                 new GUIContent("Điểm kỹ năng mỗi cấp (Skill Points)",
-                    "Dùng từ cấp tài khoản 2 và được tính vào tổng điểm kỹ năng tích lũy."));
+                    "Dùng từ cấp tài khoản 2 đến ngay trước cấp bắt đầu của phần Điểm kỹ năng sau khi đạt cấp mở cây."));
+            EditorGUILayout.Space();
+        }
+
+        private void DrawTreeSkillPoints(PcCharacterBaseStats stats)
+        {
+            EditorGUILayout.LabelField("Điểm kỹ năng sau khi đạt cấp mở cây (Skill Tree Points)", EditorStyles.boldLabel);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("treeSkillPointsFromLevel"),
+                new GUIContent("Bắt đầu cộng từ cấp", "Tính cả cấp này. Nên bằng cấp tài khoản cần để mở cây trong Skill Tree Database."));
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("treeSkillPointsPerLevel"),
+                new GUIContent("Điểm kỹ năng mỗi cấp", "Cộng ở cấp bắt đầu và mỗi cấp sau đó. Thay cho ô Điểm kỹ năng mỗi cấp ở trên."));
+            serializedObject.ApplyModifiedProperties();
+
+            var tree = Resources.Load<SkillTreeDatabase>(SkillTreeDatabase.ResourcePath);
+            if (tree != null && stats.LevelCount > 0)
+            {
+                int opens = tree.RequiredAccountLevel, from = stats.TreeSkillPointsFromLevel;
+                int last = Mathf.Min(stats.LevelCount, PlayerXpCurve.Evaluate(PlayerXpCurve.MaxTotalXp).Level);
+                int cost = tree.Nodes.Sum(node => node.MaxRank * node.PointsPerRank);
+                var totals = new[] { opens, opens + 10, last }.Where(level => level <= last).Distinct()
+                    .Select(level => $"Cấp {level}: {stats.GetGameplayBase(level, HeroClass.Unassigned).SkillPoints} điểm");
+                EditorGUILayout.HelpBox($"Tổng điểm khi đạt · {string.Join(" · ", totals)}\n" +
+                    $"Cả cây cần {cost} điểm. Cấp tài khoản cao nhất trong game là {last}.", MessageType.Info);
+                if (from != opens)
+                    EditorGUILayout.HelpBox($"Cây kỹ năng mở từ cấp {opens}. " + (from < opens
+                        ? $"Điểm của cấp {from}–{opens - 1} sẽ dồn vào lúc mở cây."
+                        : $"Từ cấp {opens} đến {from - 1}, người chơi mở cây nhưng chưa có điểm."), MessageType.Warning);
+            }
             EditorGUILayout.Space();
         }
 

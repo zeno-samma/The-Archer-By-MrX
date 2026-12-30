@@ -176,6 +176,7 @@ namespace MrX
             stageProgress.Init();
             stageProgress.SetDeveloperToolsSettings(developerTools);
             WheelTrackTrial.BeginIfNeeded();
+            Skills.SkillTree.RefundOverspentPoints();
 
             var dailyQuestsDatabase = Resources.Load<Quests.DailyQuestsDatabase>(Quests.DailyQuestsDatabase.ResourcePath);
             if (dailyQuestsDatabase != null)

@@ -21,13 +21,20 @@ namespace MrX.Combat
         [SerializeField] private PotentialPreset thiefPotential = new(4, 2, 4, 0);
         [SerializeField, Min(0)] private int potentialPointsPerLevel = PcPotentialPointsPerLevel;
         [SerializeField, Min(0)] private int skillPointsPerLevel = PcSkillPointsPerLevel;
+        // The skill tree opens late. Points handed out before that level would all land on the same day.
+        [SerializeField, Min(2)] private int treeSkillPointsFromLevel = 50;
+        [SerializeField, Min(0)] private int treeSkillPointsPerLevel = 2;
         [SerializeField] private LevelStats[] levels = Array.Empty<LevelStats>();
 
         public float CounteringDamagePercent => counteringDamagePercent;
         public float CounteredDamagePercent => counteredDamagePercent;
         public int PotentialPointsPerLevel => Mathf.Max(0, potentialPointsPerLevel);
-        public int SkillPointsPerLevel => Mathf.Max(0, skillPointsPerLevel);
+        public int TreeSkillPointsFromLevel => Mathf.Max(2, treeSkillPointsFromLevel);
         public int LevelCount => levels.Length;
+
+        /// <summary>Skill points for reaching this level, unless its row sets its own amount.</summary>
+        public int GetSkillPointReward(int level) =>
+            Mathf.Max(0, level >= TreeSkillPointsFromLevel ? treeSkillPointsPerLevel : skillPointsPerLevel);
 
         public LevelStats GetLevel(int level)
         {
@@ -36,7 +43,7 @@ namespace MrX.Combat
             if (level > 1)
             {
                 if (row.PotentialPoints == UseDefaultLevelUpReward) row.PotentialPoints = PotentialPointsPerLevel;
-                if (row.SkillPoints == UseDefaultLevelUpReward) row.SkillPoints = SkillPointsPerLevel;
+                if (row.SkillPoints == UseDefaultLevelUpReward) row.SkillPoints = GetSkillPointReward(level);
             }
             return row;
         }

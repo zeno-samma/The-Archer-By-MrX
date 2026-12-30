@@ -23,16 +23,31 @@ namespace MrX.Skills
 
         public static bool IsUnlocked => Database != null && Profile?.Unlocked == true;
 
-        public static int EarnedPoints
+        public static int EarnedPoints => PointsAtLevel(PlayerProgression.Current.Level);
+
+        /// <summary>What the player will have to spend on the day the tree opens.</summary>
+        public static int PointsAtUnlock => Database == null ? 0
+            : PointsAtLevel(Mathf.Max(PlayerProgression.Current.Level, Database.RequiredAccountLevel));
+
+        /// <summary>The next account level that hands out points. False once no level is left.</summary>
+        public static bool TryGetNextPoints(out int level, out int points)
         {
-            get
+            int earned = EarnedPoints, last = PlayerXpCurve.Evaluate(PlayerXpCurve.MaxTotalXp).Level;
+            for (level = PlayerProgression.Current.Level + 1; level <= last; level++)
             {
-                int level = PlayerProgression.Current.Level;
-                var table = GameController.CharacterBaseStats;
-                return table != null && table.LevelCount > 0
-                    ? table.GetGameplayBase(level, Armory.HeroClass.Unassigned).SkillPoints
-                    : Mathf.Max(0, level - 1);
+                points = PointsAtLevel(level) - earned;
+                if (points > 0) return true;
             }
+            points = 0;
+            return false;
+        }
+
+        private static int PointsAtLevel(int level)
+        {
+            var table = GameController.CharacterBaseStats;
+            return table != null && table.LevelCount > 0
+                ? table.GetGameplayBase(level, Armory.HeroClass.Unassigned).SkillPoints
+                : Mathf.Max(0, level - 1);
         }
 
         public static int SpentPoints
@@ -46,7 +61,30 @@ namespace MrX.Skills
             }
         }
 
+        public static bool IsComplete
+        {
+            get
+            {
+                if (Database == null) return false;
+                foreach (var node in Database.Nodes)
+                    if (GetRank(node) < node.MaxRank) return false;
+                return true;
+            }
+        }
+
         public static int AvailablePoints => Mathf.Max(0, EarnedPoints - SpentPoints);
+
+        /// <summary>True while at least one square can be raised with the points in hand.</summary>
+        public static bool CanSpendPoints
+        {
+            get
+            {
+                if (!IsUnlocked) return false;
+                foreach (var node in Database.Nodes)
+                    if (Quote(node) == SkillUpgradeResult.Ready) return true;
+                return false;
+            }
+        }
 
         public static int GetRank(SkillTreeNode node) =>
             node == null || Profile == null ? 0 : Mathf.Min(Profile.GetRank(node.Id), node.MaxRank);
@@ -76,28 +114,65 @@ namespace MrX.Skills
         {
             if (IsUnlocked) return true;
             var profile = Profile;
-            if (profile == null || Database == null || !MeetsRequirements()) return false;
+            if (profile == null || Database == null || !Goal.IsReached) return false;
 
             profile.Unlocked = true;
+            profile.UnlockNoticePending = true;
             GameController.SaveManager.Save(false);
             Changed?.Invoke();
             return true;
         }
 
-        private static bool MeetsRequirements()
+        /// <summary>Progress toward opening the tree. Every screen that shows the goal reads it from here.</summary>
+        public static SkillTreeGoal Goal
         {
-            if (PlayerProgression.Current.Level < Database.RequiredAccountLevel) return false;
-            var upgrades = GameController.UpgradesManager;
-            if (upgrades == null) return false;
-
-            bool any = false;
-            foreach (var upgrade in upgrades.GetAllUpgrades())
+            get
             {
-                if (upgrade == null || !UpgradesDatabase.IsAvailable(upgrade.UpgradeType)) continue;
-                any = true;
-                if (upgrades.GetUpgradeLevel(upgrade.UpgradeType) < upgrade.LevelsCount - 1) return false;
+                int done = 0, total = 0, stats = 0;
+                long gold = 0;
+                var upgrades = GameController.UpgradesManager;
+                if (upgrades != null)
+                {
+                    foreach (var upgrade in upgrades.GetAllUpgrades())
+                    {
+                        if (upgrade == null || !UpgradesDatabase.IsAvailable(upgrade.UpgradeType)) continue;
+                        int owned = Mathf.Clamp(upgrades.GetUpgradeLevel(upgrade.UpgradeType) + 1, 0, upgrade.LevelsCount);
+                        stats++;
+                        done += owned;
+                        total += upgrade.LevelsCount;
+                        for (int i = owned; i < upgrade.LevelsCount; i++)
+                            if (upgrade.GetLevel(i).Price != null) gold += upgrade.GetLevel(i).Price.Amount;
+                    }
+                }
+                return new SkillTreeGoal(PlayerProgression.Current.Level, Database != null ? Database.RequiredAccountLevel : int.MaxValue,
+                    done, total, stats, gold);
             }
-            return any;
+        }
+
+        /// <summary>
+        /// Opens the tree when it is due and returns the message the menu still owes the player.
+        /// The halfway message is given once, for whichever goal is finished first.
+        /// </summary>
+        public static SkillTreeNotice CheckNotice()
+        {
+            RefreshUnlock();
+            var profile = Profile;
+            if (profile == null || Database == null) return SkillTreeNotice.None;
+            if (profile.Unlocked) return profile.UnlockNoticePending ? SkillTreeNotice.Unlocked : SkillTreeNotice.None;
+            if (profile.HalfwayNoticeSeen) return SkillTreeNotice.None;
+
+            var goal = Goal;
+            return goal.LevelDone ? SkillTreeNotice.LevelReached
+                : goal.UpgradesDone ? SkillTreeNotice.UpgradesMaxed : SkillTreeNotice.None;
+        }
+
+        public static void MarkNoticeSeen(SkillTreeNotice notice)
+        {
+            var profile = Profile;
+            if (profile == null || notice == SkillTreeNotice.None) return;
+            if (notice == SkillTreeNotice.Unlocked) profile.UnlockNoticePending = false;
+            else profile.HalfwayNoticeSeen = true;
+            GameController.SaveManager.Save(false);
         }
 
         public static SkillUpgradeResult Quote(SkillTreeNode node)
@@ -119,6 +194,15 @@ namespace MrX.Skills
             Profile.SetRank(node.Id, rank + 1);
             Commit();
             return SkillUpgradeResult.Success;
+        }
+
+        /// <summary>
+        /// Gives every point back when a balance change left the player with more spent than earned.
+        /// Runs once the profile is loaded, before a saved run can use the old bonuses.
+        /// </summary>
+        internal static void RefundOverspentPoints()
+        {
+            if (IsUnlocked && SpentPoints > EarnedPoints) ResetPoints();
         }
 
         public static bool ResetPoints()

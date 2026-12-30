@@ -250,7 +250,7 @@ XP đi qua `ExperienceManager`; khi đủ ngưỡng, UI chờ drop/thông báo c
 | `Abilities Save` | Ability type/level của run để phục hồi |
 | `Armory` | Hero và trang bị, cấp, món đang đeo, số lỗ đã mở và rune khảm theo từng vị trí trang bị |
 | `Upgrades Save` | Level nâng cấp lâu dài |
-| `Skill Tree` | Cờ đã mở cây kỹ năng và cấp từng ô theo ID chuỗi |
+| `Skill Tree` | Cờ đã mở cây kỹ năng, cấp từng ô theo ID chuỗi, cờ đã xem thông báo xong một điều kiện và cờ còn chờ báo mở khóa |
 | `Crafting Inventory` | Mảnh riêng theo ItemData ID và bốn nguyên liệu rèn lâu dài |
 | `Daily Quests` | Tiến độ nhiệm vụ, ngày reset và cờ nhận thưởng nhiệm vụ/mốc hằng ngày |
 | `Daily Achievements` | Tiến độ và cờ nhận thưởng của toàn bộ trang Thành tựu theo ngày UTC |
@@ -393,6 +393,7 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 
 - Dấu đỏ Thành tựu theo dõi cả quà theo mốc và quà ngày chưa nhận. Hero tính số thẻ của các hero đã mở và chưa tối đa cấp. Hai dấu này chỉ hiện khi tab tương ứng đã mở khóa.
 - Save `Armory` lưu riêng `hasNewEquipment` và `hasNewRunes`. Save cũ mặc định đã xem cả hai. Trang bị và rune cấp sẵn lúc tạo hồ sơ không bật dấu đỏ. Mở danh sách nào thì xóa cờ của danh sách đó sau khi hiển thị. Chấm trên tab Trang bị chính vẫn nhấp nháy nếu danh sách còn lại có đồ mới.
+- Dấu đỏ của tab Nâng cấp hiện khi cây kỹ năng đã mở và còn điểm đủ để nâng ít nhất một ô.
 - Có thể chỉnh từng chấm trong `MainMenu_Android.prefab` và nhịp nháy `noticeBlinkInterval` trên `MainMenuDockBehavior`.
 
 ## 16. Nâng level và ghép trang bị — cập nhật ngày 19/10/2026
@@ -499,7 +500,9 @@ Stage có Language Picker prefab, save riêng Language Settings. `MenuLanguage.C
 - **Mưa Tên** học trong cây, tốn nội lực. Tên trút xuống chỗ quái đang ngắm thành 5 đợt trong 2 giây, làm chậm quái thường và ghim chân ở đợt đầu. Boss chỉ nhận sát thương. Sát thương đi qua `EnemyBehavior.TakeDamage`, làm chậm qua `EnemyBehavior.Slow`, ghim chân qua `EnemyBehavior.Stun`. Hero tầm xa không dùng kỹ năng buộc phải áp sát quái.
 - `RunSkillController` trong `Run Rage HUD.prefab` điều khiển cả hai nút. `HeroSkillController` gọi `Begin` và `End`. Nút Mưa Tên chỉ hiện khi đã học. Hiệu ứng nằm ở `Prefabs/Player/Arrow Rain Zone.prefab`.
 - Trang Nâng cấp chuyển thành **Nâng cấp kỹ năng** khi tài khoản đạt cấp 50 và cả 7 nâng cấp vĩnh viễn đang mở đều tối đa. Khi đã mở thì giữ mở. Chỉ số của các nâng cấp vĩnh viễn vẫn có tác dụng.
-- Điểm kỹ năng đọc từ `PcCharacterBaseStats` theo cấp tài khoản, mỗi cấp một điểm từ cấp 2. Save chỉ giữ cấp của từng ô, còn điểm đã dùng luôn tính lại từ dữ liệu. Đặt lại điểm miễn phí và trả đủ điểm.
+- `SkillTree.Goal` là nguồn duy nhất của hai điều kiện, số lần nâng và số vàng còn thiếu. Thẻ mục tiêu `Skill goal` trên trang Nâng cấp, bảng điều kiện khi xem trước và bảng thông báo đều đọc từ đây qua `SkillGoalView`. Khi chưa mở, chạm thẻ để xem cả cây, chưa học được ô nào.
+- `SkillTreeNoticePopup` (đối tượng `Skill Tree Notice` trong `Popup_Container`) tự kiểm tra ở sảnh khi không có bảng nào khác đang mở. Nó báo một lần khi xong điều kiện đầu tiên và một lần khi cây mở. Thông báo chỉ tính là đã xem khi người chơi đóng bảng. Hồ sơ đã mở cây từ trước không nhận thông báo.
+- Điểm kỹ năng đọc từ `PcCharacterBaseStats` theo cấp tài khoản: 2 điểm mỗi cấp, tính từ cấp 50. Cấp 2–49 đang đặt 0 điểm để sức mạnh không tăng vọt lúc mở cây. Giữ cấp bắt đầu bằng cấp mở cây trong Skill Tree Database. Save chỉ giữ cấp của từng ô, còn điểm đã dùng luôn tính lại từ dữ liệu. Đặt lại điểm miễn phí và trả đủ điểm. Khi vào game, `SkillTree.RefundOverspentPoints` trả lại toàn bộ điểm cho hồ sơ đã dùng nhiều hơn số được nhận.
 - Mọi con số, tên, mô tả và ảnh nằm ở `Scriptables/Resources/Skill Tree Database.asset`. Ô tiếp theo mở khi ô trước đã tối đa. Giữ nguyên ID ô như `dash_swift` hoặc `impact_unlock` và giá trị số của `SkillNodeEffect`. Đổi số cấp hoặc giá điểm sẽ đổi số điểm đã dùng của hồ sơ cũ.
 - Sửa giao diện tại `Prefabs/UI/Menu Pages/Skill Tree Panel.prefab` và `Skill Tree Node.prefab`. Mỗi trạng thái có khung riêng: đã học, có thể học, đang khóa.
 - Mục tiêu cân bằng: cả cây tăng tổng sát thương không quá 12%. Khi sửa số ở nhánh Mưa Tên, ô Thuần thục hoặc Sát chiêu, đo lại vì Cuồng Nộ của Ranger cũng được cộng. Bảng số và kết quả đo nằm ở [Skill Tree](Docs/Skill%20Tree.md).

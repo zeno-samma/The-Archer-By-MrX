@@ -6,7 +6,33 @@ Mọi con số nằm trong một asset: `Assets/The Archer/Scriptables/Resources
 
 Trang Nâng cấp chuyển thành **Nâng cấp kỹ năng** khi tài khoản đạt cấp 50 (`Required Account Level`) và cả 7 nâng cấp vĩnh viễn đang mở đều tối đa. Khi đã mở thì giữ mở. Các nâng cấp vĩnh viễn vẫn có tác dụng.
 
-Mỗi cấp tài khoản cho 1 điểm, tính từ cấp 2. Cấp 50 có 49 điểm, cấp 63 có 62 điểm. Cả cây cần 99 điểm nên người chơi phải chọn hướng. Đặt lại điểm miễn phí.
+Người chơi thấy mục tiêu này từ đầu:
+
+- **Thẻ mục tiêu** trên trang Nâng cấp ghi hai điều kiện, tiến độ và việc cần làm tiếp. Số lần nâng đếm trên 35, tức 7 chỉ số × 5 cấp.
+- **Xem trước:** chạm thẻ để xem cả cây và đọc từng ô. Chưa mở thì không học được ô nào.
+- **Thông báo một lần** ở sảnh khi xong điều kiện đầu tiên, dù là đạt cấp 50 hay nâng tối đa.
+- **Bảng mở khóa** hiện khi đủ cả hai điều kiện. Sau đó tab Nâng cấp có chấm đỏ khi còn điểm đủ để nâng một ô.
+
+Hai thông báo chỉ tính là đã xem khi người chơi đóng bảng. Hồ sơ đã mở cây trước ngày 30/12/2026 không nhận thông báo.
+
+## Điểm kỹ năng
+
+Từ cấp 50, mỗi cấp tài khoản cho 2 điểm, tính cả cấp 50. Cấp 2–49 không cho điểm, nên lúc mở cây người chơi bắt đầu gần như từ đầu.
+
+| Cấp tài khoản | 50 | 51 | 55 | 60 | 70 | 99 | 100 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Tổng điểm | 2 | 4 | 12 | 22 | 42 | 100 | 102 |
+
+Cả cây cần 99 điểm. Cấp tài khoản cao nhất trong game là 100. Đặt lại điểm miễn phí. Khi không còn đủ điểm cho ô nào, trang ghi cấp kế tiếp sẽ cho điểm, ví dụ "Lên cấp 51: +2 điểm".
+
+Chỉnh tại `Scriptables/Combat/PC Character Base Stats.asset`, phần **Điểm kỹ năng sau khi đạt cấp mở cây**:
+
+- **Bắt đầu cộng từ cấp**: giữ bằng `Required Account Level` của cây. Bảng sẽ cảnh báo khi hai số khác nhau.
+- **Điểm kỹ năng mỗi cấp**: dùng cho cấp bắt đầu và mọi cấp sau đó.
+- Ô **Điểm kỹ năng mỗi cấp** ở phần thưởng phía trên chỉ áp dụng cho các cấp trước cấp bắt đầu.
+- **Riêng cấp này** đặt số điểm riêng cho một cấp và được ưu tiên hơn hai ô trên.
+
+Khi vào game, hồ sơ đã dùng nhiều điểm hơn số được nhận sẽ được trả lại toàn bộ điểm để cộng lại. Cây vẫn mở.
 
 ## Lướt
 
@@ -84,6 +110,17 @@ Khi đổi số ở nhánh Mưa Tên, Thuần thục hoặc Sát chiêu, hãy đ
 - Vùng tên rơi: `Prefabs/Player/Arrow Rain Zone.prefab`. `Ring` luôn hiện, `Arrows` ẩn khi bật giảm hiệu ứng.
 - Ảnh: `Sprites/UI/Skill Tree`.
 
+Phần mục tiêu mở khóa:
+
+| Phần | Nơi sửa |
+| --- | --- |
+| Thẻ mục tiêu | `MainMenu_Android.prefab` → `Upgrades Page/Main Frame/Skill goal` |
+| Bảng điều kiện khi xem trước | `Skill Tree Panel.prefab` → `Preview banner` |
+| Bảng thông báo | `MainMenu_Android.prefab` → `Popup_Container/Skill Tree Notice/Panel`, gồm `Halfway` và `Unlocked` |
+| Chấm đỏ | `MainMenu_Android.prefab` → `Upgrades Dock Item/Skill Point Notice` |
+
+Mỗi điều kiện có hai dạng vẽ sẵn là `In progress` và `Done`. Bật `Panel` để sửa bảng thông báo rồi tắt lại trước khi lưu. Lời văn nằm trong `SkillTreeGoal.cs`, `SkillGoalView.cs` và `SkillTreeNoticePopup.cs`, gồm tiếng Việt và tiếng Anh.
+
 ## Khi thêm hoặc đổi ô
 
-Giữ nguyên ID của ô cũ vì save lưu cấp theo ID. ID mới phải khác mọi ID đã dùng. Khi giảm số cấp, save cũ được giới hạn về cấp tối đa mới. Khi tăng giá điểm, hồ sơ có thể dùng quá số điểm đang có, lúc đó người chơi cần đặt lại điểm.
+Giữ nguyên ID của ô cũ vì save lưu cấp theo ID. ID mới phải khác mọi ID đã dùng. Khi giảm số cấp, save cũ được giới hạn về cấp tối đa mới. Khi tăng giá điểm, hồ sơ dùng quá số điểm đang có sẽ được trả lại toàn bộ điểm ở lần vào game sau.

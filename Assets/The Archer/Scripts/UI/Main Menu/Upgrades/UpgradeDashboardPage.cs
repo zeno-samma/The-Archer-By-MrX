@@ -38,10 +38,13 @@ namespace MrX.UI
         [Header("Nâng cấp kỹ năng")]
         [SerializeField, InspectorName("Phần chỉ số vĩnh viễn, ẩn khi cây mở")] private GameObject[] permanentViews;
         [SerializeField] private SkillTreePanel skillTree;
+        [SerializeField, InspectorName("Thẻ mục tiêu mở cây")] private SkillGoalView goalCard;
+        [SerializeField] private Button goalButton;
+        [SerializeField] private TMP_Text goalTitle, goalAction;
         private readonly List<CurrencySave> observedWallets = new List<CurrencySave>();
         private PermanentUpgradeService purchases;
         private Row selected;
-        private bool dirty = true, visible;
+        private bool dirty = true, visible, previewing;
         protected override void Start()
         {
             base.Start();
@@ -70,6 +73,11 @@ namespace MrX.UI
             GameController.ArmoryManager.OnSelectedHeroChanged += MarkDirty;
             MenuLanguage.Changed += MarkDirty;
             PlayerProgression.Changed += MarkDirty;
+            SkillTree.Changed += MarkDirty;
+            // The older PC layout shares this script but has neither the goal card nor the tree.
+            if (goalButton != null)
+                goalButton.onClick.AddListener(() => { if (GameController.MainMenuScreenBehavior.IsDockEnabled) ShowPreview(true); });
+            if (skillTree != null) skillTree.BackRequested += () => ShowPreview(false);
             selected = rows.Count > 0 ? rows[0] : null; Refresh();
         }
         private static IEnumerable<Price> GetPrices(UpgradeData data)
@@ -82,9 +90,19 @@ namespace MrX.UI
         { visible = true; dirty = true; canvasGroup.interactable = canvasGroup.blocksRaycasts = true; base.MoveCenter(); }
         public override void MoveLeft() { Leave(); base.MoveLeft(); }
         public override void MoveRight() { Leave(); base.MoveRight(); }
-        private void Leave() { visible = false; canvasGroup.interactable = canvasGroup.blocksRaycasts = false; }
+        private void Leave() { visible = previewing = false; canvasGroup.interactable = canvasGroup.blocksRaycasts = false; }
         protected override void OnMoveCenterFinished()
-        { if (selected != null && !SkillTree.IsUnlocked && EventSystem.current) EventSystem.current.SetSelectedGameObject(selected.select.gameObject); }
+        { if (selected != null && !SkillTree.IsUnlocked && !previewing && EventSystem.current) EventSystem.current.SetSelectedGameObject(selected.select.gameObject); }
+        /// <summary>Lets the player look around the tree before it opens. Nothing can be learned there yet.</summary>
+        internal void ShowPreview(bool show)
+        {
+            if (skillTree == null || previewing == show) return;
+            previewing = show;
+            if (!visible || purchases == null) return;
+            Refresh();
+            var focus = previewing ? skillTree.PreviewFocus : goalButton.gameObject;
+            if (focus.activeInHierarchy && EventSystem.current) EventSystem.current.SetSelectedGameObject(focus);
+        }
         private void Select(Row row) { selected = row; feedback.text = ""; Refresh(); }
         private void Buy(Row row)
         {
@@ -99,7 +117,7 @@ namespace MrX.UI
         private bool ShowSkillTree(bool vi)
         {
             if (skillTree == null) return false;
-            bool open = SkillTree.RefreshUnlock();
+            bool open = SkillTree.RefreshUnlock() || previewing;
             foreach (var view in permanentViews) view.SetActive(!open);
             skillTree.gameObject.SetActive(open);
             if (open) pageTitle.text = vi ? "NÂNG CẤP KỸ NĂNG" : "SKILL UPGRADES";
@@ -111,6 +129,12 @@ namespace MrX.UI
             dirty = false;
             bool vi = MenuLanguage.Code == "vi";
             if (ShowSkillTree(vi)) return;
+            if (goalCard != null)
+            {
+                goalTitle.text = vi ? "NÂNG CẤP KỸ NĂNG" : "SKILL UPGRADES";
+                goalAction.text = vi ? "Xem trước" : "Preview";
+                goalCard.Show(SkillTree.Goal, vi);
+            }
             foreach (var row in rows)
             {
                 var state = purchases.Quote(row.data.UpgradeType, out var level, out var price); row.quotedLevel = level;
@@ -161,9 +185,6 @@ namespace MrX.UI
                     int missing = Mathf.Max(0, cost.Amount - wallet.Amount);
                     feedback.text = vi ? $"Thiếu {missing:N0} vàng" : $"{missing:N0} {cost.CurrencyId} needed";
                 }
-                else if (quote == UpgradePurchaseResult.Maximum && skillTree != null)
-                    feedback.text = vi ? $"Đạt cấp {SkillTree.Database.RequiredAccountLevel} và nâng tối đa mọi chỉ số để mở nâng cấp kỹ năng"
-                        : $"Reach level {SkillTree.Database.RequiredAccountLevel} and max every stat to open skill upgrades";
                 else if (quote == UpgradePurchaseResult.Invalid) feedback.text = MenuLanguage.Text("Upgrade unavailable. Please check the current level.");
                 BindStats(now, preview, hasNext, vi);
                 return;
@@ -230,6 +251,7 @@ namespace MrX.UI
         {
             MenuLanguage.Changed -= MarkDirty;
             PlayerProgression.Changed -= MarkDirty;
+            SkillTree.Changed -= MarkDirty;
             foreach (var row in rows) if (row.data) row.data.onUpgradeLevelChanged -= OnUpgrade;
             foreach (var wallet in observedWallets) wallet.OnAmountChanged -= OnWallet;
             if (GameController.ArmoryManager != null)

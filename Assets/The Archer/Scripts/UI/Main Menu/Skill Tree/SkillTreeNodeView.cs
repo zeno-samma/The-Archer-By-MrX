@@ -34,10 +34,11 @@ namespace MrX.UI
         public string NodeId => nodeId;
         public Button Button => button;
 
-        public void Show(SkillTreeNode node, bool isSelected, bool vietnamese)
+        /// <param name="preview">Shows every square in color while the tree itself is still locked.</param>
+        public void Show(SkillTreeNode node, bool isSelected, bool vietnamese, bool preview)
         {
             int rank = SkillTree.GetRank(node);
-            bool open = SkillTree.HasPrerequisite(node);
+            bool open = preview || SkillTree.HasPrerequisite(node);
             bool learned = rank > 0;
             bool locked = !learned && !open;
 
@@ -58,8 +59,8 @@ namespace MrX.UI
             Show(learnedName, label, learned, false);
             Show(openName, label, !learned && open, false);
             Show(lockedName, label, locked, false);
-            if (openLink != null) openLink.SetActive(open);
-            if (closedLink != null) closedLink.SetActive(!open);
+            if (openLink != null) openLink.SetActive(open && !preview);
+            if (closedLink != null) closedLink.SetActive(!open || preview);
         }
 
         // Counts sit on a small plate, so the plate is switched together with its text.

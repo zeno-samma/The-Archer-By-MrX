@@ -10,7 +10,7 @@ namespace MrX.UI
         [SerializeField] private Sprite normalTabFrame, activeTabFrame;
 
         [Header("Tab notifications")]
-        [SerializeField] private GameObject achievementsNotice, armoryNotice, heroNotice;
+        [SerializeField] private GameObject achievementsNotice, armoryNotice, heroNotice, upgradesNotice;
         [SerializeField, Min(0.25f)] private float noticeBlinkInterval = 0.45f;
         private float nextNoticeBlink;
 
@@ -103,6 +103,7 @@ namespace MrX.UI
             Blink(achievementsNotice, MainMenuPageType.Achievements, GameController.AchievementsManager?.HasClaimableReward == true);
             Blink(armoryNotice, MainMenuPageType.Armory, bag != null && (bag.HasNewEquipment || bag.HasNewRunes));
             Blink(heroNotice, MainMenuPageType.Heroes, armory && armory.HasHeroUpgradeCards());
+            Blink(upgradesNotice, MainMenuPageType.Upgrades, Skills.SkillTree.CanSpendPoints);
         }
 
         private void Blink(GameObject notice, MainMenuPageType page, bool pending)
