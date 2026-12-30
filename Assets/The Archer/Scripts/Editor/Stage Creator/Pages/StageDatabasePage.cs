@@ -241,6 +241,14 @@ namespace MrX.StageCreator
             EditorGUILayout.PropertyField(stageObject.FindProperty("hardDamageFactor"), new GUIContent("Hard Damage"));
             EditorGUILayout.PropertyField(stageObject.FindProperty("hardHpFactor"), new GUIContent("Hard HP"));
 
+            if (stageObject.targetObject is StageData { CampaignNumber: > 0 })
+            {
+                EditorGUILayout.PropertyField(stageObject.FindProperty("expectedAttackPower"));
+                EditorGUILayout.PropertyField(stageObject.FindProperty("basicTuning"), true);
+                EditorGUILayout.PropertyField(stageObject.FindProperty("intermediateTuning"), true);
+                EditorGUILayout.PropertyField(stageObject.FindProperty("hardTuning"), true);
+            }
+
             DrawNightmareSettings(stageObject);
 
             bool isChallenge = StageCreatorWindow.Instance.IsChallengeAuthoring;

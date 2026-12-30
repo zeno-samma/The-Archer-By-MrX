@@ -1,0 +1,198 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e82dc72e3081ee14b8ade372515dd883, type: 3}
+  m_Name: Knight
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: b816b9f3f87f42cca2c058532d12a582
+  heroName: Knight
+  heroClass: 4
+  icon: {fileID: 21300000, guid: 5478f1bc307e0d442bed18152129c650, type: 3}
+  shard: {fileID: 11400000, guid: 1a270db5ee266d24a9d884caa1efc8ac, type: 2}
+  prefab: {fileID: 8425495937125587701, guid: a8ce801cd2052e34c8dff7271779e4e4, type: 3}
+  activeSkill: {fileID: 11400000, guid: 62fa8fe4f683ae141844aa414afcedb1, type: 2}
+  secondSkill: {fileID: 11400000, guid: 989b018783b067f47b809b5c42f79d27, type: 2}
+  attackRange: 2.7
+  starterWeapon: {fileID: 11400000, guid: 082ed4faeab7ddb4eb80e2c0a7007180, type: 2}
+  blockedAbilities: 0000000001000000020000000400000005000000060000000700000008000000090000000a0000000b0000000c0000000d000000i
+  usesMagicAttack: 0
+  maxManaBonus: 0
+  maxStaminaBonus: 0
+  menuAnimationSequence: {fileID: 11400000, guid: d47cd455c99a487691c722253d9f8ec3, type: 2}
+  menuAnimatorController: {fileID: 9100000, guid: 63b5c97df3d433d45a688f262c334dde, type: 2}
+  profile:
+    difficulty: 1
+    attackBars: 3
+    healthBars: 5
+    attackSpeedBars: 3
+    movementSpeedBars: 3
+    criticalBars: 1
+    strengths:
+    - vietnamese: "M\xE1u cao nh\u1EA5t"
+      english: Highest HP
+    - vietnamese: "Nh\u1EADn \xEDt h\u01A1n 20% s\xE1t th\u01B0\u01A1ng"
+      english: Takes 20% less damage
+    - vietnamese: "Khi\xEAn ch\u1EB7n m\u1ECDi \u0111\xF2n 4 gi\xE2y"
+      english: Shield blocks every hit for 4s
+    weaknesses:
+    - vietnamese: "Ph\u1EA3i \xE1p s\xE1t qu\xE1i"
+      english: Must fight up close
+    - vietnamese: "Ch\xED m\u1EA1ng th\u1EA5p"
+      english: Low crit chance
+    - vietnamese: "S\xE1t th\u01B0\u01A1ng k\u1EF9 n\u0103ng v\u1EEBa ph\u1EA3i"
+      english: Moderate skill damage
+  isDefaultHero: 0
+  isUnlockedByDefault: 0
+  unlockAccountLevel: -1
+  openInEditor: 1
+  hideWhileLocked: 1
+  heroLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    heroRarity: 0
+    stats:
+    - statType: 1
+      value: 140
+      isVisibleOnUI: 1
+    - statType: 0
+      value: 30
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.62
+      isVisibleOnUI: 0
+    - statType: 3
+      value: 5.3
+      isVisibleOnUI: 0
+    - statType: 4
+      value: 1
+      isVisibleOnUI: 0
+    - statType: 5
+      value: 3
+      isVisibleOnUI: 0
+    - statType: 6
+      value: 0.8
+      isVisibleOnUI: 0
+    attachedAbilities: 
+  - cost: 100
+    price:
+      currencyId: gold
+      amount: 100
+    heroRarity: 0
+    stats:
+    - statType: 1
+      value: 150
+      isVisibleOnUI: 1
+    - statType: 0
+      value: 32
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.64
+      isVisibleOnUI: 0
+    - statType: 3
+      value: 5.35
+      isVisibleOnUI: 0
+    - statType: 4
+      value: 2
+      isVisibleOnUI: 0
+    - statType: 5
+      value: 3
+      isVisibleOnUI: 0
+    - statType: 6
+      value: 0.8
+      isVisibleOnUI: 0
+    attachedAbilities: 
+  - cost: 300
+    price:
+      currencyId: gold
+      amount: 300
+    heroRarity: 0
+    stats:
+    - statType: 1
+      value: 160
+      isVisibleOnUI: 1
+    - statType: 0
+      value: 35
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.66
+      isVisibleOnUI: 0
+    - statType: 3
+      value: 5.4
+      isVisibleOnUI: 0
+    - statType: 4
+      value: 2
+      isVisibleOnUI: 0
+    - statType: 5
+      value: 4
+      isVisibleOnUI: 0
+    - statType: 6
+      value: 0.8
+      isVisibleOnUI: 0
+    attachedAbilities: 
+  - cost: 600
+    price:
+      currencyId: gold
+      amount: 600
+    heroRarity: 0
+    stats:
+    - statType: 1
+      value: 170
+      isVisibleOnUI: 1
+    - statType: 0
+      value: 37
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.68
+      isVisibleOnUI: 0
+    - statType: 3
+      value: 5.45
+      isVisibleOnUI: 0
+    - statType: 4
+      value: 3
+      isVisibleOnUI: 0
+    - statType: 5
+      value: 4
+      isVisibleOnUI: 0
+    - statType: 6
+      value: 0.8
+      isVisibleOnUI: 0
+    attachedAbilities: 
+  - cost: 900
+    price:
+      currencyId: gold
+      amount: 900
+    heroRarity: 1
+    stats:
+    - statType: 1
+      value: 180
+      isVisibleOnUI: 1
+    - statType: 0
+      value: 40
+      isVisibleOnUI: 1
+    - statType: 2
+      value: 1.7
+      isVisibleOnUI: 0
+    - statType: 3
+      value: 5.5
+      isVisibleOnUI: 0
+    - statType: 4
+      value: 3
+      isVisibleOnUI: 0
+    - statType: 5
+      value: 5
+      isVisibleOnUI: 0
+    - statType: 6
+      value: 0.8
+      isVisibleOnUI: 0
+    attachedAbilities: 

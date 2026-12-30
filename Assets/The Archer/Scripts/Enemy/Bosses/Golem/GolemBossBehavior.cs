@@ -237,6 +237,9 @@ namespace MrX.Enemy
 
                 navigationHandler.Move(hitPoint - direction);
 
+                // A cornered Golem has already arrived. Without a frame here the charge would never end.
+                if (navigationHandler.HasReachedDestination()) yield return null;
+
                 while(!navigationHandler.HasReachedDestination())
                 {
                     if(animator.speed > 0.1f)

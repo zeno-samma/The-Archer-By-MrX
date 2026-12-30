@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using MrX.Easing;
 using MrX.Localization;
 using MrX.Skills;
@@ -31,6 +32,7 @@ namespace MrX.UI
         [SerializeField, InspectorName("Đã mở khóa")] private Dialog unlocked;
         [SerializeField] private TMP_Text pointsBefore, pointsAmount, pointsAfter, pointsNote;
         [SerializeField, InspectorName("Tên nhánh: Lướt, Mưa Tên, Bị động")] private TMP_Text[] branchNames = new TMP_Text[3];
+        [SerializeField, InspectorName("Ảnh nhánh giữa, đổi theo hero")] private Image heroBranchIcon;
 
         private MainMenuScreenBehavior menu;
         private SkillTreeNotice shown;
@@ -107,9 +109,13 @@ namespace MrX.UI
             pointsBefore.text = vi ? "Bạn có" : "You have";
             pointsAmount.text = SkillTree.AvailablePoints.ToString();
             pointsAfter.text = vi ? "điểm kỹ năng" : "skill points";
-            pointsNote.text = vi ? "Đặt lại điểm miễn phí bất cứ lúc nào" : "Reset your points for free at any time";
+            int price = SkillTree.Database.ResetPrice.Amount;
+            string amount = price.ToString("N0", CultureInfo.GetCultureInfo(vi ? "vi-VN" : "en-US"));
+            pointsNote.text = price <= 0 ? (vi ? "Đặt lại điểm miễn phí bất cứ lúc nào" : "Reset your points for free at any time")
+                : vi ? $"Đặt lại điểm: {amount} vàng mỗi lần" : $"Reset your points for {amount} gold each time";
             branchNames[0].text = vi ? "Lướt" : "Dash";
-            branchNames[1].text = vi ? "Mưa Tên" : "Arrow Rain";
+            branchNames[1].text = SkillTree.Database.FindBranch(SkillTree.Hero)?.GetName(vi) ?? (vi ? "Mưa Tên" : "Arrow Rain");
+            heroBranchIcon.sprite = SkillTree.FindCell("impact_unlock").Icon;
             branchNames[2].text = vi ? "Bị động" : "Passive";
         }
 

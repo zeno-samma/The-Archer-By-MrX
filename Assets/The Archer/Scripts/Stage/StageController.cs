@@ -429,14 +429,19 @@ namespace MrX
                 enemyCombatStats = new PcEnemyCombatStats(GameController.EnemyStatCurves, statStage, CurrentDifficulty, enemyLevel);
                 if (StageData.CampaignNumber > 0 && StageData.ScaleEnemiesToPlayerLevel && !IsTowerRun)
                 {
-                    if (!ContinuePlayingSave.HasUnfinishedStageData)
+                    bool resumed = ContinuePlayingSave.HasUnfinishedStageData;
+                    float expectedPower = StageData.GetExpectedAttackPower(CurrentDifficulty);
+                    if (!resumed || expectedPower > 0f)
                     {
                         var startingStats = ArmoryStatsSnapshot.Current().Total;
-                        if (!isTestRun)
+                        if (!isTestRun && !resumed)
                             GameController.SaveManager.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey)
                                 .RecordPeak(GameController.ArmoryManager.EquippedHero.Id, TowerRunProfile.Measure(startingStats));
-                        ContinuePlayingSave.RememberCampaignEquipmentScale(
-                            PcEnemyCombatStats.CalculateCampaignEquipmentScale(StageData.CampaignNumber, startingStats));
+                        var equipmentScale = PcEnemyCombatStats.CalculateCampaignEquipmentScale(
+                            StageData.CampaignNumber, startingStats, expectedPower);
+                        // Runs saved before the stage had its own expected power hold a larger scale.
+                        if (resumed) equipmentScale = Vector3.Min(ContinuePlayingSave.CampaignEquipmentScale, equipmentScale);
+                        ContinuePlayingSave.RememberCampaignEquipmentScale(equipmentScale);
                     }
                     campaignEquipmentScale = ContinuePlayingSave.CampaignEquipmentScale;
                 }

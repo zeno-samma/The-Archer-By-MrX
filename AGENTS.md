@@ -52,7 +52,7 @@ Nguyên tắc thiết kế khi phát triển:
 
 URP asset đang được Graphics Settings tham chiếu nằm trong `Assets/The Archer/Scriptables/URP`. Các asset PC/Mobile ở `Assets/Settings` không tự chứng minh chúng là pipeline đang dùng. Chưa xác nhận build target đang active trong Editor.
 
-**Phiên bản phát hành nằm trong hồ sơ build.** Mỗi hồ sơ giữ bản Player Settings riêng, gồm số phiên bản, mã gói và khóa ký. Ngày 28/12/2026, hồ sơ Google Play ghi `1.0.5` (mã 5), còn `ProjectSettings.asset` ghi `1.0.1` (mã 2). Khi phát hành, tăng số trong hồ sơ Google Play. `Assets/Editor/ArcBornAndroidBuild.cs` dừng build khi hồ sơ, loại gói, mã gói hoặc khóa ký không khớp. Không ghi mật khẩu khóa vào dự án.
+**Phiên bản phát hành nằm trong hồ sơ build.** Mỗi hồ sơ giữ bản Player Settings riêng, gồm số phiên bản, mã gói và khóa ký. Ngày 30/12/2026, hồ sơ Google Play ghi `1.0.6` (mã 6), còn `ProjectSettings.asset` ghi `1.0.1` (mã 2). Khi phát hành, tăng số trong hồ sơ Google Play. `Assets/Editor/ArcBornAndroidBuild.cs` dừng build khi hồ sơ, loại gói, mã gói hoặc khóa ký không khớp. Không ghi mật khẩu khóa vào dự án.
 
 ### 3.2. Bản đồ thư mục
 
@@ -87,10 +87,10 @@ Các số dưới đây là ảnh chụp tại ngày khảo sát, không phải 
 | Enemy | 28 mục: 18 thường và 10 boss. ID 17 và 109 đang trống |
 | Ability | 80 |
 | Rarity ability | Common, Rare, Mystic, Legendary; trọng số hiện tại `50 / 30 / 15 / 5` |
-| Item | 300: 10 vị trí, mỗi vị trí 30 món; chia theo 10 bộ ải, mỗi bộ ba phẩm |
-| Hero | 2: Ranger chơi được, Mage chưa mở |
+| Item | 303: 10 vị trí, mỗi vị trí 30 món, chia theo 10 bộ ải, mỗi bộ ba phẩm. Thêm 3 vũ khí thử của hero mới |
+| Hero | 4: Ranger và Mage chơi được. Knight và Guardian chỉ mở trong Editor để chơi thử, bản build vẫn khóa |
 | Permanent upgrade | 9 trong dữ liệu, 7 đang mở. `UpgradesDatabase.IsAvailable` loại HPRecovery và Revive |
-| Cây kỹ năng | 16 ô, tổng 99 điểm, ba nhánh Lướt, Mưa Tên và Bị động |
+| Cây kỹ năng | Mỗi hero một cây 16 ô, 99 điểm. Nhánh Lướt và Bị động dùng chung, nhánh giữa riêng từng hero |
 | Chest trong trận | 2 loại trong Chests Database: Good, Evil. Health còn trong enum và source |
 | Currency | 6 ID: `gold`, `gem`, `energy`, `silver_chest_key`, `gold_chest_key`, `socket_hammer` |
 
@@ -109,7 +109,7 @@ Thứ tự ải theo `Stage Database.asset`, không theo số trong tên file:
 | 9 | Street Without Bells | `ArcBorn Campaign/Stage 09.asset` | 28 | 28 | 175 |
 | 10 | Haunted Castle | `ArcBorn Campaign/Stage 10.asset` | 1 | 33 | 236 |
 
-`Armory Database` đăng ký Ranger (`Hero Data 003.asset`) và Mage (`Mage.asset`). Mage có `unlockAccountLevel = -1`, cả 30 vũ khí đang giới hạn cho lớp của Ranger và 30 cặp hoạt ảnh của Mage còn trống. Hồ sơ khởi đầu `openStarterProfile` gồm 10 món Common của ải 1, trong đó có Sunwood Bow. Không dùng mô tả hero/stage của tài liệu template gốc để thay thế dữ liệu hiện tại.
+`Armory Database` đăng ký Ranger (`Hero Data 003.asset`), Mage (`Mage.asset`), Knight (`Knight.asset`) và Guardian (`Guardian.asset`). Mage có `unlockAccountLevel = 1`, Knight và Guardian là `-1`, xem mục **Ba hero mới**. Cả 30 vũ khí thường giới hạn cho lớp của Ranger. Hồ sơ khởi đầu `openStarterProfile` gồm 10 món Common của ải 1, trong đó có Sunwood Bow. Không dùng mô tả hero/stage của tài liệu template gốc để thay thế dữ liệu hiện tại.
 
 Có dữ liệu nhưng chưa mở cho người chơi: Cửa hàng và Forge (`openShowShop`, `openShowForge` đang tắt), Pets (`Pet Dock Item` đang tắt) và Daily Quests (không có nút trên dock Android).
 
@@ -133,6 +133,7 @@ Quy tắc vòng đời:
 - Tôn trọng `DefaultExecutionOrder` hiện có. Dùng cơ chế như `StageController.DoAfterRoomLoaded` khi công việc phụ thuộc phòng đã sẵn sàng.
 - Static state mới phải có chiến lược reset phù hợp khi bắt đầu Play hoặc tải lại lượt chơi; kiểm tra trường hợp không reload domain.
 - Mỗi event, modifier, coroutine và easing phải có chủ sở hữu, nơi khởi tạo và nơi dọn. Đăng ký/hủy đăng ký phải đối xứng, kể cả khi panel mở nhiều lần hoặc object được pool tái sử dụng.
+- Hiệu ứng tạo bằng `EasingManager` hoặc các hàm `Do...` chỉ bắt đầu ở khung hình kế tiếp. `EasingManager` nằm riêng trong từng scene, còn danh sách chờ dùng chung nên có thể lọt sang scene sau. Dừng bằng `StopIfExists` trong `OnDisable`, hàm này hủy cả hiệu ứng đang chờ. Không kiểm tra `IsActive` trước khi dừng, vì hiệu ứng đang chờ vẫn trả về `false`.
 
 ### 5.2. Khởi động và chuyển scene
 
@@ -150,7 +151,7 @@ Build Settings đăng ký theo thứ tự `Main Menu` (0), `Game` (1), `Loading 
 
 Một wave có enemy spawn, chest spawn, XP, reward, âm nhạc và tùy chọn delay. Room quản lý quái sống, kết thúc wave, nhặt drop, chờ UI ability và chuyển sang wave tiếp theo. Cuối phòng sẽ mở exit hoặc tự chuyển nếu cấu hình không có exit; phòng cuối dẫn tới hoàn thành stage.
 
-Hệ số HP/damage enemy hiện tính riêng theo công thức: **hệ số gốc + bước theo phòng × chỉ số phòng + bước theo wave × chỉ số wave**. Không hiểu nhầm đây là phép nhân lũy tiến giữa các phòng.
+Hệ số HP/damage enemy hiện tính riêng theo công thức: **hệ số gốc + bước theo phòng × chỉ số phòng + bước theo wave × chỉ số wave**. Không hiểu nhầm đây là phép nhân lũy tiến giữa các phòng. Ở ải 4–10, kết quả còn nhân với bảng hệ số riêng của từng màn, xem mục **Lộ trình độ khó**.
 
 - Giữ cấu trúc spawn, reward, transform, camera confinement và group khi chỉnh stage data.
 - Không để wave chờ vô hạn vì enemy/chest đã biến mất nhưng chưa báo kết thúc vòng đời.
@@ -250,7 +251,7 @@ XP đi qua `ExperienceManager`; khi đủ ngưỡng, UI chờ drop/thông báo c
 | `Abilities Save` | Ability type/level của run để phục hồi |
 | `Armory` | Hero và trang bị, cấp, món đang đeo, số lỗ đã mở và rune khảm theo từng vị trí trang bị |
 | `Upgrades Save` | Level nâng cấp lâu dài |
-| `Skill Tree` | Cờ đã mở cây kỹ năng, cấp từng ô theo ID chuỗi, cờ đã xem thông báo xong một điều kiện và cờ còn chờ báo mở khóa |
+| `Skill Tree` | Cờ đã mở cây kỹ năng, cấp từng ô theo ID chuỗi (`ranks` của Ranger, `heroes` của các hero khác theo ID hero), cờ đã xem thông báo xong một điều kiện và cờ còn chờ báo mở khóa |
 | `Crafting Inventory` | Mảnh riêng theo ItemData ID và bốn nguyên liệu rèn lâu dài |
 | `Daily Quests` | Tiến độ nhiệm vụ, ngày reset và cờ nhận thưởng nhiệm vụ/mốc hằng ngày |
 | `Daily Achievements` | Tiến độ và cờ nhận thưởng của toàn bộ trang Thành tựu theo ngày UTC |
@@ -322,9 +323,10 @@ Một nội dung chỉ hoàn thành khi dữ liệu đã được đăng ký đ�
 ### 12.1. Tùy biến có chủ đích cần nhận diện
 
 - `Scripts/Drop/DropManager.cs`, `CanDropItem`: luôn trả `true`; comment nêu mục đích cho boss rơi item lặp để farm. Không tự khôi phục khóa rơi một lần của template khi chỉnh loot khác.
+- `Scripts/UI/Main Menu/FPSDisplay.cs`: bảng FPS trong trận chỉ hiện trong Editor và bản Development, tự ẩn ở bản phát hành.
 - `Scripts/Other/ConsoleTimer.cs`: toàn bộ nội dung đang được chú thích lại và không còn gắn trong Game scene. Dùng `RunTelemetry` khi cần đo phòng/wave.
 - `Scripts/Armory/ArmoryManager.cs`, `UnlockItem`: đăng ký listener equip ngay sau mở khóa item.
-- `Scripts/UI/Main Menu/MainMenuStagesPageBehavior.cs`: trang stage đã tích hợp hero panel.
+- `Scripts/UI/Main Menu/MainMenuStagesPageBehavior.cs`: trang stage đã tích hợp hero panel. Ở Ác Mộng, ô rương ải được ẩn vì nút Thưởng boss đã mở cùng bảng.
 
 ### 12.2. Bất nhất quan sát được qua đọc source
 
@@ -492,7 +494,22 @@ Stage có Language Picker prefab, save riêng Language Settings. `MenuLanguage.C
 - Giao diện nằm tại `Character_List/Maya portraits` trong `MainMenu_Android.prefab`, script `HeroShowcase` chỉ gán dữ liệu. Hai mũi tên lướt vòng qua mọi hero trong Armory Database theo thứ tự đăng ký. Lướt không đổi hero đang dùng, chỉ nút chọn dưới cùng mới đổi và lưu. Prefab vẽ sẵn 10 chấm vị trí.
 - Nút dưới cùng có ba biến thể trong `Hero choice`: `In use`, `Choose`, `Locked`. Khi túi đầy, nút chọn bị khóa và hiện lý do. Nút Nâng cấp mở thẳng bảng nâng cấp. Chạm ảnh hero để mở trang chi tiết.
 - Độ khó, số vạch, ưu điểm và nhược điểm nhập tại **Giới thiệu ở trang Anh hùng** trên từng HeroData, gồm tiếng Việt và tiếng Anh, tối đa ba dòng mỗi bên. Chúng chỉ để hiển thị. Khi đổi chỉ số hoặc thêm hero, sửa lại các dòng này cho khớp. Con số cạnh vạch và phần chênh lệch luôn đọc từ `HeroLevel`, so với hero đang dùng ở cùng cấp của hero đang xem.
+- Hero có hai kỹ năng riêng dùng cụm `Hero skills` gồm hai dòng, hero một kỹ năng dùng `Hero skill`. Script chỉ bật đúng cụm.
 - Mép dưới của nút chọn đặt ở 13% chiều cao màn hình để thanh menu không che trên máy tính bảng.
+
+## Ba hero mới: Pháp sư, Hiệp sĩ, Hộ pháp — 30/12/2026
+
+- Thiết kế, chỉ số mục tiêu và số đo nằm ở [Thiết kế hero](Docs/Thiet%20ke%20hero.md). Từ ngày 30/12/2026, theo yêu cầu của người dùng, chỉ Ranger và Mage mở cho người chơi. Knight và Guardian có `unlockAccountLevel = -1` nên bản build khóa. Từ ngày 31/12/2026, `openInEditor` của hai hero này bật để người dùng chơi thử trong Editor.
+- Mở lại một hero cho người chơi: đặt `unlockAccountLevel` từ 1 trở lên. Chỉ chơi thử trong Unity Editor: bật `openInEditor`, bản build vẫn khóa. Trong Editor, hero mở thử có cấp bằng hero cao cấp nhất đang sở hữu.
+- `hideWhileLocked` trên HeroData che hero khi còn khóa: ảnh và biểu tượng kỹ năng thành bóng đen, tên, cấp, chỉ số và kỹ năng hiện `???`, không mở được trang chi tiết. Hero mở khóa thì tự hiện lại. Bóng đen là các đối tượng `Character silhouette` và `Icon silhouette` trong `MainMenu_Android.prefab`, chỉnh màu và viền tại đó.
+- **Đòn thường** nằm ở `StrikeWeaponBehavior` trên prefab vũ khí: mỗi đòn có hệ số sát thương, góc trúng, lực đẩy và hồi máu. Có `spellPrefab` thì đòn rơi xuống đầu quái và không trượt, để trống là cận chiến. Sự kiện `Strike` trong hoạt ảnh quyết định đòn nào và lúc nào trúng. Sát thương đi qua `HeroStrikes.Hit`. Tham số `Attack Step` trong Animator nhớ nhát kế tiếp trong 2 giây, nên nhích chân hoặc dùng kỹ năng không làm chuỗi đòn bắt đầu lại.
+- Vũ khí cận chiến gắn vào `Right Weapon Parent` với cán dọc theo +Y. Vũ khí một lưỡi như rìu phải có lưỡi hướng về **−X** thì mới bổ bằng lưỡi, nếu mô hình ngược thì xoay đối tượng `Model` trong prefab vũ khí.
+- **Hai kỹ năng riêng** là asset `HeroKitSkillData` trong `Scriptables/Armory/Heroes/Skills`, chạy bằng `HeroKitController` trên `Run Rage HUD.prefab`. Kỹ năng thứ nhất dùng nút Cuồng Nộ, kỹ năng thứ hai dùng nút Mưa Tên. Mô tả đọc số từ asset qua các ô `{0}`–`{10}`, không ghi cứng số. Hồi chiêu và thời gian tăng sức mạnh được lưu khi rời trận giữa chừng.
+- Mỗi hero giữ một vũ khí riêng qua `starterWeapon`. `ItemSaveData.reservedHeroId` nhớ vũ khí của hero trước, nên khi đổi về Ranger game đeo lại đúng cây cung cũ. Chín vị trí còn lại đang dùng chung cho mọi hero. Ba vũ khí thử trong `Scriptables/Armory/Items/Hero Weapons` có chỉ số tạm để chơi thử, làm lại khi có trang bị riêng.
+- `blockedAbilities` trên HeroData loại các thẻ chỉ có nghĩa với mũi tên. Khi thêm thẻ mới tác động lên đạn, bổ sung vào danh sách của ba hero này.
+- `Barbarian.fbx` vẫn nhập kiểu Humanoid. Hộ pháp dùng avatar Generic riêng là `Guardian Avatar.asset` để chạy chung hoạt ảnh với hai hero kia.
+- Mỗi hero có nhánh cây kỹ năng riêng và điểm riêng, xem mục **Lướt và cây kỹ năng**.
+- Boss phải chịu được người chơi đứng sát. Trong coroutine, mọi vòng lặp chờ tới đích cần nghỉ ít nhất một khung hình, kể cả khi đã ở đích. Boss Golem từng làm đứng cả game vì thiếu bước này.
 
 ## Lướt và cây kỹ năng — 29/12/2026
 
@@ -500,12 +517,23 @@ Stage có Language Picker prefab, save riêng Language Settings. `MenuLanguage.C
 - **Mưa Tên** học trong cây, tốn nội lực. Tên trút xuống chỗ quái đang ngắm thành 5 đợt trong 2 giây, làm chậm quái thường và ghim chân ở đợt đầu. Boss chỉ nhận sát thương. Sát thương đi qua `EnemyBehavior.TakeDamage`, làm chậm qua `EnemyBehavior.Slow`, ghim chân qua `EnemyBehavior.Stun`. Hero tầm xa không dùng kỹ năng buộc phải áp sát quái.
 - `RunSkillController` trong `Run Rage HUD.prefab` điều khiển cả hai nút. `HeroSkillController` gọi `Begin` và `End`. Nút Mưa Tên chỉ hiện khi đã học. Hiệu ứng nằm ở `Prefabs/Player/Arrow Rain Zone.prefab`.
 - Trang Nâng cấp chuyển thành **Nâng cấp kỹ năng** khi tài khoản đạt cấp 50 và cả 7 nâng cấp vĩnh viễn đang mở đều tối đa. Khi đã mở thì giữ mở. Chỉ số của các nâng cấp vĩnh viễn vẫn có tác dụng.
+- **Mỗi hero một cây (từ 31/12/2026).** `SkillTreeDatabase.GetNodes(hero)` ghép ô chung với các ô riêng trong `Hero Branches`. Ô riêng thay đúng chỗ ô chung có ID ghi ở `Cell`, nên bố cục và tổng 99 điểm giữ nguyên. Mỗi hero có đủ điểm theo cấp tài khoản, học và đặt lại riêng. Trang và lượt chơi luôn dùng cây của hero đang chọn qua `SkillTree.Hero`.
+- `HeroKitController` đọc hiệu ứng `Kit…` một lần khi vào trận. `SkillTreeNode.Skill` chọn kỹ năng nhận hiệu ứng. Hiệu ứng mới phải nối thêm số vào cuối `SkillNodeEffect`, rồi thêm nhãn và cách hiện số trong `SkillTreePanel`.
 - `SkillTree.Goal` là nguồn duy nhất của hai điều kiện, số lần nâng và số vàng còn thiếu. Thẻ mục tiêu `Skill goal` trên trang Nâng cấp, bảng điều kiện khi xem trước và bảng thông báo đều đọc từ đây qua `SkillGoalView`. Khi chưa mở, chạm thẻ để xem cả cây, chưa học được ô nào.
 - `SkillTreeNoticePopup` (đối tượng `Skill Tree Notice` trong `Popup_Container`) tự kiểm tra ở sảnh khi không có bảng nào khác đang mở. Nó báo một lần khi xong điều kiện đầu tiên và một lần khi cây mở. Thông báo chỉ tính là đã xem khi người chơi đóng bảng. Hồ sơ đã mở cây từ trước không nhận thông báo.
-- Điểm kỹ năng đọc từ `PcCharacterBaseStats` theo cấp tài khoản: 2 điểm mỗi cấp, tính từ cấp 50. Cấp 2–49 đang đặt 0 điểm để sức mạnh không tăng vọt lúc mở cây. Giữ cấp bắt đầu bằng cấp mở cây trong Skill Tree Database. Save chỉ giữ cấp của từng ô, còn điểm đã dùng luôn tính lại từ dữ liệu. Đặt lại điểm miễn phí và trả đủ điểm. Khi vào game, `SkillTree.RefundOverspentPoints` trả lại toàn bộ điểm cho hồ sơ đã dùng nhiều hơn số được nhận.
+- Điểm kỹ năng đọc từ `PcCharacterBaseStats` theo cấp tài khoản: 2 điểm mỗi cấp, tính từ cấp 50. Cấp 2–49 đang đặt 0 điểm để sức mạnh không tăng vọt lúc mở cây. Giữ cấp bắt đầu bằng cấp mở cây trong Skill Tree Database. Save chỉ giữ cấp của từng ô, còn điểm đã dùng luôn tính lại từ dữ liệu. Mỗi lần đặt lại tốn 10.000 vàng ở ví lâu dài, trả đủ điểm và chỉ áp dụng cho hero đang dùng. Giá nằm ở `Reset Price` trong Skill Tree Database, đặt 0 là miễn phí. `SkillTree.QuoteReset` cho biết có đặt lại được không và còn thiếu bao nhiêu vàng. Khi vào game, `SkillTree.RefundOverspentPoints` trả lại toàn bộ điểm cho hồ sơ đã dùng nhiều hơn số được nhận, không thu vàng.
 - Mọi con số, tên, mô tả và ảnh nằm ở `Scriptables/Resources/Skill Tree Database.asset`. Ô tiếp theo mở khi ô trước đã tối đa. Giữ nguyên ID ô như `dash_swift` hoặc `impact_unlock` và giá trị số của `SkillNodeEffect`. Đổi số cấp hoặc giá điểm sẽ đổi số điểm đã dùng của hồ sơ cũ.
 - Sửa giao diện tại `Prefabs/UI/Menu Pages/Skill Tree Panel.prefab` và `Skill Tree Node.prefab`. Mỗi trạng thái có khung riêng: đã học, có thể học, đang khóa.
 - Mục tiêu cân bằng: cả cây tăng tổng sát thương không quá 12%. Khi sửa số ở nhánh Mưa Tên, ô Thuần thục hoặc Sát chiêu, đo lại vì Cuồng Nộ của Ranger cũng được cộng. Bảng số và kết quả đo nằm ở [Skill Tree](Docs/Skill%20Tree.md).
+
+## Lộ trình độ khó — 30/12/2026
+
+- Người dùng đặt ba mốc chặn **3-3, 6-3, 9-3** và chốt chặn cuối là **cả ải 10**. Sau 3-3 và 6-3, các màn X-1, X-2 kế tiếp dễ thở để người chơi thấy mình mạnh lên. Trong mỗi ải, X-1, X-2, X-3 vẫn khó dần. Sau 9-3 không có quãng nghỉ, mọi chỉ số ở ải 10 đều vượt trội. Ải 1–3 giữ nguyên.
+- Mỗi StageData có mục **Lộ trình độ khó X-1, X-2, X-3** trong Inspector và Stage Creator, kiểu `StageDifficultyTuning`. Mỗi màn có hệ số máu quái, máu boss, sát thương quái, sát thương boss, cùng điểm đánh trúng và phòng thủ cộng thêm. Hệ số boss và quái độc lập với nhau. Mặc định ×1.
+- **Sức đánh chuẩn** (`expectedAttackPower`) là sát thương mỗi giây khi mặc đúng bộ cho màn X-3. Máu quái và boss chỉ bù thêm khi người chơi vượt mức này. Giá trị 0 dùng công thức chung trong `PcEnemyCombatStats.CalculateCampaignEquipmentScale`.
+- Ác Mộng và Thiên Tầng Tháp không dùng bảng này. Khi sửa công thức, giữ nhánh Ác Mộng đi qua `GetAuthoredEnemyMultipliers`.
+- Khi thêm hoặc đổi trang bị, cường hóa, rune, nâng cấp, đo lại sức đánh ở ba mốc. Kích hoạt ngũ hành của cung cộng thêm 100 công mỗi cấp cường hóa nên ảnh hưởng rất lớn.
+- Bảng số, cách đo và giới hạn: [Cân bằng ArcBorn](Docs/Can%20bang%20ArcBorn.md#lộ-trình-độ-khó-ba-mốc-chặn).
 
 ## Thanh tiến trình đến boss — 29/12/2026
 

@@ -70,9 +70,10 @@ namespace MrX.Easing
             });
         }
 
+        /// <summary>Also cancels an animation created this frame, which starts only on the next update.</summary>
         public static void StopIfExists(this IEasingCoroutine coroutine)
         {
-            if (coroutine != null && coroutine.IsActive) coroutine.Stop();
+            if (coroutine != null && !coroutine.IsFinished) coroutine.Stop();
         }
 
         public static bool ExistsAndActive(this IEasingCoroutine coroutine)

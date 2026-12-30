@@ -242,12 +242,15 @@ namespace MrX.EditorTools
         {
             const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
             var catalog = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
-            check(catalog.ItemsCount == 300 && catalog.Items.All(piece => piece != null && piece.EquipmentSet != null &&
+            // A hero's own trial weapon belongs to no campaign set until that hero gets its own equipment.
+            var campaign = catalog.Items.Where(piece => piece == null || piece.EquipmentSet != null ||
+                !catalog.Heroes.Any(hero => hero.StarterWeapon == piece)).ToArray();
+            check(campaign.Length == 300 && campaign.All(piece => piece != null && piece.EquipmentSet != null &&
                 piece.Icon != null && !string.IsNullOrWhiteSpace(piece.Id) && piece.ItemLevelCount > 0) &&
                 catalog.Items.Select(piece => piece.Id).Distinct().Count() == catalog.ItemsCount,
                 "The campaign registers 300 distinct equipment pieces with icons and levels");
 
-            var sets = catalog.Items.Select(piece => piece.EquipmentSet).Distinct().ToArray();
+            var sets = campaign.Select(piece => piece.EquipmentSet).Distinct().ToArray();
             var rarities = new[] { ItemRarityType.Common, ItemRarityType.Uncommon, ItemRarityType.Rare };
             check(sets.Length == 30 && sets.All(group => group.Pieces.Count == 10 &&
                 group.Pieces.All(piece => piece != null && piece.EquipmentSet == group && catalog.GetItem(piece.Id) == piece) &&
@@ -542,9 +545,14 @@ namespace MrX.EditorTools
         {
             var database = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
             var starter = database.GetDefaultHero();
-            var alternate = database.Heroes.Find(hero => hero != starter);
-            check(alternate != null, "Armory has an alternate hero for loadout verification");
+            var alternates = database.Heroes.FindAll(hero => hero != starter);
+            check(alternates.Count > 0, "Armory has an alternate hero for loadout verification");
+            // Every hero counts: some are open to players and some are still locked.
+            foreach (var alternate in alternates) VerifySavedLoadout(check, database, starter, alternate);
+        }
 
+        private static void VerifySavedLoadout(Action<bool, string> check, ArmoryDatabase database, HeroData starter, HeroData alternate)
+        {
             var root = new GameObject("Isolated saved loadout");
             root.SetActive(false);
             try

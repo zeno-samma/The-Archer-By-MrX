@@ -120,7 +120,13 @@ namespace MrX.UI
             bool open = SkillTree.RefreshUnlock() || previewing;
             foreach (var view in permanentViews) view.SetActive(!open);
             skillTree.gameObject.SetActive(open);
-            if (open) pageTitle.text = vi ? "NÂNG CẤP KỸ NĂNG" : "SKILL UPGRADES";
+            if (open)
+            {
+                // Every hero has its own tree, so the title says whose points are being spent.
+                var hero = SkillTree.Hero;
+                string heroName = hero != null ? MenuLanguage.Text(hero.Name).ToUpper(System.Globalization.CultureInfo.GetCultureInfo(vi ? "vi-VN" : "en-US")) : "";
+                pageTitle.text = vi ? "KỸ NĂNG " + heroName : heroName + " SKILLS";
+            }
             return open;
         }
 

@@ -1,4 +1,7 @@
 using System;
+using System.Collections.Generic;
+using MrX.Armory;
+using MrX.Currency;
 using MrX.Progression;
 using MrX.Upgrades;
 using UnityEngine;
@@ -6,8 +9,12 @@ using UnityEngine;
 namespace MrX.Skills
 {
     public enum SkillUpgradeResult { Ready, Success, Maximum, NeedsPrerequisite, NotEnoughPoints, Stale, Locked, Invalid }
+    public enum SkillResetResult { Ready, Success, NothingSpent, NotEnoughMoney, Invalid }
 
-    /// <summary>Second upgrade tier. Points come from account levels, ranks live in their own save cell.</summary>
+    /// <summary>
+    /// Second upgrade tier. Points come from account levels, ranks live in their own save cell.
+    /// Every hero has its own tree and spends the full amount of points on it. Reads follow the hero in use.
+    /// </summary>
     public static class SkillTree
     {
         public const string SaveKey = "Skill Tree";
@@ -20,6 +27,30 @@ namespace MrX.Skills
             database != null ? database : database = Resources.Load<SkillTreeDatabase>(SkillTreeDatabase.ResourcePath);
 
         private static SkillTreeSave Profile => GameController.SaveManager?.GetSave<SkillTreeSave>(SaveKey);
+
+        /// <summary>The hero whose tree is in effect.</summary>
+        public static HeroData Hero => GameController.ArmoryManager != null ? GameController.ArmoryManager.EquippedHero : null;
+
+        /// <summary>The tree of the hero in use, in page order.</summary>
+        public static IReadOnlyList<SkillTreeNode> Nodes => Database.GetNodes(Hero);
+
+        public static SkillTreeNode Find(string id)
+        {
+            if (string.IsNullOrEmpty(id)) return null;
+            foreach (var node in Nodes)
+                if (node.Id == id) return node;
+            return null;
+        }
+
+        public static SkillTreeNode FindCell(string cell)
+        {
+            if (string.IsNullOrEmpty(cell)) return null;
+            foreach (var node in Nodes)
+                if (node.Cell == cell) return node;
+            return null;
+        }
+
+        private static string SaveId(HeroData hero) => hero == null || hero.IsDefaultHero ? "" : hero.Id;
 
         public static bool IsUnlocked => Database != null && Profile?.Unlocked == true;
 
@@ -54,11 +85,15 @@ namespace MrX.Skills
         {
             get
             {
-                if (Database == null) return 0;
-                int spent = 0;
-                foreach (var node in Database.Nodes) spent += GetRank(node) * node.PointsPerRank;
-                return spent;
+                return Database == null ? 0 : GetSpentPoints(Hero);
             }
+        }
+
+        private static int GetSpentPoints(HeroData hero)
+        {
+            int spent = 0;
+            foreach (var node in Database.GetNodes(hero)) spent += GetRank(node, hero) * node.PointsPerRank;
+            return spent;
         }
 
         public static bool IsComplete
@@ -66,7 +101,7 @@ namespace MrX.Skills
             get
             {
                 if (Database == null) return false;
-                foreach (var node in Database.Nodes)
+                foreach (var node in Nodes)
                     if (GetRank(node) < node.MaxRank) return false;
                 return true;
             }
@@ -80,18 +115,20 @@ namespace MrX.Skills
             get
             {
                 if (!IsUnlocked) return false;
-                foreach (var node in Database.Nodes)
+                foreach (var node in Nodes)
                     if (Quote(node) == SkillUpgradeResult.Ready) return true;
                 return false;
             }
         }
 
-        public static int GetRank(SkillTreeNode node) =>
-            node == null || Profile == null ? 0 : Mathf.Min(Profile.GetRank(node.Id), node.MaxRank);
+        public static int GetRank(SkillTreeNode node) => GetRank(node, Hero);
+
+        private static int GetRank(SkillTreeNode node, HeroData hero) =>
+            node == null || Profile == null ? 0 : Mathf.Min(Profile.GetRank(SaveId(hero), node.Id), node.MaxRank);
 
         public static bool HasPrerequisite(SkillTreeNode node)
         {
-            var required = Database.Find(node.PrerequisiteId);
+            var required = Find(node.PrerequisiteId);
             return required == null || GetRank(required) >= required.MaxRank;
         }
 
@@ -100,8 +137,18 @@ namespace MrX.Skills
         {
             if (!IsUnlocked) return 0f;
             float total = 0f;
-            foreach (var node in Database.Nodes)
+            foreach (var node in Nodes)
                 if (node.Effect == effect) total += GetRank(node) * node.ValuePerRank;
+            return total;
+        }
+
+        /// <summary>Total of one Kit effect on one of the hero's own skills.</summary>
+        public static float GetBonus(SkillNodeEffect effect, HeroSkillSlot slot)
+        {
+            if (!IsUnlocked) return 0f;
+            float total = 0f;
+            foreach (var node in Nodes)
+                if (node.Effect == effect && node.Affects(slot)) total += GetRank(node) * node.ValuePerRank;
             return total;
         }
 
@@ -191,7 +238,7 @@ namespace MrX.Skills
             int rank = GetRank(node);
             if (rank != expectedRank) return SkillUpgradeResult.Stale;
 
-            Profile.SetRank(node.Id, rank + 1);
+            Profile.SetRank(SaveId(Hero), node.Id, rank + 1);
             Commit();
             return SkillUpgradeResult.Success;
         }
@@ -202,15 +249,66 @@ namespace MrX.Skills
         /// </summary>
         internal static void RefundOverspentPoints()
         {
-            if (IsUnlocked && SpentPoints > EarnedPoints) ResetPoints();
+            if (!IsUnlocked) return;
+            bool changed = Refund(null);
+            foreach (var branch in Database.HeroBranches) changed |= Refund(branch.Hero);
+            if (changed) Commit();
         }
 
-        public static bool ResetPoints()
+        private static bool Refund(HeroData hero)
         {
-            if (!IsUnlocked || SpentPoints == 0) return false;
-            Profile.ClearRanks();
-            Commit();
+            if (GetSpentPoints(hero) <= EarnedPoints) return false;
+            Profile.ClearRanks(SaveId(hero));
             return true;
+        }
+
+        /// <summary>The wallet that pays for a reset. Null when the reset is free.</summary>
+        public static CurrencySave ResetWallet =>
+            Database == null || Database.ResetPrice.Amount <= 0 ? null
+                : GameController.CurrenciesManager?.GetCurrency(Database.ResetPrice.CurrencyId, false);
+
+        /// <summary>Tells whether the hero in use can take its points back, and how much money is still missing.</summary>
+        public static SkillResetResult QuoteReset(out int missing)
+        {
+            missing = 0;
+            if (!IsUnlocked || SpentPoints == 0) return SkillResetResult.NothingSpent;
+            if (Database.ResetPrice.Amount <= 0) return SkillResetResult.Ready;
+            var wallet = ResetWallet;
+            if (wallet == null) return SkillResetResult.Invalid;
+            missing = Mathf.Max(0, Database.ResetPrice.Amount - wallet.Amount);
+            return missing == 0 ? SkillResetResult.Ready : SkillResetResult.NotEnoughMoney;
+        }
+
+        /// <summary>Takes the price and gives the hero in use its points back. Other heroes keep theirs.</summary>
+        public static SkillResetResult ResetPoints()
+        {
+            var state = QuoteReset(out _);
+            if (state != SkillResetResult.Ready) return state;
+
+            string hero = SaveId(Hero);
+            var wallet = ResetWallet;
+            if (wallet == null)
+            {
+                Profile.ClearRanks(hero);
+                Commit();
+                return SkillResetResult.Success;
+            }
+
+            // Money and points change together, so one save holds both.
+            bool cleared = false;
+            try
+            {
+                wallet.TryWithdrawAndCommit(Database.ResetPrice.Amount, () =>
+                {
+                    Profile.ClearRanks(hero);
+                    cleared = true;
+                });
+            }
+            finally
+            {
+                if (cleared) Commit();
+            }
+            return cleared ? SkillResetResult.Success : SkillResetResult.NotEnoughMoney;
         }
 
         private static void Commit()

@@ -19,6 +19,8 @@ namespace MrX.Armory
         [SerializeField] private string[] socketedRuneIds;
         [SerializeField] private int openedRuneSocketCount;
         [SerializeField] private bool boundByEnhancement;
+        // The hero this weapon goes back to after another hero was used.
+        [SerializeField] private string reservedHeroId;
         [SerializeField] private long enhancementGoldSpent;
         [SerializeField] private List<CraftingStack> enhancementStonesSpent;
         [SerializeField] private RolledLevel[] rolledLevels;
@@ -48,6 +50,7 @@ namespace MrX.Armory
         }
 
         public string Id => id;
+        internal string ReservedHeroId { get => reservedHeroId; set => reservedHeroId = value; }
         public bool IsBound => boundByEnhancement;
         internal void BindFromEnhancement() => boundByEnhancement = true;
 

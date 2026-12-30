@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Stage 10
   m_EditorClassIdentifier: 
   dataVersion: 1
+  towerBalance: {fileID: 0}
   stageId: d1c867ef-d39b-49cd-a676-38d4b852f65c
   layoutRevision: 0
   previousRunLayout: {fileID: 0}
@@ -21,11 +22,11 @@ MonoBehaviour:
   journeyBossPrefab: {fileID: 0}
   journeyHeroOffset: {x: 0, y: 0, z: 0}
   journeyHeroYaw: 0
-  stageName: "Haunted Castle"
+  stageName: Haunted Castle
   campaignNumber: 10
   energyCost: 0
   showStageObjective: 1
-  stageObjective: "Hold the castle courtyard, defeat the Skeleton Mage and rescue the villagers."
+  stageObjective: Hold the castle courtyard, defeat the Skeleton Mage and rescue the villagers.
   stageMusic: {fileID: 11400000, guid: b1ff3aeba1a032048b384624765ff9df, type: 2}
   showAbilitySelector: 1
   pcCombatProfile: {fileID: 0}
@@ -59,6 +60,28 @@ MonoBehaviour:
     quantity:
       minimum: 4
       maximum: 8
+  expectedAttackPower: 8900
+  basicTuning:
+    enemyHp: 10.21
+    bossHp: 15.82
+    enemyDamage: 1.9
+    bossDamage: 1.9
+    accuracyBonus: 400
+    defenceBonus: 100
+  intermediateTuning:
+    enemyHp: 9.15
+    bossHp: 14.79
+    enemyDamage: 1.9
+    bossDamage: 1.9
+    accuracyBonus: 400
+    defenceBonus: 100
+  hardTuning:
+    enemyHp: 7.88
+    bossHp: 13.99
+    enemyDamage: 1.9
+    bossDamage: 1.9
+    accuracyBonus: 400
+    defenceBonus: 100
   basicStarRewards:
     oneStar:
       heroCards: 60

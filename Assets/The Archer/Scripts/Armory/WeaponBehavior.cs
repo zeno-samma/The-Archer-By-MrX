@@ -39,7 +39,6 @@ namespace MrX.Weapon
 
         protected float animationLength;
         protected Coroutine detachedShootingCoroutine;
-        private StatusEffect sealEffect;
         
         public override void Init(WeaponData weaponData)
         {
@@ -272,40 +271,6 @@ namespace MrX.Weapon
 
                 GraphicsEffectsSettings.PlayEffect(shootParticle);
             }
-        }
-
-        private StatusEffect GetSealEffect(WuxingElement element)
-        {
-            switch (element)
-            {
-                case WuxingElement.Wood:
-                    if (sealEffect is PoisonStatusEffect poisonEffect) return poisonEffect;
-                    var poison = gameObject.AddComponent<PoisonStatusEffect>();
-                    poison.TargetDamageReductionMultiplier = 1f;
-                    return SetSealEffect(poison, 1.6f, 0.5f, 0.08f);
-                case WuxingElement.Water:
-                    if (sealEffect is FreezeStatusEffect freezeEffect) return freezeEffect;
-                    var freeze = gameObject.AddComponent<FreezeStatusEffect>();
-                    freeze.TargetSpeedMultiplier = 0.75f;
-                    return SetSealEffect(freeze, 0.85f, 0f, 0f);
-                case WuxingElement.Fire:
-                    if (sealEffect is IgniteStatusEffect igniteEffect) return igniteEffect;
-                    return SetSealEffect(gameObject.AddComponent<IgniteStatusEffect>(), 0.85f, 0.35f, 0.14f);
-                case WuxingElement.Earth:
-                    if (sealEffect is ShockStatusEffect shockEffect) return shockEffect;
-                    return SetSealEffect(gameObject.AddComponent<ShockStatusEffect>(), 0.5f, 0.27f, 0.2f);
-                default:
-                    return null;
-            }
-        }
-
-        private StatusEffect SetSealEffect(StatusEffect effect, float duration, float damageInterval, float damagePerTickMultiplier)
-        {
-            effect.Duration = duration;
-            effect.DamageInterval = damageInterval;
-            effect.EffectDamageMultiplier = damagePerTickMultiplier;
-            sealEffect = effect;
-            return effect;
         }
 
         protected virtual void OnDestroy()

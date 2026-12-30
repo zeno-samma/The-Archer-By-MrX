@@ -2,6 +2,48 @@
 
 Cập nhật ngày 27/11/2026. Phạm vi gồm Ranger, Mage, trang bị, nâng cấp vĩnh viễn và hai ải đang có trong Journey. Secrets Pyramid có 28 phòng và 34 đợt, trong đó 29 đợt chiến đấu. Ancient Temple có 33 đợt trong một phòng, trong đó 27 đợt chiến đấu. Hai ải dùng chung 22 loại quái, tính cả sáu boss và hai cấp Slime con.
 
+## Lộ trình độ khó ba mốc chặn
+
+Cập nhật ngày 30/12/2026. Mục này áp dụng cho 10 ải chiến dịch hiện tại. Các mục bên dưới mô tả hai ải cũ.
+
+- **3-3, 6-3, 9-3** là ba mốc chặn. Người chơi phải gom đồ và nâng cấp mới qua được.
+- Sau 3-3 và 6-3, các màn X-1, X-2 kế tiếp dễ thở. Trong mỗi ải, X-1, X-2, X-3 vẫn khó dần.
+- **10-1, 10-2, 10-3** là chốt chặn cuối. Máu, sát thương, đánh trúng và phòng thủ đều tăng.
+
+### Vì sao phải chỉnh
+
+Sức đánh lúc vào trận, suy ra từ `boss_wave_v1.csv`: 650 ở 3-3, 1.518 ở 4-1, 3.090 ở 4-3, 3.332 ở 6-3 và 3.729 ở 9-3. Gần như toàn bộ mức tăng nằm trong ải 4, còn máu boss chỉ được bù một phần. Boss 9-3 bị hạ trong 8–22 giây.
+
+### Thước tính chung
+
+Thời gian hạ boss = máu boss ÷ (sức đánh lúc vào trận × 5). Số 5 là mức tăng do kỹ năng bốc trong trận, lấy theo trung vị của nhật ký. Trận thật dao động từ 1,5 đến 10. Trên thước này 3-3 là 28 giây, trận thật mất 30–112 giây. Dùng thước này để so các màn với nhau, không dùng để đoán chính xác thời gian thật.
+
+| Ải | Sức đánh chuẩn | Trước (X-1 / X-2 / X-3) | Sau (X-1 / X-2 / X-3) | Đồ dự kiến ở X-3 |
+| ---: | ---: | ---: | ---: | --- |
+| 4 | 3.000 | 10 / 13 / 12 | 14 / 18 / 25 | Bộ ải 4 khoảng +2 |
+| 5 | 3.600 | 7 / 9 / 12 | 15 / 20 / 28 | Bộ ải 5 khoảng +2 |
+| **6** | 5.000 | 9 / 11 / 14 | 20 / 28 / **45** | Bộ ải 6 khoảng +2 |
+| 7 | 5.800 | 9 / 12 / 15 | 15 / 21 / 30 | Bộ ải 6–7 |
+| 8 | 6.500 | 11 / 14 / 18 | 18 / 24 / 34 | Bộ ải 7 |
+| **9** | 7.000 | 10 / 13 / 16 | 22 / 32 / **55** | Bộ ải 7 khoảng +4 |
+| **10** | 8.900 | 9 / 12 / 15 | **55 / 63 / 75** | Bộ ải 8 rồi bộ ải 9, khoảng +4 |
+
+Riêng ải 10 còn có sát thương quái và boss ×1,9, đánh trúng +400, phòng thủ +100.
+
+### Cách chỉnh
+
+1. Mở StageData của ải, tìm **Lộ trình độ khó X-1, X-2, X-3**.
+2. Boss quá trâu hoặc quá yếu thì sửa **Máu boss ×** của đúng màn đó. Tăng gấp đôi hệ số thì thời gian hạ boss gấp đôi.
+3. Trận quá dài thì giảm **Máu quái ×**. Hai hệ số không ảnh hưởng nhau.
+4. Đánh thử rồi đối chiếu `boss_wave_v1.csv` và `run_summary_v2.csv` trong thư mục save.
+
+### Giới hạn đã biết
+
+- Bảng tính từ dữ liệu và nhật ký, chưa được người chơi đánh hết cả ba mốc.
+- Boss có 180 giây. Hết giờ là thua.
+- Cung cường hóa tới +8 mạnh hơn mức chuẩn nhiều lần, nên các mốc sẽ dễ trở lại. Chưa đo người chơi kiếm được bao nhiêu đá cường hóa ở mỗi mốc.
+- Qua 9-3 người chơi khoảng cấp 68–69. Mặc đủ bộ ải 8 cần cấp 79, đủ bộ ải 9 cần cấp 89.
+
 ## Các điểm mất cân bằng và cách xử lý
 
 | Trước khi chỉnh | Tác động | Thay đổi |

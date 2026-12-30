@@ -77,11 +77,6 @@ namespace MrX.Easing
             coroutinesToStart.Add(coroutine);
         }
 
-        public static void RemoveCoroutineFromStart(IEasingCoroutine coroutine)
-        {
-            coroutinesToStart.Remove(coroutine);
-        }
-
         public static void StopCustomCoroutine(Coroutine coroutine)
         {
             if (instance != null) instance.StopCoroutine(coroutine);
@@ -95,7 +90,8 @@ namespace MrX.Easing
                 {
                     var coroutine = coroutinesToStart[i];
 
-                    coroutine.Start();
+                    // Stopped while it was still waiting for this update.
+                    if (!coroutine.IsFinished) coroutine.Start();
                 }
 
                 coroutinesToStart.Clear();
@@ -106,6 +102,7 @@ namespace MrX.Easing
     public interface IEasingCoroutine : IEnumerator
     {
         bool IsActive { get; }
+        bool IsFinished { get; }
         IEasingCoroutine SetEasing(EasingType easingType);
         IEasingCoroutine SetEasingCurve(AnimationCurve easingCurve);
         IEasingCoroutine SetOnFinish(UnityAction action);
@@ -192,14 +189,7 @@ namespace MrX.Easing
 
         public void Stop()
         {
-            if (coroutine != null)
-            {
-                EasingManager.StopCustomCoroutine(coroutine);
-            }
-            else
-            {
-                EasingManager.RemoveCoroutineFromStart(this);
-            }
+            if (coroutine != null) EasingManager.StopCustomCoroutine(coroutine);
 
             IsActive = false;
             IsFinished = true;

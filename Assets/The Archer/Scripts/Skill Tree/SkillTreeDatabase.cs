@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using MrX.Armory;
 using MrX.Audio;
+using MrX.Currency;
 using UnityEngine;
 
 namespace MrX.Skills
@@ -25,7 +27,23 @@ namespace MrX.Skills
         [InspectorName("Bị động: hồi nội lực nhanh hơn (tỉ lệ)")] ManaRecovery = 22,
         [InspectorName("Bị động: kỹ năng hồi nhanh hơn (tỉ lệ)")] SkillCooldown = 23,
         [InspectorName("Bị động: thêm sát thương kỹ năng (tỉ lệ)")] SkillDamage = 24,
-        [InspectorName("Bị động: giảm sát thương nhận sau Mưa Tên (tỉ lệ)")] ArrowRainGuard = 25
+        [InspectorName("Bị động: giảm sát thương nhận sau Mưa Tên (tỉ lệ)")] ArrowRainGuard = 25,
+        [InspectorName("Kỹ năng hero: thêm mục tiêu")] KitTargets = 30,
+        [InspectorName("Kỹ năng hero: thêm bán kính (m)")] KitRadius = 31,
+        [InspectorName("Kỹ năng hero: thêm sát thương (tỉ lệ)")] KitDamage = 32,
+        [InspectorName("Kỹ năng hero: giảm hồi chiêu (giây)")] KitCooldown = 33,
+        [InspectorName("Kỹ năng hero: thêm choáng quái thường (giây)")] KitStun = 34,
+        [InspectorName("Kỹ năng hero: kéo dài thêm (giây)")] KitDuration = 35,
+        [InspectorName("Kỹ năng hero: hồi thêm máu (tỉ lệ máu tối đa)")] KitHeal = 36,
+        [InspectorName("Kỹ năng hero: tăng công thêm (tỉ lệ)")] KitAttackBonus = 37
+    }
+
+    /// <summary>Which of the hero's own two skills a Kit effect changes.</summary>
+    public enum HeroSkillSlot
+    {
+        [InspectorName("Cả hai kỹ năng")] Both = 0,
+        [InspectorName("Kỹ năng thứ nhất")] First = 1,
+        [InspectorName("Kỹ năng thứ hai")] Second = 2
     }
 
     [Serializable]
@@ -34,6 +52,8 @@ namespace MrX.Skills
         [SerializeField, Tooltip("Dùng trong dữ liệu lưu. Không đổi sau khi phát hành.")] private string id;
         [SerializeField] private SkillBranch branch;
         [SerializeField] private SkillNodeEffect effect;
+        [SerializeField, InspectorName("Áp dụng cho"), Tooltip("Chỉ dùng cho các tác dụng Kỹ năng hero.")] private HeroSkillSlot skill;
+        [SerializeField, InspectorName("Thay ô chung có mã"), Tooltip("Chỉ dùng ở nhánh riêng của hero. Ô này nằm đúng chỗ của ô chung đó trên trang.")] private string cell;
         [SerializeField] private string vietnameseName;
         [SerializeField] private string englishName;
         [SerializeField, TextArea] private string vietnameseDescription;
@@ -47,6 +67,10 @@ namespace MrX.Skills
         public string Id => id;
         public SkillBranch Branch => branch;
         public SkillNodeEffect Effect => effect;
+        public HeroSkillSlot Skill => skill;
+        /// <summary>The square on the page that shows this node.</summary>
+        public string Cell => string.IsNullOrEmpty(cell) ? id : cell;
+        public bool Affects(HeroSkillSlot slot) => skill == HeroSkillSlot.Both || skill == slot;
         public Sprite Icon => icon;
         public int MaxRank => Mathf.Max(1, maxRank);
         public int PointsPerRank => Mathf.Max(1, pointsPerRank);
@@ -54,6 +78,27 @@ namespace MrX.Skills
         public string PrerequisiteId => prerequisiteId;
         public string GetName(bool vietnamese) => vietnamese ? vietnameseName : englishName;
         public string GetDescription(bool vietnamese) => vietnamese ? vietnameseDescription : englishDescription;
+    }
+
+    /// <summary>The part of the tree that belongs to one hero. Every other square is shared.</summary>
+    [Serializable]
+    public sealed class HeroSkillBranch
+    {
+        [SerializeField] private HeroData hero;
+        [SerializeField, InspectorName("Tên nhánh giữa")] private string vietnameseName;
+        [SerializeField, InspectorName("Tên nhánh giữa (tiếng Anh)")] private string englishName;
+        [SerializeField, InspectorName("Các ô riêng")] private List<SkillTreeNode> nodes = new List<SkillTreeNode>();
+
+        public HeroData Hero => hero;
+        public IReadOnlyList<SkillTreeNode> Nodes => nodes;
+        public string GetName(bool vietnamese) => vietnamese ? vietnameseName : englishName;
+
+        internal SkillTreeNode FindCell(string cell)
+        {
+            foreach (var node in nodes)
+                if (node.Cell == cell) return node;
+            return null;
+        }
     }
 
     [Serializable]
@@ -122,21 +167,50 @@ namespace MrX.Skills
         public const string ResourcePath = "Skill Tree Database";
 
         [SerializeField, Min(1), InspectorName("Cấp tài khoản để mở")] private int requiredAccountLevel = 50;
+        [SerializeField, InspectorName("Giá mỗi lần đặt lại điểm (0 là miễn phí)")] private Price resetPrice = new Price("gold", 10000);
         [SerializeField] private DashSettings dash = new DashSettings();
         [SerializeField] private ArrowRainSettings arrowRain = new ArrowRainSettings();
-        [SerializeField] private List<SkillTreeNode> nodes = new List<SkillTreeNode>();
+        [SerializeField, InspectorName("Cây chung (nhánh giữa của Ranger)")] private List<SkillTreeNode> nodes = new List<SkillTreeNode>();
+        [SerializeField, InspectorName("Nhánh riêng của từng hero"), Tooltip("Hero có tên ở đây dùng nhánh này thay cho nhánh Mưa Tên. Hero không có tên dùng cây chung.")]
+        private List<HeroSkillBranch> heroBranches = new List<HeroSkillBranch>();
+
+        [NonSerialized] private Dictionary<HeroSkillBranch, List<SkillTreeNode>> trees;
 
         public int RequiredAccountLevel => requiredAccountLevel;
+        public Price ResetPrice => resetPrice;
         public DashSettings Dash => dash;
         public ArrowRainSettings ArrowRain => arrowRain;
-        public IReadOnlyList<SkillTreeNode> Nodes => nodes;
+        public IReadOnlyList<HeroSkillBranch> HeroBranches => heroBranches;
 
-        public SkillTreeNode Find(string id)
+        public HeroSkillBranch FindBranch(HeroData hero)
         {
-            if (string.IsNullOrEmpty(id)) return null;
-            foreach (var node in nodes)
-                if (node.Id == id) return node;
+            if (hero == null) return null;
+            foreach (var branch in heroBranches)
+                if (branch.Hero == hero) return branch;
             return null;
         }
+
+        /// <summary>The whole tree of one hero, in page order: shared squares with the hero's own ones in their places.</summary>
+        public IReadOnlyList<SkillTreeNode> GetNodes(HeroData hero)
+        {
+            var own = FindBranch(hero);
+            if (own == null) return nodes;
+            trees ??= new Dictionary<HeroSkillBranch, List<SkillTreeNode>>();
+            if (trees.TryGetValue(own, out var tree)) return tree;
+
+            tree = new List<SkillTreeNode>(nodes.Count);
+            foreach (var node in nodes)
+            {
+                var replacement = own.FindCell(node.Id);
+                if (replacement != null) tree.Add(replacement);
+                // Arrow Rain belongs to the bow, so another hero never falls back to it.
+                else if (node.Branch != SkillBranch.ArrowRain) tree.Add(node);
+            }
+            trees[own] = tree;
+            return tree;
+        }
+
+        private void OnEnable() => trees = null;
+        private void OnValidate() => trees = null;
     }
 }

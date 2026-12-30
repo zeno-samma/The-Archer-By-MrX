@@ -751,6 +751,8 @@ namespace MrX.EditorTools
             HeroClass.Ranger => "Cung thủ",
             HeroClass.Mage => "Pháp sư",
             HeroClass.Thief => "Đạo tặc",
+            HeroClass.Knight => "Hiệp sĩ",
+            HeroClass.Guardian => "Hộ pháp",
             _ => "Chưa gán"
         });
 

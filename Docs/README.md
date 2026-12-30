@@ -10,6 +10,7 @@ Tất cả đường dẫn source/prefab trong từng hướng dẫn bắt đầ
 | Công thức rèn, nguyên liệu, nâng cấp ở Stage/Armory, túi đồ | [Crafting](Crafting.md) |
 | Dựng/sửa layout UI trong prefab, thanh tiến trình đến boss trong trận | [Menu UI Prefabs](Menu%20UI%20Prefabs.md) |
 | Lướt, Mưa Tên, cây kỹ năng và số cân bằng | [Skill Tree](Skill%20Tree.md) |
+| Bản thiết kế hero Hiệp sĩ, Hộ pháp, Pháp sư (chưa đưa vào game) | [Thiết kế hero](Thiet%20ke%20hero.md) |
 | Giá gem, phần thưởng và trọng số vòng quay/rương | [Lucky Rewards](Lucky%20Rewards.md) |
 | Nút DEV cấp tiền/item, tắt công cụ khi build, preview Stage | [Developer Tools and Stage Preview](Developer%20Tools%20and%20Stage%20Preview.md) |
 | Làm map 2D, căn ảnh với collider và dùng mẫu PSD | [Quy trình làm map 2D](Map%202D%20Workflow.md) |

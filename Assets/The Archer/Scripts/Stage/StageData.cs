@@ -170,6 +170,27 @@ namespace MrX
         private BossStoneReward nightmareBossStoneReward;
         public BossStoneReward NightmareBossStoneReward => nightmareBossStoneReward;
 
+        [Header("Lộ trình độ khó X-1, X-2, X-3")]
+        [SerializeField, Min(0f), InspectorName("Sức đánh chuẩn")]
+        [Tooltip("Sát thương mỗi giây của người chơi mặc đúng bộ đồ cho màn X-3. Khi mạnh hơn mức này, máu quái và boss mới tăng thêm một phần. Đặt 0 để dùng công thức chung theo số ải.")]
+        private float expectedAttackPower;
+        [SerializeField, InspectorName("X-1 Cơ bản")] private StageDifficultyTuning basicTuning = new StageDifficultyTuning();
+        [SerializeField, InspectorName("X-2 Trung bình")] private StageDifficultyTuning intermediateTuning = new StageDifficultyTuning();
+        [SerializeField, InspectorName("X-3 Khó")] private StageDifficultyTuning hardTuning = new StageDifficultyTuning();
+
+        /// <summary>Player attack power this stage is balanced for. Zero means the shared formula. Nightmare always uses the formula.</summary>
+        public float GetExpectedAttackPower(StageDifficulty difficulty) =>
+            difficulty == StageDifficulty.Nightmare ? 0f : expectedAttackPower;
+
+        /// <summary>Extra factors for one campaign map. Nightmare has none.</summary>
+        internal StageDifficultyTuning GetTuning(StageDifficulty difficulty) => difficulty switch
+        {
+            StageDifficulty.Basic => basicTuning,
+            StageDifficulty.Intermediate => intermediateTuning,
+            StageDifficulty.Hard => hardTuning,
+            _ => null
+        } ?? StageDifficultyTuning.None;
+
         [Header("Star milestone rewards")]
         [SerializeField] private StageDifficultyStarRewards basicStarRewards = new StageDifficultyStarRewards();
         [SerializeField] private StageDifficultyStarRewards intermediateStarRewards = new StageDifficultyStarRewards();
@@ -204,7 +225,12 @@ namespace MrX
         public Vector2 GetBossMultipliers(StageDifficulty difficulty)
         {
             if (difficulty != StageDifficulty.Nightmare)
-                return new Vector2(BossDamageFactor, BossHpFactor);
+            {
+                // Bosses also take the enemy multipliers, so divide them out to keep both sets of factors independent.
+                var tuning = GetTuning(difficulty);
+                return new Vector2(BossDamageFactor * tuning.BossDamage / tuning.EnemyDamage,
+                    BossHpFactor * tuning.BossHp / tuning.EnemyHp);
+            }
 
             return new Vector2(
                 nightmareBossDamageFactor > 0f ? nightmareBossDamageFactor : BossDamageFactor,
@@ -212,6 +238,13 @@ namespace MrX
         }
 
         public Vector2 GetEnemyMultipliers(StageDifficulty difficulty, int roomIndex, int waveIndex, int nightmareCycle = 0)
+        {
+            var tuning = GetTuning(difficulty);
+            return Vector2.Scale(GetAuthoredEnemyMultipliers(difficulty, roomIndex, waveIndex, nightmareCycle),
+                new Vector2(tuning.EnemyDamage, tuning.EnemyHp));
+        }
+
+        private Vector2 GetAuthoredEnemyMultipliers(StageDifficulty difficulty, int roomIndex, int waveIndex, int nightmareCycle)
         {
             float damage = EnemyDamageMultiplier + EnemyDamageMultiplierRoomStep * roomIndex +
                 EnemyDamageMultiplierWaveStep * waveIndex;
@@ -226,7 +259,7 @@ namespace MrX
                     return new Vector2(damage * Mathf.Max(1f, intermediateDamageFactor, hardDamageFactor),
                         hp * Mathf.Max(1f, intermediateHpFactor, hardHpFactor));
                 case StageDifficulty.Nightmare:
-                    var hard = GetEnemyMultipliers(StageDifficulty.Hard, roomIndex, waveIndex);
+                    var hard = GetAuthoredEnemyMultipliers(StageDifficulty.Hard, roomIndex, waveIndex, 0);
                     float step = Mathf.Max(0, nightmareCycle) + 1f;
                     return new Vector2(
                         hard.x * (1f + Mathf.Clamp(step * nightmareCycleDamageStep, 0f, 0.5f)),

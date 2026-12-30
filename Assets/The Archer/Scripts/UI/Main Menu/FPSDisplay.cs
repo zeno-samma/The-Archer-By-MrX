@@ -10,6 +10,12 @@ public class FPSDisplay : MonoBehaviour
     private int renderedFrames;
     private int displayedFps;
 
+    // Players never see the counter. The Editor and development builds keep it.
+    private void Awake()
+    {
+        if (!Debug.isDebugBuild) gameObject.SetActive(false);
+    }
+
     private void OnEnable() => ResetSample();
 
     private void OnApplicationFocus(bool focused)

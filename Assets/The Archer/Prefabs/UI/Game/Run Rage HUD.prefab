@@ -2995,6 +2995,7 @@ GameObject:
   - component: {fileID: 5442558545055654858}
   - component: {fileID: 566859845601591422}
   - component: {fileID: 5581412276859549466}
+  - component: {fileID: 873458186016822674}
   m_Layer: 0
   m_Name: Run Rage HUD
   m_TagString: Untagged
@@ -3038,6 +3039,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MrX.Player.HeroSkillController
   view: {fileID: 1363037202325316400}
   sharedSkills: {fileID: 5581412276859549466}
+  kitSkills: {fileID: 873458186016822674}
 --- !u!114 &5581412276859549466
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3052,6 +3054,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::MrX.Player.RunSkillController
   dashView: {fileID: 9003796906456042115}
   arrowRainView: {fileID: 1620453554229520927}
+--- !u!114 &873458186016822674
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7573001621052617871}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a04602fb54dcc243b91ec971352f939, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.Player.HeroKitController
+  firstView: {fileID: 1363037202325316400}
+  secondView: {fileID: 1620453554229520927}
 --- !u!1 &7579821088592072442
 GameObject:
   m_ObjectHideFlags: 0

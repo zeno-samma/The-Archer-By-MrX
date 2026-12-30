@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Stage 08
   m_EditorClassIdentifier: 
   dataVersion: 1
+  towerBalance: {fileID: 0}
   stageId: 0f43cd62-920d-4a67-8ec9-307b46ea78ee
   layoutRevision: 0
   previousRunLayout: {fileID: 0}
@@ -21,11 +22,11 @@ MonoBehaviour:
   journeyBossPrefab: {fileID: 0}
   journeyHeroOffset: {x: 0, y: 0, z: 0}
   journeyHeroYaw: 0
-  stageName: "Ashen Citadel"
+  stageName: Ashen Citadel
   campaignNumber: 8
   energyCost: 0
   showStageObjective: 1
-  stageObjective: "Break through the citadel's defenses and open a path underground."
+  stageObjective: Break through the citadel's defenses and open a path underground.
   stageMusic: {fileID: 11400000, guid: b1ff3aeba1a032048b384624765ff9df, type: 2}
   showAbilitySelector: 1
   pcCombatProfile: {fileID: 0}
@@ -59,6 +60,28 @@ MonoBehaviour:
     quantity:
       minimum: 4
       maximum: 8
+  expectedAttackPower: 6500
+  basicTuning:
+    enemyHp: 4.43
+    bossHp: 4.24
+    enemyDamage: 1
+    bossDamage: 1
+    accuracyBonus: 0
+    defenceBonus: 0
+  intermediateTuning:
+    enemyHp: 5.06
+    bossHp: 4.64
+    enemyDamage: 1
+    bossDamage: 1
+    accuracyBonus: 0
+    defenceBonus: 0
+  hardTuning:
+    enemyHp: 5.84
+    bossHp: 5.44
+    enemyDamage: 1
+    bossDamage: 1
+    accuracyBonus: 0
+    defenceBonus: 0
   basicStarRewards:
     oneStar:
       heroCards: 60

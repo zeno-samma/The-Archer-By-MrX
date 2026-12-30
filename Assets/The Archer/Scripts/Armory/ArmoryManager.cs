@@ -200,12 +200,35 @@ namespace MrX
 
         private bool EquipEligibleFallbackWeapon(int playerLevel)
         {
-            if (HasEquippedWeapon) return false;
-            var fallback = FindEligibleWeapon(EquippedHero, playerLevel);
+            if (EquippedItems == null || HasEquippedWeapon) return false;
+            var fallback = FindEligibleWeapon(EquippedHero, playerLevel) ?? GrantStarterWeapon(EquippedHero, playerLevel);
             if (fallback == null) return false;
             fallback.SetEquippedWithoutEvent();
             EquippedItems[EquipmentSlot.Weapon] = fallback;
             return true;
+        }
+
+        /// <summary>Marks the weapon in hand, so the hero gets the same one back on return.</summary>
+        private void ReserveWeapon(HeroData hero)
+        {
+            // Heroes load before the equipment does.
+            if (hero == null || EquippedItems == null ||
+                !EquippedItems.TryGetValue(EquipmentSlot.Weapon, out var inHand)) return;
+            foreach (var owned in save.GetItems())
+                if (owned.ReservedHeroId == hero.Id) owned.ReservedHeroId = null;
+            inHand.ReservedHeroId = hero.Id;
+        }
+
+        // A hero with its own weapon type would otherwise have nothing to fight with.
+        private ItemSaveData GrantStarterWeapon(HeroData hero, int playerLevel)
+        {
+            var weapon = hero != null ? hero.StarterWeapon : null;
+            if (weapon == null || database.GetItem(weapon.Id) != weapon ||
+                !MeetsEquipmentRequirements(weapon, hero, playerLevel)) return null;
+            var item = save.AddItem(weapon);
+            item.Level = 0;
+            BindItemEquipment(item);
+            return item;
         }
 
         private ItemSaveData FindEligibleWeapon(HeroData hero, int playerLevel)
@@ -215,8 +238,8 @@ namespace MrX
             {
                 if (database.GetItem(owned.Id) is not WeaponData weapon || weapon.ItemLevelCount == 0 ||
                     !MeetsEquipmentRequirements(weapon, hero, playerLevel)) continue;
-                fallback ??= owned;
-                if (weapon.IsDefaultItem) return owned;
+                if (owned.ReservedHeroId == hero.Id) return owned;
+                if (fallback == null || weapon.IsDefaultItem && !database.GetItem(fallback.Id).IsDefaultItem) fallback = owned;
             }
             return fallback;
         }
@@ -491,6 +514,7 @@ namespace MrX
                 if (EquippedHero == null && heroSaveData.IsUnlocked && heroSaveData.IsEquipped)
                     EquippedHero = hero;
             }
+            MatchTestHeroLevels();
 
             if (EquippedHero == null && database.HeroesCount > 0)
                 EquippedHero = database.GetDefaultHero();
@@ -504,6 +528,16 @@ namespace MrX
                 if (database.GetHero(heroSave.Id) != null)
                     heroSave.OnHeroSelected += OnHeroSelectedEventFired;
             }
+        }
+
+        /// <summary>Heroes opened for testing in the Editor start at the best owned hero's level, so they can be compared.</summary>
+        private void MatchTestHeroLevels()
+        {
+            int best = 0;
+            foreach (var hero in database.Heroes)
+                if (!hero.IsOpenForTesting && save.GetHeroSave(hero.Id).IsUnlocked) best = Mathf.Max(best, save.GetHeroSave(hero.Id).Level);
+            foreach (var hero in database.Heroes)
+                if (hero.IsOpenForTesting) save.GetHeroSave(hero.Id).RaiseStartingLevel(Mathf.Min(best, hero.HeroLevelCount - 1));
         }
 
         public string GetHeroSelectionBlockReason(string id)
@@ -530,6 +564,7 @@ namespace MrX
                 return;
             }
 
+            ReserveWeapon(EquippedHero);
             EquippedHero = database.GetHero(selectedHero.Id);
             var heroSaves = save.GetHeroes();
             for (int i = 0; i < heroSaves.Count; i++)

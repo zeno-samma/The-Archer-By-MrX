@@ -45,6 +45,12 @@ namespace MrX.Player
             }
         }
 
+        internal void SetInitialRadius(float radius)
+        {
+            InitialRadius = trigger.radius = radius;
+            rangeIndicator.size = Vector2.one * radius * 2;
+        }
+
         protected virtual void OnRangeChanged(MultiplicativeStat rangeStat)
         {
             trigger.radius = rangeStat.Value;

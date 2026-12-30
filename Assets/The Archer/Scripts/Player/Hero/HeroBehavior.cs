@@ -250,6 +250,12 @@ namespace MrX.Player
             return true;
         }
 
+        /// <summary>Plays a skill state of the hero's own controller. The skill itself never depends on it.</summary>
+        internal void PlaySkillAnimation(int state)
+        {
+            if (animator.HasState(0, state)) animator.CrossFadeInFixedTime(state, 0.08f, 0, 0f);
+        }
+
         public virtual void OnShootAnimationEventFired()
         {
             if (!furyShooting && movementBlend < 0.01f && !StageController.Player.IsElementAttackInterrupted)

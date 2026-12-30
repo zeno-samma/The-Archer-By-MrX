@@ -9,7 +9,7 @@ namespace MrX.Projectile
 {
     public class SimpleProjectile : AbstractProjectile
     {
-        private const float MetalKnockbackMultiplier = 1.4f;
+        internal const float MetalKnockbackMultiplier = 1.4f;
         private const float BounceSurfaceClearance = 0.01f;
         private WuxingElement weaponSealElement;
         private StatusEffect weaponSealEffect;

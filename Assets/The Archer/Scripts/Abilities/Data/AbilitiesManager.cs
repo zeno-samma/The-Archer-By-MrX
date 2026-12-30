@@ -243,7 +243,8 @@ namespace MrX.Abilities
         }
 
         private bool CanRollInRun(AbilityType type, RunAbilityRollSettings settings) =>
-            CanUseInRun(type) && !IsBlockedByExclusiveGroup(type) && (settings != null ? !settings.IsExcluded(type) : type is not (
+            CanUseInRun(type) && GameController.ArmoryManager?.EquippedHero?.BlocksAbility(type) != true &&
+            !IsBlockedByExclusiveGroup(type) && (settings != null ? !settings.IsExcluded(type) : type is not (
                 AbilityType.Defence_KilltoHeal or AbilityType.Orb_VampiricOrbs or AbilityType.Defence_Heal or
                 AbilityType.Defence_Cure or AbilityType.Endgame_CommonHeal or AbilityType.Endgame_RareHeal or
                 AbilityType.Endgame_MysticHeal or AbilityType.Endgame_LegendaryHeal));

@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Stage 04
   m_EditorClassIdentifier: 
   dataVersion: 1
+  towerBalance: {fileID: 0}
   stageId: bf7328a0-985d-4560-bd32-379418ca7095
   layoutRevision: 0
   previousRunLayout: {fileID: 0}
@@ -21,11 +22,11 @@ MonoBehaviour:
   journeyBossPrefab: {fileID: 0}
   journeyHeroOffset: {x: 0, y: 0, z: 0}
   journeyHeroYaw: 0
-  stageName: "Blue Vein Mine"
+  stageName: Blue Vein Mine
   campaignNumber: 4
   energyCost: 0
   showStageObjective: 1
-  stageObjective: "Hold the mine entrance and rescue those left behind."
+  stageObjective: Hold the mine entrance and rescue those left behind.
   stageMusic: {fileID: 11400000, guid: b1ff3aeba1a032048b384624765ff9df, type: 2}
   showAbilitySelector: 1
   pcCombatProfile: {fileID: 0}
@@ -59,6 +60,28 @@ MonoBehaviour:
     quantity:
       minimum: 4
       maximum: 8
+  expectedAttackPower: 3000
+  basicTuning:
+    enemyHp: 1.32
+    bossHp: 2.11
+    enemyDamage: 1
+    bossDamage: 1
+    accuracyBonus: 0
+    defenceBonus: 0
+  intermediateTuning:
+    enemyHp: 1.52
+    bossHp: 2.3
+    enemyDamage: 1
+    bossDamage: 1
+    accuracyBonus: 0
+    defenceBonus: 0
+  hardTuning:
+    enemyHp: 3.03
+    bossHp: 4.66
+    enemyDamage: 1
+    bossDamage: 1
+    accuracyBonus: 0
+    defenceBonus: 0
   basicStarRewards:
     oneStar:
       heroCards: 60

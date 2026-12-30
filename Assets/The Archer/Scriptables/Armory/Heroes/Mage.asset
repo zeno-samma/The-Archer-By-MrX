@@ -19,7 +19,11 @@ MonoBehaviour:
   icon: {fileID: 21300000, guid: d96821f94a460b9498b83291c23288e6, type: 3}
   shard: {fileID: 11400000, guid: 4bf927c3788ca374eb13025cefbd3bb1, type: 2}
   prefab: {fileID: 2871642077371499471, guid: ffbaf018340d2ad49bdcd74b719def69, type: 3}
-  activeSkill: {fileID: 11400000, guid: 65b612eeb49c494084e880be1a7b5636, type: 2}
+  activeSkill: {fileID: 11400000, guid: f63c86b226579124b87e70e7e50b2b81, type: 2}
+  secondSkill: {fileID: 11400000, guid: 3297628413936e64f875ad24cd224817, type: 2}
+  attackRange: 30
+  starterWeapon: {fileID: 11400000, guid: 710e6c12afbae3e438ca43d6bfa14580, type: 2}
+  blockedAbilities: 000000000100000005000000060000000700000008000000090000000a0000000b0000000c0000000d000000i
   usesMagicAttack: 1
   maxManaBonus: 0
   maxStaminaBonus: 0
@@ -28,27 +32,29 @@ MonoBehaviour:
   profile:
     difficulty: 1
     attackBars: 4
-    healthBars: 3
-    attackSpeedBars: 3
-    movementSpeedBars: 4
-    criticalBars: 4
+    healthBars: 2
+    attackSpeedBars: 2
+    movementSpeedBars: 2
+    criticalBars: 5
     strengths:
-    - vietnamese: "S\u1EE9c c\xF4ng cao nh\u1EA5t"
-      english: Highest attack
-    - vietnamese: "Ch\xED m\u1EA1ng cao"
-      english: High crit chance
-    - vietnamese: "K\u1EF9 n\u0103ng n\u1ED5 lan 3,5 m"
-      english: Skill hits a 3.5 m area
+    - vietnamese: "\u0110\xF2n th\u01B0\u1EDDng kh\xF4ng bao gi\u1EDD tr\u01B0\u1EE3t"
+      english: Basic attacks never miss
+    - vietnamese: "S\xE1t th\u01B0\u01A1ng lan, ch\xED m\u1EA1ng cao"
+      english: Area damage, high crit
+    - vietnamese: "Hai k\u1EF9 n\u0103ng r\u1EA5t m\u1EA1nh"
+      english: Two very strong skills
     weaknesses:
-    - vietnamese: "M\xE1u th\u1EA5p h\u01A1n"
-      english: Lower HP
-    - vietnamese: "B\u1EAFn v\xE0 ch\u1EA1y ch\u1EADm h\u01A1n"
-      english: Slower shots and moves
-    - vietnamese: "K\u1EF9 n\u0103ng h\u1ED3i l\xE2u"
-      english: Long skill cooldown
+    - vietnamese: "M\xE1u v\xE0 th\u1EE7 th\u1EA5p nh\u1EA5t"
+      english: Lowest HP and defense
+    - vietnamese: "\u0110\xE1nh ch\u1EADm, ch\u1EA1y ch\u1EADm"
+      english: Slow attacks and moves
+    - vietnamese: "C\u1EA7n nhi\u1EC1u n\u1ED9i l\u1EF1c"
+      english: Needs a lot of mana
   isDefaultHero: 0
   isUnlockedByDefault: 0
-  unlockAccountLevel: -1
+  unlockAccountLevel: 1
+  openInEditor: 0
+  hideWhileLocked: 0
   heroLevels:
   - cost: 0
     price:
@@ -63,16 +69,16 @@ MonoBehaviour:
       value: 32
       isVisibleOnUI: 1
     - statType: 2
-      value: 1.68
-      isVisibleOnUI: 1
+      value: 1.27
+      isVisibleOnUI: 0
     - statType: 3
-      value: 5.1
+      value: 5
       isVisibleOnUI: 0
     - statType: 4
       value: 1
       isVisibleOnUI: 0
     - statType: 5
-      value: 4
+      value: 14
       isVisibleOnUI: 0
     - statType: 6
       value: 1
@@ -91,16 +97,16 @@ MonoBehaviour:
       value: 35
       isVisibleOnUI: 1
     - statType: 2
-      value: 1.71
-      isVisibleOnUI: 1
+      value: 1.29
+      isVisibleOnUI: 0
     - statType: 3
-      value: 5.2
-      isVisibleOnUI: 1
+      value: 5.05
+      isVisibleOnUI: 0
     - statType: 4
       value: 2
       isVisibleOnUI: 0
     - statType: 5
-      value: 5
+      value: 15
       isVisibleOnUI: 0
     - statType: 6
       value: 1
@@ -119,16 +125,16 @@ MonoBehaviour:
       value: 39
       isVisibleOnUI: 1
     - statType: 2
-      value: 1.74
+      value: 1.31
       isVisibleOnUI: 0
     - statType: 3
-      value: 5.3
+      value: 5.1
       isVisibleOnUI: 0
     - statType: 4
       value: 2
       isVisibleOnUI: 0
     - statType: 5
-      value: 6
+      value: 16
       isVisibleOnUI: 0
     - statType: 6
       value: 1
@@ -147,16 +153,16 @@ MonoBehaviour:
       value: 42
       isVisibleOnUI: 1
     - statType: 2
-      value: 1.77
+      value: 1.33
       isVisibleOnUI: 0
     - statType: 3
-      value: 5.4
+      value: 5.15
       isVisibleOnUI: 0
     - statType: 4
       value: 3
       isVisibleOnUI: 0
     - statType: 5
-      value: 7
+      value: 17
       isVisibleOnUI: 0
     - statType: 6
       value: 1
@@ -175,18 +181,18 @@ MonoBehaviour:
       value: 46
       isVisibleOnUI: 1
     - statType: 2
-      value: 1.8
+      value: 1.35
       isVisibleOnUI: 0
     - statType: 3
-      value: 5.5
+      value: 5.2
       isVisibleOnUI: 0
     - statType: 4
       value: 3
       isVisibleOnUI: 0
     - statType: 5
-      value: 8
+      value: 18
       isVisibleOnUI: 0
     - statType: 6
       value: 1
       isVisibleOnUI: 0
-    attachedAbilities: 32000000i
+    attachedAbilities: 

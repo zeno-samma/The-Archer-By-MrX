@@ -21,7 +21,7 @@ namespace MrX.UI
         [SerializeField, InspectorName("Tốn thể lực thay vì nội lực")] private bool usesStamina;
         [SerializeField, InspectorName("Dùng ngay khi chạm")] private bool castOnPress;
 
-        private enum DisplayState { Unset, Ready, NoMana, NoTarget, Cooldown, Unavailable }
+        private enum DisplayState { Unset, Ready, NoMana, NoTarget, FullHealth, Cooldown, Unavailable }
 
         private DisplayState displayedState;
         private int displayedCooldown = -1;
@@ -61,10 +61,11 @@ namespace MrX.UI
         }
 
         public void ShowState(float cooldownRemaining, float cooldownDuration, float buffRemaining,
-            bool controlsAvailable, bool hasMana, bool hasTarget)
+            bool controlsAvailable, bool hasMana, bool hasTarget, bool needsWound = false)
         {
             var state = cooldownRemaining > 0f || buffRemaining > 0f ? DisplayState.Cooldown
                 : !controlsAvailable ? DisplayState.Unavailable
+                : needsWound ? DisplayState.FullHealth
                 : !hasMana ? DisplayState.NoMana
                 : !hasTarget ? DisplayState.NoTarget : DisplayState.Ready;
             bool ready = state == DisplayState.Ready;
@@ -103,6 +104,7 @@ namespace MrX.UI
                 DisplayState.NoMana when shortageLabel != null => vi ? $"Thiếu {unit}" : $"Need {resourceCost} {unit}",
                 DisplayState.NoMana when vi => $"Cần {resourceCost} {unit}",
                 DisplayState.NoTarget when vi => "Ngoài tầm",
+                DisplayState.FullHealth => vi ? "Đầy máu" : "Full HP",
                 DisplayState.Cooldown when vi && buffSeconds > 0 => $"Còn {buffSeconds} giây",
                 DisplayState.Cooldown when buffSeconds > 0 => $"Buff {buffSeconds}s",
                 DisplayState.Cooldown => vi ? "Đang hồi" : "Cooldown",

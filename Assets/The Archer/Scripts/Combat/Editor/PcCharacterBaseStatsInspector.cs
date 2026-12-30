@@ -75,9 +75,13 @@ namespace MrX.Combat
             EditorGUILayout.PropertyField(serializedObject.FindProperty("rangerPotential"),
                 new GUIContent("Cung thủ (Ranger)", "Sức tăng vật công, Thân tăng đánh trúng và né tránh, Ngoại tăng sinh lực."), true);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("magePotential"),
-                new GUIContent("Pháp sư (Mage)", "Tham chiếu Minh Giáo · Kiếm Minh (11/2)."), true);
+                new GUIContent("Pháp sư (Mage)", "Dồn vào Nội để tăng nội công và nội lực."), true);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("thiefPotential"),
                 new GUIContent("Đạo tặc (Thief)", "Tham chiếu Đoàn Thị · Chỉ Đoàn (12/1)."), true);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("knightPotential"),
+                new GUIContent("Hiệp sĩ (Knight)", "Ngoại cao nhất để có nhiều sinh lực."), true);
+            EditorGUILayout.PropertyField(serializedObject.FindProperty("guardianPotential"),
+                new GUIContent("Hộ pháp (Guardian)", "Chia đều Sức và Ngoại."), true);
             EditorGUILayout.PropertyField(serializedObject.FindProperty("unassignedPotential"),
                 new GUIContent("Chưa gán lớp (Unassigned)", "Tham chiếu Tân Thủ (0/0)."), true);
             EditorGUILayout.Space();
@@ -119,7 +123,7 @@ namespace MrX.Combat
             {
                 int opens = tree.RequiredAccountLevel, from = stats.TreeSkillPointsFromLevel;
                 int last = Mathf.Min(stats.LevelCount, PlayerXpCurve.Evaluate(PlayerXpCurve.MaxTotalXp).Level);
-                int cost = tree.Nodes.Sum(node => node.MaxRank * node.PointsPerRank);
+                int cost = tree.GetNodes(null).Sum(node => node.MaxRank * node.PointsPerRank);
                 var totals = new[] { opens, opens + 10, last }.Where(level => level <= last).Distinct()
                     .Select(level => $"Cấp {level}: {stats.GetGameplayBase(level, HeroClass.Unassigned).SkillPoints} điểm");
                 EditorGUILayout.HelpBox($"Tổng điểm khi đạt · {string.Join(" · ", totals)}\n" +

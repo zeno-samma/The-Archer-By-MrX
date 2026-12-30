@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using MrX.Currency;
 using MrX.Localization;
 using MrX.Progression;
 using MrX.Skills;
@@ -37,6 +38,10 @@ namespace MrX.UI
         [SerializeField] private Button resetButton;
         [SerializeField] private GameObject resetIdle, resetConfirm;
         [SerializeField] private TMP_Text resetIdleLabel, resetConfirmLabel;
+        [SerializeField, InspectorName("Nút đặt lại khi thiếu vàng")] private GameObject resetShort;
+        [SerializeField] private TMP_Text resetShortLabel;
+        [SerializeField, InspectorName("Hàng giá, ẩn khi miễn phí")] private GameObject resetIdlePriceRow, resetConfirmPriceRow;
+        [SerializeField] private TMP_Text resetIdlePrice, resetConfirmPrice, resetShortPrice;
         [SerializeField, Min(1f), InspectorName("Chờ xác nhận đặt lại (giây)")] private float resetConfirmSeconds = 4f;
         [Header("Ô đang chọn")]
         [SerializeField] private Image detailIcon;
@@ -61,7 +66,9 @@ namespace MrX.UI
         internal GameObject PreviewFocus => previewBack.gameObject;
 
         private SkillTreeNode selected;
+        private string selectedCell;
         private float resetConfirmUntil;
+        private CurrencySave wallet;
         private bool vi, preview;
 
         private void Awake()
@@ -81,7 +88,10 @@ namespace MrX.UI
             SkillTree.Changed += Refresh;
             MenuLanguage.Changed += Refresh;
             PlayerProgression.Changed += Refresh;
+            GameController.ArmoryManager.OnSelectedHeroChanged += Refresh;
             GameController.InputManager.InputAsset.UI.Cancel.performed += OnBackPressed;
+            wallet = SkillTree.ResetWallet;
+            if (wallet != null) wallet.OnAmountChanged += OnWalletChanged;
             resetConfirmUntil = 0f;
             Refresh();
         }
@@ -91,8 +101,13 @@ namespace MrX.UI
             SkillTree.Changed -= Refresh;
             MenuLanguage.Changed -= Refresh;
             PlayerProgression.Changed -= Refresh;
+            if (wallet != null) wallet.OnAmountChanged -= OnWalletChanged;
+            wallet = null;
+            if (GameController.ArmoryManager != null) GameController.ArmoryManager.OnSelectedHeroChanged -= Refresh;
             if (GameController.InputManager != null) GameController.InputManager.InputAsset.UI.Cancel.performed -= OnBackPressed;
         }
+
+        private void OnWalletChanged(CurrencySave changed) => ShowResetButton();
 
         private void OnBackPressed(UnityEngine.InputSystem.InputAction.CallbackContext context) => LeavePreview();
 
@@ -134,9 +149,9 @@ namespace MrX.UI
 
         private static bool CanPress => GameController.MainMenuScreenBehavior == null || GameController.MainMenuScreenBehavior.IsDockEnabled;
 
-        private void Select(string id)
+        private void Select(string cell)
         {
-            selected = SkillTree.Database.Find(id);
+            selectedCell = cell;
             Refresh();
         }
 
@@ -149,7 +164,7 @@ namespace MrX.UI
 
         private void ResetPoints()
         {
-            if (!CanPress || SkillTree.SpentPoints == 0) return;
+            if (!CanPress || SkillTree.QuoteReset(out _) != SkillResetResult.Ready) return;
             bool confirmed = resetConfirmUntil > 0f;
             resetConfirmUntil = confirmed ? 0f : Time.unscaledTime + resetConfirmSeconds;
             if (confirmed) SkillTree.ResetPoints();
@@ -158,24 +173,40 @@ namespace MrX.UI
 
         private void ShowResetButton()
         {
-            resetIdle.SetActive(resetConfirmUntil <= 0f);
-            resetConfirm.SetActive(resetConfirmUntil > 0f);
+            var state = SkillTree.QuoteReset(out int missing);
+            bool ready = state == SkillResetResult.Ready;
+            if (!ready) resetConfirmUntil = 0f;
+            bool confirming = resetConfirmUntil > 0f;
+            resetButton.gameObject.SetActive(!preview && state != SkillResetResult.NothingSpent);
+            resetButton.interactable = ready;
+            resetIdle.SetActive(ready && !confirming);
+            resetConfirm.SetActive(ready && confirming);
+            resetShort.SetActive(!ready);
+
+            int price = SkillTree.Database.ResetPrice.Amount;
+            resetIdlePriceRow.SetActive(price > 0);
+            resetConfirmPriceRow.SetActive(price > 0);
+            resetIdlePrice.text = price.ToString("N0", Culture);
+            resetConfirmPrice.text = "-" + price.ToString("N0", Culture);
+            resetShortPrice.text = vi ? "Thiếu " + missing.ToString("N0", Culture) : missing.ToString("N0", Culture) + " needed";
         }
 
         public void Refresh()
         {
             var database = SkillTree.Database;
-            if (database == null || database.Nodes.Count == 0) return;
+            if (database == null || SkillTree.Nodes.Count == 0) return;
             vi = MenuLanguage.Code == "vi";
             preview = !SkillTree.IsUnlocked;
-            if (selected == null) selected = preview ? FirstOf(SkillNodeEffect.ArrowRainUnlock) : database.Nodes[0];
+            // The same square may hold another skill after the hero changed.
+            selected = SkillTree.FindCell(selectedCell) ?? (preview ? FirstOf(SkillBranch.ArrowRain) : SkillTree.Nodes[0]);
+            selectedCell = selected.Cell;
             pointsRow.SetActive(!preview);
             previewBanner.gameObject.SetActive(preview);
             Fit();
 
             foreach (var view in nodes)
             {
-                var node = database.Find(view.NodeId);
+                var node = SkillTree.FindCell(view.NodeId);
                 view.gameObject.SetActive(node != null);
                 if (node != null) view.Show(node, node == selected, vi, preview);
             }
@@ -183,7 +214,7 @@ namespace MrX.UI
             foreach (var header in branches)
             {
                 int spent = 0, total = 0, squares = 0;
-                foreach (var node in database.Nodes)
+                foreach (var node in SkillTree.Nodes)
                 {
                     if (node.Branch != header.branch) continue;
                     spent += SkillTree.GetRank(node) * node.PointsPerRank;
@@ -208,7 +239,7 @@ namespace MrX.UI
             pointsUsed.text = (vi ? "Đã dùng " : "Used ") + $"{SkillTree.SpentPoints}/{SkillTree.EarnedPoints} · " + LevelOrNextPoints();
             resetIdleLabel.text = vi ? "Đặt lại điểm" : "Reset points";
             resetConfirmLabel.text = vi ? "Chạm lần nữa" : "Tap again";
-            resetButton.gameObject.SetActive(!preview && SkillTree.SpentPoints > 0);
+            resetShortLabel.text = resetIdleLabel.text;
             ShowResetButton();
             ShowDetails();
         }
@@ -221,11 +252,11 @@ namespace MrX.UI
             return (vi ? "Cấp " : "Lv. ") + PlayerProgression.Current.Level;
         }
 
-        private static SkillTreeNode FirstOf(SkillNodeEffect effect)
+        private static SkillTreeNode FirstOf(SkillBranch branch)
         {
-            foreach (var node in SkillTree.Database.Nodes)
-                if (node.Effect == effect) return node;
-            return SkillTree.Database.Nodes[0];
+            foreach (var node in SkillTree.Nodes)
+                if (node.Branch == branch) return node;
+            return SkillTree.Nodes[0];
         }
 
         private void ShowDetails()
@@ -251,7 +282,7 @@ namespace MrX.UI
                 ShowLine(1, vi ? "Mỗi cấp" : "Each level", Points(selected.PointsPerRank), null);
             }
 
-            var required = SkillTree.Database.Find(selected.PrerequisiteId);
+            var required = SkillTree.Find(selected.PrerequisiteId);
             string unlocks = Unlocks(selected);
             if (required != null && !SkillTree.HasPrerequisite(selected))
                 ShowLine(2, vi ? "Cần nâng tối đa trước" : "Max out first",
@@ -292,7 +323,7 @@ namespace MrX.UI
         private string Unlocks(SkillTreeNode node)
         {
             string names = null;
-            foreach (var other in SkillTree.Database.Nodes)
+            foreach (var other in SkillTree.Nodes)
                 if (other.PrerequisiteId == node.Id) names = names == null ? other.GetName(vi) : names + ", " + other.GetName(vi);
             return names;
         }
@@ -300,7 +331,7 @@ namespace MrX.UI
         private string BranchName(SkillBranch branch) => branch switch
         {
             SkillBranch.Dash => vi ? "Lướt" : "Dash",
-            SkillBranch.ArrowRain => vi ? "Mưa Tên" : "Arrow Rain",
+            SkillBranch.ArrowRain => SkillTree.Database.FindBranch(SkillTree.Hero)?.GetName(vi) ?? (vi ? "Mưa Tên" : "Arrow Rain"),
             _ => vi ? "Bị động" : "Passive"
         };
 
@@ -318,7 +349,7 @@ namespace MrX.UI
             SkillNodeEffect.DashDistance => vi ? "Cự ly" : "Distance",
             SkillNodeEffect.DashStaminaCost => vi ? "Thể lực mỗi lần" : "Stamina cost",
             SkillNodeEffect.DashImmunity => vi ? "Miễn sát thương" : "Immune to damage",
-            SkillNodeEffect.DashFirstShot => vi ? "Phát bắn đầu" : "First shot",
+            SkillNodeEffect.DashFirstShot => vi ? "Đòn đầu sau khi Lướt" : "First hit after a Dash",
             SkillNodeEffect.ArrowRainUnlock or SkillNodeEffect.ArrowRainDamage => vi ? "Sát thương" : "Damage",
             SkillNodeEffect.ArrowRainRadius => vi ? "Bán kính" : "Radius",
             SkillNodeEffect.ArrowRainPin => vi ? "Ghim chân quái thường" : "Pins normal enemies",
@@ -327,8 +358,27 @@ namespace MrX.UI
             SkillNodeEffect.ManaRecovery => vi ? "Tốc độ hồi nội lực" : "Mana recovery",
             SkillNodeEffect.SkillCooldown => vi ? "Hồi chiêu kỹ năng" : "Skill cooldown",
             SkillNodeEffect.SkillDamage => vi ? "Sát thương kỹ năng" : "Skill damage",
+            SkillNodeEffect.KitTargets => vi ? "Số quái trúng đòn" : "Enemies hit",
+            SkillNodeEffect.KitRadius => vi ? "Bán kính" : "Radius",
+            SkillNodeEffect.KitDamage => vi ? "Sát thương" : "Damage",
+            SkillNodeEffect.KitCooldown => vi ? "Hồi chiêu" : "Cooldown",
+            SkillNodeEffect.KitStun => vi ? "Làm choáng quái thường" : "Stuns normal enemies",
+            SkillNodeEffect.KitDuration => vi ? "Kéo dài" : "Duration",
+            SkillNodeEffect.KitHeal => vi ? "Hồi máu tối đa" : "Heals max HP",
+            SkillNodeEffect.KitAttackBonus => vi ? "Tăng Sức công" : "Attack bonus",
             _ => vi ? "Sát thương nhận" : "Damage taken"
         };
+
+        // A Kit square that covers both skills shows only its own bonus, so it needs no skill here.
+        private Player.HeroKitSkillData SelectedSkill
+        {
+            get
+            {
+                var hero = SkillTree.Hero;
+                if (hero == null) return null;
+                return (selected.Skill == HeroSkillSlot.Second ? hero.SecondSkill : hero.ActiveSkill) as Player.HeroKitSkillData;
+            }
+        }
 
         private string EffectValue(int rank)
         {
@@ -339,6 +389,8 @@ namespace MrX.UI
             string Seconds(float value) => Number(value) + (vi ? " giây" : " s");
             string Meters(float value) => Number(value) + " m";
             string Percent(string sign) => sign + Number(bonus * 100f) + "%";
+            string Ratio(float value) => Number(value * 100f) + "%";
+            var skill = SelectedSkill;
             return selected.Effect switch
             {
                 SkillNodeEffect.DashCooldown => Seconds(dash.Cooldown - bonus),
@@ -351,6 +403,13 @@ namespace MrX.UI
                 SkillNodeEffect.ArrowRainRadius => Meters(rain.Radius + bonus),
                 SkillNodeEffect.ArrowRainCooldown => Seconds(rain.Cooldown - bonus),
                 SkillNodeEffect.MaxStamina => "+" + Number(bonus),
+                SkillNodeEffect.KitTargets when skill => Number(skill.MaxTargets + bonus),
+                SkillNodeEffect.KitRadius when skill => Meters(skill.Radius + bonus),
+                SkillNodeEffect.KitCooldown when skill => Seconds(skill.Cooldown - bonus),
+                SkillNodeEffect.KitStun when skill => Seconds(skill.Stun + bonus),
+                SkillNodeEffect.KitDuration when skill => Seconds(skill.Duration + bonus),
+                SkillNodeEffect.KitHeal when skill => Ratio(skill.HealFraction + bonus),
+                SkillNodeEffect.KitAttackBonus when skill => "+" + Ratio(skill.AttackBonus + bonus),
                 SkillNodeEffect.SkillCooldown or SkillNodeEffect.ArrowRainGuard => Percent(bonus > 0f ? "-" : ""),
                 _ => Percent("+")
             };

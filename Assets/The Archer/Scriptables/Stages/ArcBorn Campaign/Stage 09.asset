@@ -13,6 +13,7 @@ MonoBehaviour:
   m_Name: Stage 09
   m_EditorClassIdentifier: Assembly-CSharp::MrX.StageData
   dataVersion: 1
+  towerBalance: {fileID: 0}
   stageId: 8e0821b5-abf3-4ab6-ad9d-374be9471369
   layoutRevision: 0
   previousRunLayout: {fileID: 0}
@@ -21,11 +22,11 @@ MonoBehaviour:
   journeyBossPrefab: {fileID: 0}
   journeyHeroOffset: {x: 0, y: 0, z: 0}
   journeyHeroYaw: 0
-  stageName: "Street Without Bells"
+  stageName: Street Without Bells
   campaignNumber: 9
   energyCost: 0
   showStageObjective: 1
-  stageObjective: "Stop the scouts and find out where the villagers are being held."
+  stageObjective: Stop the scouts and find out where the villagers are being held.
   stageMusic: {fileID: 11400000, guid: b1ff3aeba1a032048b384624765ff9df, type: 2}
   showAbilitySelector: 1
   pcCombatProfile: {fileID: 0}
@@ -59,6 +60,28 @@ MonoBehaviour:
     quantity:
       minimum: 4
       maximum: 8
+  expectedAttackPower: 7000
+  basicTuning:
+    enemyHp: 4.95
+    bossHp: 5.57
+    enemyDamage: 1
+    bossDamage: 1
+    accuracyBonus: 0
+    defenceBonus: 0
+  intermediateTuning:
+    enemyHp: 5.85
+    bossHp: 6.62
+    enemyDamage: 1
+    bossDamage: 1
+    accuracyBonus: 0
+    defenceBonus: 0
+  hardTuning:
+    enemyHp: 7.68
+    bossHp: 9.25
+    enemyDamage: 1
+    bossDamage: 1
+    accuracyBonus: 0
+    defenceBonus: 0
   basicStarRewards:
     oneStar:
       heroCards: 50

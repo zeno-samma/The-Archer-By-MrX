@@ -22,12 +22,14 @@ namespace MrX.Combat
             this.npcLevel = npcLevel;
         }
 
-        internal static Vector3 CalculateCampaignEquipmentScale(int campaignNumber, PlayerStatsHandler stats)
+        internal static Vector3 CalculateCampaignEquipmentScale(int campaignNumber, PlayerStatsHandler stats,
+            float expectedAttackPower = 0f)
         {
             int step = Mathf.Clamp(campaignNumber, 1, 10) - 1;
             // Benchmarks follow starting equipment at each stage. Full bonus damage and HP growth
             // would erase the benefit of gearing up, so only scale a portion of the surplus.
-            float expectedDamageRate = 170f + 100f * step + 11f * step * step;
+            float expectedDamageRate = expectedAttackPower > 0f
+                ? expectedAttackPower : 170f + 100f * step + 11f * step * step;
             float expectedHealth = 500f + 160f * step;
             float criticalChance = Mathf.Clamp01(stats.CriticalChance / 100f);
             float hitMultiplier = Mathf.Lerp(1f, stats.CritDamageMultiplierStat.Value, criticalChance);
@@ -49,7 +51,9 @@ namespace MrX.Combat
 
             if (data.TryGetStageUnityBase(stage, difficulty, enemyType, isBoss, npcLevel, element, out var baseline))
             {
-                profile = new Profile(baseline, stage.EnemyAccuracyBonus, stage.EnemyDefenceBonus);
+                var tuning = stage.GetTuning(difficulty);
+                profile = new Profile(baseline, stage.EnemyAccuracyBonus + tuning.AccuracyBonus,
+                    stage.EnemyDefenceBonus + tuning.DefenceBonus);
             }
 
             profiles.Add(key, profile);

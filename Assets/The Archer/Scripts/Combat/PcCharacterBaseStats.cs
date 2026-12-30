@@ -17,8 +17,10 @@ namespace MrX.Combat
         [SerializeField, Range(-100f, 0f)] private float counteredDamagePercent = DefaultCounteredDamagePercent;
         [SerializeField] private PotentialPreset unassignedPotential = new(2, 3, 3, 2);
         [SerializeField] private PotentialPreset rangerPotential = new(6, 2, 2, 0);
-        [SerializeField] private PotentialPreset magePotential = new(0, 0, 5, 5);
+        [SerializeField] private PotentialPreset magePotential = new(0, 0, 1, 9);
         [SerializeField] private PotentialPreset thiefPotential = new(4, 2, 4, 0);
+        [SerializeField] private PotentialPreset knightPotential = new(4, 1, 5, 0);
+        [SerializeField] private PotentialPreset guardianPotential = new(4, 2, 4, 0);
         [SerializeField, Min(0)] private int potentialPointsPerLevel = PcPotentialPointsPerLevel;
         [SerializeField, Min(0)] private int skillPointsPerLevel = PcSkillPointsPerLevel;
         // The skill tree opens late. Points handed out before that level would all land on the same day.
@@ -78,6 +80,8 @@ namespace MrX.Combat
                 HeroClass.Ranger => rangerPotential,
                 HeroClass.Mage => magePotential,
                 HeroClass.Thief => thiefPotential,
+                HeroClass.Knight => knightPotential,
+                HeroClass.Guardian => guardianPotential,
                 _ => unassignedPotential,
             };
             var allocated = preset.Allocate(total.PotentialPoints);

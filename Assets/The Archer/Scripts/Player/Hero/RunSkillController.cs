@@ -15,10 +15,9 @@ namespace MrX.Player
         public float guardRemaining;
     }
 
-    /// <summary>Skills shared by every hero: Dash, and the Arrow Rain learned in the skill tree.</summary>
+    /// <summary>Dash for every hero, and the Arrow Rain learned in the skill tree for heroes without their own second skill.</summary>
     public sealed class RunSkillController : MonoBehaviour
     {
-        private const float CastHeight = 1.1f;
         private const float MinCooldown = 0.5f;
         private const float SlowInterval = 0.1f;
         private const float SlowDuration = 0.25f;
@@ -26,7 +25,6 @@ namespace MrX.Player
         [SerializeField] private RunRageBar dashView;
         [SerializeField] private RunRageBar arrowRainView;
 
-        private readonly Collider[] overlaps = new Collider[64];
         private readonly List<EnemyBehavior> targets = new List<EnemyBehavior>();
         private PlayerBehavior player;
         private ContinuePlayingSave checkpoint;
@@ -44,7 +42,7 @@ namespace MrX.Player
         private int rainRoom = -1, wavesLeft;
         private float nextWave, nextSlow, waveDamage;
 
-        internal void Begin(PlayerBehavior runPlayer, ContinuePlayingSave run)
+        internal void Begin(PlayerBehavior runPlayer, ContinuePlayingSave run, bool hasOwnSecondSkill)
         {
             End();
             var database = SkillTree.Database;
@@ -54,7 +52,7 @@ namespace MrX.Player
             checkpoint = run;
             dash = database.Dash;
             rain = database.ArrowRain;
-            hasRain = SkillTree.HasArrowRain;
+            hasRain = SkillTree.HasArrowRain && !hasOwnSecondSkill;
             ReadTree();
             player.SubscribeOnDefeat(OnPlayerDefeated);
 
@@ -141,7 +139,7 @@ namespace MrX.Player
         {
             var aim = player != null ? player.ClosestEnemy : null;
             if (!hasRain || !HeroSkillController.CanUseControls(player) || !StageController.CanCastHeroSkill ||
-                progress.arrowRainCooldown > 0f || !CanAim(aim) || !player.TrySpendMana(rain.ManaCost))
+                progress.arrowRainCooldown > 0f || !HeroStrikes.CanHit(aim) || !player.TrySpendMana(rain.ManaCost))
                 return;
 
             // Lean toward the player, so an enemy running in crosses the whole zone.
@@ -156,14 +154,12 @@ namespace MrX.Player
             waveDamage = player.Damage * rainDamage / rain.Waves;
 
             progress.arrowRainCooldown = rainCooldown;
-            if (rainGuard > 0f) ApplyGuard(rain.GuardDuration);
+            StartGuard();
             if (rain.Sound != null) GameController.AudioManager?.PlayAudio(rain.Sound);
             if (zone != null) zone.Show(rainCenter, rainRadius);
             RecordProgress();
             RefreshViews();
         }
-
-        private static bool CanAim(EnemyBehavior enemy) => enemy != null && enemy.IsAlive && enemy.IsColliderEnabled;
 
         private void UpdateRain(float deltaTime)
         {
@@ -180,7 +176,7 @@ namespace MrX.Player
             bool lands = nextWave <= 0f;
             if (!lands && nextSlow > 0f) return;
 
-            CollectTargets();
+            HeroStrikes.Collect(rainCenter, rainRadius, targets);
             nextSlow = SlowInterval;
             foreach (var target in targets) target.Slow(rain.Slow, SlowDuration);
             if (lands) LandWave();
@@ -214,23 +210,6 @@ namespace MrX.Player
             if (zone != null) zone.Hide();
         }
 
-        private void CollectTargets()
-        {
-            targets.Clear();
-            var top = rainCenter + Vector3.up * CastHeight;
-            int count = Physics.OverlapCapsuleNonAlloc(rainCenter, top, rainRadius, overlaps,
-                LayerMask.GetMask("Enemy"), QueryTriggerInteraction.Collide);
-            for (int i = 0; i < count; i++)
-            {
-                var target = overlaps[i].GetComponentInParent<EnemyBehavior>();
-                if (!CanAim(target) || targets.Contains(target)) continue;
-
-                var nearest = overlaps[i].ClosestPoint(top);
-                nearest.y = top.y;
-                if ((nearest - top).sqrMagnitude <= rainRadius * rainRadius) targets.Add(target);
-            }
-        }
-
         private void PlayDashEffect()
         {
             if (dash.Sound != null) GameController.AudioManager?.PlayAudio(dash.Sound);
@@ -239,6 +218,12 @@ namespace MrX.Player
             particle.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             particle.transform.SetPositionAndRotation(player.Position, player.transform.rotation);
             particle.Play();
+        }
+
+        /// <summary>The Guard square also covers heroes that use their own skills instead of Arrow Rain.</summary>
+        internal void StartGuard()
+        {
+            if (player != null) ApplyGuard(rain.GuardDuration);
         }
 
         private void ApplyGuard(float duration)
@@ -272,7 +257,7 @@ namespace MrX.Player
                 dashView.ShowState(progress.dashCooldown, dashCooldown, 0f, controls, player.Stamina >= dashCost, true);
             if (!hasRain || arrowRainView == null) return;
             arrowRainView.ShowState(progress.arrowRainCooldown, rainCooldown, 0f, controls, player.Mana >= rain.ManaCost,
-                CanAim(player.ClosestEnemy));
+                HeroStrikes.CanHit(player.ClosestEnemy));
         }
 
         private void OnPlayerDefeated(IDefeatable _)

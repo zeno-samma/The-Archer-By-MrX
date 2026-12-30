@@ -17,7 +17,9 @@ namespace MrX.Armory
         [InspectorName("Chưa gán")] Unassigned = 0,
         [InspectorName("Cung thủ")] Ranger = 1,
         [InspectorName("Pháp sư")] Mage = 2,
-        [InspectorName("Đạo tặc")] Thief = 3
+        [InspectorName("Đạo tặc")] Thief = 3,
+        [InspectorName("Hiệp sĩ")] Knight = 4,
+        [InspectorName("Hộ pháp")] Guardian = 5
     }
 
     [CreateAssetMenu(fileName = "Hero Data 001", menuName = "MrX Studio/Armory/Hero Data")]
@@ -38,6 +40,13 @@ namespace MrX.Armory
         [FormerlySerializedAs("automaticSkill")]
         [Tooltip("The hero's unique skill, cast through the combat HUD.")]
         [SerializeField] private MrX.Player.HeroSkillData activeSkill;
+        [Tooltip("Kỹ năng thứ hai, dùng nút của Mưa Tên. Để trống thì hero dùng Mưa Tên khi đã học trong cây kỹ năng.")]
+        [SerializeField, InspectorName("Kỹ năng thứ hai")] private MrX.Player.HeroSkillData secondSkill;
+        [SerializeField, Min(0f), InspectorName("Tầm đánh (0 = tầm mặc định của cung)")] private float attackRange;
+        [Tooltip("Tự cấp khi chọn hero mà trong túi chưa có vũ khí nào dùng được.")]
+        [SerializeField, InspectorName("Vũ khí khởi đầu")] private MrX.Weapon.WeaponData starterWeapon;
+        [Tooltip("Các thẻ không có tác dụng với hero này. Thẻ trong danh sách không xuất hiện khi chọn kỹ năng.")]
+        [SerializeField, InspectorName("Thẻ kỹ năng bị loại")] private List<AbilityType> blockedAbilities = new List<AbilityType>();
         [SerializeField, InspectorName("Dùng Pháp công")] private bool usesMagicAttack;
         [SerializeField, Min(0f), InspectorName("Cộng nội lực tối đa")] private float maxManaBonus;
         [SerializeField, Min(0f), InspectorName("Cộng thể lực tối đa")] private float maxStaminaBonus;
@@ -56,6 +65,10 @@ namespace MrX.Armory
         [SerializeField, Min(-1), InspectorName("Cấp tài khoản mở hero (unlockAccountLevel)")]
         [Tooltip("-1 tạm khóa, 0 dùng quy tắc mở mặc định, từ 1 trở lên tự mở khi tài khoản đạt cấp này. Hero mặc định luôn khả dụng.")]
         private int unlockAccountLevel;
+        [Tooltip("Bật để chơi thử trong Unity Editor. Bản build luôn theo cấp mở hero ở trên.")]
+        [SerializeField, InspectorName("Mở thử trong Editor")] private bool openInEditor;
+        [Tooltip("Khi hero còn khóa, trang Anh hùng chỉ hiện bóng đen và ??? thay cho tên, chỉ số và kỹ năng.")]
+        [SerializeField, InspectorName("Che khi còn khóa")] private bool hideWhileLocked;
 
         [Space]
         [Tooltip("Authored levels override the automatic progression. Each later level adds 1% of the last authored level's base HP and damage.")]
@@ -69,6 +82,10 @@ namespace MrX.Armory
         public HeroClass Class => heroClass;
         public GameObject Prefab => prefab;
         public MrX.Player.HeroSkillData ActiveSkill => activeSkill;
+        public MrX.Player.HeroSkillData SecondSkill => secondSkill;
+        public float AttackRange => attackRange;
+        public MrX.Weapon.WeaponData StarterWeapon => starterWeapon;
+        public bool BlocksAbility(AbilityType type) => blockedAbilities != null && blockedAbilities.Contains(type);
         public bool UsesMagicAttack => usesMagicAttack;
         public float MaxManaBonus => maxManaBonus;
         public float MaxStaminaBonus => maxStaminaBonus;
@@ -79,8 +96,10 @@ namespace MrX.Armory
         public bool IsDefaultHero => isDefaultHero;
         public bool IsUnlockedByDefault => isUnlockedByDefault;
         public int UnlockAccountLevel => unlockAccountLevel;
+        public bool HideWhileLocked => hideWhileLocked;
+        public bool IsOpenForTesting => Application.isEditor && openInEditor;
         public bool IsLockedForAccount(int level) =>
-            !isDefaultHero && (unlockAccountLevel < 0 || level < unlockAccountLevel);
+            !isDefaultHero && !IsOpenForTesting && (unlockAccountLevel < 0 || level < unlockAccountLevel);
 
         public int AuthoredLevelCount => Mathf.Min(heroLevels?.Count ?? 0, MaxLevel);
         public int HeroLevelCount => AuthoredLevelCount > 0 ? MaxLevel : 0;

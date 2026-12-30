@@ -28,6 +28,13 @@ namespace MrX.UI
             public TMP_Text label;
         }
 
+        [Serializable]
+        public sealed class SkillRow
+        {
+            public Image icon, hiddenIcon;
+            public TMP_Text name, effect, cost;
+        }
+
         [Header("Duyệt hero")]
         [SerializeField] private Button previous;
         [SerializeField] private Button next;
@@ -36,6 +43,8 @@ namespace MrX.UI
         [Header("Hero")]
         [SerializeField] private Button details;
         [SerializeField] private Image portrait;
+        [Tooltip("Bóng đen thay cho ảnh khi hero bị che. Màu và viền chỉnh trên đối tượng này.")]
+        [SerializeField] private Image hiddenPortrait;
         [SerializeField] private GameObject otherAura, normalAura;
         [SerializeField] private TMP_Text nameLabel, level, role, difficulty, title;
 
@@ -51,8 +60,11 @@ namespace MrX.UI
 
         [Header("Kỹ năng")]
         [SerializeField] private GameObject skill;
-        [SerializeField] private Image skillIcon;
+        [SerializeField] private Image skillIcon, hiddenSkillIcon;
         [SerializeField] private TMP_Text skillName, skillEffect, mana, cooldown;
+        [Tooltip("Hiện thay khối trên khi hero có hai kỹ năng riêng.")]
+        [SerializeField] private GameObject twoSkills;
+        [SerializeField] private SkillRow[] skillRows;
 
         [Header("Thẻ anh hùng")]
         [SerializeField] private GameObject shard;
@@ -77,6 +89,7 @@ namespace MrX.UI
             StatType.Damage, StatType.HP, StatType.AttackSpeed, StatType.MovementSpeed, StatType.CriticalChance
         };
 
+        private const string Unknown="???";
         private static string Word(string en,string vi,string es,string pt,string fr) => MenuLanguage.Code switch
             { "vi"=>vi, "es"=>es, "pt"=>pt, "fr"=>fr, _=>en };
         private static string Number(float v) => v.ToString("0.##",CultureInfo.InvariantCulture)
@@ -92,25 +105,36 @@ namespace MrX.UI
             int index=Mathf.Clamp(save?.Level??0,0,hero.HeroLevelCount-1);
             bool mage=hero.Class==HeroClass.Mage;
             bool owned=save?.IsUnlocked==true;
+            bool hidden=!owned && hero.HideWhileLocked;
             var data=hero.GetHeroLevel(index);
 
             BindPages(armory.GetAllHeroDataList(),hero);
-            portrait.sprite=hero.Icon;
+            ShowImage(portrait,hiddenPortrait,hero.Icon,hidden);
+            details.interactable=!hidden;
             normalAura.SetActive(!mage);
             otherAura.SetActive(mage);
             title.text="HEROES";
-            nameLabel.text=MenuLanguage.Text(hero.Name);
-            level.text=Level(index+1);
-            role.text=mage ? Word("Area magic","Phép diện rộng","Magia de área","Magia em área","Magie de zone") :
+            nameLabel.text=hidden ? Unknown : MenuLanguage.Text(hero.Name);
+            level.text=hidden ? Unknown : Level(index+1);
+            role.text=hidden ? Unknown : mage ? Word("Area magic","Phép diện rộng","Magia de área","Magia em área","Magie de zone") :
+                hero.Class is HeroClass.Knight or HeroClass.Guardian ? Word("Melee","Cận chiến","Cuerpo a cuerpo","Corpo a corpo","Mêlée") :
                 hero.Class==HeroClass.Ranger ? Word("Ranged attack","Tấn công tầm xa","Ataque a distancia","Ataque à distância","Attaque à distance") :
                 data.HeroRarity.ToString();
-            difficulty.text=Difficulty(hero.Profile.Difficulty);
+            difficulty.text=Difficulty(hero.Profile.Difficulty,hidden);
 
-            BindStats(hero,data,index,armory.EquippedHero);
-            BindTraits(hero.Profile);
-            BindSkill(hero.ActiveSkill);
+            BindStats(hero,data,index,armory.EquippedHero,hidden);
+            if(hidden) traits.SetActive(false);
+            else BindTraits(hero.Profile);
+            BindSkills(hero.ActiveSkill,hero.SecondSkill,hidden);
             BindCards(hero,save,index,owned);
             BindChoice(armory,hero,owned);
+        }
+
+        private static void ShowImage(Image normal, Image silhouette, Sprite sprite, bool hidden)
+        {
+            normal.sprite=silhouette.sprite=sprite;
+            normal.enabled=!hidden;
+            silhouette.gameObject.SetActive(hidden);
         }
 
         private void BindPages(List<HeroData> heroes, HeroData hero)
@@ -125,11 +149,11 @@ namespace MrX.UI
             }
         }
 
-        private void BindStats(HeroData hero, HeroLevel data, int index, HeroData equipped)
+        private void BindStats(HeroData hero, HeroLevel data, int index, HeroData equipped, bool hidden)
         {
             statsTitle.text=Word("Stats","Chỉ số","Atributos","Atributos","Stats");
             // Both heroes are read at the same level, so the difference comes from the hero alone.
-            var other=equipped && equipped!=hero
+            var other=!hidden && equipped && equipped!=hero
                 ? equipped.GetHeroLevel(Mathf.Clamp(index,0,equipped.HeroLevelCount-1)) : null;
             comparison.text=equipped==hero ? Word("Hero in use","Hero đang dùng","Héroe en uso","Herói em uso","Héros équipé") :
                 other==null ? "" : string.Format(Word("Compared with {0} at level {1}","So với {0}, cùng cấp {1}","Comparado con {0}, nivel {1}",
@@ -142,8 +166,8 @@ namespace MrX.UI
                 string unit=stat==StatType.CriticalChance ? "%" : "";
                 float value=data.GetStatValue(stat);
                 row.label.text=Caption(stat);
-                row.value.text=Number(value)+(stat==StatType.AttackSpeed ? Word("/s","/giây","/s","/s","/s") : unit);
-                int filled=hero.Profile.GetBars(stat);
+                row.value.text=hidden ? Unknown : Number(value)+(stat==StatType.AttackSpeed ? Word("/s","/giây","/s","/s","/s") : unit);
+                int filled=hidden ? 0 : hero.Profile.GetBars(stat);
                 for(int bar=0;bar<row.bars.Length;bar++) row.bars[bar].SetActive(bar<filled);
 
                 float difference=other==null ? 0f : value-other.GetStatValue(stat);
@@ -173,13 +197,37 @@ namespace MrX.UI
             return count;
         }
 
-        private void BindSkill(HeroSkillData active)
+        private void BindSkills(HeroSkillData active, HeroSkillData second, bool hidden)
         {
-            skill.SetActive(active);
+            skill.SetActive(active && !second);
+            twoSkills.SetActive(active && second);
             if(!active) return;
-            skillIcon.sprite=active.Icon;
-            skillName.text=active.DisplayName;
-            skillEffect.text=active switch
+            if(!second)
+            {
+                ShowImage(skillIcon,hiddenSkillIcon,active.Icon,hidden);
+                skillName.text=hidden ? Unknown : active.DisplayName;
+                skillEffect.text=hidden ? "" : Effect(active);
+                mana.text=hidden ? Unknown : Mana(active);
+                cooldown.text=hidden ? Unknown : Cooldown(active);
+                return;
+            }
+            BindSkillRow(skillRows[0],active,hidden);
+            BindSkillRow(skillRows[1],second,hidden);
+        }
+
+        private static void BindSkillRow(SkillRow row, HeroSkillData data, bool hidden)
+        {
+            ShowImage(row.icon,row.hiddenIcon,data.Icon,hidden);
+            row.name.text=hidden ? Unknown : data.DisplayName;
+            row.effect.text=hidden ? "" : Effect(data);
+            row.cost.text=hidden ? "" : Mana(data)+"  ·  "+Cooldown(data);
+        }
+
+        private static string Mana(HeroSkillData data) => Number(data.ManaCost)+" MP";
+        private static string Cooldown(HeroSkillData data) => string.Format(
+            Word("Cooldown {0}s","Hồi {0} giây","Recarga {0}s","Recarga {0}s","Recharge {0}s"),Number(data.Cooldown));
+
+        private static string Effect(HeroSkillData data) => data switch
             {
                 RangerFurySkillData fury => string.Format(fury.DamageMultiplier>1f ?
                     Word("Rapid fire for {0}s,\ndamage +{1}%.","Bắn liên tục trong {0} giây,\nsát thương tăng {1}%.","Disparo rápido de {0}s,\ndaño +{1}%.",
@@ -188,11 +236,9 @@ namespace MrX.UI
                     Number(fury.Duration),Number((fury.DamageMultiplier-1f)*100f)),
                 MageIceOrbSkillData orb => string.Format(Word("Explodes in an area\nfor {0}× attack damage.","Nổ lan, sát thương\ngấp {0} lần Sức công.",
                     "Explota en área\ncon {0}× de ataque.","Explode em área\ncom {0}× de ataque.","Explose en zone,\n{0}× l'attaque."),Number(orb.DamageMultiplier)),
+                HeroKitSkillData kit => kit.GetDescription(),
                 _ => ""
             };
-            mana.text=Number(active.ManaCost)+" MP";
-            cooldown.text=string.Format(Word("Cooldown {0}s","Hồi {0} giây","Recarga {0}s","Recarga {0}s","Recharge {0}s"),Number(active.Cooldown));
-        }
 
         private void BindCards(HeroData hero, HeroSaveData save, int index, bool owned)
         {
@@ -236,9 +282,9 @@ namespace MrX.UI
             _ => Word("Crit","Chí mạng","Crítico","Crítico","Critique")
         };
 
-        private static string Difficulty(HeroDifficulty value)
+        private static string Difficulty(HeroDifficulty value, bool hidden)
         {
-            string text=value switch
+            string text=hidden ? Unknown : value switch
             {
                 HeroDifficulty.Easy => Word("Easy","Dễ","Fácil","Fácil","Facile"),
                 HeroDifficulty.Hard => Word("Hard","Khó","Difícil","Difícil","Difficile"),

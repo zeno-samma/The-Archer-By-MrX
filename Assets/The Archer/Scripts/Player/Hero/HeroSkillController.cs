@@ -13,12 +13,14 @@ namespace MrX.Player
         public string heroId;
         public float cooldownRemaining;
         public float buffRemaining;
+        public float secondCooldownRemaining;
     }
 
     public sealed class HeroSkillController : MonoBehaviour
     {
         [SerializeField] private UI.RunRageBar view;
         [SerializeField, Tooltip("Lướt và Mưa Tên, dùng chung cho mọi hero.")] private RunSkillController sharedSkills;
+        [SerializeField, Tooltip("Hai kỹ năng riêng của hero dùng Hero Kit Skill Data.")] private HeroKitController kitSkills;
 
         private PlayerBehavior player;
         private HeroBehavior caster;
@@ -35,10 +37,15 @@ namespace MrX.Player
         public void Begin(PlayerBehavior runPlayer, HeroData hero, ContinuePlayingSave run)
         {
             End();
-            if (sharedSkills != null) sharedSkills.Begin(runPlayer, run);
+            if (sharedSkills != null) sharedSkills.Begin(runPlayer, run, hero != null && hero.SecondSkill != null);
             if (hero == null || runPlayer == null || run == null || !(runPlayer.Hero is HeroBehavior runHero)) return;
 
             var configuredSkill = hero.ActiveSkill;
+            if (configuredSkill is HeroKitSkillData)
+            {
+                if (kitSkills != null) kitSkills.Begin(runPlayer, runHero, hero, run, sharedSkills);
+                return;
+            }
             if (configuredSkill is MageIceOrbSkillData iceOrb)
             {
                 if (iceOrb.ProjectilePrefab == null || StageController.ProjectilesManager == null) return;
@@ -212,6 +219,7 @@ namespace MrX.Player
         public void End()
         {
             if (sharedSkills != null) sharedSkills.End();
+            if (kitSkills != null) kitSkills.End();
             RemoveFury();
             if (player != null) player.UnsubscribeOnDefeat(OnPlayerDefeated);
             player = null;

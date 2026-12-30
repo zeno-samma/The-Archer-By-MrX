@@ -610,7 +610,8 @@ namespace MrX.UI
             }
         }
 
-        private bool ShowsNightmareBossLoot =>
+        // The chest slot stands in for the boss loot button only in menus that have no such button.
+        private bool ShowsNightmareBossLoot => bossLootButton == null &&
             selectedDifficulty == StageDifficulty.Nightmare && nightmareBossLootChestIcon != null && bossLootPopup != null;
 
         private void RefreshStarReward(StageData stage)

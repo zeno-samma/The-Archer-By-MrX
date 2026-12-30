@@ -1,0 +1,44 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 043285f554496b44da173d97523aee11, type: 3}
+  m_Name: Meteor
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.Player.HeroKitSkillData
+  displayName: Meteor
+  vietnameseName: "Thi\xEAn th\u1EA1ch"
+  icon: {fileID: 21300000, guid: ebf2d7a2504454f459d0fe30d1b401c5, type: 3}
+  manaCost: 65
+  cooldown: 16
+  kind: 1
+  vietnameseDescription: "R\u01A1i v\xE0o ch\u1ED7 \u0111\xF4ng qu\xE1i nh\u1EA5t, n\u1ED5 {2:0.#} m, {0:0}% s\u1EE9c c\xF4ng, th\xEAm {7:0}% ch\xED m\u1EA1ng."
+  englishDescription: Falls on the biggest group. {2:0.#} m area, {0:0}% attack, +{7:0}% crit chance.
+  damageMultiplier: 8
+  bonusCriticalChance: 35
+  radius: 3.5
+  range: 14
+  maxTargets: 1
+  stun: 0
+  knockback: 1.2
+  castDelay: 0.35
+  duration: 0.6
+  dashDistance: 0
+  attackBonus: 0
+  attackSpeedBonus: 0
+  damageTakenReduction: 0
+  healFraction: 0
+  animationState: Skill 2
+  finishAnimationState: 
+  castEffect: {fileID: 0}
+  impactEffect: {fileID: 5565378901051388209, guid: 52e47498bf69f854d984f3d88c520095, type: 3}
+  fallingSpell: {fileID: 5017882174659015838, guid: e8429fd718d8f1d4ba2b0b555f0eb06c, type: 3}
+  lightningBolt: {fileID: 0}
+  castSound: {fileID: 0}
+  impactSound: {fileID: 11400000, guid: 4ae372a88ad3b064b87ff3874e1092d4, type: 2}

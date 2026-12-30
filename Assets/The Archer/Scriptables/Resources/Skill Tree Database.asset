@@ -13,6 +13,9 @@ MonoBehaviour:
   m_Name: Skill Tree Database
   m_EditorClassIdentifier: Assembly-CSharp::MrX.Skills.SkillTreeDatabase
   requiredAccountLevel: 50
+  resetPrice:
+    currencyId: gold
+    amount: 10000
   dash:
     vietnameseName: "L\u01B0\u1EDBt"
     englishName: Dash
@@ -44,6 +47,8 @@ MonoBehaviour:
   - id: dash_swift
     branch: 0
     effect: 0
+    skill: 0
+    cell: 
     vietnameseName: "L\u01B0\u1EDBt nhanh"
     englishName: Swift Dash
     vietnameseDescription: "Gi\u1EA3m th\u1EDDi gian h\u1ED3i c\u1EE7a L\u01B0\u1EDBt."
@@ -56,6 +61,8 @@ MonoBehaviour:
   - id: dash_stride
     branch: 0
     effect: 1
+    skill: 0
+    cell: 
     vietnameseName: "S\u1EA3i xa"
     englishName: Long Stride
     vietnameseDescription: "T\u0103ng qu\xE3ng \u0111\u01B0\u1EDDng c\u1EE7a m\u1ED7i l\u1EA7n L\u01B0\u1EDBt."
@@ -68,6 +75,8 @@ MonoBehaviour:
   - id: dash_light
     branch: 0
     effect: 2
+    skill: 0
+    cell: 
     vietnameseName: "Nh\u1EB9 g\xF3t"
     englishName: Light Step
     vietnameseDescription: "M\u1ED7i l\u1EA7n L\u01B0\u1EDBt t\u1ED1n \xEDt th\u1EC3 l\u1EF1c h\u01A1n."
@@ -80,6 +89,8 @@ MonoBehaviour:
   - id: dash_phantom
     branch: 0
     effect: 3
+    skill: 0
+    cell: 
     vietnameseName: "Th\xE2n \u1EA3o"
     englishName: Phantom
     vietnameseDescription: "Kh\xF4ng nh\u1EADn s\xE1t th\u01B0\u01A1ng trong kho\u1EA3nh kh\u1EAFc v\u1EEBa L\u01B0\u1EDBt."
@@ -92,10 +103,12 @@ MonoBehaviour:
   - id: dash_momentum
     branch: 0
     effect: 4
+    skill: 0
+    cell: 
     vietnameseName: "\u0110\xE0 t\u1EA5n c\xF4ng"
     englishName: Momentum
-    vietnameseDescription: "Ph\xE1t b\u1EAFn \u0111\u1EA7u ti\xEAn sau khi L\u01B0\u1EDBt m\u1EA1nh h\u01A1n."
-    englishDescription: The first shot after a Dash hits harder.
+    vietnameseDescription: "\u0110\xF2n \u0111\u1EA7u ti\xEAn sau khi L\u01B0\u1EDBt m\u1EA1nh h\u01A1n."
+    englishDescription: The first hit after a Dash is stronger.
     icon: {fileID: 21300000, guid: 89ccaa78b97dbc843ba9c5e701fa9c64, type: 3}
     maxRank: 2
     pointsPerRank: 4
@@ -104,6 +117,8 @@ MonoBehaviour:
   - id: impact_unlock
     branch: 1
     effect: 10
+    skill: 0
+    cell: 
     vietnameseName: "M\u01B0a T\xEAn"
     englishName: Arrow Rain
     vietnameseDescription: "Tr\xFAt t\xEAn xu\u1ED1ng ch\u1ED7 qu\xE1i \u0111ang ng\u1EAFm, l\xE0m ch\u1EADm qu\xE1i th\u01B0\u1EDDng trong v\xF9ng."
@@ -116,6 +131,8 @@ MonoBehaviour:
   - id: impact_wide
     branch: 1
     effect: 12
+    skill: 0
+    cell: 
     vietnameseName: "Lan r\u1ED9ng"
     englishName: Wide Rain
     vietnameseDescription: "V\xF9ng t\xEAn r\u01A1i r\u1ED9ng h\u01A1n."
@@ -128,6 +145,8 @@ MonoBehaviour:
   - id: impact_power
     branch: 1
     effect: 11
+    skill: 0
+    cell: 
     vietnameseName: "Uy l\u1EF1c"
     englishName: Heavy Arrows
     vietnameseDescription: "M\u1ED7i m\u0169i t\xEAn g\xE2y th\xEAm s\xE1t th\u01B0\u01A1ng."
@@ -140,6 +159,8 @@ MonoBehaviour:
   - id: impact_haste
     branch: 1
     effect: 13
+    skill: 0
+    cell: 
     vietnameseName: "H\u1ED3i nhanh"
     englishName: Quick Recovery
     vietnameseDescription: "Gi\u1EA3m th\u1EDDi gian h\u1ED3i c\u1EE7a M\u01B0a T\xEAn."
@@ -152,6 +173,8 @@ MonoBehaviour:
   - id: impact_stun
     branch: 1
     effect: 14
+    skill: 0
+    cell: 
     vietnameseName: "Ghim ch\xE2n"
     englishName: Pin Down
     vietnameseDescription: "\u0110\u1EE3t t\xEAn \u0111\u1EA7u ghim qu\xE1i th\u01B0\u1EDDng t\u1EA1i ch\u1ED7. Boss kh\xF4ng b\u1ECB ghim."
@@ -164,6 +187,8 @@ MonoBehaviour:
   - id: passive_endurance
     branch: 2
     effect: 20
+    skill: 0
+    cell: 
     vietnameseName: "D\u1EBBo dai"
     englishName: Endurance
     vietnameseDescription: "T\u0103ng th\u1EC3 l\u1EF1c t\u1ED1i \u0111a."
@@ -176,6 +201,8 @@ MonoBehaviour:
   - id: passive_focus
     branch: 2
     effect: 22
+    skill: 0
+    cell: 
     vietnameseName: "T\u1EADp trung"
     englishName: Focus
     vietnameseDescription: "N\u1ED9i l\u1EF1c h\u1ED3i nhanh h\u01A1n."
@@ -188,6 +215,8 @@ MonoBehaviour:
   - id: passive_wind
     branch: 2
     effect: 21
+    skill: 0
+    cell: 
     vietnameseName: "H\u1ED3i s\u1EE9c"
     englishName: Second Wind
     vietnameseDescription: "Th\u1EC3 l\u1EF1c h\u1ED3i nhanh h\u01A1n."
@@ -200,10 +229,12 @@ MonoBehaviour:
   - id: passive_mastery
     branch: 2
     effect: 23
+    skill: 0
+    cell: 
     vietnameseName: "Thu\u1EA7n th\u1EE5c"
     englishName: Mastery
-    vietnameseDescription: "K\u1EF9 n\u0103ng hero v\xE0 M\u01B0a T\xEAn h\u1ED3i nhanh h\u01A1n."
-    englishDescription: Hero skill and Arrow Rain recover faster.
+    vietnameseDescription: "M\u1ECDi k\u1EF9 n\u0103ng tr\u1EEB L\u01B0\u1EDBt h\u1ED3i nhanh h\u01A1n."
+    englishDescription: Every skill except Dash recovers faster.
     icon: {fileID: 21300000, guid: d3614358f749a584abc13eafda238c6e, type: 3}
     maxRank: 5
     pointsPerRank: 2
@@ -212,6 +243,8 @@ MonoBehaviour:
   - id: passive_guard
     branch: 2
     effect: 25
+    skill: 0
+    cell: 
     vietnameseName: "H\u1ED9 th\xE2n"
     englishName: Guard
     vietnameseDescription: "Nh\u1EADn \xEDt s\xE1t th\u01B0\u01A1ng h\u01A1n trong 2 gi\xE2y sau khi d\xF9ng M\u01B0a T\xEAn."
@@ -224,6 +257,8 @@ MonoBehaviour:
   - id: passive_finisher
     branch: 2
     effect: 24
+    skill: 0
+    cell: 
     vietnameseName: "S\xE1t chi\xEAu"
     englishName: Finisher
     vietnameseDescription: "T\u0103ng s\xE1t th\u01B0\u01A1ng M\u01B0a T\xEAn v\xE0 chi\xEAu c\u1EE7a hero. V\u1EDBi Cu\u1ED3ng N\u1ED9, ch\u1EC9 ph\u1EA7n t\u0103ng c\xF4ng c\u1EE7a chi\xEAu \u0111\u01B0\u1EE3c c\u1ED9ng."
@@ -233,3 +268,310 @@ MonoBehaviour:
     pointsPerRank: 2
     valuePerRank: 0.02
     prerequisiteId: passive_mastery
+  heroBranches:
+  - hero: {fileID: 11400000, guid: 39cb5180b7c56484d88b22b09c25a639, type: 2}
+    vietnameseName: "Ph\xE9p thu\u1EADt"
+    englishName: Magic
+    nodes:
+    - id: mage_chain
+      branch: 1
+      effect: 30
+      skill: 1
+      cell: impact_unlock
+      vietnameseName: "S\xE9t lan"
+      englishName: Chain Bolt
+      vietnameseDescription: "Thi\xEAn l\xF4i \u0111\xE1nh th\xEAm qu\xE1i m\u1ED7i l\u1EA7n."
+      englishDescription: Thunderstorm strikes more enemies.
+      icon: {fileID: 21300000, guid: 5bce33fb994c491ba419e6cf07b984c8, type: 3}
+      maxRank: 1
+      pointsPerRank: 3
+      valuePerRank: 2
+      prerequisiteId: 
+    - id: mage_blast
+      branch: 1
+      effect: 31
+      skill: 2
+      cell: impact_wide
+      vietnameseName: "V\xF9ng n\u1ED5"
+      englishName: Wide Blast
+      vietnameseDescription: "Thi\xEAn th\u1EA1ch n\u1ED5 r\u1ED9ng h\u01A1n."
+      englishDescription: Meteor explodes over a wider area.
+      icon: {fileID: 21300000, guid: f67a8d608f2241c18748eb1f8aff98db, type: 3}
+      maxRank: 4
+      pointsPerRank: 1
+      valuePerRank: 0.1
+      prerequisiteId: mage_chain
+    - id: mage_power
+      branch: 1
+      effect: 32
+      skill: 1
+      cell: impact_power
+      vietnameseName: "Uy l\u1EF1c ph\xE9p"
+      englishName: Spell Power
+      vietnameseDescription: "Thi\xEAn l\xF4i g\xE2y th\xEAm s\xE1t th\u01B0\u01A1ng."
+      englishDescription: Thunderstorm deals more damage.
+      icon: {fileID: 21300000, guid: fe04551bc2c74b7b919bba5e7bcd9cbd, type: 3}
+      maxRank: 5
+      pointsPerRank: 2
+      valuePerRank: 0.015
+      prerequisiteId: mage_chain
+    - id: mage_haste
+      branch: 1
+      effect: 33
+      skill: 2
+      cell: impact_haste
+      vietnameseName: "H\u1ED3i nhanh"
+      englishName: Haste
+      vietnameseDescription: "Gi\u1EA3m th\u1EDDi gian h\u1ED3i c\u1EE7a Thi\xEAn th\u1EA1ch."
+      englishDescription: Meteor recovers faster.
+      icon: {fileID: 21300000, guid: fa3a314d9c6b4395853cca3f2c27d579, type: 3}
+      maxRank: 4
+      pointsPerRank: 2
+      valuePerRank: 0.1
+      prerequisiteId: mage_power
+    - id: mage_paralyse
+      branch: 1
+      effect: 34
+      skill: 1
+      cell: impact_stun
+      vietnameseName: "T\xEA li\u1EC7t"
+      englishName: Paralyse
+      vietnameseDescription: "Thi\xEAn l\xF4i l\xE0m cho\xE1ng qu\xE1i th\u01B0\u1EDDng. Boss kh\xF4ng b\u1ECB cho\xE1ng."
+      englishDescription: Thunderstorm stuns normal enemies. Bosses are not affected.
+      icon: {fileID: 21300000, guid: dbab141889b54a21a20fd478bdf7818c, type: 3}
+      maxRank: 2
+      pointsPerRank: 4
+      valuePerRank: 0.3
+      prerequisiteId: mage_blast
+    - id: mage_finisher
+      branch: 2
+      effect: 32
+      skill: 2
+      cell: passive_finisher
+      vietnameseName: "S\xE1t chi\xEAu"
+      englishName: Finisher
+      vietnameseDescription: "Thi\xEAn th\u1EA1ch g\xE2y th\xEAm s\xE1t th\u01B0\u01A1ng."
+      englishDescription: Meteor deals more damage.
+      icon: {fileID: 21300000, guid: 1bd6e839ae111014a9b8b191298f112a, type: 3}
+      maxRank: 5
+      pointsPerRank: 2
+      valuePerRank: 0.015
+      prerequisiteId: passive_mastery
+    - id: mage_guard
+      branch: 2
+      effect: 25
+      skill: 0
+      cell: passive_guard
+      vietnameseName: "H\u1ED9 th\xE2n"
+      englishName: Guard
+      vietnameseDescription: "Nh\u1EADn \xEDt s\xE1t th\u01B0\u01A1ng h\u01A1n trong 2 gi\xE2y sau khi d\xF9ng m\u1ED9t k\u1EF9 n\u0103ng."
+      englishDescription: Take less damage for 2 seconds after using a skill.
+      icon: {fileID: 21300000, guid: b248664d14beaa04b902ad0201be8fa1, type: 3}
+      maxRank: 1
+      pointsPerRank: 3
+      valuePerRank: 0.1
+      prerequisiteId: passive_wind
+  - hero: {fileID: 11400000, guid: d0a5032bcc0d6174996b2c709a2c5277, type: 2}
+    vietnameseName: "Ki\u1EBFm khi\xEAn"
+    englishName: Sword & Shield
+    nodes:
+    - id: knight_ward
+      branch: 1
+      effect: 35
+      skill: 2
+      cell: impact_unlock
+      vietnameseName: "Khi\xEAn b\u1EC1n"
+      englishName: Lasting Shield
+      vietnameseDescription: "Khi\xEAn h\u1ED9 th\u1EC3 che ch\u1EAFn l\xE2u h\u01A1n."
+      englishDescription: Shield Guard lasts longer.
+      icon: {fileID: 21300000, guid: a61b451d20b549e59fe000b4fb15e77b, type: 3}
+      maxRank: 1
+      pointsPerRank: 3
+      valuePerRank: 0.5
+      prerequisiteId: 
+    - id: knight_quake
+      branch: 1
+      effect: 31
+      skill: 2
+      cell: impact_wide
+      vietnameseName: "Ch\u1EA5n \u0111\u1ED9ng"
+      englishName: Quake
+      vietnameseDescription: "C\xFA \u0111\u1EADp khi\xEAn tr\xFAng v\xF9ng r\u1ED9ng h\u01A1n."
+      englishDescription: The shield slam hits a wider area.
+      icon: {fileID: 21300000, guid: 8cd209eb01134c8ba0965b55fbeb601e, type: 3}
+      maxRank: 4
+      pointsPerRank: 1
+      valuePerRank: 0.1
+      prerequisiteId: knight_ward
+    - id: knight_edge
+      branch: 1
+      effect: 32
+      skill: 1
+      cell: impact_power
+      vietnameseName: "Ki\u1EBFm s\u1EAFc"
+      englishName: Sharp Edge
+      vietnameseDescription: "Lao ki\u1EBFm g\xE2y th\xEAm s\xE1t th\u01B0\u01A1ng."
+      englishDescription: Sword Dash deals more damage.
+      icon: {fileID: 21300000, guid: bc8555bead464bdaac533533e6d9ed59, type: 3}
+      maxRank: 5
+      pointsPerRank: 2
+      valuePerRank: 0.015
+      prerequisiteId: knight_ward
+    - id: knight_haste
+      branch: 1
+      effect: 33
+      skill: 2
+      cell: impact_haste
+      vietnameseName: "H\u1ED3i nhanh"
+      englishName: Haste
+      vietnameseDescription: "Gi\u1EA3m th\u1EDDi gian h\u1ED3i c\u1EE7a Khi\xEAn h\u1ED9 th\u1EC3."
+      englishDescription: Shield Guard recovers faster.
+      icon: {fileID: 21300000, guid: 6738eb6e771649d9998d32e71de32a17, type: 3}
+      maxRank: 4
+      pointsPerRank: 2
+      valuePerRank: 0.25
+      prerequisiteId: knight_edge
+    - id: knight_daze
+      branch: 1
+      effect: 34
+      skill: 2
+      cell: impact_stun
+      vietnameseName: "Cho\xE1ng v\xE1ng"
+      englishName: Daze
+      vietnameseDescription: "C\xFA \u0111\u1EADp khi\xEAn l\xE0m cho\xE1ng qu\xE1i th\u01B0\u1EDDng l\xE2u h\u01A1n. Boss kh\xF4ng b\u1ECB cho\xE1ng."
+      englishDescription: The shield slam stuns normal enemies longer. Bosses are not affected.
+      icon: {fileID: 21300000, guid: bb4f7e2092414223bdd17d4e6a734308, type: 3}
+      maxRank: 2
+      pointsPerRank: 4
+      valuePerRank: 0.3
+      prerequisiteId: knight_quake
+    - id: knight_finisher
+      branch: 2
+      effect: 32
+      skill: 2
+      cell: passive_finisher
+      vietnameseName: "S\xE1t chi\xEAu"
+      englishName: Finisher
+      vietnameseDescription: "C\xFA \u0111\u1EADp khi\xEAn g\xE2y th\xEAm s\xE1t th\u01B0\u01A1ng."
+      englishDescription: The shield slam deals more damage.
+      icon: {fileID: 21300000, guid: 1bd6e839ae111014a9b8b191298f112a, type: 3}
+      maxRank: 5
+      pointsPerRank: 2
+      valuePerRank: 0.015
+      prerequisiteId: passive_mastery
+    - id: knight_guard
+      branch: 2
+      effect: 25
+      skill: 0
+      cell: passive_guard
+      vietnameseName: "H\u1ED9 th\xE2n"
+      englishName: Guard
+      vietnameseDescription: "Nh\u1EADn \xEDt s\xE1t th\u01B0\u01A1ng h\u01A1n trong 2 gi\xE2y sau Lao ki\u1EBFm ho\u1EB7c khi khi\xEAn v\u1EEBa h\u1EBFt."
+      englishDescription: Take less damage for 2 seconds after Sword Dash or when the shield ends.
+      icon: {fileID: 21300000, guid: b248664d14beaa04b902ad0201be8fa1, type: 3}
+      maxRank: 1
+      pointsPerRank: 3
+      valuePerRank: 0.1
+      prerequisiteId: passive_wind
+  - hero: {fileID: 11400000, guid: 3991bd1fe24a1734183052aad0cd657e, type: 2}
+    vietnameseName: "Chi\u1EBFn \xFD"
+    englishName: War Spirit
+    nodes:
+    - id: guardian_echo
+      branch: 1
+      effect: 35
+      skill: 1
+      cell: impact_unlock
+      vietnameseName: "Vang l\xE2u"
+      englishName: Echo
+      vietnameseDescription: "S\u1EE9c m\u1EA1nh t\u1EEB Ti\u1EBFng h\xE9t k\xE9o d\xE0i h\u01A1n."
+      englishDescription: The power of War Cry lasts longer.
+      icon: {fileID: 21300000, guid: 4c44d3d5b2c0464785453bda47a6541c, type: 3}
+      maxRank: 1
+      pointsPerRank: 3
+      valuePerRank: 1
+      prerequisiteId: 
+    - id: guardian_reach
+      branch: 1
+      effect: 31
+      skill: 1
+      cell: impact_wide
+      vietnameseName: Vang xa
+      englishName: Far Roar
+      vietnameseDescription: "Ti\u1EBFng h\xE9t tr\xFAng qu\xE1i \u1EDF xa h\u01A1n."
+      englishDescription: War Cry hits enemies farther away.
+      icon: {fileID: 21300000, guid: a134361ff358430596a6a68760ff3a0f, type: 3}
+      maxRank: 4
+      pointsPerRank: 1
+      valuePerRank: 0.25
+      prerequisiteId: guardian_echo
+    - id: guardian_wrath
+      branch: 1
+      effect: 37
+      skill: 1
+      cell: impact_power
+      vietnameseName: "S\xE1t kh\xED"
+      englishName: Wrath
+      vietnameseDescription: "Ti\u1EBFng h\xE9t t\u0103ng th\xEAm S\u1EE9c c\xF4ng."
+      englishDescription: War Cry raises Attack further.
+      icon: {fileID: 21300000, guid: 1d81b78180f0417b833c52a706404292, type: 3}
+      maxRank: 5
+      pointsPerRank: 2
+      valuePerRank: 0.01
+      prerequisiteId: guardian_echo
+    - id: guardian_haste
+      branch: 1
+      effect: 33
+      skill: 2
+      cell: impact_haste
+      vietnameseName: "H\u1ED3i nhanh"
+      englishName: Haste
+      vietnameseDescription: "Gi\u1EA3m th\u1EDDi gian h\u1ED3i c\u1EE7a H\u1ED3i ph\u1EE5c."
+      englishDescription: Second Wind recovers faster.
+      icon: {fileID: 21300000, guid: 73c07f3ade6246ab8520fc637be4c050, type: 3}
+      maxRank: 4
+      pointsPerRank: 2
+      valuePerRank: 0.5
+      prerequisiteId: guardian_wrath
+    - id: guardian_mend
+      branch: 1
+      effect: 36
+      skill: 2
+      cell: impact_stun
+      vietnameseName: "\u0110\u1EA1i h\u1ED3i ph\u1EE5c"
+      englishName: Mend
+      vietnameseDescription: "H\u1ED3i ph\u1EE5c tr\u1EA3 l\u1EA1i nhi\u1EC1u m\xE1u h\u01A1n."
+      englishDescription: Second Wind restores more HP.
+      icon: {fileID: 21300000, guid: 4accf88808534eacaf53bbe3792e2e28, type: 3}
+      maxRank: 2
+      pointsPerRank: 4
+      valuePerRank: 0.015
+      prerequisiteId: guardian_reach
+    - id: guardian_finisher
+      branch: 2
+      effect: 24
+      skill: 0
+      cell: passive_finisher
+      vietnameseName: "S\xE1t chi\xEAu"
+      englishName: Finisher
+      vietnameseDescription: "T\u0103ng s\xE1t th\u01B0\u01A1ng c\u1EE7a Ti\u1EBFng h\xE9t."
+      englishDescription: Stronger War Cry hit.
+      icon: {fileID: 21300000, guid: 1bd6e839ae111014a9b8b191298f112a, type: 3}
+      maxRank: 5
+      pointsPerRank: 2
+      valuePerRank: 0.02
+      prerequisiteId: passive_mastery
+    - id: guardian_guard
+      branch: 2
+      effect: 25
+      skill: 0
+      cell: passive_guard
+      vietnameseName: "H\u1ED9 th\xE2n"
+      englishName: Guard
+      vietnameseDescription: "Nh\u1EADn \xEDt s\xE1t th\u01B0\u01A1ng h\u01A1n trong 2 gi\xE2y sau khi d\xF9ng m\u1ED9t k\u1EF9 n\u0103ng."
+      englishDescription: Take less damage for 2 seconds after using a skill.
+      icon: {fileID: 21300000, guid: b248664d14beaa04b902ad0201be8fa1, type: 3}
+      maxRank: 1
+      pointsPerRank: 3
+      valuePerRank: 0.1
+      prerequisiteId: passive_wind

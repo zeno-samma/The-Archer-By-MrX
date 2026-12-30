@@ -59,7 +59,7 @@ namespace MrX
         internal void RefreshAccess(HeroData hero, int accountLevel)
         {
             IsAccessLocked = hero.IsLockedForAccount(accountLevel);
-            if (!IsAccessLocked && (hero.IsDefaultHero || hero.IsUnlockedByDefault || hero.UnlockAccountLevel > 0))
+            if (!IsAccessLocked && (hero.IsDefaultHero || hero.IsUnlockedByDefault || hero.UnlockAccountLevel > 0 || hero.IsOpenForTesting))
                 isUlocked = true;
         }
         public int Level

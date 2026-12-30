@@ -205,12 +205,15 @@ namespace MrX
         }
 
         /// <summary>Starts a short dash along the joystick, or forward when it is idle. Walls shorten the path.</summary>
-        internal bool TryDash(float distance, float duration, float staminaCost, float immunity)
+        internal bool TryDash(float distance, float duration, float staminaCost, float immunity, EnemyBehavior idleAim = null)
         {
             if (!IsPlaying || !IsAlive || !IsMovingAlowed || IsDashing || IsElementStunned || Stamina < staminaCost) return false;
 
             var input = GameController.InputManager.MovementValue.X0Y();
-            var direction = (input.sqrMagnitude > 0.01f ? input : transform.forward).SetY(0).normalized;
+            var idle = idleAim != null ? (idleAim.Position - transform.position).SetY(0) : transform.forward;
+            // A large boss can stand on the same spot as the player, which gives no direction.
+            if (idle.sqrMagnitude < 0.01f) idle = transform.forward;
+            var direction = (input.sqrMagnitude > 0.01f ? input : idle).SetY(0).normalized;
             if (!TryGetDashStep(direction, distance, out var step) || !heroResources.TrySpendStamina(staminaCost)) return false;
 
             ContinuePlayingSave.HeroResources = heroResources.Snapshot;
@@ -380,6 +383,8 @@ namespace MrX
         public virtual void RegisterEnemiesDetector(EnemiesDetector detector)
         {
             EnemiesDetector = detector;
+            float heroRange = GameController.ArmoryManager?.EquippedHero?.AttackRange ?? 0f;
+            if (heroRange > 0f) detector.SetInitialRadius(heroRange);
 
             Stats.ArrowRangeStat.ChangeInitialValue(EnemiesDetector.InitialRadius);
 

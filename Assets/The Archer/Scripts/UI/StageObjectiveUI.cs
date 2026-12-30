@@ -31,7 +31,7 @@ namespace MrX.UI
         {
             var prefWidth = stageIdText.preferredWidth;
 
-            leftOffset = leftDecorImage.rectTransform.anchoredPosition.x - prefWidth / 2f;
+            leftOffset = leftDecorImage.rectTransform.anchoredPosition.x + prefWidth / 2f;
             rightOffset = rightDecorImage.rectTransform.anchoredPosition.x - prefWidth / 2f;
         }
 
@@ -48,7 +48,7 @@ namespace MrX.UI
             stageIdText.ForceMeshUpdate();
 
             var halfWidth = stageIdText.preferredWidth / 2f;
-            leftDecorImage.rectTransform.SetAnchoredPositionX(halfWidth + leftOffset);
+            leftDecorImage.rectTransform.SetAnchoredPositionX(leftOffset - halfWidth);
             rightDecorImage.rectTransform.SetAnchoredPositionX(halfWidth + rightOffset);
 
             objectiveText.text = MenuLanguage.Text(StageController.IsEndlessRun ? "Nightmare" : stageData.StageObjective);
