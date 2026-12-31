@@ -37,6 +37,23 @@ Riêng ải 10 còn có sát thương quái và boss ×1,9, đánh trúng +400, 
 3. Trận quá dài thì giảm **Máu quái ×**. Hai hệ số không ảnh hưởng nhau.
 4. Đánh thử rồi đối chiếu `boss_wave_v1.csv` và `run_summary_v2.csv` trong thư mục save.
 
+### Tác động của mức tốn nội lực mới
+
+Tính ngày 31/12/2026, sau khi kỹ năng tốn nhiều nội lực hơn. Bảng ghi thời gian hạ boss X-3 trên thước ở trên. Khoảng số ứng với bộ Common đến Rare.
+
+| Mốc | Trước | Vào trận đầy nội lực | Vào trận còn 30%: Cung thủ | Vào trận còn 30%: Pháp sư |
+| --- | ---: | ---: | ---: | ---: |
+| 3-3, bộ ải 3 chưa +4 | 28 | 28 | 33 | 34–36 |
+| 6-3, bộ ải 6 khoảng +2 | 45 | 45–50 | 43–54 | 54–58 |
+| 9-3, bộ ải 7 +4 | 55 | 55 | 55 | 55 |
+| 9-3, bộ ải 7 chưa +4 | 55 | 55–61 | 55–60 | 66–72 |
+| 10-3, bộ +4 | 75 | 75 | 77–79 | 75 |
+| 10-3, chưa +4 | 75 | 75–82 | 75–84 | 89–97 |
+
+- Ba mốc chặn và quãng dễ thở giữ nguyên hình dạng, không cần sửa máu quái hoặc boss.
+- Khi đánh quái liên tục và nội lực đã cạn, Cung thủ dọn chậm hơn tối đa 15%, Pháp sư chậm hơn 12–31%. Có đồ +4 thì gần như không đổi.
+- Đây là phép tính trên giấy cho một mục tiêu, chưa tính lợi thế đánh lan của Pháp sư. Hiệp sĩ và Hộ pháp chưa tính vì đang khóa với người chơi.
+
 ### Giới hạn đã biết
 
 - Bảng tính từ dữ liệu và nhật ký, chưa được người chơi đánh hết cả ba mốc.

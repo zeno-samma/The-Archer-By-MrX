@@ -15,17 +15,18 @@ MonoBehaviour:
   displayName: War Cry
   vietnameseName: "Ti\u1EBFng h\xE9t"
   icon: {fileID: 21300000, guid: 505f2f38aa9141343b5d50dac4711ff6, type: 3}
-  manaCost: 60
+  manaCost: 100
+  manaCostPerRank: 4
   cooldown: 14
   kind: 4
-  vietnameseDescription: "H\u1EA5t v\u0103ng qu\xE1i, {0:0}% s\u1EE9c c\xF4ng. T\u0103ng {4:0}% c\xF4ng v\xE0 t\u1ED1c \u0111\xE1nh, {9:0}% th\u1EE7, {3:0.#} gi\xE2y."
-  englishDescription: Knock enemies back, {0:0}% attack. +{4:0}% attack and attack speed, {9:0}% less damage taken, {3:0.#}s.
+  vietnameseDescription: "H\u1EA5t v\u0103ng, cho\xE1ng {10:0.#} gi\xE2y, {0:0}% s\u1EE9c c\xF4ng. T\u0103ng {4:0}% c\xF4ng v\xE0 t\u1ED1c \u0111\xE1nh, {9:0}% th\u1EE7, {3:0.#} gi\xE2y."
+  englishDescription: Knockback, {10:0.#}s stun, {0:0}% attack. +{4:0}% attack and speed, {9:0}% less damage taken, {3:0.#}s.
   damageMultiplier: 2.5
   bonusCriticalChance: 0
   radius: 4.5
   range: 9
   maxTargets: 1
-  stun: 0
+  stun: 1
   knockback: 2
   castDelay: 0.4
   duration: 8
@@ -40,5 +41,6 @@ MonoBehaviour:
   impactEffect: {fileID: 5093860160376011528, guid: 73b20ed94d803bf42af9d12167936a99, type: 3}
   fallingSpell: {fileID: 0}
   lightningBolt: {fileID: 0}
+  dashBlade: {fileID: 0}
   castSound: {fileID: 0}
   impactSound: {fileID: 11400000, guid: 2c41bfd71d064274baeb2fbae291fd81, type: 2}

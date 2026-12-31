@@ -15,12 +15,13 @@ MonoBehaviour:
   displayName: Thunderstorm
   vietnameseName: "Thi\xEAn l\xF4i"
   icon: {fileID: 21300000, guid: 61f0590b47319624eb88b3ef681a7ff0, type: 3}
-  manaCost: 35
+  manaCost: 70
+  manaCostPerRank: 4
   cooldown: 8
   kind: 0
   vietnameseDescription: "S\xE9t \u0111\xE1nh {1} qu\xE1i g\u1EA7n nh\u1EA5t, m\u1ED7i tia {0:0}% s\u1EE9c c\xF4ng."
   englishDescription: Lightning strikes the {1} nearest enemies for {0:0}% attack each.
-  damageMultiplier: 4
+  damageMultiplier: 2.68
   bonusCriticalChance: 0
   radius: 0
   range: 14
@@ -37,8 +38,9 @@ MonoBehaviour:
   animationState: Skill 1
   finishAnimationState: 
   castEffect: {fileID: 0}
-  impactEffect: {fileID: 3156358617166960417, guid: a1bb3c54c1c26ea4f9217b58503e7b88, type: 3}
+  impactEffect: {fileID: 7596977439621816934, guid: a84374c889f3d104890b4fc54eae5262, type: 3}
   fallingSpell: {fileID: 0}
   lightningBolt: {fileID: 629434120974525807, guid: 9e4e258e21e7f9c468ed6dda5ccea42a, type: 3}
+  dashBlade: {fileID: 0}
   castSound: {fileID: 0}
   impactSound: {fileID: 11400000, guid: 4908e527b0253864584ca546661ad85f, type: 2}

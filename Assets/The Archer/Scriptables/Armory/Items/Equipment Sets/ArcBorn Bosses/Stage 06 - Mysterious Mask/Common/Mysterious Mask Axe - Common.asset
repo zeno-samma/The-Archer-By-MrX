@@ -1,0 +1,378 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0d9783eacba5724294b5811eacda531, type: 3}
+  m_Name: Mysterious Mask Axe - Common
+  m_EditorClassIdentifier: 
+  dataVersion: 1
+  guid: 266754723a6b5f44399d9e0729bc12f7
+  itemType: 0
+  itemName: Mysterious Mask Axe
+  icon: {fileID: 21300000, guid: e62b578897cf4fe40a56271abe6773c2, type: 3}
+  qualityDisplay:
+    nameColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    starColor:
+      serializedVersion: 2
+      rgba: 4294944910
+    totalStars: 3
+    filledStars: 2
+  vendorSellPrice: 15000
+  playerLevelThreshold: 59
+  allowedHeroClasses: 05000000i
+  equipmentSet: {fileID: 11400000, guid: 06e7bcab42c452d6b4f48d06d672eaa2, type: 2}
+  equipmentElement: 1
+  elementActivation:
+    enabled: 1
+    requiredElement: 3
+    firstSlot: 4
+    secondSlot: 1
+    bonusStatType: 24
+    bonusMin: 101
+    bonusMax: 200
+    bonusPerLevelEnhancement:
+      enabled: 1
+      amount: 100
+      maximumLevel: 8
+    bonusEnhancementSteps: []
+    additionalBonuses: []
+  isDefaultItem: 0
+  isUnlockedByDefault: 0
+  useInitialEquipmentStats: 0
+  initialEquipmentStats: []
+  usePerLevelEnhancementStats: 1
+  perLevelEnhancementStats:
+  - statType: 10
+    value: 10
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  - statType: 7
+    value: 51
+    isVisibleOnUI: 1
+    mode: 1
+    recoveryIntervalSeconds: 0
+  fixedStats:
+  - statType: 20
+    rollId: base-attack-20
+    hasRollRange: 0
+    value: 100
+    min: 100
+    max: 100
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 21
+    rollId: base-attack-21
+    hasRollRange: 0
+    value: 110
+    min: 110
+    max: 110
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 22
+    rollId: base-attack-22
+    hasRollRange: 0
+    value: 100
+    min: 100
+    max: 100
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  - statType: 23
+    rollId: base-attack-23
+    hasRollRange: 0
+    value: 110
+    min: 110
+    max: 110
+    recoveryIntervalSeconds: 0
+    isVisibleOnUI: 1
+  itemLevels:
+  - cost: 0
+    price:
+      currencyId: gold
+      amount: 0
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 10
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 9
+      maxValue: 11
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1
+      maxValue: 1
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 21.5
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 18
+      maxValue: 25
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 220
+    price:
+      currencyId: gold
+      amount: 220
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 15
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 13.5
+      maxValue: 16.5
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.008
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0072
+      maxValue: 1.0088
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 22.6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 19.1
+      maxValue: 26.1
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 425
+    price:
+      currencyId: gold
+      amount: 425
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 20
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 18
+      maxValue: 22
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.016
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0144
+      maxValue: 1.0176
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 23.7
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 20.2
+      maxValue: 27.2
+      recoveryIntervalSeconds: 0
+    - statType: 1
+      value: 4
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 3.6
+      maxValue: 4.4
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 720
+    price:
+      currencyId: gold
+      amount: 720
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 24
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 21.6
+      maxValue: 26.4
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.024
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0216
+      maxValue: 1.0264
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 24.8
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 21.3
+      maxValue: 28.3
+      recoveryIntervalSeconds: 0
+    - statType: 1
+      value: 6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.4
+      maxValue: 6.6
+      recoveryIntervalSeconds: 0
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 720
+    price:
+      currencyId: gold
+      amount: 720
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats:
+    - statType: 0
+      value: 24
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 21.6
+      maxValue: 26.4
+      recoveryIntervalSeconds: 0
+    - statType: 2
+      value: 1.024
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 1.0216
+      maxValue: 1.0264
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 24.8
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 21.3
+      maxValue: 28.3
+      recoveryIntervalSeconds: 0
+    - statType: 1
+      value: 6
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 5.4
+      maxValue: 6.6
+      recoveryIntervalSeconds: 0
+    enhancementStats:
+    - statType: 9
+      value: 50
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 5
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 6400
+    price:
+      currencyId: gold
+      amount: 6400
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 10000
+    price:
+      currencyId: gold
+      amount: 10000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 20000
+    price:
+      currencyId: gold
+      amount: 20000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats: []
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  - cost: 84000
+    price:
+      currencyId: gold
+      amount: 84000
+    runeSocketsUnlocked: 1
+    itemRarity: 0
+    stats: []
+    enhancementStats:
+    - statType: 5
+      value: 50
+      isVisibleOnUI: 1
+      mode: 1
+      recoveryIntervalSeconds: 0
+    attachedAbilities: 
+    attachedAbilityLevels: []
+  crafting:
+    enabled: 1
+    requiredFragments: 0
+    materials:
+    - material: 4
+      amount: 6
+    - material: 0
+      amount: 3
+    - material: 3
+      amount: 1
+  weaponPrefab: {fileID: 7936358302620761660, guid: 786b6b3b5ae651348a9edb6dcde5cb74, type: 3}
+  isRightHandWeapon: 1
+  hasFixedAttackRange: 0
+  fixedPhysicalAttack:
+    min: 0
+    max: 0
+  fixedMagicAttack:
+    min: 0
+    max: 0
+  baseStats:
+    enabled: 1
+    useStatList: 1
+    physicalAttackIsPercent: 1
+    physicalAttack:
+      min: 0
+      max: 0
+    hitRating:
+      min: 0
+      max: 0
+    maximumLife:
+      min: 0
+      max: 0
+    additionalStats: []
+    stats:
+    - statType: 10
+      value: 29
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 25
+      maxValue: 32
+      recoveryIntervalSeconds: 0
+    - statType: 19
+      value: 21
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 16
+      maxValue: 25
+      recoveryIntervalSeconds: 0
+    - statType: 7
+      value: 126
+      isVisibleOnUI: 1
+      hasRollRange: 1
+      minValue: 101
+      maxValue: 150
+      recoveryIntervalSeconds: 0

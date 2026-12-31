@@ -47,6 +47,8 @@ namespace MrX.Armory
         [SerializeField, InspectorName("Vũ khí khởi đầu")] private MrX.Weapon.WeaponData starterWeapon;
         [Tooltip("Các thẻ không có tác dụng với hero này. Thẻ trong danh sách không xuất hiện khi chọn kỹ năng.")]
         [SerializeField, InspectorName("Thẻ kỹ năng bị loại")] private List<AbilityType> blockedAbilities = new List<AbilityType>();
+        [Tooltip("Tên, mô tả và biểu tượng riêng của các thẻ mũi tên khi hero này đánh bằng cầu lửa hoặc lưỡi đao.")]
+        [SerializeField, InspectorName("Thẻ kỹ năng bản riêng")] private List<HeroAbilityVariant> abilityVariants = new List<HeroAbilityVariant>();
         [SerializeField, InspectorName("Dùng Pháp công")] private bool usesMagicAttack;
         [SerializeField, Min(0f), InspectorName("Cộng nội lực tối đa")] private float maxManaBonus;
         [SerializeField, Min(0f), InspectorName("Cộng thể lực tối đa")] private float maxStaminaBonus;
@@ -86,6 +88,7 @@ namespace MrX.Armory
         public float AttackRange => attackRange;
         public MrX.Weapon.WeaponData StarterWeapon => starterWeapon;
         public bool BlocksAbility(AbilityType type) => blockedAbilities != null && blockedAbilities.Contains(type);
+        public HeroAbilityVariant GetAbilityVariant(AbilityType type) => abilityVariants?.Find(variant => variant.Type == type);
         public bool UsesMagicAttack => usesMagicAttack;
         public float MaxManaBonus => maxManaBonus;
         public float MaxStaminaBonus => maxStaminaBonus;

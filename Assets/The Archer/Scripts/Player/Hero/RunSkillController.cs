@@ -32,7 +32,7 @@ namespace MrX.Player
         private ArrowRainSettings rain;
         private RunSkillProgress progress;
         private float dashDistance, dashCooldown, dashCost, dashImmunity, dashShotBonus;
-        private float rainDamage, rainRadius, rainCooldown, rainPin, rainGuard;
+        private float rainCost, rainDamage, rainRadius, rainCooldown, rainPin, rainGuard;
         private StatMultiplier guard;
         private bool hasRain;
 
@@ -76,7 +76,7 @@ namespace MrX.Player
                     zone = Instantiate(rain.ZonePrefab);
                     zone.Hide();
                 }
-                if (arrowRainView != null) arrowRainView.Bind(rain.GetName(vi), rain.Icon, rain.ManaCost, TryArrowRain);
+                if (arrowRainView != null) arrowRainView.Bind(rain.GetName(vi), rain.Icon, rainCost, () => TryArrowRain());
             }
             if (dash.ParticlePrefab != null) StageController.ParticlesManager?.RegisterParticle(dash.ParticlePrefab);
             RefreshViews();
@@ -89,6 +89,7 @@ namespace MrX.Player
             dashCost = Mathf.Max(0f, dash.StaminaCost - SkillTree.GetBonus(SkillNodeEffect.DashStaminaCost));
             dashImmunity = SkillTree.GetBonus(SkillNodeEffect.DashImmunity);
             dashShotBonus = SkillTree.GetBonus(SkillNodeEffect.DashFirstShot);
+            rainCost = SkillTree.GetManaCost(HeroSkillSlot.Second);
             rainDamage = (rain.DamageMultiplier + SkillTree.GetBonus(SkillNodeEffect.ArrowRainDamage)) * SkillTree.SkillDamageMultiplier;
             rainRadius = rain.Radius + SkillTree.GetBonus(SkillNodeEffect.ArrowRainRadius);
             rainCooldown = Mathf.Max(MinCooldown, rain.Cooldown - SkillTree.GetBonus(SkillNodeEffect.ArrowRainCooldown)) *
@@ -135,12 +136,17 @@ namespace MrX.Player
             RefreshViews();
         }
 
-        private void TryArrowRain()
+        internal string AutoSkillName => hasRain ? rain.GetName(Localization.MenuLanguage.Code == "vi") : null;
+
+        /// <summary>Dash is left out on purpose: only the player decides when to dash.</summary>
+        internal bool TryAutoCast() => TryArrowRain();
+
+        private bool TryArrowRain()
         {
             var aim = player != null ? player.ClosestEnemy : null;
             if (!hasRain || !HeroSkillController.CanUseControls(player) || !StageController.CanCastHeroSkill ||
-                progress.arrowRainCooldown > 0f || !HeroStrikes.CanHit(aim) || !player.TrySpendMana(rain.ManaCost))
-                return;
+                progress.arrowRainCooldown > 0f || !HeroStrikes.CanHit(aim) || !player.TrySpendMana(rainCost))
+                return false;
 
             // Lean toward the player, so an enemy running in crosses the whole zone.
             var toPlayer = player.Position - aim.Position;
@@ -159,6 +165,7 @@ namespace MrX.Player
             if (zone != null) zone.Show(rainCenter, rainRadius);
             RecordProgress();
             RefreshViews();
+            return true;
         }
 
         private void UpdateRain(float deltaTime)
@@ -256,7 +263,7 @@ namespace MrX.Player
             if (dashView != null)
                 dashView.ShowState(progress.dashCooldown, dashCooldown, 0f, controls, player.Stamina >= dashCost, true);
             if (!hasRain || arrowRainView == null) return;
-            arrowRainView.ShowState(progress.arrowRainCooldown, rainCooldown, 0f, controls, player.Mana >= rain.ManaCost,
+            arrowRainView.ShowState(progress.arrowRainCooldown, rainCooldown, 0f, controls, player.Mana >= rainCost,
                 HeroStrikes.CanHit(player.ClosestEnemy));
         }
 

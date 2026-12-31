@@ -120,7 +120,7 @@ namespace MrX.UI
                 int equippedCount = armory.GetEquippedSetPieceCount(set);
                 setName.text = Text(set.DisplayName);
                 setCount.text = $"{equippedCount}/{set.Pieces.Count}";
-                BindSetPieces(set.Pieces, armory, useCompactSetPieces);
+                BindSetPieces(item, set, armory, useCompactSetPieces);
                 BindMilestones(ref setBonusRows, setBonuses, set.SetBonuses, equippedCount, false);
             }
             if (showEnhancement)
@@ -270,8 +270,12 @@ namespace MrX.UI
                     result.Add(stat);
         }
 
-        private void BindSetPieces(IReadOnlyList<ItemData> members, ArmoryManager armory, bool useCompactSetPieces)
+        private void BindSetPieces(ItemData item, EquipmentSetData set, ArmoryManager armory, bool useCompactSetPieces)
         {
+            // The set lists one weapon. Show the one being viewed, or the one this hero uses.
+            var members = new List<ItemData>(set.Pieces.Count);
+            foreach (var piece in set.Pieces)
+                members.Add(piece != null && piece.RuneTargetSlot == item.RuneTargetSlot ? item : armory.ForEquippedHero(piece));
             bool compact = setPieceText != null && (preferCompactSetNames || useCompactSetPieces);
             if (setPieceText != null)
             {
@@ -288,7 +292,7 @@ namespace MrX.UI
                     if (member == null) continue;
                     string name = Text(member.ItemName);
                     if (preferCompactSetNames) name = $"<nobr>{name}</nobr>";
-                    bool equipped = armory.GetEquippedItemData(member.RuneTargetSlot) == member;
+                    bool equipped = armory.IsSetPieceEquipped(set, member);
                     names.Add(equipped ? $"<color=#{equippedColor}><b>{name}</b></color>" : name);
                 }
 
@@ -310,7 +314,7 @@ namespace MrX.UI
             for (int i = 0; i < pieces.Length; i++)
             {
                 var member = i < members.Count ? members[i] : null;
-                bool equipped = member != null && armory.GetEquippedItemData(member.RuneTargetSlot) == member;
+                bool equipped = armory.IsSetPieceEquipped(set, member);
                 pieces[i].Bind(member, equipped);
             }
         }

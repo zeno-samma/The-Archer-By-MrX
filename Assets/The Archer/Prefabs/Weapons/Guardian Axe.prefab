@@ -198,35 +198,54 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MrX.Weapon.StrikeWeaponBehavior
   steps:
-  - damageMultiplier: 1.5
+  - damageMultiplier: 1.35
     arc: 130
     knockback: 0.6
     healOnHit: 0
-    effect: {fileID: 0}
-    sound: {fileID: 11400000, guid: 92e116b9988e60849b7eb940fb9f86af, type: 2}
-  - damageMultiplier: 1.5
-    arc: 130
-    knockback: 0.6
-    healOnHit: 0
-    effect: {fileID: 0}
+    bladeSize: 1
+    effect: {fileID: 2738616695215101213, guid: 045394d1874978546ac26c1bee4c71fd, type: 3}
+    mirrorEffect: 0
     sound: {fileID: 11400000, guid: 92e116b9988e60849b7eb940fb9f86af, type: 2}
   - damageMultiplier: 1.35
     arc: 130
+    knockback: 0.6
+    healOnHit: 0
+    bladeSize: 1
+    effect: {fileID: 2738616695215101213, guid: 045394d1874978546ac26c1bee4c71fd, type: 3}
+    mirrorEffect: 1
+    sound: {fileID: 11400000, guid: 92e116b9988e60849b7eb940fb9f86af, type: 2}
+  - damageMultiplier: 1.2
+    arc: 130
     knockback: 1.6
     healOnHit: 0
-    effect: {fileID: 0}
+    bladeSize: 1
+    effect: {fileID: 2738616695215101213, guid: 045394d1874978546ac26c1bee4c71fd, type: 3}
+    mirrorEffect: 0
     sound: {fileID: 11400000, guid: 92e116b9988e60849b7eb940fb9f86af, type: 2}
-  - damageMultiplier: 2.1
+  - damageMultiplier: 1.9
     arc: 360
     knockback: 1
     healOnHit: 0.01
+    bladeSize: 1.3
     effect: {fileID: 931538570292019092, guid: c238457c4366dc245970384211b25fc8, type: 3}
+    mirrorEffect: 0
     sound: {fileID: 11400000, guid: 5e49d9572388e3544b6a1b670b74e8cc, type: 2}
   reach: 3.2
   swingTrail: {fileID: 3996257742855560895}
+  hitEffect: {fileID: 3259534465818170734, guid: 8eaef47275a51bc46b6999470b3d8678, type: 3}
+  bladePrefab: {fileID: 2286396802155721525, guid: 349a2d482ea6bb946b39b4c3e7d04dde, type: 3}
+  bladeOvershoot: 0.5
   spellPrefab: {fileID: 0}
   splashRadius: 1.5
   fallTime: 0.18
+  bladeSpacing: 0.9
+  shardPrefab: {fileID: 0}
+  shardSize: 0.4
+  shardRange: 3.5
+  bounceRange: 6
+  sidePower: 0.7
+  shardPower: 1
+  bouncePower: 1
 --- !u!1 &8569670826942038251
 GameObject:
   m_ObjectHideFlags: 0

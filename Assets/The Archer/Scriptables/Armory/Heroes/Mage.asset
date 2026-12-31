@@ -23,7 +23,112 @@ MonoBehaviour:
   secondSkill: {fileID: 11400000, guid: 3297628413936e64f875ad24cd224817, type: 2}
   attackRange: 30
   starterWeapon: {fileID: 11400000, guid: 710e6c12afbae3e438ca43d6bfa14580, type: 2}
-  blockedAbilities: 000000000100000005000000060000000700000008000000090000000a0000000b0000000c0000000d000000i
+  blockedAbilities: 0000000005000000090000000b0000000c000000i
+  abilityVariants:
+  - type: 6
+    title:
+      vietnamese: "Th\xEAm c\u1EA7u l\u1EEDa"
+      english: Extra Fireball
+    description:
+      vietnamese: "M\u1ED7i \u0111\xF2n r\u01A1i th\xEAm m\u1ED9t c\u1EA7u l\u1EEDa xu\u1ED1ng qu\xE1i g\u1EA7n m\u1EE5c ti\xEAu. M\u1ED7i qu\u1EA3 y\u1EBFu h\u01A1n m\u1ED9t ch\xFAt."
+      english: Each attack drops one more fireball near the target. Each one deals less damage.
+    icon: {fileID: 21300000, guid: a8e380d6aaa39644bbc30d1015eaf306, type: 3}
+  - type: 1
+    title:
+      vietnamese: "L\u1EEDa h\u1ED9 th\xE2n"
+      english: Guarding Fire
+    description:
+      vietnamese: "M\u1ED7i \u0111\xF2n r\u01A1i th\xEAm m\u1ED9t c\u1EA7u l\u1EEDa xu\u1ED1ng qu\xE1i \u1EDF g\u1EA7n b\u1EA1n nh\u1EA5t."
+      english: Each attack also drops a fireball on the enemy closest to you.
+    icon: {fileID: 21300000, guid: c7d197c5adbc21c4c8bc45995a36b801, type: 3}
+  - type: 10
+    title:
+      vietnamese: "L\u1EEDa hai b\xEAn"
+      english: Flanking Fire
+    description:
+      vietnamese: "M\u1ED7i \u0111\xF2n r\u01A1i th\xEAm c\u1EA7u l\u1EEDa xu\u1ED1ng qu\xE1i \u1EDF b\xEAn tr\xE1i v\xE0 b\xEAn ph\u1EA3i."
+      english: Each attack also drops fireballs on enemies to the left and right.
+    icon: {fileID: 21300000, guid: a23244c94781be84b985dcedcd829096, type: 3}
+  - type: 7
+    title:
+      vietnamese: "C\u1EA7u l\u1EEDa n\u1EA3y"
+      english: Bouncing Fire
+    description:
+      vietnamese: "C\u1EA7u l\u1EEDa n\u1ED5 xong n\u1EA3y sang qu\xE1i kh\xE1c \u1EDF g\u1EA7n."
+      english: Fireballs jump to another nearby enemy after they land.
+    icon: {fileID: 21300000, guid: 44fd8ff6d21b61e439a06adfb0686176, type: 3}
+  - type: 8
+    title:
+      vietnamese: "T\xE0n l\u1EEDa"
+      english: Embers
+    description:
+      vietnamese: "C\u1EA7u l\u1EEDa n\u1ED5 v\xE0 v\u0103ng ra nhi\u1EC1u t\xE0n l\u1EEDa."
+      english: Fireballs burst into several embers.
+    icon: {fileID: 21300000, guid: 64a3bf7695c526146b1b4714d1aa393d, type: 3}
+  - type: 13
+    title:
+      vietnamese: "L\u1EEDa li\xEAn ho\xE0n"
+      english: Fire Barrage
+    description:
+      vietnamese: "M\u1ED7i \u0111\xF2n r\u01A1i th\xEAm m\u1ED9t l\u01B0\u1EE3t c\u1EA7u l\u1EEDa. S\u1EE9c c\xF4ng v\xE0 t\u1ED1c \u0111\xE1nh gi\u1EA3m."
+      english: Cast one more time per attack, but deal less damage and attack more slowly.
+    icon: {fileID: 21300000, guid: 77e206d92d2026e4ea237fc2ea22f9cb, type: 3}
+  - type: 3
+    title:
+      vietnamese: "Ni\u1EC7m nhanh"
+      english: Quick Cast
+    description:
+      vietnamese: "Tung c\u1EA7u l\u1EEDa nhanh h\u01A1n nh\u01B0ng m\u1ED7i qu\u1EA3 y\u1EBFu h\u01A1n."
+      english: Cast faster, but each fireball is weaker.
+    icon: {fileID: 21300000, guid: da0069a2d7a3948488017b5822ac2489, type: 3}
+  - type: 14
+    title:
+      vietnamese: 
+      english: 
+    description:
+      vietnamese: 
+      english: 
+    icon: {fileID: 21300000, guid: 08a7f55aab3fbc047b2ae54d4ca348ed, type: 3}
+  - type: 15
+    title:
+      vietnamese: 
+      english: 
+    description:
+      vietnamese: 
+      english: 
+    icon: {fileID: 21300000, guid: 16ca94d3683943b488f37a9e75132dd7, type: 3}
+  - type: 17
+    title:
+      vietnamese: 
+      english: 
+    description:
+      vietnamese: 
+      english: 
+    icon: {fileID: 21300000, guid: cee340dfbccae5b479d1548f5cf926e1, type: 3}
+  - type: 16
+    title:
+      vietnamese: 
+      english: 
+    description:
+      vietnamese: 
+      english: 
+    icon: {fileID: 21300000, guid: 1ab3c7b5baf88fc41a22d674013df713, type: 3}
+  - type: 2
+    title:
+      vietnamese: "L\u1EEDa t\u1EA7m xa"
+      english: Distant Fire
+    description:
+      vietnamese: "Qu\xE1i \u1EDF c\xE0ng xa, c\u1EA7u l\u1EEDa c\xE0ng m\u1EA1nh."
+      english: Fireballs hit harder the farther the target is.
+    icon: {fileID: 0}
+  - type: 4
+    title:
+      vietnamese: 
+      english: 
+    description:
+      vietnamese: 
+      english: 
+    icon: {fileID: 21300000, guid: 543b2040a96ee8845bc9f097be7d6484, type: 3}
   usesMagicAttack: 1
   maxManaBonus: 0
   maxStaminaBonus: 0
@@ -52,9 +157,9 @@ MonoBehaviour:
       english: Needs a lot of mana
   isDefaultHero: 0
   isUnlockedByDefault: 0
-  unlockAccountLevel: 1
-  openInEditor: 0
-  hideWhileLocked: 0
+  unlockAccountLevel: -1
+  openInEditor: 1
+  hideWhileLocked: 1
   heroLevels:
   - cost: 0
     price:

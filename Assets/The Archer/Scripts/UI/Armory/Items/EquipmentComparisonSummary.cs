@@ -99,12 +99,9 @@ namespace MrX.UI
             if (!set) { row.gameObject.SetActive(false); return; }
             int count = armory.GetEquippedSetPieceCount(set);
             int projected = count;
-            foreach (var piece in set.Pieces)
-            {
-                if (!piece || piece.RuneTargetSlot != candidate.RuneTargetSlot) continue;
-                if (piece.Id == equippedSave.Id) projected--;
-                if (piece.Id == owned.Id) projected++;
-            }
+            var worn = armory.GetItemData(equippedSave.Id);
+            if (worn != null && worn.EquipmentSet == set) projected--;
+            if (candidate.EquipmentSet == set) projected++;
             string setName = MenuLanguage.Text(set.DisplayName);
             if (setName.StartsWith("Bộ ", StringComparison.Ordinal)) setName = setName.Substring(3);
             row.Bind(setName, $"{count}/{set.Pieces.Count}", "→", $"{projected}/{set.Pieces.Count}", projected-count);

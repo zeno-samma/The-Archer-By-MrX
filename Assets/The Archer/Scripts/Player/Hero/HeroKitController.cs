@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using MrX.Armory;
 using MrX.Enemy;
 using MrX.Extensions;
+using MrX.Particles;
 using MrX.Projectile;
 using MrX.Skills;
 using MrX.UI;
@@ -27,11 +28,12 @@ namespace MrX.Player
             public float Cooldown, CooldownDuration, Active;
             // The skill's own numbers with the hero's tree on top, read once when the run starts.
             public int Targets;
-            public float DamageMultiplier, Radius, Stun, Duration, Heal, AttackBonus;
+            public float ManaCost, DamageMultiplier, Radius, Stun, Duration, Heal, AttackBonus;
 
             public void Read(HeroSkillSlot slot)
             {
                 float Bonus(SkillNodeEffect effect) => SkillTree.GetBonus(effect, slot);
+                ManaCost = SkillTree.GetManaCost(slot);
                 DamageMultiplier = Data.DamageMultiplier * (1f + Bonus(SkillNodeEffect.KitDamage)) * SkillTree.SkillDamageMultiplier;
                 CooldownDuration = Mathf.Max(MinCooldown, Data.Cooldown - Bonus(SkillNodeEffect.KitCooldown)) * SkillTree.SkillCooldownMultiplier;
                 Targets = Data.MaxTargets + Mathf.RoundToInt(Bonus(SkillNodeEffect.KitTargets));
@@ -45,12 +47,14 @@ namespace MrX.Player
 
         [SerializeField] private RunRageBar firstView;
         [SerializeField] private RunRageBar secondView;
+        [SerializeField, Tooltip("Hiệu ứng trên đầu quái bị kỹ năng làm choáng.")] private GameObject stunEffect;
 
         private readonly Slot[] slots = { new Slot(), new Slot() };
         private readonly List<EnemyBehavior> targets = new List<EnemyBehavior>();
         private readonly List<EnemyBehavior> dashed = new List<EnemyBehavior>();
         private readonly List<LightningBolt> bolts = new List<LightningBolt>();
         private readonly List<FallingSpell> spells = new List<FallingSpell>();
+        private readonly List<BladeWave> blades = new List<BladeWave>();
         private RunSkillController sharedSkills;
         private PlayerBehavior player;
         private HeroBehavior caster;
@@ -91,9 +95,10 @@ namespace MrX.Player
             slot.Animation = Animator.StringToHash(data.AnimationState);
             slot.FinishAnimation = Animator.StringToHash(data.FinishAnimationState);
             slot.Read(index);
+            if (slot.Stun > 0f) StageController.ParticlesManager?.RegisterParticle(stunEffect);
             StageController.ParticlesManager?.RegisterParticle(data.CastEffect);
             StageController.ParticlesManager?.RegisterParticle(data.ImpactEffect);
-            if (view != null) view.Bind(data.DisplayName, data.Icon, data.ManaCost, () => TryCast(slot));
+            if (view != null) view.Bind(data.DisplayName, data.Icon, slot.ManaCost, () => TryCast(slot));
         }
 
         private void LateUpdate()
@@ -115,19 +120,80 @@ namespace MrX.Player
             RefreshViews();
         }
 
-        private void TryCast(Slot slot)
+        private bool TryCast(Slot slot)
         {
             // The view is one frame old, so check again before spending mana.
-            if (player == null || slot.Cooldown > 0f || slot.Active > 0f || player.Mana < slot.Data.ManaCost ||
-                !HeroSkillController.CanUseControls(player) || !CanCast(slot.Data) || !Cast(slot)) return;
+            if (player == null || slot.Cooldown > 0f || slot.Active > 0f || player.Mana < slot.ManaCost ||
+                !HeroSkillController.CanUseControls(player) || !CanCast(slot.Data) || !Cast(slot)) return false;
 
-            player.TrySpendMana(slot.Data.ManaCost);
+            player.TrySpendMana(slot.ManaCost);
             slot.Cooldown = slot.CooldownDuration;
             if (slot.Data.CastSound != null) GameController.AudioManager?.PlayAudio(slot.Data.CastSound);
             // The shield already blocks everything, so its Guard starts when it drops.
             if (slot.Data.Kind != HeroKitSkillKind.Guard) StartGuard();
             RecordProgress();
             RefreshViews();
+            return true;
+        }
+
+        internal void AddSkillNames(List<string> names)
+        {
+            foreach (var slot in slots)
+                if (slot.Data != null) names.Add(slot.Data.DisplayName);
+        }
+
+        /// <summary>Casts one skill that would do something useful right now.</summary>
+        internal bool TryAutoCast(float healBelow)
+        {
+            if (player == null) return false;
+
+            foreach (var slot in slots)
+            {
+                if (slot.Data == null || slot.Data.Kind != HeroKitSkillKind.Heal || slot.Cooldown > 0f ||
+                    player.HP > player.MaxHP * healBelow || player.MaxMana < slot.ManaCost) continue;
+                // Keep the mana for this heal instead of spending it on the other skill.
+                return TryCast(slot);
+            }
+
+            foreach (var slot in slots)
+                if (slot.Data != null && slot.Data.Kind != HeroKitSkillKind.Heal && slot.Cooldown <= 0f && HasUseFor(slot) && TryCast(slot))
+                    return true;
+            return false;
+        }
+
+        private bool HasUseFor(Slot slot)
+        {
+            switch (slot.Data.Kind)
+            {
+                case HeroKitSkillKind.SwordDash:
+                    return HasDashTarget(slot);
+                case HeroKitSkillKind.Guard:
+                case HeroKitSkillKind.WarCry:
+                    HeroStrikes.Collect(player.Position, slot.Radius, targets);
+                    return targets.Count > 0;
+                default:
+                    // Spells already check their range before casting.
+                    return true;
+            }
+        }
+
+        /// <summary>The dash follows the joystick, so an enemy has to stand on that path.</summary>
+        private bool HasDashTarget(Slot slot)
+        {
+            var direction = GameController.InputManager.MovementValue.X0Y().SetY(0f);
+            if (direction.sqrMagnitude <= 0.01f)
+            {
+                var nearest = FindNearest(slot.Data.DashDistance);
+                if (nearest == null) return false;
+                direction = (nearest.Position - player.Position).SetY(0f);
+                if (direction.sqrMagnitude < 0.01f) return true;
+            }
+
+            direction.Normalize();
+            float length = HeroStrikes.GetClearDistance(player.Position, direction, slot.Data.DashDistance);
+            HeroStrikes.CollectBox(player.Position + direction * (length * 0.5f) + Vector3.up,
+                new Vector3(slot.Radius, 1f, length * 0.5f), Quaternion.LookRotation(direction), targets);
+            return targets.Count > 0;
         }
 
         private void StartGuard()
@@ -220,6 +286,8 @@ namespace MrX.Player
             var data = slot.Data;
             int room = StageController.CurrentRoomIndex;
             if (caster.Weapon is StrikeWeaponBehavior weapon) weapon.BeginSwing(slot.Duration + DashImmunityTail);
+            if (data.DashBlade != null)
+                BladeWave.Take(data.DashBlade, blades).Follow(player.transform, slot.Duration, slot.Radius * 2f / data.DashBlade.Width);
             dashed.Clear();
             for (float time = 0f; time < slot.Duration + 0.05f; time += Time.deltaTime)
             {
@@ -267,6 +335,14 @@ namespace MrX.Player
             var push = direction.SetY(0f).normalized * knockback;
             enemy.ShowHitEffect(push == Vector3.zero ? Vector3.down : push, push != Vector3.zero);
             enemy.Stun(slot.Stun);
+            if (slot.Stun > 0f && !enemy.Data.IsBoss) ShowStun(enemy, slot.Stun);
+        }
+
+        private void ShowStun(EnemyBehavior enemy, float duration)
+        {
+            if (stunEffect == null) return;
+            var effect = StageController.ParticlesManager?.PlayParticle(stunEffect, enemy.Position, Quaternion.identity);
+            if (effect != null && effect.TryGetComponent<EnemyHeadEffect>(out var head)) head.Follow(enemy, duration);
         }
 
         private bool CanContinue(int room) => player != null && player.IsAlive && !StageController.IsResultFinalized &&
@@ -370,7 +446,7 @@ namespace MrX.Player
             {
                 if (slot.Data == null || slot.View == null) continue;
                 slot.View.ShowState(slot.Cooldown, slot.CooldownDuration, slot.Active, controls,
-                    player.Mana >= slot.Data.ManaCost, controls && CanCast(slot.Data),
+                    player.Mana >= slot.ManaCost, controls && CanCast(slot.Data),
                     slot.Data.Kind == HeroKitSkillKind.Heal && player.HP >= player.MaxHP);
             }
         }
@@ -389,6 +465,8 @@ namespace MrX.Player
             foreach (var slot in slots) slot.Active = 0f;
             foreach (var spell in spells)
                 if (spell != null) spell.Cancel();
+            foreach (var blade in blades)
+                if (blade != null) blade.Cancel();
         }
 
         internal void End()
@@ -398,8 +476,11 @@ namespace MrX.Player
                 if (spell != null) Destroy(spell.gameObject);
             foreach (var bolt in bolts)
                 if (bolt != null) Destroy(bolt.gameObject);
+            foreach (var blade in blades)
+                if (blade != null) Destroy(blade.gameObject);
             spells.Clear();
             bolts.Clear();
+            blades.Clear();
             targets.Clear();
             dashed.Clear();
             if (player != null) player.UnsubscribeOnDefeat(OnPlayerDefeated);

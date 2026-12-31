@@ -28,15 +28,18 @@ namespace MrX.Abilities
 
         [Tooltip("Shoud be short, no more than two words")]
         [SerializeField] string title;
-        public string Title => title;
+        public string Title => string.IsNullOrEmpty(HeroVariant?.Title) ? title : HeroVariant.Title;
 
         [Tooltip("Keep it brief but informative")]
         [SerializeField] string description;
-        public string Description => description;
+        public string Description => string.IsNullOrEmpty(HeroVariant?.Description) ? description : HeroVariant.Description;
 
         [Tooltip("Image that will appear on the ui")]
         [SerializeField] Sprite icon;
-        public Sprite Icon => icon;
+        public Sprite Icon => HeroVariant != null && HeroVariant.Icon != null ? HeroVariant.Icon : icon;
+
+        // Arrow cards act differently for heroes that cast or slash, so they carry that hero's name and picture.
+        private MrX.Armory.HeroAbilityVariant HeroVariant => GameController.ArmoryManager?.EquippedHero?.GetAbilityVariant(type);
 
         [Tooltip("Prefab with the implementation of the ability")]
         [SerializeField] GameObject prefab;

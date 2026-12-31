@@ -15,7 +15,8 @@ MonoBehaviour:
   displayName: Shield Guard
   vietnameseName: "Khi\xEAn h\u1ED9 th\u1EC3"
   icon: {fileID: 21300000, guid: cf127b6edc123c14b9448bb6ad2d1f1f, type: 3}
-  manaCost: 60
+  manaCost: 100
+  manaCostPerRank: 4
   cooldown: 14
   kind: 3
   vietnameseDescription: "Ch\u1EB7n m\u1ECDi \u0111\xF2n {3:0.#} gi\xE2y, r\u1ED3i \u0111\u1EADp khi\xEAn {0:0}% s\u1EE9c c\xF4ng, cho\xE1ng {10:0.#} gi\xE2y."
@@ -40,5 +41,6 @@ MonoBehaviour:
   impactEffect: {fileID: 5976264076595543129, guid: 1d27c2c9400a13e40958ef57cb68f668, type: 3}
   fallingSpell: {fileID: 0}
   lightningBolt: {fileID: 0}
+  dashBlade: {fileID: 0}
   castSound: {fileID: 0}
   impactSound: {fileID: 11400000, guid: 5e49d9572388e3544b6a1b670b74e8cc, type: 2}

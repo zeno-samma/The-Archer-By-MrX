@@ -140,7 +140,8 @@ namespace MrX.Skills
         [SerializeField, Min(0.05f), InspectorName("Cách nhau (giây)")] private float waveInterval = 0.4f;
         [SerializeField, Range(0f, 0.9f), InspectorName("Làm chậm quái thường (tỉ lệ)")] private float slow = 0.3f;
         [SerializeField, Min(0.1f), InspectorName("Hồi chiêu (giây)")] private float cooldown = 21f;
-        [SerializeField, Min(0f), InspectorName("Nội lực mỗi lần")] private float manaCost = 100f;
+        [SerializeField, Min(0f), InspectorName("Nội lực mỗi lần")] private float manaCost = 150f;
+        [SerializeField, Min(0f), InspectorName("Nội lực thêm mỗi cấp"), Tooltip("Cộng vào mức tốn cho mỗi cấp trong cây kỹ năng có tác dụng lên kỹ năng này.")] private float manaCostPerRank = 4f;
         [SerializeField, Min(0f), InspectorName("Hộ thân kéo dài (giây)")] private float guardDuration = 2f;
         [SerializeField, InspectorName("Prefab vùng tên")] private Player.ArrowRainZone zonePrefab;
         [SerializeField] private AudioData sound;
@@ -155,6 +156,7 @@ namespace MrX.Skills
         public float Slow => slow;
         public float Cooldown => cooldown;
         public float ManaCost => manaCost;
+        public float ManaCostPerRank => manaCostPerRank;
         public float GuardDuration => guardDuration;
         public Player.ArrowRainZone ZonePrefab => zonePrefab;
         public AudioData Sound => sound;

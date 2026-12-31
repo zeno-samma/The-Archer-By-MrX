@@ -277,7 +277,7 @@ namespace MrX.UI
                     (attack * ArrowRainMultiplier(rank)).ToString("N0", Culture),
                     isMax ? null : (attack * ArrowRainMultiplier(rank + 1)).ToString("N0", Culture));
             }
-            else
+            else if (!ShowManaLine(1, rank, isMax))
             {
                 ShowLine(1, vi ? "Mỗi cấp" : "Each level", Points(selected.PointsPerRank), null);
             }
@@ -287,6 +287,7 @@ namespace MrX.UI
             if (required != null && !SkillTree.HasPrerequisite(selected))
                 ShowLine(2, vi ? "Cần nâng tối đa trước" : "Max out first",
                     $"{required.GetName(vi)} {SkillTree.GetRank(required)}/{required.MaxRank}", null);
+            else if (selected.Effect == SkillNodeEffect.ArrowRainDamage && ShowManaLine(2, rank, isMax)) { }
             else if (unlocks != null)
                 ShowLine(2, vi ? $"Khi đủ {selected.MaxRank} cấp" : $"At level {selected.MaxRank}", (vi ? "Mở ô " : "Opens ") + unlocks, null);
             else
@@ -303,6 +304,27 @@ namespace MrX.UI
             upgradeBlockedLabel.text = preview ? SkillTree.Goal.GetLockLabel(vi)
                 : state == SkillUpgradeResult.NeedsPrerequisite ? (vi ? "Đang khóa" : "Locked")
                 : vi ? $"Cần {Points(selected.PointsPerRank)}" : $"Needs {Points(selected.PointsPerRank)}";
+        }
+
+        /// <summary>What the skills this node improves cost now and after one more level.</summary>
+        private bool ShowManaLine(int index, int rank, bool isMax)
+        {
+            string now = null, next = null;
+            int skills = 0;
+            foreach (var slot in new[] { HeroSkillSlot.First, HeroSkillSlot.Second })
+            {
+                if (!SkillTree.RaisesManaCost(selected, SkillTree.Hero, slot)) continue;
+                float cost = SkillTree.GetManaCost(slot);
+                now = Join(now, cost);
+                next = Join(next, cost + SkillTree.GetManaCostPerRank(SkillTree.Hero, slot));
+                skills++;
+            }
+            if (skills == 0) return false;
+            ShowLine(index, skills > 1 ? (vi ? "Nội lực hai kỹ năng" : "Mana, both skills") : vi ? "Nội lực mỗi lần dùng" : "Mana per use",
+                now, isMax ? null : next);
+            return true;
+
+            string Join(string text, float cost) => (text == null ? "" : text + " · ") + cost.ToString("0.#", Culture);
         }
 
         private void ShowLine(int index, string label, string now, string next)

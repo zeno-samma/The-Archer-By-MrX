@@ -112,7 +112,7 @@ namespace MrX.Input
             var pointer = new PointerEventData(eventSystem) { position = Mouse.current.position.ReadValue() };
             eventSystem.RaycastAll(pointer, skillPointerHits);
             bool hitSkill = skillPointerHits.Count > 0 &&
-                skillPointerHits[0].gameObject.GetComponentInParent<RunRageBar>() != null;
+                skillPointerHits[0].gameObject.GetComponentInParent<Player.HeroSkillController>() != null;
             skillPointerHits.Clear();
             return hitSkill;
         }

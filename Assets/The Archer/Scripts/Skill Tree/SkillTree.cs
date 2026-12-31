@@ -152,6 +152,47 @@ namespace MrX.Skills
             return total;
         }
 
+        /// <summary>Mana for one use of a hero's skill: its own cost plus a fixed amount for every rank that improves it.</summary>
+        public static float GetManaCost(HeroData hero, HeroSkillSlot slot)
+        {
+            var skill = SkillIn(hero, slot);
+            float cost = IsArrowRain(hero, slot) ? Database.ArrowRain.ManaCost : skill != null ? skill.ManaCost : 0f;
+            if (!IsUnlocked) return cost;
+
+            float perRank = GetManaCostPerRank(hero, slot);
+            foreach (var node in Database.GetNodes(hero))
+                if (RaisesManaCost(node, hero, slot)) cost += GetRank(node, hero) * perRank;
+            return cost;
+        }
+
+        public static float GetManaCostPerRank(HeroData hero, HeroSkillSlot slot)
+        {
+            var skill = SkillIn(hero, slot);
+            return IsArrowRain(hero, slot) ? Database.ArrowRain.ManaCostPerRank : skill != null ? skill.ManaCostPerRank : 0f;
+        }
+
+        public static float GetManaCost(HeroSkillSlot slot) => GetManaCost(Hero, slot);
+
+        /// <summary>Learning Arrow Rain is free: its first rank is the skill itself.</summary>
+        public static bool RaisesManaCost(SkillTreeNode node, HeroData hero, HeroSkillSlot slot) => node.Effect switch
+        {
+            SkillNodeEffect.SkillCooldown or SkillNodeEffect.SkillDamage => true,
+            SkillNodeEffect.ArrowRainRadius or SkillNodeEffect.ArrowRainDamage or SkillNodeEffect.ArrowRainCooldown
+                or SkillNodeEffect.ArrowRainPin => slot == HeroSkillSlot.Second,
+            SkillNodeEffect.ArrowRainGuard => HasOwnSecondSkill(hero) || slot == HeroSkillSlot.Second,
+            SkillNodeEffect.KitTargets or SkillNodeEffect.KitRadius or SkillNodeEffect.KitDamage or SkillNodeEffect.KitCooldown
+                or SkillNodeEffect.KitStun or SkillNodeEffect.KitDuration or SkillNodeEffect.KitHeal
+                or SkillNodeEffect.KitAttackBonus => node.Affects(slot),
+            _ => false
+        };
+
+        private static bool IsArrowRain(HeroData hero, HeroSkillSlot slot) => slot == HeroSkillSlot.Second && !HasOwnSecondSkill(hero);
+
+        private static Player.HeroSkillData SkillIn(HeroData hero, HeroSkillSlot slot) =>
+            hero == null ? null : slot == HeroSkillSlot.Second ? hero.SecondSkill : hero.ActiveSkill;
+
+        private static bool HasOwnSecondSkill(HeroData hero) => hero != null && hero.SecondSkill != null;
+
         public static bool HasArrowRain => GetBonus(SkillNodeEffect.ArrowRainUnlock) > 0f;
         public static float SkillCooldownMultiplier => 1f - Mathf.Clamp(GetBonus(SkillNodeEffect.SkillCooldown), 0f, 0.9f);
         public static float SkillDamageMultiplier => 1f + GetBonus(SkillNodeEffect.SkillDamage);

@@ -242,13 +242,12 @@ namespace MrX.EditorTools
         {
             const BindingFlags fields = BindingFlags.Instance | BindingFlags.NonPublic;
             var catalog = Resources.Load<ForgePageDatabase>(ForgePageDatabase.ResourcePath).armory;
-            // A hero's own trial weapon belongs to no campaign set until that hero gets its own equipment.
-            var campaign = catalog.Items.Where(piece => piece == null || piece.EquipmentSet != null ||
-                !catalog.Heroes.Any(hero => hero.StarterWeapon == piece)).ToArray();
-            check(campaign.Length == 300 && campaign.All(piece => piece != null && piece.EquipmentSet != null &&
+            // Every set holds ten pieces, plus the weapons of the three heroes who do not use its bow.
+            var campaign = catalog.Items.ToArray();
+            check(campaign.Length == 390 && campaign.All(piece => piece != null && piece.EquipmentSet != null &&
                 piece.Icon != null && !string.IsNullOrWhiteSpace(piece.Id) && piece.ItemLevelCount > 0) &&
                 catalog.Items.Select(piece => piece.Id).Distinct().Count() == catalog.ItemsCount,
-                "The campaign registers 300 distinct equipment pieces with icons and levels");
+                "The campaign registers 390 distinct equipment pieces with icons and levels");
 
             var sets = campaign.Select(piece => piece.EquipmentSet).Distinct().ToArray();
             var rarities = new[] { ItemRarityType.Common, ItemRarityType.Uncommon, ItemRarityType.Rare };
@@ -256,6 +255,16 @@ namespace MrX.EditorTools
                 group.Pieces.All(piece => piece != null && piece.EquipmentSet == group && catalog.GetItem(piece.Id) == piece) &&
                 group.Pieces.Select(piece => piece.RuneTargetSlot).Distinct().Count() == 10),
                 "Every set has one registered piece for each of the ten active slots");
+            var weapons = campaign.OfType<WeaponData>().ToArray();
+            foreach (var hero in catalog.Heroes)
+                check(sets.All(group =>
+                    {
+                        var own = weapons.Where(weapon => weapon.EquipmentSet == group && weapon.AllowsHero(hero)).ToArray();
+                        var bow = group.Pieces.Single(piece => piece.RuneTargetSlot == EquipmentSlot.Weapon);
+                        return own.Length == 1 && own[0].WeaponPrefab != null && catalog.GetWeaponAnimationsSet(hero.Id, own[0].Id) != null &&
+                            own[0].PlayerLevelThreshold == bow.PlayerLevelThreshold && own[0].ItemLevelCount == bow.ItemLevelCount &&
+                            own[0].ItemLevels.All(level => level.ItemRarity == bow.ItemLevels[0].ItemRarity);
+                    }), $"{hero.Name} has one usable weapon in each set, with the level and rarity of its bow");
             foreach (var group in sets)
             {
                 var rarity = group.Pieces[0].ItemLevels[0].ItemRarity;

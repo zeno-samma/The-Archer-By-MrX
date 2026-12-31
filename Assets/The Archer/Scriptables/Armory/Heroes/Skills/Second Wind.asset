@@ -15,7 +15,8 @@ MonoBehaviour:
   displayName: Second Wind
   vietnameseName: "H\u1ED3i ph\u1EE5c"
   icon: {fileID: 21300000, guid: 270ea4ed66467de41b24d0f6da4fbb7c, type: 3}
-  manaCost: 80
+  manaCost: 100
+  manaCostPerRank: 4
   cooldown: 20
   kind: 5
   vietnameseDescription: "H\u1ED3i {5:0}% m\xE1u t\u1ED1i \u0111a."
@@ -40,5 +41,6 @@ MonoBehaviour:
   impactEffect: {fileID: 0}
   fallingSpell: {fileID: 0}
   lightningBolt: {fileID: 0}
+  dashBlade: {fileID: 0}
   castSound: {fileID: 0}
   impactSound: {fileID: 0}

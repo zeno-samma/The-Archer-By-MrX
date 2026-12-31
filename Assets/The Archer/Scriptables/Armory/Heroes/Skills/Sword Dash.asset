@@ -15,21 +15,22 @@ MonoBehaviour:
   displayName: Sword Dash
   vietnameseName: "Lao ki\u1EBFm"
   icon: {fileID: 21300000, guid: d8e8774960166834ba1ad1f5c7277ec0, type: 3}
-  manaCost: 25
+  manaCost: 50
+  manaCostPerRank: 4
   cooldown: 6
   kind: 2
-  vietnameseDescription: "L\u01B0\u1EDBt {6:0.#} m xuy\xEAn qua h\xE0ng qu\xE1i, g\xE2y {0:0}% s\u1EE9c c\xF4ng."
-  englishDescription: Dash {6:0.#} m through a line of enemies for {0:0}% attack.
+  vietnameseDescription: "Lao {6:0.#} m, kh\xF4ng nh\u1EADn s\xE1t th\u01B0\u01A1ng khi lao. Qu\xE1i c\xE1ch \u0111\u01B0\u1EDDng lao {2:0.#} m nh\u1EADn {0:0}% s\u1EE9c c\xF4ng."
+  englishDescription: Dash {6:0.#} m, taking no damage. Enemies within {2:0.#} m of the path take {0:0}% attack.
   damageMultiplier: 3.5
   bonusCriticalChance: 0
-  radius: 1.5
+  radius: 2
   range: 9
   maxTargets: 1
   stun: 0
   knockback: 0.5
   castDelay: 0
-  duration: 0.28
-  dashDistance: 5
+  duration: 0.38
+  dashDistance: 7
   attackBonus: 0
   attackSpeedBonus: 0
   damageTakenReduction: 0
@@ -37,8 +38,9 @@ MonoBehaviour:
   animationState: Skill 1
   finishAnimationState: 
   castEffect: {fileID: 5555426555033695311, guid: f09c350cad13af548a1e67ce5c7cdbab, type: 3}
-  impactEffect: {fileID: 6935828024166083332, guid: 245830c085cf53746b731107e874a226, type: 3}
+  impactEffect: {fileID: 8970206638228789037, guid: 37e98cbf1a40b0946997e06a383fff9a, type: 3}
   fallingSpell: {fileID: 0}
   lightningBolt: {fileID: 0}
+  dashBlade: {fileID: 4908418475816601231, guid: 4a9c0e5a311452c4790e74412608d8b1, type: 3}
   castSound: {fileID: 0}
   impactSound: {fileID: 11400000, guid: 92e116b9988e60849b7eb940fb9f86af, type: 2}

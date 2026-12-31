@@ -67,7 +67,7 @@ Bấm nút, tên trút xuống chỗ con quái đang ngắm trong 2 giây, chia 
 | Bán kính | 2,5 m | 3,5 m | 3,5 m |
 | Ghim chân quái thường | không | 0,8 giây | 0,8 giây |
 
-Tốn 100 nội lực. Quái thường trong vùng bị chậm 30%, đợt đầu ghim đứng yên nếu đã học Ghim chân. Boss chỉ nhận sát thương.
+Tốn 150 nội lực lúc mới học, mỗi cấp nâng cộng thêm 4, tối đa 254. Quái thường trong vùng bị chậm 30%, đợt đầu ghim đứng yên nếu đã học Ghim chân. Boss chỉ nhận sát thương.
 
 Tâm vùng lệch 1 m về phía người chơi (`Lead Distance`) để quái đang lao tới phải đi hết vùng tên. Vùng tên dừng ngay khi sang phòng khác.
 
@@ -141,7 +141,9 @@ Trung bình sáu cảnh là khoảng +9%, trong đó Mưa Tên chiếm 3–8% v�
 
 Khi đổi số ở nhánh Mưa Tên, Thuần thục hoặc Sát chiêu, hãy đo lại.
 
-Ba hero còn lại, tính ngày 31/12/2026 khi học hết cây, ở mức hồi 8,7 nội lực mỗi giây:
+Từ ngày 31/12/2026, mỗi cấp có tác dụng lên kỹ năng nào thì kỹ năng đó tốn thêm 4 nội lực. Bảng mức tốn và tác động khi thiếu nội lực nằm ở [Thiết kế hero](Thiet%20ke%20hero.md#nội-lực). Các số đo ở mục này chỉ đúng khi đủ nội lực.
+
+Ba hero còn lại, tính ngày 31/12/2026 khi học hết cây:
 
 | Hero | Boss | 3 quái | 5 quái | 7 quái |
 | --- | ---: | ---: | ---: | ---: |

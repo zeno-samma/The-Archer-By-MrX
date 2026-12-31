@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using MrX.Localization;
 using MrX.Player;
+using MrX.Weapon;
 using UnityEngine;
 
 namespace MrX.Abilities.UI
@@ -31,6 +32,8 @@ namespace MrX.Abilities.UI
         private readonly AbilityLevel Level, Previous;
         private readonly PlayerStatsHandler stats;
         private readonly float MaxHP, HP;
+        // Null for the bow. Spells and blades use their own words on arrow cards.
+        private readonly StrikeWeaponBehavior strike;
         // Cards last the whole run, so compare them without short effects such as Ranger Fury.
         private float Attack => stats.AttackDamageStat.StableValue;
         private float Speed => stats.AttackSpeedStat.StableValue;
@@ -51,6 +54,7 @@ namespace MrX.Abilities.UI
             Vi = MenuLanguage.Code == "vi";
             var player = StageController.Player;
             stats = player.Stats;
+            strike = player.Weapon as StrikeWeaponBehavior;
             MaxHP = player.MaxHP;
             HP = player.HP;
             // IncreaseAbilityLevel advances repeatables too. Endgame rewards can be granted again.
@@ -83,6 +87,8 @@ namespace MrX.Abilities.UI
         }
 
         internal string T(string vi, string en) => Vi ? vi : en;
+        private string ByWeapon(string arrow, string strikes) => strike == null ? arrow : strikes;
+        private string ByWeapon(string arrow, string spell, string blade) => strike == null ? arrow : strike.CastsSpells ? spell : blade;
         internal static string Number(float n, bool vi)
         {
             var text = n.ToString("0.##", CultureInfo.InvariantCulture);
@@ -129,19 +135,32 @@ namespace MrX.Abilities.UI
             {
                 case FrontProjectileAbilityLevel x:
                     int added = x.AdditionalFrontArrowsCount - ((Previous as FrontProjectileAbilityLevel)?.AdditionalFrontArrowsCount ?? 0);
-                    return T($"Thêm {added} mũi bắn thẳng. Mỗi mũi gây {P(x.FrontArrowsDamageMultiplier)} sát thương.",
-                        $"Fire {added} extra forward {EnglishNoun(added, "arrow")}. Each forward arrow deals {P(x.FrontArrowsDamageMultiplier)} of normal damage.");
+                    string share = P(x.FrontArrowsDamageMultiplier);
+                    return ByWeapon(
+                        T($"Thêm {added} mũi bắn thẳng. Mỗi mũi gây {share} sát thương.",
+                            $"Fire {added} extra forward {EnglishNoun(added, "arrow")}. Each forward arrow deals {share} of normal damage."),
+                        T($"Mỗi đòn rơi thêm {added} cầu lửa. Mỗi quả gây {share} sát thương.",
+                            $"Drop {added} extra {EnglishNoun(added, "fireball")} per attack. Each one deals {share} of normal damage."),
+                        T($"Phóng thêm {added} lưỡi đao song song. Mỗi lưỡi gây {share} sát thương.",
+                            $"Throw {added} extra parallel {EnglishNoun(added, "blade")}. Each one deals {share} of normal damage."));
                 case FourLeafCloverAbilityLevel _:
                     return T($"May mắn {Value}. Tăng cả khả năng né đòn.", $"Luck {Value}. Also improves your dodge chance.");
                 case CloseCombatAbilityLevel _:
-                    return T($"Tầm bắn còn {Value}. Đổi lại, bạn bắn nhanh và mạnh hơn.",
+                    return T(ByWeapon($"Tầm bắn còn {Value}. Đổi lại, bạn bắn nhanh và mạnh hơn.",
+                            $"Tầm đánh còn {Value}. Đổi lại, bạn đánh nhanh và mạnh hơn."),
                         $"Range drops to {Value}. You attack faster and hit harder.");
                 case KillToHealAbilityLevel x:
                     return T($"Khi hạ địch, có {P(x.HealChance)} cơ hội hồi {Value.TrimStart('+')}.",
                         $"{P(x.HealChance)} chance to restore {Value.TrimStart('+')} per kill.");
                 case MultiShotAbilityLevel x:
-                    return T($"Bắn thêm {x.AdditionalShotsCount} phát mỗi loạt. Sức công và tốc đánh đều giảm.",
-                        $"Fire {x.AdditionalShotsCount} extra {EnglishNoun(x.AdditionalShotsCount, "shot")} per volley. Damage per shot and attack speed decrease.");
+                    int extra = x.AdditionalShotsCount;
+                    return ByWeapon(
+                        T($"Bắn thêm {extra} phát mỗi loạt. Sức công và tốc đánh đều giảm.",
+                            $"Fire {extra} extra {EnglishNoun(extra, "shot")} per volley. Damage per shot and attack speed decrease."),
+                        T($"Mỗi đòn rơi thêm {extra} lượt cầu lửa. Sức công và tốc đánh đều giảm.",
+                            $"Cast {extra} more {EnglishNoun(extra, "time")} per attack. Damage per cast and attack speed decrease."),
+                        T($"Mỗi nhát phóng thêm {extra} lượt lưỡi đao. Sức công và tốc đánh đều giảm.",
+                            $"Throw {extra} more {EnglishNoun(extra, "wave")} per swing. Damage per wave and attack speed decrease."));
                 case ComboAbilityLevel x:
                     return T($"Mỗi lần hạ địch nhân sức công với {N(x.AttackDamageMultiplierPerEnemyKilled)}. Tối đa {Times(x.MaxAttackDamageMultiplier)}.",
                         $"Each kill multiplies attack by {N(x.AttackDamageMultiplierPerEnemyKilled)}, up to {Times(x.MaxAttackDamageMultiplier)}.");
@@ -150,7 +169,9 @@ namespace MrX.Abilities.UI
                 case FlyingWeaponAbilityLevel _:
                     return T("Bạn có thể vừa chạy vừa bắn. Sức công và tốc đánh đều giảm.", "Fire while moving, but deal less damage and attack more slowly.");
                 case QuickShotAbilityLevel _:
-                    return T($"Tốc đánh {Value}. Đổi lại, sức công và cỡ đạn đều giảm.", $"Attack speed {Value}. Your shots are smaller and weaker.");
+                    return ByWeapon(
+                        T($"Tốc đánh {Value}. Đổi lại, sức công và cỡ đạn đều giảm.", $"Attack speed {Value}. Your shots are smaller and weaker."),
+                        T($"Tốc đánh {Value}. Đổi lại, sức công giảm.", $"Attack speed {Value}. Each hit is weaker."));
                 case BouncyShotAbilityLevel _:
                     return T($"Đạn bật lại khi gặp tường. Mỗi lần bật giữ {Rows[1].After} sát thương.",
                         $"Arrows retain {Rows[1].After} of their damage after each wall bounce.");

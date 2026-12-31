@@ -125,7 +125,7 @@ namespace MrX.UI
             BindStats(hero,data,index,armory.EquippedHero,hidden);
             if(hidden) traits.SetActive(false);
             else BindTraits(hero.Profile);
-            BindSkills(hero.ActiveSkill,hero.SecondSkill,hidden);
+            BindSkills(hero,hidden);
             BindCards(hero,save,index,owned);
             BindChoice(armory,hero,owned);
         }
@@ -197,8 +197,10 @@ namespace MrX.UI
             return count;
         }
 
-        private void BindSkills(HeroSkillData active, HeroSkillData second, bool hidden)
+        private void BindSkills(HeroData hero, bool hidden)
         {
+            var active=hero.ActiveSkill;
+            var second=hero.SecondSkill;
             skill.SetActive(active && !second);
             twoSkills.SetActive(active && second);
             if(!active) return;
@@ -207,23 +209,23 @@ namespace MrX.UI
                 ShowImage(skillIcon,hiddenSkillIcon,active.Icon,hidden);
                 skillName.text=hidden ? Unknown : active.DisplayName;
                 skillEffect.text=hidden ? "" : Effect(active);
-                mana.text=hidden ? Unknown : Mana(active);
+                mana.text=hidden ? Unknown : Mana(hero,Skills.HeroSkillSlot.First);
                 cooldown.text=hidden ? Unknown : Cooldown(active);
                 return;
             }
-            BindSkillRow(skillRows[0],active,hidden);
-            BindSkillRow(skillRows[1],second,hidden);
+            BindSkillRow(skillRows[0],active,Mana(hero,Skills.HeroSkillSlot.First),hidden);
+            BindSkillRow(skillRows[1],second,Mana(hero,Skills.HeroSkillSlot.Second),hidden);
         }
 
-        private static void BindSkillRow(SkillRow row, HeroSkillData data, bool hidden)
+        private static void BindSkillRow(SkillRow row, HeroSkillData data, string mana, bool hidden)
         {
             ShowImage(row.icon,row.hiddenIcon,data.Icon,hidden);
             row.name.text=hidden ? Unknown : data.DisplayName;
             row.effect.text=hidden ? "" : Effect(data);
-            row.cost.text=hidden ? "" : Mana(data)+"  ·  "+Cooldown(data);
+            row.cost.text=hidden ? "" : mana+"  ·  "+Cooldown(data);
         }
 
-        private static string Mana(HeroSkillData data) => Number(data.ManaCost)+" MP";
+        private static string Mana(HeroData hero, Skills.HeroSkillSlot slot) => Number(Skills.SkillTree.GetManaCost(hero,slot))+" MP";
         private static string Cooldown(HeroSkillData data) => string.Format(
             Word("Cooldown {0}s","Hồi {0} giây","Recarga {0}s","Recarga {0}s","Recharge {0}s"),Number(data.Cooldown));
 

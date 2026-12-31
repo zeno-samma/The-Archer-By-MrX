@@ -21,9 +21,98 @@ MonoBehaviour:
   prefab: {fileID: 8219521687149726904, guid: eb78b0988a3fe8842afc8d8bb4f42513, type: 3}
   activeSkill: {fileID: 11400000, guid: adcf442a760f22b469b5719835d80be4, type: 2}
   secondSkill: {fileID: 11400000, guid: b0c289b8a88fd9042aa2d5ff51f4b8af, type: 2}
-  attackRange: 2.7
+  attackRange: 4.5
   starterWeapon: {fileID: 11400000, guid: 3535e266e4beee54b81127c542357f17, type: 2}
-  blockedAbilities: 0000000001000000020000000400000005000000060000000700000008000000090000000a0000000b0000000c0000000d000000i
+  blockedAbilities: 00000000020000000400000005000000090000000b0000000c000000i
+  abilityVariants:
+  - type: 6
+    title:
+      vietnamese: "Th\xEAm l\u01B0\u1EE1i \u0111ao"
+      english: Extra Blade
+    description:
+      vietnamese: "Ph\xF3ng th\xEAm m\u1ED9t l\u01B0\u1EE1i \u0111ao song song. M\u1ED7i l\u01B0\u1EE1i y\u1EBFu h\u01A1n m\u1ED9t ch\xFAt."
+      english: Throw one more blade side by side. Each one deals less damage.
+    icon: {fileID: 21300000, guid: d82439a0346b8774586d9d60961403e9, type: 3}
+  - type: 1
+    title:
+      vietnamese: "\u0110ao sau l\u01B0ng"
+      english: Rear Blade
+    description:
+      vietnamese: "M\u1ED7i nh\xE1t ph\xF3ng th\xEAm m\u1ED9t l\u01B0\u1EE1i \u0111ao ra sau."
+      english: Each swing also throws a blade behind you.
+    icon: {fileID: 21300000, guid: 19aeae8d7a44575488c0926a72e28c75, type: 3}
+  - type: 10
+    title:
+      vietnamese: "\u0110ao ch\xE9o"
+      english: Cross Blades
+    description:
+      vietnamese: "M\u1ED7i nh\xE1t ph\xF3ng th\xEAm hai l\u01B0\u1EE1i \u0111ao ch\xE9o hai b\xEAn."
+      english: Each swing also throws two diagonal blades.
+    icon: {fileID: 21300000, guid: 916f26f585665924fbad970e80fc202e, type: 3}
+  - type: 7
+    title:
+      vietnamese: "\u0110ao n\u1EA3y"
+      english: Bouncing Blade
+    description:
+      vietnamese: "L\u01B0\u1EE1i \u0111ao tr\xFAng qu\xE1i r\u1ED3i b\u1EADt sang qu\xE1i kh\xE1c \u1EDF g\u1EA7n."
+      english: Blades jump to another nearby enemy after the first hit.
+    icon: {fileID: 21300000, guid: 2fa6b679f15bb774795bf0200fd07dbe, type: 3}
+  - type: 8
+    title:
+      vietnamese: "\u0110ao ph\xE2n t\xE1n"
+      english: Splitting Blade
+    description:
+      vietnamese: "L\u01B0\u1EE1i \u0111ao tr\xFAng qu\xE1i \u0111\u1EA7u ti\xEAn th\xEC v\u0103ng ra nhi\u1EC1u l\u01B0\u1EE1i nh\u1ECF."
+      english: Blades burst into small blades on the first hit.
+    icon: {fileID: 21300000, guid: ba2bb8ade07391e46aa836c26cafe9a9, type: 3}
+  - type: 13
+    title:
+      vietnamese: "\u0110ao li\xEAn ho\xE0n"
+      english: Blade Barrage
+    description:
+      vietnamese: "M\u1ED7i nh\xE1t ph\xF3ng th\xEAm m\u1ED9t l\u01B0\u1EE3t l\u01B0\u1EE1i \u0111ao. S\u1EE9c c\xF4ng v\xE0 t\u1ED1c \u0111\xE1nh gi\u1EA3m."
+      english: Throw one more wave per swing, but deal less damage and attack more slowly.
+    icon: {fileID: 21300000, guid: 69827878d9ae7dc4782d6333220ce68b, type: 3}
+  - type: 3
+    title:
+      vietnamese: "\u0110ao nhanh"
+      english: Quick Slash
+    description:
+      vietnamese: "Ch\xE9m nhanh h\u01A1n nh\u01B0ng m\u1ED7i nh\xE1t y\u1EBFu h\u01A1n."
+      english: Swing faster, but each hit is weaker.
+    icon: {fileID: 21300000, guid: 60b951401be039c49a019e97dcb70ca6, type: 3}
+  - type: 14
+    title:
+      vietnamese: 
+      english: 
+    description:
+      vietnamese: 
+      english: 
+    icon: {fileID: 21300000, guid: ab6902405cfffab4e8b3c812d1d332e1, type: 3}
+  - type: 15
+    title:
+      vietnamese: 
+      english: 
+    description:
+      vietnamese: 
+      english: 
+    icon: {fileID: 21300000, guid: 44c20b90503ce5a4894c188498e8137a, type: 3}
+  - type: 17
+    title:
+      vietnamese: 
+      english: 
+    description:
+      vietnamese: 
+      english: 
+    icon: {fileID: 21300000, guid: 05a8d7c13261deb47b165de1bd2ed2b3, type: 3}
+  - type: 16
+    title:
+      vietnamese: 
+      english: 
+    description:
+      vietnamese: 
+      english: 
+    icon: {fileID: 21300000, guid: 80263518e9aecf648b205918d14bc884, type: 3}
   usesMagicAttack: 0
   maxManaBonus: 0
   maxStaminaBonus: 0

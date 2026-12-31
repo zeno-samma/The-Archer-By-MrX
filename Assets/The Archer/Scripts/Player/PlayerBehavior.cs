@@ -185,11 +185,15 @@ namespace MrX
             ContinuePlayingSave.HeroMaxHP = MaxHP;
         }
 
+        internal float LastSkillTime { get; private set; } = float.NegativeInfinity;
+
+        /// <summary>Pays for a hero skill. Dash spends stamina instead.</summary>
         public bool TrySpendMana(float cost)
         {
             if (!IsPlaying || !IsAlive || StageController.IsResultFinalized || !heroResources.TrySpendMana(cost))
                 return false;
 
+            LastSkillTime = Time.time;
             ContinuePlayingSave.HeroResources = heroResources.Snapshot;
             return true;
         }

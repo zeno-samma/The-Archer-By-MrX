@@ -52,6 +52,7 @@ namespace MrX.Player
         [SerializeField] private GameObject impactEffect;
         [SerializeField] private FallingSpell fallingSpell;
         [SerializeField] private LightningBolt lightningBolt;
+        [SerializeField, Tooltip("Lưỡi kiếm đi cùng hero khi Lao kiếm. Bề rộng tự khớp với bán kính trúng đòn.")] private BladeWave dashBlade;
         [SerializeField] private AudioData castSound;
         [SerializeField] private AudioData impactSound;
 
@@ -76,6 +77,7 @@ namespace MrX.Player
         public GameObject ImpactEffect => impactEffect;
         public FallingSpell FallingSpell => fallingSpell;
         public LightningBolt LightningBolt => lightningBolt;
+        public BladeWave DashBlade => dashBlade;
         public AudioData CastSound => castSound;
         public AudioData ImpactSound => impactSound;
 

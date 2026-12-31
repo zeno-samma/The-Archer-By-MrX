@@ -394,8 +394,28 @@ namespace MrX
             if (set == null || EquippedItems == null) return 0;
             int count = 0;
             foreach (var piece in set.Pieces)
-                if (piece != null && GetEquippedItemData(piece.RuneTargetSlot) == piece) count++;
+                if (IsSetPieceEquipped(set, piece)) count++;
             return count;
+        }
+
+        /// <summary>Every hero's own weapon of a set fills the set's weapon place.</summary>
+        internal bool IsSetPieceEquipped(EquipmentSetData set, ItemData piece)
+        {
+            if (piece == null) return false;
+            var worn = GetEquippedItemData(piece.RuneTargetSlot);
+            return worn != null && (worn == piece || worn.EquipmentSet == set);
+        }
+
+        /// <summary>
+        /// Reward tables and set lists name the bow of each set. Returns the weapon of that set for the hero in use.
+        /// </summary>
+        internal ItemData ForEquippedHero(ItemData item)
+        {
+            if (item is not WeaponData || item.EquipmentSet == null || EquippedHero == null || CanHeroUseItem(item, EquippedHero))
+                return item;
+            foreach (var other in database.Items)
+                if (other is WeaponData && other.EquipmentSet == item.EquipmentSet && CanHeroUseItem(other, EquippedHero)) return other;
+            return item;
         }
 
         internal IEnumerable<EquipmentBonusMilestone> GetActiveEquipmentBonuses()

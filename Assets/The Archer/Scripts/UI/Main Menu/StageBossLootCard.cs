@@ -89,7 +89,8 @@ namespace MrX.UI
             foreach (var prize in table.GetPrizes(difficulty))
             {
                 if (prize == null || !prize.enabled || prize.weight <= 0f || table.dropChance <= 0f) continue;
-                var item = prize.item;
+                var armory = GameController.ArmoryManager;
+                var item = armory != null ? armory.ForEquippedHero(prize.item) : prize.item;
                 string name = EquipmentQualityText.ColorName(item, MenuLanguage.Text(item.ItemName));
                 string detail = prize.kind == LuckyRewardKind.Fragments
                     ? Format("{0} fragments", prize.minimumAmount == prize.maximumAmount

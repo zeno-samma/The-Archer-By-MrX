@@ -172,6 +172,7 @@ namespace MrX
         private void Start()
         {
             GraphicsEffectsSettings.Initialize(SaveManager);
+            AutoSkillSettings.Initialize(SaveManager);
             var stageProgress = SaveManager.GetSave<StageSave>("Stage");
             stageProgress.Init();
             stageProgress.SetDeveloperToolsSettings(developerTools);

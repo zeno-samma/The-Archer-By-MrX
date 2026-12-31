@@ -271,15 +271,16 @@ namespace MrX.Rewards
             if (prize.kind != LuckyRewardKind.Equipment && prize.kind != LuckyRewardKind.Fragments) return null;
             if (!IsRegisteredEquipment(prize.item)) return null;
             if (prize.kind == LuckyRewardKind.Equipment && (prize.minimumAmount != 1 || prize.maximumAmount != 1)) return null;
+            var item = armory != null ? armory.ForEquippedHero(prize.item) : prize.item;
             int amount = prize.minimumAmount + Math.Min(prize.maximumAmount - prize.minimumAmount, (int)(quantity * ((long)prize.maximumAmount - prize.minimumAmount + 1)));
             // Selection and the roll seed are fixed when the chest drops.
             // Bag space is checked when the collected reward is settled.
             var grant = new LuckyGrant
             {
                 kind = prize.kind,
-                itemId = prize.item.Id,
+                itemId = item.Id,
                 amount = amount,
-                title = prize.item.ItemName + (prize.kind == LuckyRewardKind.Fragments ? " fragments" : ""),
+                title = item.ItemName + (prize.kind == LuckyRewardKind.Fragments ? " fragments" : ""),
                 equipmentRollSeed = prize.kind == LuckyRewardKind.Equipment ? ItemSaveData.NewRollSeed() : 0
             };
             var bonuses = CreateBonuses(table, difficulty, campaignNumber);

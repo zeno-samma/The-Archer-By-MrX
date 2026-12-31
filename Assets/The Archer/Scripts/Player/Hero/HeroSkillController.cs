@@ -21,6 +21,7 @@ namespace MrX.Player
         [SerializeField] private UI.RunRageBar view;
         [SerializeField, Tooltip("Lướt và Mưa Tên, dùng chung cho mọi hero.")] private RunSkillController sharedSkills;
         [SerializeField, Tooltip("Hai kỹ năng riêng của hero dùng Hero Kit Skill Data.")] private HeroKitController kitSkills;
+        [SerializeField, Tooltip("Nút Tự động dùng kỹ năng.")] private AutoSkillController autoSkills;
 
         private PlayerBehavior player;
         private HeroBehavior caster;
@@ -31,6 +32,7 @@ namespace MrX.Player
         private float buffRemaining;
         private float shotRemaining;
         private float cooldownDuration;
+        private float manaCost;
         private StatMultiplier speedBuff;
         private StatMultiplier damageBuff;
 
@@ -39,6 +41,7 @@ namespace MrX.Player
             End();
             if (sharedSkills != null) sharedSkills.Begin(runPlayer, run, hero != null && hero.SecondSkill != null);
             if (hero == null || runPlayer == null || run == null || !(runPlayer.Hero is HeroBehavior runHero)) return;
+            if (autoSkills != null) autoSkills.Begin(runPlayer);
 
             var configuredSkill = hero.ActiveSkill;
             if (configuredSkill is HeroKitSkillData)
@@ -62,6 +65,7 @@ namespace MrX.Player
             heroId = hero.Id;
             skill = configuredSkill;
             cooldownDuration = skill.Cooldown * SkillTree.SkillCooldownMultiplier;
+            manaCost = SkillTree.GetManaCost(HeroSkillSlot.First);
             player.SubscribeOnDefeat(OnPlayerDefeated);
 
             if (checkpoint.HasUnfinishedStageData && checkpoint.HeroSkill.heroId == heroId)
@@ -73,7 +77,7 @@ namespace MrX.Player
             }
 
             if (view != null)
-                view.Bind(skill.DisplayName, skill.Icon, skill.ManaCost, OnCastPressed);
+                view.Bind(skill.DisplayName, skill.Icon, manaCost, OnCastPressed);
             RefreshView();
         }
 
@@ -100,26 +104,40 @@ namespace MrX.Player
             StageController.CanUseHeroSkillInput && !WuxingEncounter.IsPreviewing &&
             StageController.GameScreen != null && !StageController.GameScreen.HasAnyOpenedPage();
 
-        private void OnCastPressed()
+        private void OnCastPressed() => TryCast();
+
+        private bool TryCast()
         {
             // Revalidate here as well as in the HUD so repeated clicks cannot spend mana twice.
             if (skill == null || !CanUseControls(player) || cooldownRemaining > 0f || buffRemaining > 0f ||
-                player.Mana < skill.ManaCost)
-                return;
+                player.Mana < manaCost)
+                return false;
 
             if (skill is MageIceOrbSkillData iceOrb)
             {
-                if (!TryCastIceOrb(iceOrb)) return;
+                if (!TryCastIceOrb(iceOrb)) return false;
             }
             else if (skill is RangerFurySkillData fury)
             {
-                if (!player.TrySpendMana(fury.ManaCost)) return;
+                if (!player.TrySpendMana(manaCost)) return false;
                 ApplyFury(fury, fury.Duration);
             }
 
             cooldownRemaining = cooldownDuration;
             RecordProgress();
             RefreshView();
+            return true;
+        }
+
+        internal string SkillName => skill != null ? Localization.MenuLanguage.Text(skill.DisplayName) : null;
+
+        /// <summary>Fury only fires while the hero stands still, so casting it on the run would waste it.</summary>
+        internal bool TryAutoCast(bool isStanding)
+        {
+            if (skill is RangerFurySkillData &&
+                (!isStanding || !StageController.CanCastHeroSkill || !HeroStrikes.CanHit(player.ClosestEnemy)))
+                return false;
+            return TryCast();
         }
 
         private void UpdateFury(RangerFurySkillData fury, float deltaTime)
@@ -149,7 +167,7 @@ namespace MrX.Player
                 player.Stats.CritDamageMultiplierStat.Value, iceOrb.Radius, iceOrb.TravelSpeed))
                 return false;
 
-            if (!player.TrySpendMana(iceOrb.ManaCost))
+            if (!player.TrySpendMana(manaCost))
             {
                 orb.Clear();
                 return false;
@@ -203,7 +221,7 @@ namespace MrX.Player
             if (view == null || skill == null || player == null) return;
 
             bool canUseControls = CanUseControls(player);
-            bool hasMana = player.Mana >= skill.ManaCost;
+            bool hasMana = player.Mana >= manaCost;
             bool hasTarget = !(skill is MageIceOrbSkillData) ||
                 (canUseControls && hasMana && cooldownRemaining <= 0f &&
                     MageIceOrbProjectile.CanLaunchAt(player, player.ClosestEnemy));
@@ -220,6 +238,7 @@ namespace MrX.Player
         {
             if (sharedSkills != null) sharedSkills.End();
             if (kitSkills != null) kitSkills.End();
+            if (autoSkills != null) autoSkills.End();
             RemoveFury();
             if (player != null) player.UnsubscribeOnDefeat(OnPlayerDefeated);
             player = null;

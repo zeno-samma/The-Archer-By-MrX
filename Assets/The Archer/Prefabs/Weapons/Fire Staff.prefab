@@ -46,35 +46,54 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::MrX.Weapon.StrikeWeaponBehavior
   steps:
-  - damageMultiplier: 1
+  - damageMultiplier: 0.45
     arc: 360
     knockback: 0
     healOnHit: 0
+    bladeSize: 0
     effect: {fileID: 6935828024166083332, guid: 5661ea410d9a9664dbb2fc2143b5a462, type: 3}
+    mirrorEffect: 0
     sound: {fileID: 11400000, guid: c97ac45b4db861545a564d12b3ff8e3b, type: 2}
-  - damageMultiplier: 1
+  - damageMultiplier: 0.45
     arc: 360
     knockback: 0
     healOnHit: 0
+    bladeSize: 0
     effect: {fileID: 6935828024166083332, guid: 5661ea410d9a9664dbb2fc2143b5a462, type: 3}
+    mirrorEffect: 0
     sound: {fileID: 11400000, guid: c97ac45b4db861545a564d12b3ff8e3b, type: 2}
-  - damageMultiplier: 1
+  - damageMultiplier: 0.45
     arc: 360
     knockback: 0
     healOnHit: 0
+    bladeSize: 0
     effect: {fileID: 6935828024166083332, guid: 5661ea410d9a9664dbb2fc2143b5a462, type: 3}
+    mirrorEffect: 0
     sound: {fileID: 11400000, guid: c97ac45b4db861545a564d12b3ff8e3b, type: 2}
-  - damageMultiplier: 2
+  - damageMultiplier: 0.9
     arc: 360
     knockback: 0.6
     healOnHit: 0
+    bladeSize: 0
     effect: {fileID: 447820894599011648, guid: 96f363eca36e2d64e915fa19d632f87d, type: 3}
+    mirrorEffect: 0
     sound: {fileID: 11400000, guid: 4ae372a88ad3b064b87ff3874e1092d4, type: 2}
   reach: 3.2
   swingTrail: {fileID: 0}
+  hitEffect: {fileID: 0}
+  bladePrefab: {fileID: 0}
+  bladeOvershoot: 0.5
   spellPrefab: {fileID: 6245122697564127506, guid: 17eb430f80a30f6489bf35df8c54c1db, type: 3}
   splashRadius: 1.5
   fallTime: 0.18
+  bladeSpacing: 0.9
+  shardPrefab: {fileID: 7282578023780430997, guid: 54becf946aa4d95409701b6d4cbb759d, type: 3}
+  shardSize: 1
+  shardRange: 3.5
+  bounceRange: 6
+  sidePower: 0.4
+  shardPower: 0.8
+  bouncePower: 0.7
 --- !u!1 &8259066195050104175
 GameObject:
   m_ObjectHideFlags: 0

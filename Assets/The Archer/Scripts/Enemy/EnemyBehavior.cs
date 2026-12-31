@@ -131,6 +131,14 @@ namespace MrX.Enemy
         public virtual int Layer => gameObject.layer;
         public virtual bool IsAlive => healthbar.HP > 0;
         public bool IsColliderEnabled => enemyCollider.enabled;
+        internal Vector3 HeadPosition
+        {
+            get
+            {
+                var bounds = enemyCollider.bounds;
+                return bounds.center + Vector3.up * bounds.extents.y;
+            }
+        }
 
         public GameObject TargetRingPrefab => targetRingPrefab;
 

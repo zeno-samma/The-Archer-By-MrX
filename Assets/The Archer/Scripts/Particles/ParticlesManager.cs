@@ -62,12 +62,16 @@ namespace MrX.Particles
 
         public T GetParticle<T>(GameObject particlePrefab) where T : Component => GetParticle(particlePrefab) as T;
 
-        internal void PlayParticle(GameObject particlePrefab, Vector3 position)
+        internal void PlayParticle(GameObject particlePrefab, Vector3 position) => PlayParticle(particlePrefab, position, Quaternion.identity);
+
+        /// <summary>Returns null when effects are reduced or every copy is in use.</summary>
+        internal ParticleSystem PlayParticle(GameObject particlePrefab, Vector3 position, Quaternion rotation)
         {
             var particle = GetParticle(particlePrefab);
-            if (particle == null) return;
-            particle.transform.position = position;
+            if (particle == null) return null;
+            particle.transform.SetPositionAndRotation(position, rotation);
             particle.Play();
+            return particle;
         }
     }
 }
