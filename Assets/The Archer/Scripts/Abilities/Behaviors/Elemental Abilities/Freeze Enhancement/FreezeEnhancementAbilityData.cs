@@ -19,9 +19,11 @@ namespace MrX.Abilities
     [System.Serializable]
     public class FreezeEnhancementAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số sát thương đóng băng (×)")]
         [SerializeField] protected float freezeDamageMultiplier = 1f;
         public float FreezeDamageMultiplier => freezeDamageMultiplier;
 
+        [InspectorName("Hệ số tốc độ đạn (×)"), Tooltip("1 là giữ nguyên.")]
         [SerializeField] protected float arrowSpeedMultiplier = 1f;
         public float ArrowSpeedMultiplier => arrowSpeedMultiplier;
     }

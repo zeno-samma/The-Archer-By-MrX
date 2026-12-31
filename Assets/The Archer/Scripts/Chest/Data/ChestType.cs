@@ -1,9 +1,11 @@
+using UnityEngine;
+
 namespace MrX
 {
     public enum ChestType
     {
-        Health = 0,
-        Good = 1,
-        Evil = 2,
+        [InspectorName("Health · Rương hồi máu")] Health = 0,
+        [InspectorName("Good · Rương lành")] Good = 1,
+        [InspectorName("Evil · Rương Quỷ")] Evil = 2,
     }
 }

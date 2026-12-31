@@ -19,9 +19,11 @@ namespace MrX.Abilities
     [System.Serializable]
     public class RearShotAbilityLevel : AbilityLevel
     {
+        [InspectorName("Số mũi tên bắn ra sau")]
         [SerializeField, Min(1)] int backArrowsCount = 1;
         public int BackArrowsCount => backArrowsCount;
 
+        [InspectorName("Hệ số sát thương mũi bắn sau (×)"), Tooltip("So với sát thương mũi tên chính.")]
         [SerializeField, Min(0.01f)] float backArrowsDamageMultiplier = 0.8f;
         public float BackArrowsDamageMultiplier => backArrowsDamageMultiplier;
     }

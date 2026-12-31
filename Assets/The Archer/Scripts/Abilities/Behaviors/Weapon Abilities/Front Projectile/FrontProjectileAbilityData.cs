@@ -19,10 +19,11 @@ namespace MrX.Abilities
     [System.Serializable]
     public class FrontProjectileAbilityLevel : AbilityLevel
     {
-        [Tooltip("Amount of additional front arrows. If this value is 1, Player will shoot 2 front arrows")]
+        [InspectorName("Số mũi tên thêm phía trước"), Tooltip("Đặt 1 thì mỗi lần bắn ra 2 mũi song song.")]
         [SerializeField, Min(1)] int additionalFrontArrowsCount = 1;
         public int AdditionalFrontArrowsCount => additionalFrontArrowsCount;
 
+        [InspectorName("Hệ số sát thương mỗi mũi phía trước (×)")]
         [SerializeField, Min(0.01f)] float frontArrowsDamageMultiplier = 0.8f;
         public float FrontArrowsDamageMultiplier => frontArrowsDamageMultiplier;
     }

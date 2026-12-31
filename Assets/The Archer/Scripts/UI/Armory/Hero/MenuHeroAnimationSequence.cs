@@ -10,9 +10,13 @@ namespace MrX.UI
         [Serializable]
         internal struct Step
         {
+            [InspectorName("Hoạt ảnh")]
             [SerializeField] private AnimationClip clip;
+            [InspectorName("Thời lượng (giây)"), Tooltip("Nhập 0 để dùng độ dài gốc.")]
             [SerializeField, Min(0f)] private float durationSeconds;
+            [InspectorName("Lặp lại")]
             [SerializeField] private bool repeatClip;
+            [InspectorName("Chuyển sang bước sau (giây)")]
             [SerializeField, Min(0f)] private float blendSeconds;
 
             public AnimationClip Clip => clip;
@@ -21,6 +25,7 @@ namespace MrX.UI
             public float BlendSeconds => Mathf.Max(0f, blendSeconds);
         }
 
+        [InspectorName("Các bước hoạt ảnh")]
         [SerializeField] private Step[] steps = Array.Empty<Step>();
 
         internal IReadOnlyList<Step> Steps => steps;

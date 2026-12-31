@@ -1,15 +1,17 @@
+using UnityEngine;
+
 namespace MrX.UI
 {
     public enum MainMenuPageType
     {
-        Stages = 0,
-        Armory = 1,
-        Upgrades = 2,
-        DailyQuests = 3,
-        Achievements = 4,
-        Forge = 5,
-        Pets = 6,
-        Heroes = 7,
-        Shop = 8,
+        [InspectorName("Stages · Phiêu lưu")] Stages = 0,
+        [InspectorName("Armory · Trang bị")] Armory = 1,
+        [InspectorName("Upgrades · Nâng cấp")] Upgrades = 2,
+        [InspectorName("DailyQuests · Nhiệm vụ hằng ngày")] DailyQuests = 3,
+        [InspectorName("Achievements · Thành tựu")] Achievements = 4,
+        [InspectorName("Forge · Lò Rèn")] Forge = 5,
+        [InspectorName("Pets · Thú cưng")] Pets = 6,
+        [InspectorName("Heroes · Anh hùng")] Heroes = 7,
+        [InspectorName("Shop · Cửa hàng")] Shop = 8,
     }
 }

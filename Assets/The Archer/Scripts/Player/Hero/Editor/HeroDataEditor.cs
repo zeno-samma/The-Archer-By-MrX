@@ -12,7 +12,7 @@ namespace MrX
         {
             var hero = (HeroData)target;
             ProgressionCostInspector.DrawHero(hero);
-            if (DrawDefaultInspector()) Repaint();
+            if (BilingualFields.DrawAll(serializedObject)) Repaint();
 
             if (hero.Prefab == null) return;
 

@@ -13,23 +13,34 @@ namespace MrX.Rewards
         private static readonly int RarityCount = Enum.GetValues(typeof(ItemRarityType)).Length;
 
         [Serializable]
-        private sealed class RarityPool
+        internal sealed class RarityPool
         {
+            [InspectorName("Độ hiếm")]
             public ItemRarityType rarity;
-            [Range(0, FullWeight), Tooltip("Probability in hundredths of a percent. The six weights must total 10,000.")]
+            [InspectorName("Tỉ lệ (phần vạn)"), Tooltip("100 là 1%. Tổng sáu dòng phải bằng 10.000.")]
+            [Range(0, FullWeight)]
             public int weight;
+            [InspectorName("Phẩm chất rune")]
             public RuneQuality runeQuality;
         }
 
-        [SerializeField, Tooltip("Stable identity used to save this chest's guarantee progress.")]
+        [InspectorName("Mã rương"), Tooltip("Dùng để lưu tiến độ bảo hiểm nên không đổi sau khi phát hành.")]
+        [SerializeField]
         private string id;
+        [InspectorName("Tên rương")]
         [SerializeField] private string title;
+        [InspectorName("Mã loại tiền để mở")]
         [SerializeField] private string currencyId = "gem";
-        [SerializeField, Tooltip("Optional key currency. One key replaces one draw's price.")]
+        [InspectorName("Mã loại chìa"), Tooltip("Một chìa thay cho giá một lần mở. Có thể để trống.")]
+        [SerializeField]
         private string keyCurrencyId;
+        [InspectorName("Giá mở 1 lần")]
         [SerializeField, Min(1)] private int singlePrice;
+        [InspectorName("Giá mở 10 lần")]
         [SerializeField, Min(1)] private int tenPrice;
+        [InspectorName("Độ hiếm được bảo hiểm"), Tooltip("Sau đủ số lần mở, chắc chắn nhận từ độ hiếm này trở lên.")]
         [SerializeField] private ItemRarityType guaranteeRarity = ItemRarityType.Rare;
+        [InspectorName("Tỉ lệ theo độ hiếm")]
         [SerializeField] private RarityPool[] pools;
 
         public string Id => id;

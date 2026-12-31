@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable]
     public class LegendaryCoinsAbilityLevel : AbilityLevel
     {
+        [InspectorName("Số vàng nhận ngay")]
         [SerializeField] protected int amountOfCoins = 10;
         public int AmountOfCoins => amountOfCoins;
     }

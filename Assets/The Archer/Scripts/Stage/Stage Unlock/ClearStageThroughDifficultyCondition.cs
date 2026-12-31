@@ -6,10 +6,13 @@ namespace MrX
     [UnlockCondition("Clear Stage Through Difficulty")]
     public class ClearStageThroughDifficultyCondition : StageUnlockCondition
     {
-        private enum CampaignDifficulty { Basic = 0, Intermediate = 1, Hard = 2, Nightmare = 3 }
+        private enum CampaignDifficulty { [InspectorName("Basic · X-1 Cơ bản")] Basic = 0, [InspectorName("Intermediate · X-2 Trung bình")] Intermediate = 1, [InspectorName("Hard · X-3 Khó")] Hard = 2, [InspectorName("Nightmare · Ác Mộng")] Nightmare = 3 }
 
+        [InspectorName("Xét ải ngay trước"), Tooltip("Bật thì dùng ải đứng trước trong danh sách và bỏ qua ô Stage.")]
         [SerializeField] private bool usePreviousStage = true;
+        [InspectorName("Ải phải thắng")]
         [SerializeField] private StageData stage;
+        [InspectorName("Độ khó phải thắng")]
         [SerializeField] private CampaignDifficulty requiredDifficulty = CampaignDifficulty.Hard;
 
         public StageDifficulty RequiredDifficulty => (StageDifficulty)requiredDifficulty;

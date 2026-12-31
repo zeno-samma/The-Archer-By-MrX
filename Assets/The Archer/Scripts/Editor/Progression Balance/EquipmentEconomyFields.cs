@@ -48,6 +48,7 @@ namespace MrX.EditorTools
             if (property.isExpanded)
             {
                 using var indent = new EditorGUI.IndentLevelScope();
+                using var column = BilingualFields.LabelsFor(position, MaterialLabel, AmountLabel);
                 position.y += Step;
                 EditorGUI.PropertyField(position, property.FindPropertyRelative(nameof(MaterialCost.material)), MaterialLabel);
                 position.y += Step;

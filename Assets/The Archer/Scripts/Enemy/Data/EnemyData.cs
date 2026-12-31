@@ -6,20 +6,26 @@ namespace MrX.Enemy
     [System.Serializable]
     public class EnemyData
     {
+        [InspectorName("Tên")]
         [SerializeField] string name;
         public string Name => name;
 
+        [InspectorName("Mô hình quái")]
         [SerializeField] GameObject prefab;
         public GameObject Prefab => prefab;
 
+        [InspectorName("Loại quái"), Tooltip("Mã được lưu trong dữ liệu ải, mỗi loại chỉ khai báo một lần.")]
         [SerializeField] EnemyType enemyType;
         public EnemyType EnemyType => enemyType;
 
+        [InspectorName("Là boss")]
         [SerializeField] bool isBoss;
         public bool IsBoss => isBoss;
+        [InspectorName("Bảng thưởng boss"), Tooltip("Dùng khi điểm xuất hiện trong ải không có bảng riêng.")]
         [SerializeField] protected Rewards.BossChestRewards bossChestRewards;
         public Rewards.BossChestRewards BossChestRewards => bossChestRewards;
 
+        [InspectorName("Vật phẩm rơi")]
         [SerializeField] protected List<EnemyDropData> drops;
         public List<EnemyDropData> Drops => drops;
 

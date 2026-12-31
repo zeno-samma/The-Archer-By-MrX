@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable]
     public class SpiritEnhancementAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số sát thương mọi tinh linh (×)")]
         [SerializeField] float spiritsDamageMultiplier;
         public float SpiritsDamageMultiplier => spiritsDamageMultiplier;
     }

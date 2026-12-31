@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable]
     public class MajorHealthBoostAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số máu tối đa (×)"), Tooltip("1 là giữ nguyên, 1.2 là tăng 20%.")]
         [SerializeField] protected float maxHPMultiplier;
         public float MaxHPMultiplier => maxHPMultiplier;
     }

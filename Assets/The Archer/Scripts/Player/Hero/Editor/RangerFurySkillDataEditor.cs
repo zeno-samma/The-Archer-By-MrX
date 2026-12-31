@@ -12,16 +12,17 @@ namespace MrX.EditorTools
 
         public override void OnInspectorGUI()
         {
+            using var labelColumn = BilingualFields.WideLabels();
             serializedObject.Update();
 
             using (new EditorGUI.DisabledScope(true))
                 EditorGUILayout.PropertyField(serializedObject.FindProperty("m_Script"));
 
-            Section("Hiển thị");
+            Section("Display · Hiển thị");
             Field("displayName", "Tên kỹ năng", "Tên trên trang nhân vật và nút kỹ năng trong trận.");
             Field("icon", "Biểu tượng", "Hình dùng chung cho trang nhân vật và nút kích hoạt Cuồng Nộ.");
 
-            Section("Kích hoạt và hồi chiêu");
+            Section("Activation · Kích hoạt và hồi chiêu");
             Field("manaCost", "Nội lực tiêu hao",
                 "Số MP trừ một lần khi kích hoạt, kể cả khi chưa có mục tiêu. Các loạt bắn không tốn thêm MP.");
             var cooldown = Field("cooldown", "Hồi chiêu",
@@ -29,7 +30,7 @@ namespace MrX.EditorTools
             var duration = Field("duration", "Thời gian hiệu lực",
                 "Số giây duy trì Cuồng Nộ, kể cả khi di chuyển hoặc mất mục tiêu. Tạm dừng trận sẽ dừng cả hai bộ đếm.");
 
-            Section("Tấn công trong Cuồng Nộ");
+            Section("Attack · Tấn công trong Cuồng Nộ");
             Field("attackSpeedMultiplier", "Hệ số tốc đánh",
                 "Nhân tốc đánh và tốc độ hoạt ảnh. Hệ số 1 giữ nguyên, 1,5 tăng 50%. Nhịp bắn Cuồng Nộ do shotInterval quyết định.");
             Field("damageMultiplier", "Hệ số sát thương",
@@ -58,7 +59,7 @@ namespace MrX.EditorTools
         private SerializedProperty Field(string name, string title, string explanation)
         {
             var property = serializedObject.FindProperty(name);
-            var label = new GUIContent($"{title} ({name})", explanation);
+            var label = BilingualFields.Label(name, title, explanation);
             float width = Mathf.Max(255f, EditorStyles.label.CalcSize(label).x + 8f);
             if (EditorGUIUtility.currentViewWidth < width + 135f)
             {

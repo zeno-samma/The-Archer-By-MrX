@@ -1,3 +1,4 @@
+using MrX.EditorTools;
 using UnityEditor;
 using UnityEngine;
 
@@ -8,48 +9,36 @@ namespace MrX.Audio
     {
         public override void OnInspectorGUI()
         {
+            using var labelColumn = BilingualFields.WideLabels();
             var audioGroupProperty = serializedObject.FindProperty("audioGroup");
-            EditorGUILayout.PropertyField(audioGroupProperty);
+            BilingualFields.Field(audioGroupProperty);
 
             var audioDataTypeProperty = serializedObject.FindProperty("audioDataType");
-            EditorGUILayout.PropertyField(audioDataTypeProperty);
+            BilingualFields.Field(audioDataTypeProperty);
             var audioDataType = (AudioDataType)audioDataTypeProperty.intValue;
 
             var cooldownProperty = serializedObject.FindProperty("cooldown");
-            EditorGUILayout.PropertyField(cooldownProperty);
+            BilingualFields.Field(cooldownProperty);
 
             EditorGUILayout.Space(5);
 
             var isPitchCurveActiveProperty = serializedObject.FindProperty("isPitchCurveActive");
 
-            var isPitchActiveContent = new GUIContent();
-
-            if (isPitchCurveActiveProperty.boolValue)
-            {
-                isPitchActiveContent.text = "Pitch Curve Enabled";
-                isPitchActiveContent.tooltip = "Untoggle to disable pitch curve";
-            }
-            else
-            {
-                isPitchActiveContent.text = "Enabled Pitch Curve";
-                isPitchActiveContent.tooltip = "Toggle to enable pitch curve";
-            }
-
-            isPitchCurveActiveProperty.boolValue = EditorGUILayout.Toggle(isPitchActiveContent, isPitchCurveActiveProperty.boolValue);
+            isPitchCurveActiveProperty.boolValue = EditorGUILayout.Toggle(BilingualFields.Label(isPitchCurveActiveProperty), isPitchCurveActiveProperty.boolValue);
             if (isPitchCurveActiveProperty.boolValue)
             {
                 var pitchResetCooldownProperty = serializedObject.FindProperty("pitchResetCooldown");
-                EditorGUILayout.PropertyField(pitchResetCooldownProperty);
+                BilingualFields.Field(pitchResetCooldownProperty);
 
                 var pitchCurveProperty = serializedObject.FindProperty("pitchCurve");
-                EditorGUILayout.PropertyField(pitchCurveProperty);
+                BilingualFields.Field(pitchCurveProperty);
                 //pitchCurveProperty.animationCurveValue = EditorGUILayout.CurveField("Pitch Curve", pitchCurveProperty.animationCurveValue);
             }
 
             EditorGUILayout.Space(5);
 
             var vibrateOnPlayProperty = serializedObject.FindProperty("vibrateOnPlay");
-            EditorGUILayout.PropertyField(vibrateOnPlayProperty);
+            BilingualFields.Field(vibrateOnPlayProperty);
 
             EditorGUILayout.Space(5);
 
@@ -62,7 +51,7 @@ namespace MrX.Audio
             }
             else
             {
-                EditorGUILayout.PropertyField(samplesProperty);
+                BilingualFields.Field(samplesProperty);
             }
 
             serializedObject.ApplyModifiedProperties();
@@ -76,9 +65,9 @@ namespace MrX.Audio
             var volumeProperty = firstSampleProperty.FindPropertyRelative("volume");
             var pitchProperty = firstSampleProperty.FindPropertyRelative("pitch");
 
-            EditorGUILayout.PropertyField(clipProperty);
-            EditorGUILayout.PropertyField(volumeProperty);
-            EditorGUILayout.PropertyField(pitchProperty);
+            BilingualFields.Field(clipProperty);
+            BilingualFields.Field(volumeProperty);
+            BilingualFields.Field(pitchProperty);
         }
     }
 }

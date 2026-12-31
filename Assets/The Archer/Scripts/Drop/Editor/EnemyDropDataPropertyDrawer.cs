@@ -1,3 +1,4 @@
+using MrX.EditorTools;
 using MrX.StageCreator;
 using System.Runtime.InteropServices;
 using UnityEditor;
@@ -16,7 +17,7 @@ namespace MrX.Drop
             var itemDataProperty = property.FindPropertyRelative("itemData");
             var itemDataPosition = new Rect(position);
             itemDataPosition.height = EditorGUIUtility.singleLineHeight;
-            EditorGUI.PropertyField(itemDataPosition, itemDataProperty);
+            EditorGUI.PropertyField(itemDataPosition, itemDataProperty, BilingualFields.Label(itemDataProperty));
 
             var hpZonesProperty = property.FindPropertyRelative("hpZones");
             hpZonesProperty.arraySize = 1;
@@ -34,9 +35,9 @@ namespace MrX.Drop
             chanceRect.x += 17f;
 
             var labelRect = new Rect(chanceRect);
-            labelRect.width = 100f;
+            labelRect.width -= 16 * 5 + 2 * 4 + 21;
 
-            EditorGUI.LabelField(labelRect, "HP Drop Zones", EditorStyles.boldLabel);
+            EditorGUI.LabelField(labelRect, "HP Drop Zones · Các vùng máu của người chơi", EditorStyles.boldLabel);
 
             if (hpZonesProperty.arraySize == 0) hpZonesProperty.arraySize = 1;
             var zonesCount = hpZonesProperty.arraySize;
@@ -216,11 +217,12 @@ namespace MrX.Drop
 
             var dropAmountProperty = zoneProperty.FindPropertyRelative("dropAmount");
             var chanceProperty = zoneProperty.FindPropertyRelative("chance");
-            EditorGUI.PropertyField(position, dropAmountProperty);
+            using var column = BilingualFields.LabelsFor(position, BilingualFields.Label(dropAmountProperty), BilingualFields.Label(chanceProperty));
+            EditorGUI.PropertyField(position, dropAmountProperty, BilingualFields.Label(dropAmountProperty));
 
             position.y += EditorGUIUtility.standardVerticalSpacing + EditorGUIUtility.singleLineHeight;
 
-            EditorGUI.PropertyField(position, chanceProperty);
+            EditorGUI.PropertyField(position, chanceProperty, BilingualFields.Label(chanceProperty));
             //EditorGUI.DrawRect(position, Color.black);
         }
 
@@ -231,7 +233,8 @@ namespace MrX.Drop
             var dropTypeProperty = property.FindPropertyRelative("dropType");
             var dropTypePosition = new Rect(position);
             dropTypePosition.height = EditorGUIUtility.singleLineHeight;
-            EditorGUI.PropertyField(dropTypePosition, dropTypeProperty);
+            using (BilingualFields.LabelsFor(dropTypePosition, BilingualFields.Label(dropTypeProperty)))
+                EditorGUI.PropertyField(dropTypePosition, dropTypeProperty, BilingualFields.Label(dropTypeProperty));
 
             position.y += EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
             position.height -= EditorGUIUtility.singleLineHeight;
@@ -243,7 +246,7 @@ namespace MrX.Drop
                 var itemDataProperty = property.FindPropertyRelative("itemData");
                 var itemDataPosition = new Rect(position);
                 itemDataPosition.height = EditorGUIUtility.singleLineHeight;
-                EditorGUI.PropertyField(itemDataPosition, itemDataProperty);
+                EditorGUI.PropertyField(itemDataPosition, itemDataProperty, BilingualFields.Label(itemDataProperty));
 
                 // Đẩy layout xuống để có chỗ vẽ HP Zone
                 position.y += EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;

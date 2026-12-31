@@ -7,9 +7,9 @@ namespace MrX.Armory
 {
     public enum HeroDifficulty
     {
-        [InspectorName("Dễ")] Easy = 0,
-        [InspectorName("Vừa")] Normal = 1,
-        [InspectorName("Khó")] Hard = 2
+        [InspectorName("Easy · Dễ")] Easy = 0,
+        [InspectorName("Normal · Vừa")] Normal = 1,
+        [InspectorName("Hard · Khó")] Hard = 2
     }
 
     [Serializable]

@@ -6,6 +6,7 @@ namespace MrX.Upgrades
     [CreateAssetMenu(fileName = "Upgrades", menuName = "MrX Studio/Upgrades/Upgrades Database")]
     public class UpgradesDatabase : ScriptableObject
     {
+        [InspectorName("Các nâng cấp vĩnh viễn")]
         [SerializeField] protected List<UpgradeData> upgrades;
 
         public int UpgradesCount => upgrades.Count;

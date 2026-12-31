@@ -9,11 +9,17 @@ namespace MrX
     [Serializable]
     public sealed class StageStarReward
     {
+        [InspectorName("Thẻ hero")]
         [SerializeField, Min(0), FormerlySerializedAs("heroShards")] private int heroCards;
+        [InspectorName("Vàng")]
         [SerializeField, Min(0)] private int gold;
+        [InspectorName("Ngọc")]
         [SerializeField, Min(0)] private int gems;
+        [InspectorName("Búa đục lỗ")]
         [SerializeField, Min(0)] private int hammers;
+        [InspectorName("Chìa bạc")]
         [SerializeField, Min(0)] private int silverKeys;
+        [InspectorName("Chìa vàng")]
         [SerializeField, Min(0)] private int goldKeys;
 
         public int HeroCards => Mathf.Max(0, heroCards);
@@ -28,8 +34,11 @@ namespace MrX
     [Serializable]
     public sealed class StageDifficultyStarRewards
     {
+        [InspectorName("Thưởng 1 sao")]
         [SerializeField] private StageStarReward oneStar = new StageStarReward();
+        [InspectorName("Thưởng 2 sao")]
         [SerializeField] private StageStarReward twoStars = new StageStarReward();
+        [InspectorName("Thưởng 3 sao")]
         [SerializeField] private StageStarReward threeStars = new StageStarReward();
 
         public StageStarReward GetReward(int star) => star switch

@@ -18,10 +18,6 @@ namespace MrX.Currency
             var amountProperty = property.FindPropertyRelative("amount");
 
             var propertiesRect = EditorGUI.PrefixLabel(position, label);
-            var labelRect = new Rect(position);
-            labelRect.width -= propertiesRect.width;
-
-            GUI.Label(labelRect, label);
 
             if (CurrencyCache.Database != null)
             {

@@ -14,12 +14,16 @@ namespace MrX
         [Serializable]
         public sealed class Floor
         {
-            [Min(.1f), Tooltip("Hệ số máu so với tầng đầu (HP multiplier).")]
+            [InspectorName("Hệ số máu boss (×)"), Tooltip("So với máu boss tầng đầu.")]
+            [Min(.1f)]
             public float hp = 1f;
-            [Min(.1f), Tooltip("Hệ số công gốc. Không áp dụng lại lên đòn phạt theo % máu tối đa.")]
+            [InspectorName("Hệ số sát thương boss (×)"), Tooltip("So với sát thương gốc. Đòn phạt theo % máu tối đa không nhân thêm.")]
+            [Min(.1f)]
             public float damage = 1f;
+            [InspectorName("Thời gian giới hạn (giây)")]
             [Min(1), Tooltip("Giới hạn giây chiến đấu của riêng tầng này (time limit).")]
             public int seconds = 180;
+            [InspectorName("Đá cường hóa cấp 1 thưởng thêm")]
             [Min(0), Tooltip("Số Đá cường hoá cấp 1 nhận thêm khi hạ boss tầng này. Đặt 0 để tắt thưởng đá.")]
             public int enhancementStones;
         }
@@ -27,41 +31,55 @@ namespace MrX
         [Serializable]
         public sealed class RewardBand
         {
+            [InspectorName("Cấp tài khoản cao nhất")]
             [Range(1, 100), Tooltip("Cấp tài khoản cuối cùng nhận bộ này. Xếp các bộ theo cấp tăng dần.")]
             public int maxLevel;
+            [InspectorName("Bảng trang bị")]
             [Tooltip("Dùng riêng trọng số trang bị của màn. Tầng 1 / 2 / 3 lần lượt lấy Common / Uncommon / Rare.")]
             public BossChestRewards equipment;
         }
 
-        [Header("Nền cấp 1 (Level 1 baseline)")]
+        [Header("Level 1 Baseline · Mốc chuẩn cấp 1")]
+        [InspectorName("Máu boss gốc"), Tooltip("Máu boss tầng đầu khi người chơi có sức mạnh đúng chuẩn cấp 1.")]
         [SerializeField, Min(1)] private int baseHp = 10000;
+        [InspectorName("Sát thương boss gốc"), Tooltip("Sát thương boss tầng đầu khi người chơi có sức mạnh đúng chuẩn cấp 1.")]
         [SerializeField, Min(1)] private int baseDamage = 42;
+        [InspectorName("Sát thương chuẩn của người chơi mỗi giây (cấp 1)"), Tooltip("Mốc so sánh để tính máu boss.")]
         [SerializeField, Min(1)] private float basePlayerDps = 170f;
+        [InspectorName("Máu chuẩn của người chơi (cấp 1)"), Tooltip("Mốc so sánh để tính sát thương boss.")]
         [SerializeField, Min(1)] private float basePlayerHealth = 500f;
 
-        [Header("Cân bằng (Scaling)")]
+        [Header("Scaling · Cân theo sức người chơi")]
+        [InspectorName("Máu boss tăng theo sức đánh (số mũ)")]
         [SerializeField, Range(0, 1), Tooltip("Máu boss tăng theo sát thương kỳ vọng mỗi giây khi vào Tháp. Số mũ dưới 1 giúp nâng đồ vẫn rút ngắn trận.")]
         private float offenseExponent = .8f;
+        [InspectorName("Sát thương boss tăng theo độ trâu (số mũ)")]
         [SerializeField, Range(0, 1), Tooltip("Công boss tăng theo máu hiệu dụng của người chơi, đã tính giảm sát thương.")]
         private float defenseExponent = .75f;
+        [InspectorName("Sàn sức mạnh theo cấp")]
         [SerializeField, Range(0, 1), Tooltip("Sàn sức mạnh theo chuẩn cùng cấp. Đặt 0 để dùng cả chỉ số thấp hơn chuẩn.")]
         private float levelFloor = 0f;
+        [InspectorName("Sàn sức mạnh cao nhất từng đạt")]
         [SerializeField, Range(0, 1), Tooltip("Sàn theo sức mạnh cao nhất của hero. Đặt 0 để chỉ xét bộ đồ hiện tại.")]
         private float peakFloor = 0f;
 
-        [Header("Ba tầng cố định (Fixed floors)")]
+        [Header("Fixed Floors · Ba tầng cố định")]
+        [InspectorName("Ba tầng của tháp")]
         [SerializeField] private Floor[] floors =
         {
             new() { enhancementStones = 3 },
             new() { hp = 1.35f, damage = 1.3f, enhancementStones = 5 },
             new() { hp = 1.75f, damage = 1.65f, enhancementStones = 7 }
         };
+        [InspectorName("Nhịp ra đòn của Vật Tổ (×)")]
         [SerializeField, Range(1f, 1.4f), Tooltip("Nhịp niệm phép Totem. Thay hệ số cũ, không nhân thêm.")]
         private float totemTempo = 1.1f;
+        [InspectorName("Nhịp ra đòn của Golem (×)")]
         [SerializeField, Range(1f, 1.4f), Tooltip("Nhịp hoạt ảnh và sát thương của Golem. Catus giữ nhịp chuẩn 1x.")]
         private float golemTempo = 1.2f;
 
-        [Header("Mười bộ theo cấp tài khoản (Equipment by level)")]
+        [Header("Equipment by Level · Mười bộ theo cấp tài khoản")]
+        [InspectorName("Bộ trang bị thưởng theo cấp")]
         [SerializeField] private RewardBand[] sets = new RewardBand[10];
 
         internal int BandIndex(int level)

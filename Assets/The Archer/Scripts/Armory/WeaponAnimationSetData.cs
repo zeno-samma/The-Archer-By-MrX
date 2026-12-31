@@ -5,8 +5,11 @@ namespace MrX.Armory
     [System.Serializable]
     public class WeaponAnimationSetData
     {
+        [InspectorName("Mã vũ khí")]
         [SerializeField] protected string weaponId;
+        [InspectorName("Mã hero")]
         [SerializeField] protected string heroId;
+        [InspectorName("Bộ hoạt ảnh")]
         [SerializeField] protected WeaponAnimationsSet animationsSet;
 
         public string WeaponId => weaponId;

@@ -6,7 +6,9 @@ namespace MrX
     [CreateAssetMenu(menuName = "MrX Studio/Stage/Stage Database", fileName = "Stage Database")]
     public class StageDatabase : ScriptableObject
     {
+        [InspectorName("Các ải chiến dịch"), Tooltip("Thứ tự trong danh sách là thứ tự ải trong game.")]
         [SerializeField] protected StageData[] stages;
+        [InspectorName("Ải Thiên Tầng Tháp")]
         [SerializeField] private StageData towerStage;
         public StageData TowerStage => towerStage;
 
@@ -28,7 +30,9 @@ namespace MrX
             }
             return true;
         }
+        [InspectorName("Ác Mộng trộn phòng nhiều ải"), Tooltip("Bật để mỗi lượt Ác Mộng rút phòng từ mọi ải đã mở.")]
         [SerializeField] private bool mixNightmareRooms;
+        [InspectorName("Ác Mộng dồn quái liên tục"), Tooltip("Bật chế độ áp lực cho lượt Ác Mộng: quái được gọi thêm trong lúc đánh. Lượt mới bắt đầu mới áp dụng.")]
         [SerializeField] private bool nightmareAssault;
         internal bool MixNightmareRooms => mixNightmareRooms;
         internal bool NightmareAssault => nightmareAssault;
@@ -45,9 +49,12 @@ namespace MrX
             }
         }
 
-        [Header("Rewards for winning a run")]
+        [Header("Rewards for Winning a Run · Thưởng khi thắng lượt")]
+        [InspectorName("Thưởng thắng X-1 Cơ bản")]
         [SerializeField] private StageClearReward basicClearReward = new StageClearReward(40, 3, 1);
+        [InspectorName("Thưởng thắng X-2 Trung bình")]
         [SerializeField] private StageClearReward intermediateClearReward = new StageClearReward(60, 5, 2);
+        [InspectorName("Thưởng thắng X-3 Khó")]
         [SerializeField] private StageClearReward hardClearReward = new StageClearReward(80, 7, 3);
 
         public StageClearReward GetClearReward(StageDifficulty difficulty, int campaignNumber)
@@ -70,13 +77,15 @@ namespace MrX
         };
 
 #if UNITY_EDITOR
-        [Header("Editor Settings")]
-
+        [Header("Editor Settings · Thiết lập cho Unity")]
+        [InspectorName("Bảng kinh nghiệm trong trận"), Tooltip("XP cần cho mỗi lần lên cấp trong lượt chơi.")]
         [SerializeField] protected ExperienceData experienceData;
         public ExperienceData ExperienceData => experienceData;
 
+        [InspectorName("Màu nhóm xáo trộn"), Tooltip("Chỉ dùng trong Stage Creator để phân biệt các nhóm phòng và đợt.")]
         [Space]
         [SerializeField] protected List<Color> randomGroupColor = new List<Color>();
+        [InspectorName("Biểu tượng đợt"), Tooltip("Các hình để chọn trong Stage Creator.")]
         [SerializeField] protected List<Sprite> waveIcons = new List<Sprite>();
 
         [SerializeField, HideInInspector] protected int lastSelectedStageId = -1;

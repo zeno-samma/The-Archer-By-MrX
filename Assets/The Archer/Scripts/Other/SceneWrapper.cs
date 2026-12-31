@@ -7,13 +7,16 @@ namespace MrX
     public class SceneWrapper : ISerializationCallbackReceiver
     {
 #if UNITY_EDITOR
+        [InspectorName("Tệp cảnh")]
         [SerializeField] protected UnityEditor.SceneAsset scene;
         public UnityEditor.SceneAsset Scene => scene;
 #endif
 
+        [InspectorName("Tên cảnh")]
         [SerializeField] protected string sceneName;
         public string SceneName => sceneName;
 
+        [InspectorName("Số thứ tự trong Build Settings")]
         [SerializeField] protected int sceneIndex = -1;
         public int SceneIndex => sceneIndex;
 

@@ -19,9 +19,11 @@ namespace MrX.Abilities
     [System.Serializable]
     public class IgniteEnhancementAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số sát thương thiêu đốt (×)")]
         [SerializeField] protected float igniteDamageMultiplier = 1f;
         public float IgniteDamageMultiplier => igniteDamageMultiplier;
 
+        [InspectorName("Hệ số tốc độ đạn (×)"), Tooltip("1 là giữ nguyên.")]
         [SerializeField] protected float arrowSpeedMultiplier = 1f;
         public float ArrowSpeedMultiplier => arrowSpeedMultiplier;
     }

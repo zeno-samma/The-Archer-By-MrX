@@ -12,12 +12,15 @@ namespace MrX
     [System.Serializable]
     public class EnemySpawnData
     {
+        [InspectorName("Loại quái")]
         [SerializeField] protected EnemyType enemyType;
         public EnemyType EnemyType => enemyType;
 
+        [InspectorName("Vị trí, góc xoay và tỉ lệ")]
         [SerializeField] protected TransformData transformData;
         public TransformData TransformData => transformData;
 
+        [InspectorName("Thiết lập riêng cho con quái này")]
         [SerializeField] protected EnemyOverrideData overrideData;
         public EnemyOverrideData OverrideData => overrideData;
 
@@ -102,9 +105,13 @@ namespace MrX
     [System.Serializable]
     public sealed class HeroShardDrop
     {
+        [InspectorName("Loại thẻ hero")]
         [SerializeField] private HeroShardDefinition shard;
+        [InspectorName("Số thẻ ở X-1 Cơ bản")]
         [SerializeField, Min(0)] private int basicAmount;
+        [InspectorName("Số thẻ ở X-2 Trung bình")]
         [SerializeField, Min(0)] private int intermediateAmount;
+        [InspectorName("Số thẻ ở X-3 Khó")]
         [SerializeField, Min(0)] private int hardAmount;
 
         public HeroShardDefinition Shard => shard;
@@ -144,25 +151,30 @@ namespace MrX
     [System.Serializable]
     public class EnemyOverrideData
     {
+        [InspectorName("Bảng thưởng boss riêng"), Tooltip("Ưu tiên hơn bảng thưởng trong Enemies Database. Để trống thì dùng bảng mặc định.")]
         [SerializeField] protected Rewards.BossChestRewards bossChestRewards;
         public Rewards.BossChestRewards BossChestRewards => bossChestRewards;
+        [InspectorName("Thẻ hero rơi thêm")]
         [SerializeField] private HeroShardDrop heroShardDrop = new HeroShardDrop();
         public HeroShardDrop HeroShardDrop => heroShardDrop;
-        [Tooltip("This drop will spawn in addition to the main drop of the enemy")]
+        [InspectorName("Vật phẩm rơi cộng thêm"), Tooltip("Rơi thêm bên cạnh các vật phẩm gốc của quái.")]
         [SerializeField] protected List<EnemyDropData> additionalDrop = new List<EnemyDropData>();
 
-        [Tooltip("This drop will override the main drop of the eney on DropType basis " +
-            "(if there is a 'Heal' drop in the main enemy drop, but no 'Heal' drop in Drop Overrides, the enemy will still drop 'Heal')")]
+        [InspectorName("Vật phẩm rơi thay thế"), Tooltip("Thay phần rơi gốc cùng loại. Loại mà quái vốn không có thì không được thêm vào, các loại khác giữ nguyên.")]
         [SerializeField] protected List<EnemyDropData> dropOverrides = new List<EnemyDropData>();
 
-        [Tooltip("This drop will remove drop from the main enemy drop")]
+        [InspectorName("Loại vật phẩm không rơi"), Tooltip("Bỏ các loại này khỏi phần rơi gốc của quái.")]
         [SerializeField] protected List<DropType> removeDrop = new List<DropType>();
 
+        [InspectorName("Đặt máu riêng"), Tooltip("Bật để dùng số ở ô Hp bên dưới thay cho máu gốc.")]
         [Space]
         [SerializeField] protected bool overrideHP = false;
+        [InspectorName("Máu riêng"), Tooltip("Chỉ dùng khi bật ô Override HP.")]
         [SerializeField] protected Float hp = 100;
 
+        [InspectorName("Đặt sát thương riêng"), Tooltip("Bật để dùng số ở ô Damage bên dưới thay cho sát thương gốc.")]
         [SerializeField] protected bool overrideDamage = false;
+        [InspectorName("Sát thương riêng"), Tooltip("Chỉ dùng khi bật ô Override Damage.")]
         [SerializeField] protected Float damage = 1;
 
         public List<EnemyDropData> AdditionalDrop => additionalDrop;

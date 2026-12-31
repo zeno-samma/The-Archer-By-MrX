@@ -9,40 +9,53 @@ using UnityEngine;
 namespace MrX.Achievements
 {
     // Serialized identities. Append values; never reorder existing ones.
-    public enum AchievementCategory { Adventure = 0, Battle = 1, Collection = 2, Upgrade = 3 }
+    public enum AchievementCategory { [InspectorName("Adventure · Phiêu lưu")] Adventure = 0, [InspectorName("Battle · Chiến đấu")] Battle = 1, [InspectorName("Collection · Sưu tầm")] Collection = 2, [InspectorName("Upgrade · Nâng cấp")] Upgrade = 3 }
     public enum AchievementMetric
     {
-        StagesCleared = 0, UniqueStages = 1, RoomsCompleted = 2,
-        EnemiesDefeated = 3, BossesDefeated = 4, ItemsCollected = 5,
-        UniqueItems = 6, ChestsOpened = 7, HeroUpgrades = 8,
-        ItemUpgrades = 9, PermanentUpgrades = 10
+        [InspectorName("StagesCleared · Số lần thắng ải")] StagesCleared = 0, [InspectorName("UniqueStages · Số ải khác nhau đã thắng")] UniqueStages = 1, [InspectorName("RoomsCompleted · Số phòng đã qua")] RoomsCompleted = 2,
+        [InspectorName("EnemiesDefeated · Số quái đã hạ")] EnemiesDefeated = 3, [InspectorName("BossesDefeated · Số boss đã hạ")] BossesDefeated = 4, [InspectorName("ItemsCollected · Số trang bị đã nhặt")] ItemsCollected = 5,
+        [InspectorName("UniqueItems · Số loại trang bị sở hữu")] UniqueItems = 6, [InspectorName("ChestsOpened · Số rương đã mở")] ChestsOpened = 7, [InspectorName("HeroUpgrades · Số lần nâng hero")] HeroUpgrades = 8,
+        [InspectorName("ItemUpgrades · Số lần nâng trang bị")] ItemUpgrades = 9, [InspectorName("PermanentUpgrades · Số lần nâng cấp vĩnh viễn")] PermanentUpgrades = 10
     }
 
     [Serializable]
     public class AchievementDefinition
     {
+        [InspectorName("Mã"), Tooltip("Được lưu trong hồ sơ. Đổi mã sẽ thành một mục mới, mất tiến độ cũ.")]
         public string id;
+        [InspectorName("Nhóm")]
         public AchievementCategory category;
+        [InspectorName("Cách tính tiến độ")]
         public AchievementMetric metric;
+        [InspectorName("Tên hiển thị")]
         public string title;
+        [InspectorName("Mô tả")]
         [TextArea] public string description;
+        [InspectorName("Số cần đạt")]
         [Min(1)] public int target = 1;
+        [InspectorName("Phần thưởng")]
         public Price reward = new Price("gold", 30);
+        [InspectorName("Biểu tượng")]
         public Sprite icon;
     }
 
     [Serializable]
     public class AchievementCategoryDefinition
     {
+        [InspectorName("Nhóm")]
         public AchievementCategory category;
+        [InspectorName("Tên hiển thị")]
         public string title;
+        [InspectorName("Biểu tượng")]
         public Sprite icon;
     }
 
     [Serializable]
     public class AchievementFeatureUnlock
     {
+        [InspectorName("Mã tính năng")]
         public string featureId;
+        [InspectorName("Mã thành tựu phải đạt")]
         public string achievementId;
     }
 
@@ -50,20 +63,33 @@ namespace MrX.Achievements
     public class AchievementsDatabase : ScriptableObject
     {
         public const string ResourcePath = "Achievements Database";
-        [Header("Presentation — placeholder art can be replaced")]
+        [Header("Presentation · Hình ảnh thay được")]
+        [InspectorName("Hình ô")]
         public Sprite slotSprite;
+        [InspectorName("Vật liệu của ô")]
         public Material slotMaterial;
+        [InspectorName("Hình cúp")]
         public Sprite trophySprite;
+        [InspectorName("Hình đồng vàng")]
         public Sprite coinSprite;
+        [InspectorName("Hình cài đặt")]
         public Sprite settingsSprite;
+        [InspectorName("Hình tròn")]
         public Sprite circleSprite;
+        [InspectorName("Hình nút nhận thưởng")]
         public Sprite claimButtonSprite;
+        [InspectorName("Hình nút bị khóa")]
         public Sprite disabledButtonSprite;
+        [InspectorName("Phông chữ")]
         public TMP_FontAsset font;
-        [Header("Existing progression used for legacy-save reconciliation")]
+        [Header("Legacy Progress · Đối chiếu tiến độ hồ sơ cũ")]
+        [InspectorName("Dữ liệu ải"), Tooltip("Dùng để đối chiếu tiến độ của hồ sơ cũ.")]
         public StageDatabase stages;
+        [InspectorName("Dữ liệu trang bị"), Tooltip("Dùng để đối chiếu tiến độ của hồ sơ cũ.")]
         public ArmoryDatabase armory;
+        [InspectorName("Dữ liệu nâng cấp"), Tooltip("Dùng để đối chiếu tiến độ của hồ sơ cũ.")]
         public UpgradesDatabase upgrades;
+        [InspectorName("Các nhóm thành tựu")]
         public List<AchievementCategoryDefinition> categories = new List<AchievementCategoryDefinition>
         {
             new AchievementCategoryDefinition { category = AchievementCategory.Adventure, title = "Adventure" },
@@ -71,8 +97,10 @@ namespace MrX.Achievements
             new AchievementCategoryDefinition { category = AchievementCategory.Collection, title = "Collection" },
             new AchievementCategoryDefinition { category = AchievementCategory.Upgrade, title = "Upgrade" }
         };
+        [InspectorName("Các thành tựu")]
         public List<AchievementDefinition> achievements = CreateDefaults();
-        [Header("Feature unlocks")]
+        [Header("Feature Unlocks · Tính năng mở khóa")]
+        [InspectorName("Tính năng mở bằng thành tựu")]
         public List<AchievementFeatureUnlock> featureUnlocks = new List<AchievementFeatureUnlock>
         {
             new AchievementFeatureUnlock { featureId = "Pets", achievementId = "stage_clears_1" }

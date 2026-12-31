@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable]
     public class SecondChanceAbilityLevel : AbilityLevel
     {
+        [InspectorName("Số lần hồi sinh")]
         [SerializeField] protected int revivesCount = 1;
         public int RevivesCount => revivesCount;
     }

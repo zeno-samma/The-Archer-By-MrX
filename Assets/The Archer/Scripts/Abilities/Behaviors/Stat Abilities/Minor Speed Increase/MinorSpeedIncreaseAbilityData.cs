@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable]
     public class MinorSpeedIncreaseAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số tốc độ chạy (×)"), Tooltip("1 là giữ nguyên, 1.2 là chạy nhanh hơn 20%.")]
         [SerializeField] protected float movementSpeedMultiplier;
         public float MovementSpeedMultiplier => movementSpeedMultiplier;
     }

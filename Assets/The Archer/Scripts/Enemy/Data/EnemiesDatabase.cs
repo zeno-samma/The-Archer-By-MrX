@@ -6,6 +6,7 @@ namespace MrX.Enemy
     [CreateAssetMenu(menuName = "MrX Studio/Enemies/Enemies Database", fileName = "Enemies Database")]
     public class EnemiesDatabase : AbstractEnemiesDatabase
     {
+        [InspectorName("Danh sách quái và boss")]
         [SerializeField] EnemyData[] enemies;
 
         public override int EnemiesCount => enemies.Length;

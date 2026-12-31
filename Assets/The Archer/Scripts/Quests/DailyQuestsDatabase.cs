@@ -7,17 +7,24 @@ using UnityEngine;
 namespace MrX.Quests
 {
     // These values are serialized. Append new values; do not reorder existing ones.
-    public enum DailyQuestType { ClearStages = 0, DefeatEnemies = 1, CollectItems = 2, Login = 3, UpgradeHero = 4 }
+    public enum DailyQuestType { [InspectorName("ClearStages · Thắng ải")] ClearStages = 0, [InspectorName("DefeatEnemies · Hạ quái")] DefeatEnemies = 1, [InspectorName("CollectItems · Nhặt trang bị")] CollectItems = 2, [InspectorName("Login · Đăng nhập")] Login = 3, [InspectorName("UpgradeHero · Nâng cấp hero")] UpgradeHero = 4 }
 
     [Serializable]
     public class DailyQuestDefinition
     {
+        [InspectorName("Mã"), Tooltip("Được lưu trong hồ sơ. Đổi mã sẽ thành một mục mới, mất tiến độ cũ.")]
         public string id;
+        [InspectorName("Loại nhiệm vụ")]
         public DailyQuestType type;
+        [InspectorName("Tên hiển thị")]
         public string title;
+        [InspectorName("Mô tả")]
         [TextArea] public string description;
+        [InspectorName("Số cần đạt")]
         [Min(1)] public int target = 1;
+        [InspectorName("Phần thưởng")]
         public Price reward = new Price("gold", 100);
+        [InspectorName("Biểu tượng")]
         public Sprite icon;
 
         public DailyQuestDefinition(string id, DailyQuestType type, string title, string description, int target, int gold)
@@ -30,9 +37,13 @@ namespace MrX.Quests
     [Serializable]
     public class DailyQuestMilestone
     {
+        [InspectorName("Mã"), Tooltip("Được lưu trong hồ sơ. Đổi mã sẽ thành một mục mới, mất tiến độ cũ.")]
         public string id;
+        [InspectorName("Số nhiệm vụ phải hoàn thành")]
         [Min(1)] public int requiredCompletions = 1;
+        [InspectorName("Phần thưởng")]
         public Price reward = new Price("gold", 50);
+        [InspectorName("Biểu tượng")]
         public Sprite icon;
         public DailyQuestMilestone(string id, int required, int gold)
         { this.id = id; requiredCompletions = required; reward = new Price("gold", gold); }
@@ -43,16 +54,24 @@ namespace MrX.Quests
     {
         public const string ResourcePath = "Daily Quests Database";
         internal const int DefaultResetUtcOffsetHours = 7;
-        [Tooltip("Fixed UTC offset for daily midnight reset. Default: Vietnam UTC+7.")]
+        [InspectorName("Múi giờ tính ngày mới (UTC +)"), Tooltip("7 là giờ Việt Nam.")]
         [Range(-12, 14)] public int resetUtcOffsetHours = DefaultResetUtcOffsetHours;
-        [Header("Replace placeholder art here")]
+        [Header("Art · Hình ảnh thay được")]
+        [InspectorName("Hình ô")]
         public Sprite slotSprite;
+        [InspectorName("Hình đồng vàng")]
         public Sprite coinSprite;
+        [InspectorName("Biểu tượng nhiệm vụ")]
         public Sprite questIcon;
+        [InspectorName("Biểu tượng cài đặt")]
         public Sprite settingsIcon;
+        [InspectorName("Hình nút xanh")]
         public Sprite blueButtonSprite;
+        [InspectorName("Hình nút nhận thưởng")]
         public Sprite claimButtonSprite;
+        [InspectorName("Phông chữ")]
         public TMP_FontAsset font;
+        [InspectorName("Các nhiệm vụ")]
         public List<DailyQuestDefinition> quests = new List<DailyQuestDefinition>
         {
             new DailyQuestDefinition("clear_stages", DailyQuestType.ClearStages, "Clear any stage 3 times", "Complete stages in Adventure mode.", 3, 100),
@@ -61,6 +80,7 @@ namespace MrX.Quests
             new DailyQuestDefinition("daily_login", DailyQuestType.Login, "Log in to the game", "Come back and start your adventure!", 1, 100),
             new DailyQuestDefinition("upgrade_hero", DailyQuestType.UpgradeHero, "Upgrade any hero 1 time", "Make your heroes stronger in Armory.", 1, 150)
         };
+        [InspectorName("Các mốc rương")]
         public List<DailyQuestMilestone> milestones = new List<DailyQuestMilestone>
         {
             new DailyQuestMilestone("daily_1", 1, 50), new DailyQuestMilestone("daily_2", 2, 100),

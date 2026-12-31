@@ -1,3 +1,4 @@
+using MrX.EditorTools;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -17,7 +18,7 @@ namespace MrX.Combat
     {
         private static readonly Dictionary<string, GUIContent> labels = typeof(PcCharacterBaseStats.LevelStats)
             .GetFields().ToDictionary(field => field.Name, field => new GUIContent(
-                field.GetCustomAttribute<InspectorNameAttribute>()?.displayName ?? field.Name,
+                BilingualFields.Text(field),
                 field.GetCustomAttribute<TooltipAttribute>()?.tooltip));
 
         private int selectedLevel = 1;
@@ -25,6 +26,7 @@ namespace MrX.Combat
 
         public override void OnInspectorGUI()
         {
+            using var labelColumn = BilingualFields.WideLabels();
             var stats = (PcCharacterBaseStats)target;
             serializedObject.Update();
             DrawElementalDamage();
@@ -37,8 +39,8 @@ namespace MrX.Combat
 
             if (count > 0)
             {
-                selectedLevel = EditorGUILayout.IntSlider($"Cấp độ player xem trước (1–{count})", selectedLevel, 1, count);
-                previewClass = (HeroClass)EditorGUILayout.EnumPopup("Lớp hero xem trước", previewClass);
+                selectedLevel = EditorGUILayout.IntSlider($"Preview Level · Cấp xem trước (1–{count})", selectedLevel, 1, count);
+                previewClass = (HeroClass)EditorGUILayout.EnumPopup("Preview Class · Lớp hero xem trước", previewClass);
                 serializedObject.ApplyModifiedProperties();
                 DrawAccountPreview(stats);
 
@@ -71,26 +73,20 @@ namespace MrX.Combat
 
         private void DrawAutoPotential()
         {
-            EditorGUILayout.LabelField("Tự cộng theo cấp độ player (Auto Potential)", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("rangerPotential"),
-                new GUIContent("Cung thủ (Ranger)", "Sức tăng vật công, Thân tăng đánh trúng và né tránh, Ngoại tăng sinh lực."), true);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("magePotential"),
-                new GUIContent("Pháp sư (Mage)", "Dồn vào Nội để tăng nội công và nội lực."), true);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("thiefPotential"),
-                new GUIContent("Đạo tặc (Thief)", "Tham chiếu Đoàn Thị · Chỉ Đoàn (12/1)."), true);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("knightPotential"),
-                new GUIContent("Hiệp sĩ (Knight)", "Ngoại cao nhất để có nhiều sinh lực."), true);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("guardianPotential"),
-                new GUIContent("Hộ pháp (Guardian)", "Chia đều Sức và Ngoại."), true);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("unassignedPotential"),
-                new GUIContent("Chưa gán lớp (Unassigned)", "Tham chiếu Tân Thủ (0/0)."), true);
+            EditorGUILayout.LabelField("Auto Potential · Điểm tự cộng theo cấp tài khoản", EditorStyles.boldLabel);
+            BilingualFields.Field(serializedObject.FindProperty("rangerPotential"));
+            BilingualFields.Field(serializedObject.FindProperty("magePotential"));
+            BilingualFields.Field(serializedObject.FindProperty("thiefPotential"));
+            BilingualFields.Field(serializedObject.FindProperty("knightPotential"));
+            BilingualFields.Field(serializedObject.FindProperty("guardianPotential"));
+            BilingualFields.Field(serializedObject.FindProperty("unassignedPotential"));
             EditorGUILayout.Space();
         }
 
         private void DrawAccountPreview(PcCharacterBaseStats stats)
         {
             var total = stats.GetGameplayBase(selectedLevel, previewClass);
-            EditorGUILayout.LabelField("Chỉ số nền tích lũy (Account Base)", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Account Base · Chỉ số nền tích lũy", EditorStyles.boldLabel);
             EditorGUILayout.LabelField($"Sức {total.Strength} · Thân {total.Dexterity} · Ngoại {total.Vitality} · Nội {total.Energy}");
             EditorGUILayout.LabelField($"Sinh lực {total.HitPoints} · Nội lực {total.Mana} · Vật công {total.PhysicalDamage} · Pháp công {total.MagicDamage}");
             EditorGUILayout.LabelField($"Đánh trúng {total.Accuracy} · Né tránh {total.Defence}");
@@ -99,23 +95,17 @@ namespace MrX.Combat
 
         private void DrawLevelUpRewards()
         {
-            EditorGUILayout.LabelField("Thưởng khi tăng cấp tài khoản (Account Level-Up Rewards)", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("potentialPointsPerLevel"),
-                new GUIContent("Điểm tiềm năng mỗi cấp (Potential Points)",
-                    "Dùng từ cấp tài khoản 2. Điểm nhận được phân bổ theo tỷ trọng của lớp hero."));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("skillPointsPerLevel"),
-                new GUIContent("Điểm kỹ năng mỗi cấp (Skill Points)",
-                    "Dùng từ cấp tài khoản 2 đến ngay trước cấp bắt đầu của phần Điểm kỹ năng sau khi đạt cấp mở cây."));
+            EditorGUILayout.LabelField("Account Level-Up Rewards · Thưởng khi tăng cấp tài khoản", EditorStyles.boldLabel);
+            BilingualFields.Field(serializedObject.FindProperty("potentialPointsPerLevel"));
+            BilingualFields.Field(serializedObject.FindProperty("skillPointsPerLevel"));
             EditorGUILayout.Space();
         }
 
         private void DrawTreeSkillPoints(PcCharacterBaseStats stats)
         {
-            EditorGUILayout.LabelField("Điểm kỹ năng sau khi đạt cấp mở cây (Skill Tree Points)", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("treeSkillPointsFromLevel"),
-                new GUIContent("Bắt đầu cộng từ cấp", "Tính cả cấp này. Nên bằng cấp tài khoản cần để mở cây trong Skill Tree Database."));
-            EditorGUILayout.PropertyField(serializedObject.FindProperty("treeSkillPointsPerLevel"),
-                new GUIContent("Điểm kỹ năng mỗi cấp", "Cộng ở cấp bắt đầu và mỗi cấp sau đó. Thay cho ô Điểm kỹ năng mỗi cấp ở trên."));
+            EditorGUILayout.LabelField("Skill Tree Points · Điểm kỹ năng sau khi đạt cấp mở cây", EditorStyles.boldLabel);
+            BilingualFields.Field(serializedObject.FindProperty("treeSkillPointsFromLevel"));
+            BilingualFields.Field(serializedObject.FindProperty("treeSkillPointsPerLevel"));
             serializedObject.ApplyModifiedProperties();
 
             var tree = Resources.Load<SkillTreeDatabase>(SkillTreeDatabase.ResourcePath);
@@ -141,7 +131,7 @@ namespace MrX.Combat
             using (new EditorGUILayout.HorizontalScope())
             {
                 bool hasOverride = points.intValue != PcCharacterBaseStats.UseDefaultLevelUpReward;
-                bool useOverride = EditorGUILayout.ToggleLeft("Riêng cấp này", hasOverride, GUILayout.Width(105));
+                bool useOverride = EditorGUILayout.ToggleLeft("Override · Riêng cấp này", hasOverride, GUILayout.Width(165));
                 if (useOverride != hasOverride)
                     points.intValue = useOverride ? defaultPoints : PcCharacterBaseStats.UseDefaultLevelUpReward;
 
@@ -155,9 +145,9 @@ namespace MrX.Combat
             var countering = serializedObject.FindProperty("counteringDamagePercent");
             var countered = serializedObject.FindProperty("counteredDamagePercent");
 
-            EditorGUILayout.LabelField("Sát thương Ngũ Hành trong Unity", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(countering, new GUIContent("Gây sát thương khi khắc hệ (%)"));
-            EditorGUILayout.PropertyField(countered, new GUIContent("Gây sát thương khi bị khắc hệ (%)"));
+            EditorGUILayout.LabelField("Elemental Damage · Sát thương Ngũ Hành trong game", EditorStyles.boldLabel);
+            BilingualFields.Field(countering);
+            BilingualFields.Field(countered);
 
             const string signedPercent = "+0.##;-0.##;0";
             var culture = CultureInfo.GetCultureInfo("vi-VN");

@@ -19,12 +19,15 @@ namespace MrX.Abilities
     [System.Serializable]
     public class ComboAbilityLevel : AbilityLevel
     {
+        [InspectorName("Thời gian hiệu lực (giây)")]
         [SerializeField] protected float abilityDuration;
         public float AbilityDuration => abilityDuration;
 
+        [InspectorName("Sức công tăng thêm mỗi quái hạ")]
         [SerializeField] protected float attackDamageMultiplierPerEnemyKilled;
         public float AttackDamageMultiplierPerEnemyKilled => attackDamageMultiplierPerEnemyKilled;
 
+        [InspectorName("Trần hệ số Sức công (×)"), Tooltip("Hạ thêm quái cũng không vượt mức này.")]
         [SerializeField] protected float maxAttackDamageMultiplier;
         public float MaxAttackDamageMultiplier => maxAttackDamageMultiplier;
     }

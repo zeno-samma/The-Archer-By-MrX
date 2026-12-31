@@ -19,10 +19,11 @@ namespace MrX.Abilities
     [System.Serializable]
     public class DiagonalShotAbilityLevel : AbilityLevel
     {
-        [Tooltip("The amount of arrows per diagonal. If the value is 1, the Player will shoot two additional arrows, one per diagonal")]
+        [InspectorName("Số mũi tên chéo mỗi bên"), Tooltip("Đặt 1 thì bắn thêm 2 mũi, mỗi bên một mũi.")]
         [SerializeField, Min(1)] int diagonalArrowsCount = 1;
         public int DiagonalArrowsCount => diagonalArrowsCount;
 
+        [InspectorName("Hệ số sát thương mũi chéo (×)"), Tooltip("So với sát thương mũi tên chính.")]
         [SerializeField, Min(0.01f)] float diagonalArrowsDamageMultiplier = 0.8f;
         public float DiagonalArrowsDamageMultiplier => diagonalArrowsDamageMultiplier;
     }

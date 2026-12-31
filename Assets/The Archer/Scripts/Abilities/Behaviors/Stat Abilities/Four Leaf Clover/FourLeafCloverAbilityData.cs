@@ -19,9 +19,11 @@ namespace MrX.Abilities
     [System.Serializable]
     public class FourLeafCloverAbilityLevel : AbilityLevel
     {
+        [InspectorName("Tỉ lệ nâng phẩm chất bảng thẻ (%)")]
         [SerializeField, Range(0, 100)] public int chanceToIncreaseRarityPrecent = 25;
         public int ChanceToIncreaseRarityPercent => chanceToIncreaseRarityPrecent;
 
+        [InspectorName("Cộng tỉ lệ né tránh (điểm %)")]
         [SerializeField, Range(0, 100)] protected int dodgeChancePercent = 8;
         public int DodgeChancePercent => dodgeChancePercent;
     }

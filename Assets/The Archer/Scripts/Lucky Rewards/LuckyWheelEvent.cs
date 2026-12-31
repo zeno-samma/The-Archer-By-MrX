@@ -7,7 +7,9 @@ namespace MrX.Rewards
     [Serializable]
     public sealed class LuckyWheelMilestone
     {
+        [InspectorName("Số lượt quay cần đạt")]
         [Min(1)] public int spins;
+        [InspectorName("Phần thưởng")]
         public LuckyPrize prize;
     }
 
@@ -16,12 +18,17 @@ namespace MrX.Rewards
     {
         private static readonly DateTime SeasonEpoch = new DateTime(1970, 1, 5);
 
+        [InspectorName("Bật sự kiện")]
         public bool enabled;
+        [InspectorName("Lượt quay qua quảng cáo mỗi ngày")]
         [Range(1, 10)] public int adSpinsPerDay = 3;
+        [InspectorName("Số ngày mỗi mùa")]
         [Range(1, 28)] public int seasonDays = 7;
+        [InspectorName("Múi giờ tính ngày mới (UTC +)"), Tooltip("7 là giờ Việt Nam.")]
         [Range(-12, 14)] public int resetUtcOffsetHours = 7;
-        [Tooltip("Production Android rewarded ad unit. Editor and Development builds always use Google's sample rewarded unit.")]
+        [InspectorName("Mã quảng cáo có thưởng trên Android"), Tooltip("Mã thật cho bản phát hành. Unity và bản Development luôn dùng mã mẫu của Google.")]
         public string androidRewardedAdUnitId;
+        [InspectorName("Mốc thưởng theo số lượt quay")]
         public List<LuckyWheelMilestone> milestones = new List<LuckyWheelMilestone>();
 
         internal bool IsValid()

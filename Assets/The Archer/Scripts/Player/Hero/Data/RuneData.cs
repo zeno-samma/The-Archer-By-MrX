@@ -7,12 +7,12 @@ namespace MrX.Armory
 {
     public enum RuneQuality
     {
-        Standard = 0,
-        Good = 1,
-        Rare = 2,
-        Mystic = 3,
-        Legendary = 4,
-        Mythic = 5
+        [InspectorName("Standard · Thường")] Standard = 0,
+        [InspectorName("Good · Tốt")] Good = 1,
+        [InspectorName("Rare · Hiếm")] Rare = 2,
+        [InspectorName("Mystic · Thần bí")] Mystic = 3,
+        [InspectorName("Legendary · Huyền thoại")] Legendary = 4,
+        [InspectorName("Mythic · Thần thoại")] Mythic = 5
     }
 
     public static class RuneQualityExtensions
@@ -30,31 +30,37 @@ namespace MrX.Armory
 
     public enum RuneBonusType
     {
-        None = 0,
-        MaxHealth = 1,
-        ExtraFrontArrow = 2,
-        AttackSpeed = 3,
-        CriticalChance = 4,
-        CriticalDamage = 5,
-        AttackDamage = 6,
-        DebuffDuration = 7,
-        GoldGain = 8,
-        CombatExperience = 9,
-        FlatHPRecovery = 10
+        [InspectorName("None · Không có")] None = 0,
+        [InspectorName("MaxHealth · Sinh lực tối đa")] MaxHealth = 1,
+        [InspectorName("ExtraFrontArrow · Thêm mũi tên trước (dữ liệu cũ)")] ExtraFrontArrow = 2,
+        [InspectorName("AttackSpeed · Tốc đánh")] AttackSpeed = 3,
+        [InspectorName("CriticalChance · Tỉ lệ chí mạng")] CriticalChance = 4,
+        [InspectorName("CriticalDamage · Sát thương chí mạng")] CriticalDamage = 5,
+        [InspectorName("AttackDamage · Sát thương")] AttackDamage = 6,
+        [InspectorName("DebuffDuration · Thời gian hiệu ứng xấu")] DebuffDuration = 7,
+        [InspectorName("GoldGain · Vàng từ đợt quái")] GoldGain = 8,
+        [InspectorName("CombatExperience · Kinh nghiệm chiến đấu")] CombatExperience = 9,
+        [InspectorName("FlatHPRecovery · Hồi % máu tối đa mỗi đợt")] FlatHPRecovery = 10
     }
 
     [CreateAssetMenu(fileName = "Rune Data", menuName = "MrX Studio/Armory/Rune Data")]
     public sealed class RuneData : ScriptableObject
     {
         [SerializeField, HideInInspector] private string id;
+        [InspectorName("Tên rune")]
         [SerializeField] private string runeName;
+        [InspectorName("Tên ngắn")]
         [SerializeField] private string shortName;
+        [InspectorName("Biểu tượng")]
         [SerializeField] private Sprite icon;
-        [Tooltip("Give one copy to the player if they do not own this rune when Armory loads.")]
+        [InspectorName("Tặng sẵn một viên"), Tooltip("Tặng một viên nếu người chơi chưa có rune này khi mở kho đồ.")]
         [SerializeField] private bool isUnlockedByDefault;
+        [InspectorName("Phẩm chất")]
         [SerializeField] private RuneQuality quality;
+        [InspectorName("Vị trí khảm được")]
         [Tooltip("The hero equipment slot this rune can be inserted into.")]
         [SerializeField] private EquipmentSlot targetSlot;
+        [InspectorName("Hiệu ứng")]
         [SerializeField] private RuneBonusType bonusType;
 
         public string Id => id;

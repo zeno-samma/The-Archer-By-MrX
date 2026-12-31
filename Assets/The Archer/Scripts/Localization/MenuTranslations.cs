@@ -18,8 +18,16 @@ namespace MrX.Localization
     [Serializable]
     public sealed class TranslationEntry
     {
+        [InspectorName("Tiếng Anh"), Tooltip("Chữ gốc trong game. Phải khớp từng chữ thì bản dịch mới được dùng.")]
         public string english;
-        [TextArea] public string vietnamese, spanish, portuguese, french;
+        [InspectorName("Tiếng Việt")]
+        [TextArea] public string vietnamese;
+        [InspectorName("Tiếng Tây Ban Nha"), Tooltip("Chưa mở cho người chơi.")]
+        [TextArea] public string spanish;
+        [InspectorName("Tiếng Bồ Đào Nha"), Tooltip("Chưa mở cho người chơi.")]
+        [TextArea] public string portuguese;
+        [InspectorName("Tiếng Pháp"), Tooltip("Chưa mở cho người chơi.")]
+        [TextArea] public string french;
 
         public string Get(string code)
         {
@@ -37,7 +45,9 @@ namespace MrX.Localization
     [CreateAssetMenu(menuName = "MrX Studio/Localization/Menu Translations")]
     public sealed class MenuTranslations : ScriptableObject
     {
+        [InspectorName("Phông chữ Latin")]
         public TMP_FontAsset latinFont;
+        [InspectorName("Các câu dịch")]
         public List<TranslationEntry> entries = new List<TranslationEntry>();
 
         private sealed class Format

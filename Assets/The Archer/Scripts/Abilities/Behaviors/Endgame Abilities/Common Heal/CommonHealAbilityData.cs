@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable]
     public class CommonHealAbilityLevel : AbilityLevel
     {
+        [InspectorName("Phần máu tối đa được hồi"), Tooltip("Từ 0 đến 1. Ví dụ 0.3 là hồi 30% máu tối đa.")]
         [SerializeField] protected Float healingProportion;
         public Float HealingProportion => healingProportion;
     }

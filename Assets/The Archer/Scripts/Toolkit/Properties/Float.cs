@@ -9,10 +9,14 @@ namespace MrX
     [System.Serializable]
     public class Float
     {
+        [InspectorName("Giá trị")]
         [SerializeField] protected float value = 0f;
+        [InspectorName("Nhỏ nhất")]
         [SerializeField] protected float min = 0f;
+        [InspectorName("Lớn nhất")]
         [SerializeField] protected float max = 1f;
 
+        [InspectorName("Cách lấy giá trị")]
         [SerializeField] protected PropertyType propertyType = PropertyType.Constant;
         public PropertyType Type => propertyType;
 

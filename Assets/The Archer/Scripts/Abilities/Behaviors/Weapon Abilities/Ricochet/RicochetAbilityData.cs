@@ -19,9 +19,11 @@ namespace MrX.Abilities
     [System.Serializable]
     public class RicochetAbilityLevel : AbilityLevel
     {
+        [InspectorName("Số lần nảy sang quái khác")]
         [SerializeField] protected int arrowRicochetCount;
         public int ArrowRicochetCount => arrowRicochetCount;
 
+        [InspectorName("Hệ số sát thương sau mỗi lần nảy (×)"), Tooltip("Nhỏ hơn 1 thì càng nảy càng yếu.")]
         [SerializeField] protected float eachRicochetDamageMultiplier;
         public float EachRicochetDamageMultiplier => eachRicochetDamageMultiplier;
     }

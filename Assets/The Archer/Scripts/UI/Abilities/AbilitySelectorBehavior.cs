@@ -82,7 +82,7 @@ namespace MrX.Abilities.UI
         [SerializeField] protected float timescaleHideDuration = 0.25f;
         [SerializeField] protected float timescaleHideDelay = 0.8f;
 
-        [Header("Audio")]
+        [Header("Audio · Âm thanh")]
         [SerializeField] protected AudioData popupSound;
         [SerializeField] protected AudioData rarityJumpSound;
         [SerializeField] protected AudioData ambientSound;

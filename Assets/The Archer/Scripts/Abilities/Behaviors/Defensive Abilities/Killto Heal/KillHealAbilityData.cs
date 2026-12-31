@@ -19,14 +19,17 @@ namespace MrX.Abilities
     [System.Serializable]
     public class KillToHealAbilityLevel : AbilityLevel
     {
+        [InspectorName("Tỉ lệ hồi máu khi hạ quái"), Tooltip("Từ 0 đến 1. Ví dụ 0.25 là 25%.")]
         [SerializeField, Range(0, 1)] protected float healChance;
         public float HealChance => healChance;
 
-        [SerializeField, Min(0f), Tooltip("Tỉ lệ HP tối đa hồi khi kích hoạt. 0.0002 = 0.02%. Làm tròn lên sau khi tính thưởng hồi máu.")]
+        [InspectorName("Phần máu tối đa được hồi"), Tooltip("0.3 là 30% máu tối đa, 0.0002 là 0.02%.")]
+        [SerializeField, Min(0f)]
         protected float maxHealthProportionHeal;
         public float MaxHealthProportionHeal => maxHealthProportionHeal;
 
-        [SerializeField, Min(0f), Tooltip("Giới hạn mỗi đợt, tính cả thưởng hồi máu. 0.0014 = 0.14% HP tối đa đầu đợt, làm tròn lên.")]
+        [InspectorName("Giới hạn hồi mỗi đợt"), Tooltip("Phần máu tối đa, tính cả thưởng hồi máu. 0.0014 là 0.14% máu tối đa đầu đợt, làm tròn lên.")]
+        [SerializeField, Min(0f)]
         private float maxHealPerWaveFraction = 0.0014f;
         public float MaxHealPerWaveFraction => maxHealPerWaveFraction;
 

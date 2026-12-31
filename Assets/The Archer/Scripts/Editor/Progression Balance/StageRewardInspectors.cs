@@ -31,7 +31,7 @@ namespace MrX.EditorTools
                         {
                             EditorGUILayout.LabelField(string.IsNullOrEmpty(stage.StageName) ? stage.name : stage.StageName,
                                 EditorStyles.boldLabel);
-                            if (GUILayout.Button("Mở Stage Data", GUILayout.ExpandWidth(false)))
+                            if (GUILayout.Button("Open · Mở ải", GUILayout.ExpandWidth(false)))
                                 Selection.activeObject = stage;
                         }
                         summary.DrawStage(stage);
@@ -43,7 +43,7 @@ namespace MrX.EditorTools
                 EditorGUILayout.Space();
             }
 
-            DrawDefaultInspector();
+            BilingualFields.DrawAll(serializedObject);
         }
     }
 
@@ -61,7 +61,7 @@ namespace MrX.EditorTools
                 EditorGUILayout.Space();
             }
 
-            DrawDefaultInspector();
+            BilingualFields.DrawAll(serializedObject);
         }
     }
 
@@ -77,11 +77,12 @@ namespace MrX.EditorTools
 
         internal void DrawHeader(bool showDifficulty)
         {
-            EditorGUILayout.LabelField("Thưởng khi clear ải", EditorStyles.boldLabel);
+            using var labelColumn = BilingualFields.WideLabels();
+            EditorGUILayout.LabelField("Clear Rewards · Thưởng khi thắng ải", EditorStyles.boldLabel);
             if (showDifficulty)
-                difficulty = (StageDifficulty)EditorGUILayout.EnumPopup("Độ khó xem trước", difficulty);
+                difficulty = (StageDifficulty)EditorGUILayout.EnumPopup("Preview Difficulty · Độ khó xem trước", difficulty);
 
-            if (GUILayout.Button("Nạp lại telemetry") || clears == null)
+            if (GUILayout.Button("Reload Telemetry · Đọc lại nhật ký chơi") || clears == null)
             {
                 BalanceTelemetryReader.TryReadRuns(BalanceTelemetryReader.DefaultDirectory, out var runs, out readError);
                 clears = runs.Where(run => run.Won && !run.Trial).ToLookup(run => (run.StageId, run.Difficulty));
@@ -96,21 +97,22 @@ namespace MrX.EditorTools
 
         internal void DrawStage(StageData stage, bool showHistory = false)
         {
+            using var labelColumn = BilingualFields.WideLabels();
             StageDifficulty stageDifficulty = stage.UsesDifficulties ? difficulty : StageDifficulty.Basic;
             bool endless = stage.IsEndless(stageDifficulty);
             var rewards = ProgressionBalanceModel.ConfiguredClear(stage, stageDifficulty, enemies);
 
-            EditorGUILayout.LabelField(endless ? "Thưởng gốc của một chu kỳ" : $"Thưởng gốc · {stageDifficulty}", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Gold", rewards.Gold.ToString("N0"));
-            EditorGUILayout.LabelField("Gem", rewards.Gems.ToString("N0"));
-            EditorGUILayout.LabelField("XP trong trận", rewards.Xp.ToString("#,0.##"));
+            EditorGUILayout.LabelField(endless ? "Cycle Reward · Thưởng gốc của một vòng" : $"Base Reward · Thưởng gốc ({stageDifficulty})", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Gold · Vàng", rewards.Gold.ToString("N0"));
+            EditorGUILayout.LabelField("Gem · Ngọc", rewards.Gems.ToString("N0"));
+            EditorGUILayout.LabelField("Run XP · Kinh nghiệm trong trận", rewards.Xp.ToString("#,0.##"));
             foreach (var reward in rewards.OtherCurrencies.OrderBy(reward => reward.Key, StringComparer.Ordinal))
                 EditorGUILayout.LabelField(reward.Key, reward.Value.ToString("N0"));
 
             foreach (var shard in rewards.Shards.OrderBy(shard => shard.Key, StringComparer.Ordinal))
             {
                 var hero = armory?.Heroes?.FirstOrDefault(candidate => candidate && candidate.Id == shard.Key);
-                EditorGUILayout.LabelField($"Thẻ {hero?.Name ?? shard.Key}", shard.Value.ToString("N0"));
+                EditorGUILayout.LabelField($"Hero Card · Thẻ {hero?.Name ?? shard.Key}", shard.Value.ToString("N0"));
             }
 
             if (endless)
@@ -134,14 +136,14 @@ namespace MrX.EditorTools
 
             EditorGUILayout.Space();
             EditorGUILayout.LabelField($"Trung bình mỗi lượt thắng · {samples.Length:N0} mẫu", EditorStyles.boldLabel);
-            EditorGUILayout.LabelField("Thời gian chơi", Duration(samples.Average(run => run.Seconds)));
+            EditorGUILayout.LabelField("Play Time · Thời gian chơi", Duration(samples.Average(run => run.Seconds)));
             EditorGUILayout.LabelField("Gold / Gem", $"{samples.Average(run => run.Gold):N1} / {samples.Average(run => run.Gems):N1}");
-            EditorGUILayout.LabelField("XP tài khoản", $"{samples.Average(run => run.Xp):N1}");
+            EditorGUILayout.LabelField("Account XP · Kinh nghiệm tài khoản", $"{samples.Average(run => run.Xp):N1}");
             if (!showHistory) return;
 
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Các lượt thắng gần nhất", EditorStyles.boldLabel);
-            DrawHistoryRow("Lần", "Thời gian", "Gold", "Gem", "XP tài khoản", EditorStyles.miniBoldLabel);
+            EditorGUILayout.LabelField("Recent Wins · Các lượt thắng gần nhất", EditorStyles.boldLabel);
+            DrawHistoryRow("Lần", "Thời gian", "Gold", "Gem", "Account XP · Kinh nghiệm tài khoản", EditorStyles.miniBoldLabel);
             for (int index = samples.Length - 1; index >= Math.Max(0, samples.Length - 5); index--)
             {
                 var run = samples[index];

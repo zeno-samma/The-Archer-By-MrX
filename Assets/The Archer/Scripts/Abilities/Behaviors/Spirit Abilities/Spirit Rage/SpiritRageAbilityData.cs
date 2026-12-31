@@ -19,9 +19,11 @@ namespace MrX.Abilities
     [System.Serializable]
     public class SpiritRageAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số sát thương mọi tinh linh (×)")]
         [SerializeField] float spiritsDamageMultiplier;
         public float SpiritsDamageMultiplier => spiritsDamageMultiplier;
 
+        [InspectorName("Hệ số thời gian chờ đánh của tinh linh (×)"), Tooltip("Nhỏ hơn 1 thì tinh linh đánh nhanh hơn.")]
         [SerializeField] float spiritsAttackDelayMultiplier;
         public float SpiritsAttackDelayMultiplier => spiritsAttackDelayMultiplier;
     }

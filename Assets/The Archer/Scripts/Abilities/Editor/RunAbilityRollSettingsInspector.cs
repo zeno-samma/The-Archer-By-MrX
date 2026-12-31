@@ -1,4 +1,4 @@
-using System.Reflection;
+using MrX.EditorTools;
 using UnityEditor;
 using UnityEngine;
 
@@ -37,8 +37,7 @@ namespace MrX.Abilities
             foreach (string fieldName in fields)
             {
                 var property = serializedObject.FindProperty(fieldName);
-                var field = typeof(RunAbilityRollSettings).GetField(fieldName, BindingFlags.Instance | BindingFlags.NonPublic);
-                var label = new GUIContent(field.GetCustomAttribute<InspectorNameAttribute>().displayName, property.tooltip);
+                var label = BilingualFields.Label(property);
                 if (property.isArray)
                 {
                     EditorGUILayout.PropertyField(property, label, true);
@@ -55,9 +54,9 @@ namespace MrX.Abilities
     [CustomPropertyDrawer(typeof(RunAbilityRollSettings.ExclusiveAbilityGroup))]
     internal sealed class ExclusiveAbilityGroupDrawer : PropertyDrawer
     {
-        private static readonly GUIContent GroupNameLabel = new GUIContent("groupName · Tên nhóm");
-        private static readonly GUIContent EnabledLabel = new GUIContent("enabled · Áp dụng");
-        private static readonly GUIContent MembersLabel = new GUIContent("members · Kỹ năng chỉ chọn một");
+        private static readonly GUIContent GroupNameLabel = BilingualFields.Label("groupName", "Tên nhóm");
+        private static readonly GUIContent EnabledLabel = BilingualFields.Label("enabled", "Áp dụng");
+        private static readonly GUIContent MembersLabel = BilingualFields.Label("members", "Các thẻ chỉ chọn được một");
 
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label)
         {
@@ -85,9 +84,12 @@ namespace MrX.Abilities
                 EditorGUI.indentLevel++;
                 float step = row.height + EditorGUIUtility.standardVerticalSpacing;
                 row.y += step;
-                EditorGUI.PropertyField(row, name, GroupNameLabel);
-                row.y += step;
-                EditorGUI.PropertyField(row, enabled, EnabledLabel);
+                using (BilingualFields.LabelsFor(row, GroupNameLabel, EnabledLabel))
+                {
+                    EditorGUI.PropertyField(row, name, GroupNameLabel);
+                    row.y += step;
+                    EditorGUI.PropertyField(row, enabled, EnabledLabel);
+                }
                 row.y += step;
                 row.height = EditorGUI.GetPropertyHeight(members, MembersLabel, true);
                 EditorGUI.PropertyField(row, members, MembersLabel, true);

@@ -6,15 +6,15 @@ namespace MrX.Drop
 {
     public enum DropType
     {
-        Heal,
+        [InspectorName("Heal · Hồi máu")] Heal,
 
-        RageStar,
-        InvincibilityStar,
+        [InspectorName("RageStar · Sao cuồng nộ")] RageStar,
+        [InspectorName("InvincibilityStar · Sao bất tử")] InvincibilityStar,
 
-        XPGem,
+        [InspectorName("XPGem · Ngọc kinh nghiệm")] XPGem,
 
-        Item,
-        CraftingResource = 5,
-        BossChest = 6,
+        [InspectorName("Item · Trang bị")] Item,
+        [InspectorName("CraftingResource · Nguyên liệu")] CraftingResource = 5,
+        [InspectorName("BossChest · Rương boss")] BossChest = 6,
     }
 }

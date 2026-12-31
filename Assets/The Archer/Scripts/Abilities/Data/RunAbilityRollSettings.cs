@@ -6,33 +6,24 @@ namespace MrX.Abilities
     [CreateAssetMenu(fileName = "Run Ability Roll Settings", menuName = "MrX Studio/Abilities/Run Ability Roll Settings")]
     public sealed class RunAbilityRollSettings : ScriptableObject
     {
-        [InspectorName("commonWeight · Trọng số Common")]
-        [Tooltip(nameof(commonWeight) + "\nTỉ lệ gốc của Common bằng trọng số Common chia tổng bốn trọng số. Game bốc một phẩm chất cho cả bảng. Khi cả bốn bằng 0, game dùng trọng số trong Abilities Database.")]
+        [InspectorName("Trọng số phẩm Thường"), Tooltip("Tỉ lệ gốc = trọng số này chia tổng bốn trọng số. Game bốc một phẩm chất cho cả bảng. Khi cả bốn bằng 0, game dùng trọng số trong Abilities Database.")]
         [SerializeField, Range(0, 100)] private int commonWeight = 50;
-        [InspectorName("rareWeight · Trọng số Rare")]
-        [Tooltip(nameof(rareWeight) + "\nTỉ lệ gốc của Rare bằng trọng số Rare chia tổng bốn trọng số.")]
+        [InspectorName("Trọng số phẩm Hiếm"), Tooltip("Tỉ lệ gốc = trọng số này chia tổng bốn trọng số.")]
         [SerializeField, Range(0, 100)] private int rareWeight = 30;
-        [InspectorName("mysticWeight · Trọng số Mystic")]
-        [Tooltip(nameof(mysticWeight) + "\nTỉ lệ gốc của Mystic bằng trọng số Mystic chia tổng bốn trọng số.")]
+        [InspectorName("Trọng số phẩm Thần bí"), Tooltip("Tỉ lệ gốc = trọng số này chia tổng bốn trọng số.")]
         [SerializeField, Range(0, 100)] private int mysticWeight = 15;
-        [InspectorName("legendaryWeight · Trọng số Legendary")]
-        [Tooltip(nameof(legendaryWeight) + "\nTỉ lệ gốc của Legendary bằng trọng số Legendary chia tổng bốn trọng số. Tỉ lệ thực tế còn chịu ảnh hưởng của applyRarityBonus.")]
+        [InspectorName("Trọng số phẩm Huyền thoại"), Tooltip("Tỉ lệ gốc = trọng số này chia tổng bốn trọng số. Tỉ lệ thực tế còn chịu ảnh hưởng của ô Apply Rarity Bonus.")]
         [SerializeField, Range(0, 100)] private int legendaryWeight = 5;
-        [InspectorName("applyRarityBonus · Cho phép nâng bậc")]
-        [Tooltip(nameof(applyRarityBonus) + "\nCho phép hiệu ứng như Four Leaf Clover nâng phẩm chất của cả bảng lên một bậc sau khi bốc.")]
+        [InspectorName("Cho phép nâng bậc"), Tooltip("Cho hiệu ứng như Cỏ bốn lá nâng phẩm chất của cả bảng lên một bậc sau khi bốc.")]
         [SerializeField] private bool applyRarityBonus = true;
 
-        [InspectorName("choiceCount · Số thẻ tối đa")]
-        [Tooltip(nameof(choiceCount) + "\nGiới hạn số thẻ trên mỗi bảng, từ 1 đến 3. Bảng có thể hiện ít hơn nếu kho không đủ kỹ năng hợp lệ.")]
+        [InspectorName("Số thẻ tối đa"), Tooltip("Từ 1 đến 3. Bảng có thể hiện ít hơn nếu không đủ thẻ hợp lệ.")]
         [SerializeField, Range(1, 3)] private int choiceCount = 3;
-        [InspectorName("useEndgameFallback · Dùng thẻ bù")]
-        [Tooltip(nameof(useEndgameFallback) + "\nBổ sung lựa chọn Endgame cùng phẩm chất khi bảng còn chỗ trống. Các thẻ bù hiện tại là thẻ nhận vàng.")]
+        [InspectorName("Dùng thẻ bù"), Tooltip("Thêm thẻ bù cùng phẩm chất khi bảng còn chỗ trống.")]
         [SerializeField] private bool useEndgameFallback = true;
-        [InspectorName("allowRepeatAtMaxLevel · Cho lặp ở MAX")]
-        [Tooltip(nameof(allowRepeatAtMaxLevel) + "\nCho phép kỹ năng có cờ Repeated xuất hiện lại khi đã đạt cấp tối đa. Lần chọn lại dùng hiệu ứng của cấp MAX.")]
+        [InspectorName("Cho lặp lại ở cấp tối đa"), Tooltip("Cho thẻ chọn được nhiều lần xuất hiện lại khi đã đạt cấp tối đa.")]
         [SerializeField] private bool allowRepeatAtMaxLevel = true;
-        [InspectorName("excludedAbilities · Kỹ năng bị loại")]
-        [Tooltip(nameof(excludedAbilities) + "\nCác kỹ năng trong danh sách này bị lọc khỏi bảng chọn đầu run, khi lên cấp và khi roll lại các bảng đó.")]
+        [InspectorName("Thẻ bị loại"), Tooltip("Không xuất hiện ở bảng chọn đầu lượt, khi lên cấp và khi đổi thẻ.")]
         [SerializeField] private List<AbilityType> excludedAbilities = new List<AbilityType>
         {
             AbilityType.Orb_VampiricOrbs,
@@ -45,8 +36,7 @@ namespace MrX.Abilities
             AbilityType.Endgame_LegendaryHeal
         };
 
-        [InspectorName("exclusiveAbilityGroups · Nhóm chỉ chọn một")]
-        [Tooltip(nameof(exclusiveAbilityGroups) + "\nKỹ năng đầu tiên nhận trong một nhóm sẽ khóa các kỹ năng còn lại của nhóm trong run. Kỹ năng đã có vẫn có thể nâng cấp theo quy tắc hiện hành.")]
+        [InspectorName("Nhóm chỉ chọn một"), Tooltip("Nhận thẻ đầu tiên trong nhóm sẽ khóa các thẻ còn lại đến hết lượt. Thẻ đã có vẫn nâng cấp được.")]
         [SerializeField] private List<ExclusiveAbilityGroup> exclusiveAbilityGroups = new List<ExclusiveAbilityGroup>();
 
         internal int ChoiceCount => Mathf.Clamp(choiceCount, 1, 3);
@@ -83,8 +73,11 @@ namespace MrX.Abilities
         [System.Serializable]
         public sealed class ExclusiveAbilityGroup
         {
+            [InspectorName("Tên nhóm")]
             [SerializeField] private string groupName;
+            [InspectorName("Áp dụng")]
             [SerializeField] private bool enabled = true;
+            [InspectorName("Các thẻ chỉ chọn được một")]
             [SerializeField] private List<AbilityType> members = new List<AbilityType>();
 
             internal bool Contains(AbilityType type) => enabled && members.Contains(type);

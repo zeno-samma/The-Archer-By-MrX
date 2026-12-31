@@ -6,14 +6,22 @@ namespace MrX.Audio
     [CreateAssetMenu(fileName = "Audio Data", menuName = "MrX Studio/Audio/Data")]
     public class AudioData : ScriptableObject
     {
+        [InspectorName("Nhóm âm lượng"), Tooltip("Theo thanh âm lượng nào trong Cài đặt.")]
         [SerializeField] protected AudioGroup audioGroup;
+        [InspectorName("Kiểu âm thanh")]
         [SerializeField] protected AudioDataType audioDataType;
+        [InspectorName("Khoảng cách tối thiểu giữa hai lần phát (giây)"), Tooltip("Đặt 0 là không giới hạn.")]
         [SerializeField] protected Float cooldown;
+        [InspectorName("Các đoạn âm thanh")]
         [SerializeField] protected List<AudioSample> samples;
 
+        [InspectorName("Đổi cao độ khi phát liên tiếp")]
         [SerializeField] protected bool isPitchCurveActive;
+        [InspectorName("Đường cao độ"), Tooltip("Trục ngang là số lần phát liên tiếp, trục dọc là hệ số cao độ.")]
         [SerializeField] protected AnimationCurve pitchCurve;
+        [InspectorName("Ngừng bao lâu thì về cao độ gốc (giây)")]
         [SerializeField] protected float pitchResetCooldown;
+        [InspectorName("Rung máy khi phát")]
         [SerializeField] protected bool vibrateOnPlay;
 
         public AudioGroup AudioGroup => audioGroup;
@@ -80,9 +88,13 @@ namespace MrX.Audio
     [System.Serializable]
     public class AudioSample
     {
+        [InspectorName("Đoạn âm thanh")]
         [SerializeField] protected AudioClip clip;
+        [InspectorName("Âm lượng")]
         [SerializeField] protected Float volume = (1, 1);
+        [InspectorName("Cao độ")]
         [SerializeField] protected Float pitch = (1, 1);
+        [InspectorName("Trọng số được chọn"), Tooltip("Đoạn có số lớn hơn được phát thường hơn.")]
         [SerializeField, Range(0, 1)] protected float chance = 1f;
 
         public AudioClip Clip => clip;
@@ -100,14 +112,14 @@ namespace MrX.Audio
 
     public enum AudioDataType
     {
-        Single = 0,
-        Multi = 1,
+        [InspectorName("Single · Một đoạn")] Single = 0,
+        [InspectorName("Multi · Chọn ngẫu nhiên nhiều đoạn")] Multi = 1,
     }
 
     public enum AudioGroup
     {
-        Gameplay = 0,
-        UI = 1,
-        Music = 2,
+        [InspectorName("Gameplay · Trong trận")] Gameplay = 0,
+        [InspectorName("UI · Giao diện")] UI = 1,
+        [InspectorName("Music · Nhạc nền")] Music = 2,
     }
 }

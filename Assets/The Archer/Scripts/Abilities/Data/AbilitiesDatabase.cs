@@ -6,11 +6,13 @@ namespace MrX.Abilities
     [CreateAssetMenu(fileName = "Abilities Database", menuName = "MrX Studio/Abilities/Database")]
     public class AbilitiesDatabase : ScriptableObject
     {
+        [InspectorName("Tất cả thẻ kỹ năng")]
         [SerializeField] protected List<AbilityData> abilities;
 
+        [InspectorName("Màu và tên phẩm chất")]
         [Space]
         [SerializeField] protected List<AbilityRarityData> rarities;
-        [Tooltip(nameof(runAbilityRollSettings) + "\nTham chiếu tới asset chứa trọng số phẩm chất, số thẻ và điều kiện lọc của bảng chọn kỹ năng trong run.")]
+        [InspectorName("Quy tắc bốc thẻ trong trận"), Tooltip("Trỏ tới bảng trọng số phẩm chất, số thẻ và điều kiện lọc.")]
         [SerializeField] private RunAbilityRollSettings runAbilityRollSettings;
 
         internal RunAbilityRollSettings RunAbilityRollSettings => runAbilityRollSettings;

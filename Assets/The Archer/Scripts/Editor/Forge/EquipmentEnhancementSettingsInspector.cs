@@ -10,7 +10,7 @@ namespace MrX.EditorTools
     {
         private static readonly string[] ItemTypeLabels =
         {
-            "Vũ khí", "Áo giáp", "Nón", "Nhẫn", "Dây chuyền", "Giày", "Phù",
+            "Vũ khí", "Áo giáp", "Mũ", "Nhẫn", "Dây chuyền", "Giày", "Phù",
             "Giáp tay", "Bội", "Thắt lưng"
         };
         private bool showFormula;
@@ -27,7 +27,7 @@ namespace MrX.EditorTools
                 var enhance = WithCode("Cường hóa", "enhanceValue", "Giá trị gốc lấy ở cấp muốn nâng tới.");
                 var strengthen = WithCode("Gia công", "strengthenValue",
                     "Khoản trừ lấy ở cấp đang có khi Cost nhận strengthened = true.");
-                DrawColumnHeadings("Mốc đích / hiện tại", enhance, strengthen);
+                DrawColumnHeadings("Level · Mốc đích / hiện tại", enhance, strengthen);
                 for (int i = 0; i < levels.arraySize; i++)
                 {
                     var row = levels.GetArrayElementAtIndex(i);
@@ -50,11 +50,11 @@ namespace MrX.EditorTools
                 var normal = WithCode("Thường", "normal", "Giá trị của một viên Đá cường hoá thường.");
                 var bound = WithCode("Khóa", "bound",
                     "Giá trị của một viên Đá cường hoá khóa. Thành công có dùng loại này sẽ khóa trang bị.");
-                DrawColumnHeadings("Cấp Đá cường hoá", normal, bound);
+                DrawColumnHeadings("Stone Level · Cấp Đá cường hoá", normal, bound);
                 for (int i = 0; i < stones.arraySize; i++)
                 {
                     var row = stones.GetArrayElementAtIndex(i);
-                    DrawPair($"Cấp {i + 1}", row.FindPropertyRelative("normal"), normal,
+                    DrawPair($"Level {i + 1} · Cấp {i + 1}", row.FindPropertyRelative("normal"), normal,
                         row.FindPropertyRelative("bound"), bound);
                 }
             }
@@ -63,14 +63,14 @@ namespace MrX.EditorTools
             if (OpenTable(caps, "Trần theo bậc trang bị", 10,
                 "LevelCap tra trần theo bậc trang bị. MaximumLevel áp dụng mức thấp hơn giữa trần này và cấp đã khai báo trên món."))
                 for (int i = 0; i < caps.arraySize; i++)
-                    EditorGUILayout.PropertyField(caps.GetArrayElementAtIndex(i), new GUIContent($"Bậc {i + 1}"));
+                    EditorGUILayout.PropertyField(caps.GetArrayElementAtIndex(i), new GUIContent($"Tier {i + 1} · Bậc {i + 1}"));
 
             serializedObject.ApplyModifiedProperties();
         }
 
         private void DrawFormula()
         {
-            showFormula = EditorGUILayout.Foldout(showFormula, "Cách tính cường hóa (Cost, CheckChance)", true);
+            showFormula = EditorGUILayout.Foldout(showFormula, "Cost, CheckChance · Cách tính cường hóa", true);
             if (!showFormula) return;
 
             EditorGUILayout.HelpBox(

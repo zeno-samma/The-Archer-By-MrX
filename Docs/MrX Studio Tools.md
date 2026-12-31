@@ -25,6 +25,7 @@ Các đường dẫn cũ vẫn dùng được. **Tools → MrX Studio → Tools 
 | Thử ability trong trận | **Abilities Tester** |
 | Phát thử sprite sheet và kiểm tra từng khung VFX | **VFX Sheet Preview** |
 | Giữ một mốc tiến trình để cân bằng và quay lại sau | **Lưu data** |
+| Tìm ô dữ liệu còn thiếu tên tiếng Việt | **Data → Verify Bilingual Fields** |
 | Kiểm tra logic sau thay đổi | Các lệnh **Run ... Checks** hoặc **UI → Verify Bag Stats and Upgrades** khi không Play |
 
 Các đường dẫn rút gọn trong tài liệu đều nằm dưới `Assets/The Archer`, trừ thư mục `Docs` ở gốc repository.
@@ -70,11 +71,17 @@ Thời gian theo giá nâng cấp giả định trang bị đã sở hữu. Ch�
 | `Scriptables/Resources/Daily Quests Database.asset` và `Achievements Database.asset` | Tổng thưởng hằng ngày và thưởng thành tựu một lần theo cấu hình. |
 | `Scriptables/Lucky Rewards/Lucky Wheel.asset`, `Warrior Chest.asset`, `Glory Chest.asset` và `Scriptables/Pets/ArcBornPet.asset` | Giá lượt quay, vàng thưởng mốc vòng quay, giá mở rương, loại chìa và chi phí hồi phục Pet. |
 
-Trong Stage Data, bấm **Nạp lại telemetry** sau lượt test. Mục dự báo trong **Progression Balance** lấy số vàng mỗi lượt và thời gian chơi để quy đổi chi phí thành số lượt và giờ chơi. Hero cần đồng thời đủ vàng và thẻ dành riêng cho hero đó.
+Trong Stage Data, bấm **Reload Telemetry · Đọc lại nhật ký chơi** sau lượt test. Mục dự báo trong **Progression Balance** lấy số vàng mỗi lượt và thời gian chơi để quy đổi chi phí thành số lượt và giờ chơi. Hero cần đồng thời đủ vàng và thẻ dành riêng cho hero đó.
 
-Trong `Scriptables/Armory/Heroes/Mage.asset`, chỉnh **Cấp tài khoản mở hero (unlockAccountLevel)**. Giá trị `-1` tạm khóa Mage trên mọi tài khoản, kể cả save cũ. Nhập một số dương để tự mở khi đạt cấp đó. Giá trị `0` dùng lại quy tắc sở hữu và mở khóa mặc định. Hero khởi đầu luôn khả dụng. Khi Mage đang chọn bị khóa, hệ thống chuyển về Ranger và giữ nguyên cấp cùng thẻ Mage.
+Trong `Scriptables/Armory/Heroes/Mage.asset`, chỉnh **Unlock Account Level · Cấp tài khoản mở hero**. Giá trị `-1` tạm khóa Mage trên mọi tài khoản, kể cả save cũ. Nhập một số dương để tự mở khi đạt cấp đó. Giá trị `0` dùng lại quy tắc sở hữu và mở khóa mặc định. Hero khởi đầu luôn khả dụng. Khi Mage đang chọn bị khóa, hệ thống chuyển về Ranger và giữ nguyên cấp cùng thẻ Mage.
 
 Thẻ ngẫu nhiên từ thưởng qua ải, rương sao và vòng quay chỉ dành cho hero đã mở, còn cấp để nâng, kể cả hero đang nghỉ. Nếu boss chỉ định hero đã tối đa hoặc đang khóa, hệ thống chọn ngẫu nhiên một hero hợp lệ và giữ số thẻ của lần rơi. Khi mọi hero đã mở đều tối đa, các phần thưởng khác vẫn được nhận. Thẻ đã tích lũy không bị đổi hoặc xóa.
+
+### Tên song song Anh · Việt trong Inspector
+
+Mọi bảng dữ liệu của game hiện tên gốc tiếng Anh trước, tiếng Việt sau, ví dụ **Energy Cost · Năng lượng mỗi lượt chơi**. Phần tiếng Anh khớp tên biến nên dùng để tìm trong script. Những ô mà tên chưa nói hết có thêm lời giải thích tiếng Việt khi rê chuột vào nhãn, gồm ý nghĩa của các giá trị đặc biệt như `-1` hoặc `0`. Khi cửa sổ hẹp, nhãn dài nằm trên một dòng riêng, ô nhập nằm ngay bên dưới.
+
+Lệnh **Tools → MrX Studio → Data → Verify Bilingual Fields** chỉ đọc source và ghi kết quả ra Console, không đổi dữ liệu. Chạy sau khi thêm ô, lựa chọn hoặc lớp dữ liệu mới.
 
 ## 2. Các lệnh nhanh ở đầu menu
 

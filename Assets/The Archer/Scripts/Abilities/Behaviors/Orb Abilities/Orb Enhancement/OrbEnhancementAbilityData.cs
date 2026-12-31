@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable] 
     public class OrbEnhancementAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số sát thương mọi quả cầu (×)")]
         [SerializeField, Min(1)] protected float orbsDamageMultiplier;
         public float OrbsDamageMultiplier => orbsDamageMultiplier;
     }

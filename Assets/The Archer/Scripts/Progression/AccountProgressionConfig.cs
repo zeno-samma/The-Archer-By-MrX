@@ -8,13 +8,15 @@ namespace MrX.Progression
     public sealed class AccountProgressionConfig : ScriptableObject
     {
         [Serializable]
-        private struct Level
+        internal struct Level
         {
+            [InspectorName("Kinh nghiệm để lên cấp kế tiếp")]
             [Min(1)] public int xpToNextLevel;
+            [InspectorName("Trang được mở ở cấp này")]
             public MainMenuPageType[] unlocks;
         }
 
-        [Tooltip("Element 0 is level 1. The final level ignores XP to next level.")]
+        [InspectorName("Các cấp tài khoản"), Tooltip("Element 0 là cấp 1. Cấp cuối không dùng ô kinh nghiệm.")]
         [SerializeField] private Level[] levels;
 
         internal int LevelCount => levels?.Length ?? 0;

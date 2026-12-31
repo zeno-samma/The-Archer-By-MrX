@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable]
     public class UltimateOrbsAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số sát thương quả cầu (×)"), Tooltip("Nhân với Sức công của người chơi.")]
         [SerializeField] protected float orbDamageMultiplier;
         public float OrbDamageMultiplier => orbDamageMultiplier;
     }

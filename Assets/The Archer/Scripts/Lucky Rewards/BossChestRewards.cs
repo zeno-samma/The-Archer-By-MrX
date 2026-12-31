@@ -43,32 +43,43 @@ namespace MrX.Rewards
     [CreateAssetMenu(menuName = "MrX Studio/Loot/Boss Chest Rewards")]
     public sealed class BossChestRewards : ScriptableObject
     {
+        [InspectorName("Tỉ lệ rơi trang bị (%)"), Tooltip("Cơ hội boss rơi một món từ bảng trang bị bên dưới.")]
         [Range(0, 100)] public float dropChance = 100;
+        [InspectorName("Tỉ lệ rơi Đá cường hóa cấp 1 (%)")]
         [Range(0, 100), Tooltip("Absolute chance to receive grade-1 Enhancement Stones.")]
         public float enhancementStoneDropChance;
-        [Tooltip("Roll Enhancement Stones separately so they can be awarded alongside equipment.")]
+        [InspectorName("Quay Đá cường hóa riêng"), Tooltip("Bật để có thể nhận đá cùng lúc với trang bị.")]
         public bool rollStoneIndependently;
+        [InspectorName("Số lượng Đá cường hóa")]
         [SerializeField] private BossStoneQuantity enhancementStoneQuantity = new BossStoneQuantity(1, 1);
+        [InspectorName("X-1 Cơ bản: số lượng Đá cường hóa")]
         [SerializeField] private BossStoneQuantity basicStoneQuantity = new BossStoneQuantity(1, 1);
+        [InspectorName("X-2 Trung bình: số lượng Đá cường hóa")]
         [SerializeField] private BossStoneQuantity intermediateStoneQuantity = new BossStoneQuantity(1, 1);
+        [InspectorName("X-3 Khó: số lượng Đá cường hóa")]
         [SerializeField] private BossStoneQuantity hardStoneQuantity = new BossStoneQuantity(1, 1);
-        [Tooltip("Use this table instead of item drops inherited from the stage or enemy.")]
+        [InspectorName("Ưu tiên bảng thưởng boss"), Tooltip("Dùng bảng này thay cho phần trang bị rơi khai báo ở ải hoặc ở quái.")]
         public bool overrideLegacyItemDrops;
+        [InspectorName("Số búa đục lỗ tặng kèm")]
         [Min(0), Tooltip("Socket Hammers bundled with the chest.")]
         public int bonusHammers;
-        [Tooltip("Use the first boss stage from Rune Balance Settings for campaign reward tables.")]
+        [InspectorName("Theo quy tắc rune chiến dịch"), Tooltip("Ải bắt đầu rơi rune lấy từ Rune Balance Settings.")]
         public bool useCampaignRuneSettings = true;
-        [Tooltip("Bundle one random Standard, Good or Rare rune in Basic, Intermediate or Hard, respectively.")]
+        [InspectorName("Quay rune theo độ khó"), Tooltip("Tặng một rune ngẫu nhiên phẩm Thường, Tốt hoặc Hiếm ứng với X-1, X-2, X-3.")]
         public bool randomBonusRuneByDifficulty;
-        [Tooltip("One copy of this rune is bundled with the chest when random rune rewards are disabled.")]
+        [InspectorName("Rune thưởng cố định"), Tooltip("Tặng một viên này khi không quay rune ngẫu nhiên.")]
         public RuneData bonusRune;
-        [Tooltip("Select a separate equipment pool for Basic, Intermediate and Hard. Hammer and rune rewards still drop when the equipment roll misses.")]
+        [InspectorName("Dùng bảng riêng theo độ khó"), Tooltip("Búa và rune vẫn được tặng khi quay trượt trang bị.")]
         public bool useDifficultyPools;
-        [Tooltip("Shared pool for Basic, Intermediate and Hard when their separate pool is empty.")]
+        [InspectorName("Bảng trang bị dùng chung"), Tooltip("Dùng cho mức độ khó nào có bảng riêng đang trống.")]
         public List<LuckyPrize> prizes = new List<LuckyPrize>();
+        [InspectorName("X-1 Cơ bản: bảng trang bị")]
         public List<LuckyPrize> basicPrizes = new List<LuckyPrize>();
+        [InspectorName("X-2 Trung bình: bảng trang bị")]
         public List<LuckyPrize> intermediatePrizes = new List<LuckyPrize>();
+        [InspectorName("X-3 Khó: bảng trang bị")]
         public List<LuckyPrize> hardPrizes = new List<LuckyPrize>();
+        [InspectorName("Ác Mộng: bảng trang bị (tùy chọn)")]
         [Tooltip("Optional equipment pool for Nightmare encounters that use this stage override.")]
         public List<LuckyPrize> nightmarePrizes = new List<LuckyPrize>();
 

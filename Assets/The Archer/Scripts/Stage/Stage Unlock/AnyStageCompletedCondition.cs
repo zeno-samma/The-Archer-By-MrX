@@ -10,6 +10,7 @@ namespace MrX
     {
         [SerializeField, HideInInspector] protected string name = "One Of Stages Completed";
 
+        [InspectorName("Phải thắng ít nhất một ải này")]
         [SerializeField] protected List<StageData> stages;
         public List<StageData> Stages => stages;
 

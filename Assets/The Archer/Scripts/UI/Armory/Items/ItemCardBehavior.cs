@@ -124,6 +124,7 @@ namespace MrX.UI.Armory
         [System.Serializable]
         protected class ItemTypeData
         {
+            [InspectorName("Loại trang bị")]
             public ItemType itemType;
             public Sprite iconSprite;
         }

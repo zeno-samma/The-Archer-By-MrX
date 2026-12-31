@@ -9,12 +9,13 @@ using UnityEngine;
 
 namespace MrX.Shop
 {
-    public enum ShopCategory { New, Promotion, LimitedTime, Common }
+    public enum ShopCategory { [InspectorName("New · Hàng mới")] New, [InspectorName("Promotion · Khuyến mãi")] Promotion, [InspectorName("LimitedTime · Có thời hạn")] LimitedTime, [InspectorName("Common · Hàng thường")] Common }
 
     [CreateAssetMenu(menuName = "MrX Studio/Shop/Catalog", fileName = "Shop Catalog")]
     public sealed class ShopCatalog : ScriptableObject
     {
         public const string ResourcePath = "Shop Catalog";
+        [InspectorName("Các mặt hàng")]
         [SerializeField] private List<ShopOffer> offers = new();
 
         public IReadOnlyList<ShopOffer> Offers => offers != null ? offers : Array.Empty<ShopOffer>();
@@ -27,22 +28,37 @@ namespace MrX.Shop
     {
         private static readonly string[] DateFormats = { "yyyy-MM-dd", "yyyy-MM-dd'T'HH:mm:ss'Z'" };
 
+        [InspectorName("Mã mặt hàng"), Tooltip("Được lưu trong hồ sơ người chơi nên không đổi sau khi phát hành.")]
         [SerializeField] private string id;
+        [InspectorName("Đang bán")]
         [SerializeField] private bool enabled = true;
+        [InspectorName("Nhóm hàng")]
         [SerializeField] private ShopCategory category;
+        [InspectorName("Tên hiển thị")]
         [SerializeField] private string title;
+        [InspectorName("Biểu tượng")]
         [SerializeField] private Sprite icon;
+        [InspectorName("Giá bán")]
         [SerializeField] private Price price = new("gold", 1);
+        [InspectorName("Giá gốc gạch ngang"), Tooltip("Chỉ hiện khi cao hơn giá bán.")]
         [SerializeField, Min(0)] private int comparisonPrice;
+        [InspectorName("Số lượng nhận")]
         [SerializeField, Min(1)] private int quantity = 1;
+        [InspectorName("Bắt đầu bán (giờ UTC)")]
         [Tooltip("Ngày hoặc thời điểm UTC: yyyy-MM-dd hoặc yyyy-MM-ddTHH:mm:ssZ. Có thể để trống.")]
         [SerializeField] private string startsUtc;
+        [InspectorName("Ngừng bán (giờ UTC)")]
         [Tooltip("Ngày UTC kết thúc (không bao gồm ngày này). Ví dụ 2027-01-01. Bắt buộc với vật phẩm có thời hạn.")]
         [SerializeField] private string endsUtc;
+        [InspectorName("Loại hàng"), Tooltip("Quyết định ô nào bên dưới được dùng.")]
         [SerializeField] private LuckyRewardKind rewardKind = LuckyRewardKind.Material;
+        [InspectorName("Nguyên liệu")]
         [SerializeField] private CraftingMaterial material;
+        [InspectorName("Mã loại tiền nhận")]
         [SerializeField] private string rewardCurrencyId;
+        [InspectorName("Trang bị")]
         [SerializeField] private ItemData item;
+        [InspectorName("Rune")]
         [SerializeField] private RuneData rune;
 
         public string Id => id;

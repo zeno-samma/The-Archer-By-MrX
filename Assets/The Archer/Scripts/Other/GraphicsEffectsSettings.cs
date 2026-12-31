@@ -19,6 +19,7 @@ namespace MrX
             bool wasHigh = IsHigh;
             saves = saveManager;
             preference = saves?.GetSave<Preference>(SaveKey);
+            preference?.ApplyDefault();
             if (IsHigh != wasHigh) Changed?.Invoke();
         }
 
@@ -46,12 +47,25 @@ namespace MrX
         [Serializable]
         private sealed class Preference : ISave
         {
+            // Raise this only to move every player back to the default once more.
+            private const int CurrentDefault = 1;
+
             [SerializeField] private bool useLowEffects;
+            [SerializeField] private int defaultVersion;
 
             public bool UseLowEffects
             {
                 get => useLowEffects;
                 set => useLowEffects = value;
+            }
+
+            // The first launch must be smooth, so reduced effects are the default. Profiles
+            // written before this default are switched once, then the player's choice stays.
+            public void ApplyDefault()
+            {
+                if (defaultVersion >= CurrentDefault) return;
+                defaultVersion = CurrentDefault;
+                useLowEffects = true;
             }
 
             public void Flush() { }

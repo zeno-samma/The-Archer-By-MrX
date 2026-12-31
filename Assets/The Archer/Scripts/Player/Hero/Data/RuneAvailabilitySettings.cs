@@ -8,7 +8,8 @@ namespace MrX.Armory
     {
         private const string ResourcePath = "Equipment/Rune Availability Settings";
 
-        [SerializeField, InspectorName("Rune bị cấm (bannedRunes)")]
+        [InspectorName("Rune bị cấm")]
+        [SerializeField]
         [Tooltip("Chọn RuneData để chặn nhận mới, hợp nhất, khảm và hiệu lực của rune. Các bậc sinh từ rune đã chọn cũng bị cấm. Bản sao đã sở hữu vẫn được lưu.")]
         private RuneData[] bannedRunes = Array.Empty<RuneData>();
 

@@ -6,21 +6,26 @@ namespace MrX.Crafting
 {
     public enum CraftingMaterial
     {
-        Iron = 0, Crystal = 1, Scroll = 2, Leather = 3, Wood = 4,
-        [InspectorName("Đá cường hoá cấp 1 (RefinementEssence)")] RefinementEssence = 5,
-        EnhancementStone2 = 6, EnhancementStone3, EnhancementStone4, EnhancementStone5, EnhancementStone6,
-        EnhancementStone7, EnhancementStone8, EnhancementStone9, EnhancementStone10, EnhancementStone11, EnhancementStone12,
-        BoundEnhancementStone1 = 17, BoundEnhancementStone2, BoundEnhancementStone3, BoundEnhancementStone4,
-        BoundEnhancementStone5, BoundEnhancementStone6, BoundEnhancementStone7, BoundEnhancementStone8,
-        BoundEnhancementStone9, BoundEnhancementStone10, BoundEnhancementStone11, BoundEnhancementStone12
+        [InspectorName("Iron · Sắt")] Iron = 0, [InspectorName("Crystal · Tinh thể (dữ liệu cũ)")] Crystal = 1, [InspectorName("Scroll · Cuộn giấy (dữ liệu cũ)")] Scroll = 2, [InspectorName("Leather · Da")] Leather = 3, [InspectorName("Wood · Gỗ")] Wood = 4,
+        [InspectorName("RefinementEssence · Đá cường hóa cấp 1")] RefinementEssence = 5,
+        [InspectorName("EnhancementStone2 · Đá cường hóa cấp 2")] EnhancementStone2 = 6, [InspectorName("EnhancementStone3 · Đá cường hóa cấp 3")] EnhancementStone3, [InspectorName("EnhancementStone4 · Đá cường hóa cấp 4")] EnhancementStone4, [InspectorName("EnhancementStone5 · Đá cường hóa cấp 5")] EnhancementStone5, [InspectorName("EnhancementStone6 · Đá cường hóa cấp 6")] EnhancementStone6,
+        [InspectorName("EnhancementStone7 · Đá cường hóa cấp 7")] EnhancementStone7, [InspectorName("EnhancementStone8 · Đá cường hóa cấp 8")] EnhancementStone8, [InspectorName("EnhancementStone9 · Đá cường hóa cấp 9")] EnhancementStone9, [InspectorName("EnhancementStone10 · Đá cường hóa cấp 10")] EnhancementStone10, [InspectorName("EnhancementStone11 · Đá cường hóa cấp 11")] EnhancementStone11, [InspectorName("EnhancementStone12 · Đá cường hóa cấp 12")] EnhancementStone12,
+        [InspectorName("BoundEnhancementStone1 · Đá cường hóa khóa cấp 1")] BoundEnhancementStone1 = 17, [InspectorName("BoundEnhancementStone2 · Đá cường hóa khóa cấp 2")] BoundEnhancementStone2, [InspectorName("BoundEnhancementStone3 · Đá cường hóa khóa cấp 3")] BoundEnhancementStone3, [InspectorName("BoundEnhancementStone4 · Đá cường hóa khóa cấp 4")] BoundEnhancementStone4,
+        [InspectorName("BoundEnhancementStone5 · Đá cường hóa khóa cấp 5")] BoundEnhancementStone5, [InspectorName("BoundEnhancementStone6 · Đá cường hóa khóa cấp 6")] BoundEnhancementStone6, [InspectorName("BoundEnhancementStone7 · Đá cường hóa khóa cấp 7")] BoundEnhancementStone7, [InspectorName("BoundEnhancementStone8 · Đá cường hóa khóa cấp 8")] BoundEnhancementStone8,
+        [InspectorName("BoundEnhancementStone9 · Đá cường hóa khóa cấp 9")] BoundEnhancementStone9, [InspectorName("BoundEnhancementStone10 · Đá cường hóa khóa cấp 10")] BoundEnhancementStone10, [InspectorName("BoundEnhancementStone11 · Đá cường hóa khóa cấp 11")] BoundEnhancementStone11, [InspectorName("BoundEnhancementStone12 · Đá cường hóa khóa cấp 12")] BoundEnhancementStone12
     }
     public enum CraftingLootSource { Enemy = 0, Boss = 1, Chest = 2 }
     public enum CraftResult { Ready, Success, AlreadyOwned, MissingFragments, MissingMaterials, InvalidRecipe, Busy, InventoryFull }
-    [Serializable] public class MaterialCost { public CraftingMaterial material; [Min(1)] public int amount = 1; }
+    [Serializable] public class MaterialCost { [InspectorName("Loại nguyên liệu")]
+    public CraftingMaterial material; [InspectorName("Số lượng")]
+    [Min(1)] public int amount = 1; }
     [Serializable] public class CraftingRecipe
     {
+        [InspectorName("Bật công thức")]
         public bool enabled;
+        [InspectorName("Số mảnh cần")]
         [Min(0)] public int requiredFragments = 30;
+        [InspectorName("Nguyên liệu")]
         public List<MaterialCost> materials = new List<MaterialCost>
         {
             new MaterialCost { material = CraftingMaterial.Iron, amount = 10 },
@@ -40,12 +45,19 @@ namespace MrX.Crafting
             return true;
         }
     }
-    [Serializable] public class CraftingMaterialData { public CraftingMaterial material; public string title; public Sprite icon; }
+    [Serializable] public class CraftingMaterialData { [InspectorName("Nguyên liệu")]
+    public CraftingMaterial material; [InspectorName("Tên hiển thị")]
+    public string title; [InspectorName("Biểu tượng")]
+    public Sprite icon; }
     [Serializable] public class CraftingLootSettings
     {
+        [InspectorName("Tỉ lệ rơi (%)")]
         [Range(0, 100)] public float chance = 12;
+        [InspectorName("Tỉ lệ rơi ra mảnh trang bị")]
         [Range(0, 1)] public float fragmentProbability = .5f;
+        [InspectorName("Số lượng ít nhất")]
         [Min(1)] public int minimumAmount = 1;
+        [InspectorName("Số lượng nhiều nhất")]
         [Min(1)] public int maximumAmount = 1;
     }
     public struct CraftingLoot
@@ -55,21 +67,27 @@ namespace MrX.Crafting
     public class CraftingDatabase : ScriptableObject
     {
         public const string ResourcePath = "Crafting Database";
+        [InspectorName("Mô hình nguyên liệu rơi")]
         public GameObject dropPrefab;
+        [InspectorName("Mô hình rương boss")]
         public GameObject bossChestPrefab;
+        [InspectorName("Bảng thưởng boss mặc định"), Tooltip("Dùng khi ải và boss đều không có bảng riêng.")]
         public Rewards.BossChestRewards defaultBossRewards;
+        [InspectorName("Số bản tạo sẵn"), Tooltip("Tạo trước để không khựng khi rơi nhiều.")]
         [Min(0)] public int initialPoolSize = 12;
         [HideInInspector] public CraftingLootSettings enemy = new CraftingLootSettings { chance = 0 };
         [HideInInspector] public CraftingLootSettings boss = new CraftingLootSettings { chance = 0 };
         [HideInInspector] public CraftingLootSettings chest = new CraftingLootSettings { chance = 0 };
+        [InspectorName("Các nguyên liệu")]
         public List<CraftingMaterialData> materials = new List<CraftingMaterialData>
         {
             new CraftingMaterialData { material = CraftingMaterial.Iron, title = "Iron" },
             new CraftingMaterialData { material = CraftingMaterial.Wood, title = "Wood" },
             new CraftingMaterialData { material = CraftingMaterial.Leather, title = "Leather" }
         };
-        [Tooltip("Icons for grades 2 through 12. Both binding states use the same art for a grade.")]
+        [InspectorName("Biểu tượng Đá cường hóa cấp 2 đến 12"), Tooltip("Đá thường và đá khóa cùng cấp dùng chung hình.")]
         [SerializeField] private Sprite[] higherGradeStoneIcons = new Sprite[11];
+        [InspectorName("Đá cường hóa cấp 1")]
         [SerializeField] private CraftingMaterialData refinementEssence = new CraftingMaterialData
         {
             material = CraftingMaterial.RefinementEssence,

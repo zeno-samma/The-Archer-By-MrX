@@ -1,11 +1,13 @@
+using UnityEngine;
+
 namespace MrX
 {
     public enum StageDifficulty
     {
-        Basic = 0,
-        Intermediate = 1,
-        Hard = 2,
-        Nightmare = 3
+        [InspectorName("Basic · X-1 Cơ bản")] Basic = 0,
+        [InspectorName("Intermediate · X-2 Trung bình")] Intermediate = 1,
+        [InspectorName("Hard · X-3 Khó")] Hard = 2,
+        [InspectorName("Nightmare · Ác Mộng")] Nightmare = 3
     }
 
     public static class StageDifficultyTrial

@@ -10,7 +10,7 @@ namespace MrX.Armory
     {
         private const string ResourcePath = "Rune Inventory";
 
-        [Tooltip("Rune definitions used by rewards, the bag, and socket selection.")]
+        [InspectorName("Danh sách rune"), Tooltip("Rune dùng cho phần thưởng, túi đồ và bảng khảm.")]
         [SerializeField] private RuneData[] runes;
 
         // Keep old save IDs readable. These definitions cannot enter the active catalogue.

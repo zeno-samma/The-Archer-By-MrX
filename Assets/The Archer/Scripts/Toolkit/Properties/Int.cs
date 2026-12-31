@@ -8,10 +8,14 @@ namespace MrX
     [System.Serializable]
     public class Int
     {
+        [InspectorName("Giá trị")]
         [SerializeField] protected int value = 0;
+        [InspectorName("Nhỏ nhất")]
         [SerializeField] protected int min = 0;
+        [InspectorName("Lớn nhất")]
         [SerializeField] protected int max = 1;
 
+        [InspectorName("Cách lấy giá trị")]
         [SerializeField] protected PropertyType propertyType = PropertyType.Constant;
 
         public Int()

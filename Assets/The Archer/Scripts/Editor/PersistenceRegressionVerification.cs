@@ -138,6 +138,7 @@ namespace MrX.EditorTools
 
                 VerifyRecovery(folder, Check);
                 VerifyPlayerReset(folder, Check);
+                VerifyGraphicsDefault(Check);
 
                 return $"Save file protection passed {checks} isolated checks.";
             }
@@ -227,6 +228,68 @@ namespace MrX.EditorTools
         {
             public bool useLowEffects;
             public void Flush() { }
+        }
+
+        // Keeps one profile in memory and reloads it from JSON, like closing and opening the game.
+        private sealed class MemorySaves : ISaveManager
+        {
+            private SaveDatabase database;
+
+            public MemorySaves(SaveDatabase profile)
+            {
+                database = profile;
+                database.Init();
+            }
+
+            public T GetSave<T>(int hash) where T : ISave, new() => database.GetSave<T>(hash);
+            public T GetSave<T>(string uniqueName) where T : ISave, new() => database.GetSave<T>(uniqueName);
+            public void Save(bool multithreading = false) => database.Flush();
+
+            public void Relaunch()
+            {
+                database.Flush();
+                Load(JsonUtility.ToJson(database));
+            }
+
+            public void Reset() => Load(database.CreatePreferencesSnapshot());
+
+            private void Load(string json)
+            {
+                database = JsonUtility.FromJson<SaveDatabase>(json);
+                database.Init();
+                GraphicsEffectsSettings.Initialize(this);
+            }
+        }
+
+        private static void VerifyGraphicsDefault(Action<bool, string> check)
+        {
+            try
+            {
+                var player = new MemorySaves(new SaveDatabase());
+                GraphicsEffectsSettings.Initialize(player);
+                check(GraphicsEffectsSettings.ReduceEffects, "A new profile must start with reduced effects.");
+                KeepsFullEffects(player);
+
+                foreach (bool reduced in new[] { false, true })
+                {
+                    var old = new MemorySaves(new SaveDatabase());
+                    old.GetSave<GraphicsFixture>("Graphics Effects").useLowEffects = reduced;
+                    old.Relaunch();
+                    check(GraphicsEffectsSettings.ReduceEffects, "An older profile must move to reduced effects.");
+                    KeepsFullEffects(old);
+                }
+            }
+            finally { GraphicsEffectsSettings.Initialize(null); }
+
+            void KeepsFullEffects(MemorySaves saves)
+            {
+                GraphicsEffectsSettings.SetReduceEffects(false);
+                saves.Relaunch();
+                saves.Relaunch();
+                check(GraphicsEffectsSettings.IsHigh, "Full effects chosen by the player must stay on after a restart.");
+                saves.Reset();
+                check(GraphicsEffectsSettings.IsHigh, "A reset must keep the player's choice of full effects.");
+            }
         }
 
         private static void VerifyPlayerReset(string folder, Action<bool, string> check)

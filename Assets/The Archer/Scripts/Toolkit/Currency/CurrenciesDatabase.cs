@@ -9,6 +9,7 @@ namespace MrX.Currency
     [CreateAssetMenu(fileName = "Currencies Database", menuName = "MrX Studio/Currencies Database")]
     public class CurrenciesDatabase : ScriptableObject
     {
+        [InspectorName("Các loại tiền")]
         [SerializeField] protected List<CurrencyData> currencies;
 
         public int Count => currencies.Count;

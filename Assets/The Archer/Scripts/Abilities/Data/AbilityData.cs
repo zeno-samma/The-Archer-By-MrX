@@ -6,34 +6,36 @@ namespace MrX.Abilities
 {
     public abstract class AbilityData : ScriptableObject
     {
-        [Tooltip("The unique identifier of an ability")]
+        [InspectorName("Mã thẻ"), Tooltip("Mỗi thẻ có một mã riêng. Mã được lưu trong lượt chơi nên không đổi sau khi phát hành.")]
         [SerializeField] protected AbilityType type;
         public AbilityType AbilityType => type;
 
-        [Tooltip("Needs at least one of this abilities to appear in Selector Window")]
+        [InspectorName("Thẻ cần có trước"), Tooltip("Chỉ cần đã có một thẻ trong danh sách là thẻ này được phép xuất hiện.")]
         [SerializeField] protected List<AbilityType> prerequisites;
         public List<AbilityType> Prerequisites => prerequisites;
 
+        [InspectorName("Phẩm chất")]
         [Tooltip("The grouping of an ability")]
         [SerializeField] protected AbilityRarity rarity;
         public AbilityRarity Rarity => rarity;
 
-        [Tooltip("This ability's level is always 1. Can be picked multiple times")]
+        [InspectorName("Chọn được nhiều lần"), Tooltip("Thẻ luôn ở cấp 1 và có thể nhận lại nhiều lần.")]
         [SerializeField] protected bool isRepeatedAbiltiy;
         public bool IsRepeatedAbility => isRepeatedAbiltiy;
 
-        [Tooltip("This ability will only show up if there are no abilities of the similar rarity left")]
+        [InspectorName("Thẻ bù"), Tooltip("Chỉ xuất hiện khi không còn đủ thẻ cùng phẩm chất để chọn.")]
         [SerializeField] protected bool isEndgameAbility;
         public bool IsEndgameAbility => isEndgameAbility;
 
-        [Tooltip("Shoud be short, no more than two words")]
+        [InspectorName("Tên thẻ"), Tooltip("Tên gốc tiếng Anh, nên ngắn gọn. Tên tiếng Việt lấy từ bảng dịch theo tên này.")]
         [SerializeField] string title;
         public string Title => string.IsNullOrEmpty(HeroVariant?.Title) ? title : HeroVariant.Title;
 
-        [Tooltip("Keep it brief but informative")]
+        [InspectorName("Mô tả"), Tooltip("Mô tả gốc tiếng Anh. Bản tiếng Việt lấy từ bảng dịch.")]
         [SerializeField] string description;
         public string Description => string.IsNullOrEmpty(HeroVariant?.Description) ? description : HeroVariant.Description;
 
+        [InspectorName("Biểu tượng")]
         [Tooltip("Image that will appear on the ui")]
         [SerializeField] Sprite icon;
         public Sprite Icon => HeroVariant != null && HeroVariant.Icon != null ? HeroVariant.Icon : icon;
@@ -41,6 +43,7 @@ namespace MrX.Abilities
         // Arrow cards act differently for heroes that cast or slash, so they carry that hero's name and picture.
         private MrX.Armory.HeroAbilityVariant HeroVariant => GameController.ArmoryManager?.EquippedHero?.GetAbilityVariant(type);
 
+        [InspectorName("Vật thể chạy hiệu ứng của thẻ")]
         [Tooltip("Prefab with the implementation of the ability")]
         [SerializeField] GameObject prefab;
         public GameObject Prefab => prefab;

@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable]
     public class MeteorRainAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số thời gian chờ thiên thạch (×)"), Tooltip("Nhỏ hơn 1 thì rơi dày hơn.")]
         [SerializeField] protected float meteorSpawnDelayMultiplier;
         public float MeteorSpawnDelayMultiplier => meteorSpawnDelayMultiplier;
     }

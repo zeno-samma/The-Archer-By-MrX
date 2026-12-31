@@ -7,61 +7,73 @@ using UnityEngine;
 
 namespace MrX.Skills
 {
-    public enum SkillBranch { Dash = 0, ArrowRain = 1, Passive = 2 }
+    public enum SkillBranch { [InspectorName("Dash · Lướt")] Dash = 0, [InspectorName("ArrowRain · Nhánh giữa (Mưa Tên hoặc kỹ năng hero)")] ArrowRain = 1, [InspectorName("Passive · Bị động")] Passive = 2 }
 
     // Saved in the database asset. Keep the numbers when adding effects.
     public enum SkillNodeEffect
     {
-        [InspectorName("Lướt: giảm hồi chiêu (giây)")] DashCooldown = 0,
-        [InspectorName("Lướt: thêm cự ly (m)")] DashDistance = 1,
-        [InspectorName("Lướt: giảm thể lực tốn")] DashStaminaCost = 2,
-        [InspectorName("Lướt: miễn sát thương (giây)")] DashImmunity = 3,
-        [InspectorName("Lướt: phát bắn đầu mạnh hơn (tỉ lệ)")] DashFirstShot = 4,
-        [InspectorName("Mưa Tên: mở kỹ năng")] ArrowRainUnlock = 10,
-        [InspectorName("Mưa Tên: thêm sát thương cả trận (lần Sức công)")] ArrowRainDamage = 11,
-        [InspectorName("Mưa Tên: thêm bán kính (m)")] ArrowRainRadius = 12,
-        [InspectorName("Mưa Tên: giảm hồi chiêu (giây)")] ArrowRainCooldown = 13,
-        [InspectorName("Mưa Tên: ghim chân quái thường (giây)")] ArrowRainPin = 14,
-        [InspectorName("Bị động: thêm thể lực tối đa")] MaxStamina = 20,
-        [InspectorName("Bị động: hồi thể lực nhanh hơn (tỉ lệ)")] StaminaRecovery = 21,
-        [InspectorName("Bị động: hồi nội lực nhanh hơn (tỉ lệ)")] ManaRecovery = 22,
-        [InspectorName("Bị động: kỹ năng hồi nhanh hơn (tỉ lệ)")] SkillCooldown = 23,
-        [InspectorName("Bị động: thêm sát thương kỹ năng (tỉ lệ)")] SkillDamage = 24,
-        [InspectorName("Bị động: giảm sát thương nhận sau Mưa Tên (tỉ lệ)")] ArrowRainGuard = 25,
-        [InspectorName("Kỹ năng hero: thêm mục tiêu")] KitTargets = 30,
-        [InspectorName("Kỹ năng hero: thêm bán kính (m)")] KitRadius = 31,
-        [InspectorName("Kỹ năng hero: thêm sát thương (tỉ lệ)")] KitDamage = 32,
-        [InspectorName("Kỹ năng hero: giảm hồi chiêu (giây)")] KitCooldown = 33,
-        [InspectorName("Kỹ năng hero: thêm choáng quái thường (giây)")] KitStun = 34,
-        [InspectorName("Kỹ năng hero: kéo dài thêm (giây)")] KitDuration = 35,
-        [InspectorName("Kỹ năng hero: hồi thêm máu (tỉ lệ máu tối đa)")] KitHeal = 36,
-        [InspectorName("Kỹ năng hero: tăng công thêm (tỉ lệ)")] KitAttackBonus = 37
+        [InspectorName("DashCooldown · Lướt: giảm hồi chiêu (giây)")] DashCooldown = 0,
+        [InspectorName("DashDistance · Lướt: thêm cự ly (m)")] DashDistance = 1,
+        [InspectorName("DashStaminaCost · Lướt: giảm thể lực tốn")] DashStaminaCost = 2,
+        [InspectorName("DashImmunity · Lướt: miễn sát thương (giây)")] DashImmunity = 3,
+        [InspectorName("DashFirstShot · Lướt: phát bắn đầu mạnh hơn (tỉ lệ)")] DashFirstShot = 4,
+        [InspectorName("ArrowRainUnlock · Mưa Tên: mở kỹ năng")] ArrowRainUnlock = 10,
+        [InspectorName("ArrowRainDamage · Mưa Tên: thêm sát thương cả trận (lần Sức công)")] ArrowRainDamage = 11,
+        [InspectorName("ArrowRainRadius · Mưa Tên: thêm bán kính (m)")] ArrowRainRadius = 12,
+        [InspectorName("ArrowRainCooldown · Mưa Tên: giảm hồi chiêu (giây)")] ArrowRainCooldown = 13,
+        [InspectorName("ArrowRainPin · Mưa Tên: ghim chân quái thường (giây)")] ArrowRainPin = 14,
+        [InspectorName("MaxStamina · Bị động: thêm thể lực tối đa")] MaxStamina = 20,
+        [InspectorName("StaminaRecovery · Bị động: hồi thể lực nhanh hơn (tỉ lệ)")] StaminaRecovery = 21,
+        [InspectorName("ManaRecovery · Bị động: hồi nội lực nhanh hơn (tỉ lệ)")] ManaRecovery = 22,
+        [InspectorName("SkillCooldown · Bị động: kỹ năng hồi nhanh hơn (tỉ lệ)")] SkillCooldown = 23,
+        [InspectorName("SkillDamage · Bị động: thêm sát thương kỹ năng (tỉ lệ)")] SkillDamage = 24,
+        [InspectorName("ArrowRainGuard · Bị động: giảm sát thương nhận sau Mưa Tên (tỉ lệ)")] ArrowRainGuard = 25,
+        [InspectorName("KitTargets · Kỹ năng hero: thêm mục tiêu")] KitTargets = 30,
+        [InspectorName("KitRadius · Kỹ năng hero: thêm bán kính (m)")] KitRadius = 31,
+        [InspectorName("KitDamage · Kỹ năng hero: thêm sát thương (tỉ lệ)")] KitDamage = 32,
+        [InspectorName("KitCooldown · Kỹ năng hero: giảm hồi chiêu (giây)")] KitCooldown = 33,
+        [InspectorName("KitStun · Kỹ năng hero: thêm choáng quái thường (giây)")] KitStun = 34,
+        [InspectorName("KitDuration · Kỹ năng hero: kéo dài thêm (giây)")] KitDuration = 35,
+        [InspectorName("KitHeal · Kỹ năng hero: hồi thêm máu (tỉ lệ máu tối đa)")] KitHeal = 36,
+        [InspectorName("KitAttackBonus · Kỹ năng hero: tăng công thêm (tỉ lệ)")] KitAttackBonus = 37
     }
 
     /// <summary>Which of the hero's own two skills a Kit effect changes.</summary>
     public enum HeroSkillSlot
     {
-        [InspectorName("Cả hai kỹ năng")] Both = 0,
-        [InspectorName("Kỹ năng thứ nhất")] First = 1,
-        [InspectorName("Kỹ năng thứ hai")] Second = 2
+        [InspectorName("Both · Cả hai kỹ năng")] Both = 0,
+        [InspectorName("First · Kỹ năng thứ nhất")] First = 1,
+        [InspectorName("Second · Kỹ năng thứ hai")] Second = 2
     }
 
     [Serializable]
     public sealed class SkillTreeNode
     {
+        [InspectorName("Mã ô")]
         [SerializeField, Tooltip("Dùng trong dữ liệu lưu. Không đổi sau khi phát hành.")] private string id;
+        [InspectorName("Nhánh")]
         [SerializeField] private SkillBranch branch;
+        [InspectorName("Tác dụng")]
         [SerializeField] private SkillNodeEffect effect;
         [SerializeField, InspectorName("Áp dụng cho"), Tooltip("Chỉ dùng cho các tác dụng Kỹ năng hero.")] private HeroSkillSlot skill;
         [SerializeField, InspectorName("Thay ô chung có mã"), Tooltip("Chỉ dùng ở nhánh riêng của hero. Ô này nằm đúng chỗ của ô chung đó trên trang.")] private string cell;
+        [InspectorName("Tên tiếng Việt")]
         [SerializeField] private string vietnameseName;
+        [InspectorName("Tên tiếng Anh")]
         [SerializeField] private string englishName;
+        [InspectorName("Mô tả tiếng Việt")]
         [SerializeField, TextArea] private string vietnameseDescription;
+        [InspectorName("Mô tả tiếng Anh")]
         [SerializeField, TextArea] private string englishDescription;
+        [InspectorName("Biểu tượng")]
         [SerializeField] private Sprite icon;
+        [InspectorName("Số cấp tối đa")]
         [SerializeField, Min(1)] private int maxRank = 1;
+        [InspectorName("Điểm kỹ năng mỗi cấp"), Tooltip("Đổi số này sẽ đổi số điểm đã dùng của hồ sơ cũ.")]
         [SerializeField, Min(1)] private int pointsPerRank = 1;
+        [InspectorName("Giá trị cộng mỗi cấp"), Tooltip("Đơn vị ghi ở tên của tác dụng. Loại tỉ lệ thì 0.05 là 5%.")]
         [SerializeField, Min(0f)] private float valuePerRank;
+        [InspectorName("Mã ô phải tối đa trước")]
         [SerializeField, Tooltip("Mã của ô phải nâng tối đa trước. Để trống nếu mở sẵn.")] private string prerequisiteId;
 
         public string Id => id;
@@ -84,6 +96,7 @@ namespace MrX.Skills
     [Serializable]
     public sealed class HeroSkillBranch
     {
+        [InspectorName("Hero")]
         [SerializeField] private HeroData hero;
         [SerializeField, InspectorName("Tên nhánh giữa")] private string vietnameseName;
         [SerializeField, InspectorName("Tên nhánh giữa (tiếng Anh)")] private string englishName;
@@ -104,15 +117,20 @@ namespace MrX.Skills
     [Serializable]
     public sealed class DashSettings
     {
+        [InspectorName("Tên tiếng Việt")]
         [SerializeField] private string vietnameseName = "Lướt";
+        [InspectorName("Tên tiếng Anh")]
         [SerializeField] private string englishName = "Dash";
+        [InspectorName("Biểu tượng")]
         [SerializeField] private Sprite icon;
         [SerializeField, Min(0.5f), InspectorName("Cự ly (m)")] private float distance = 5f;
         [SerializeField, Range(0.05f, 1f), InspectorName("Thời gian lướt (giây)")] private float duration = 0.2f;
         [SerializeField, Min(0.1f), InspectorName("Hồi chiêu (giây)")] private float cooldown = 5f;
         [SerializeField, Min(0f), InspectorName("Thể lực mỗi lần")] private float staminaCost = 150f;
         [SerializeField, Min(0.1f), InspectorName("Giữ thưởng phát bắn đầu (giây)")] private float firstShotWindow = 2f;
+        [InspectorName("Hiệu ứng khi lướt")]
         [SerializeField] private GameObject particlePrefab;
+        [InspectorName("Âm thanh")]
         [SerializeField] private AudioData sound;
 
         public Sprite Icon => icon;
@@ -129,8 +147,11 @@ namespace MrX.Skills
     [Serializable]
     public sealed class ArrowRainSettings
     {
+        [InspectorName("Tên tiếng Việt")]
         [SerializeField] private string vietnameseName = "Mưa Tên";
+        [InspectorName("Tên tiếng Anh")]
         [SerializeField] private string englishName = "Arrow Rain";
+        [InspectorName("Biểu tượng")]
         [SerializeField] private Sprite icon;
         [SerializeField, Min(0f), InspectorName("Sát thương cả trận (lần Sức công)")] private float damageMultiplier = 1f;
         [SerializeField, Min(0.5f), InspectorName("Bán kính (m)")] private float radius = 2.5f;
@@ -144,6 +165,7 @@ namespace MrX.Skills
         [SerializeField, Min(0f), InspectorName("Nội lực thêm mỗi cấp"), Tooltip("Cộng vào mức tốn cho mỗi cấp trong cây kỹ năng có tác dụng lên kỹ năng này.")] private float manaCostPerRank = 4f;
         [SerializeField, Min(0f), InspectorName("Hộ thân kéo dài (giây)")] private float guardDuration = 2f;
         [SerializeField, InspectorName("Prefab vùng tên")] private Player.ArrowRainZone zonePrefab;
+        [InspectorName("Âm thanh")]
         [SerializeField] private AudioData sound;
 
         public Sprite Icon => icon;
@@ -169,8 +191,11 @@ namespace MrX.Skills
         public const string ResourcePath = "Skill Tree Database";
 
         [SerializeField, Min(1), InspectorName("Cấp tài khoản để mở")] private int requiredAccountLevel = 50;
-        [SerializeField, InspectorName("Giá mỗi lần đặt lại điểm (0 là miễn phí)")] private Price resetPrice = new Price("gold", 10000);
+        [InspectorName("Giá mỗi lần đặt lại điểm"), Tooltip("Đặt 0 là miễn phí.")]
+        [SerializeField] private Price resetPrice = new Price("gold", 10000);
+        [InspectorName("Kỹ năng Lướt")]
         [SerializeField] private DashSettings dash = new DashSettings();
+        [InspectorName("Kỹ năng Mưa Tên")]
         [SerializeField] private ArrowRainSettings arrowRain = new ArrowRainSettings();
         [SerializeField, InspectorName("Cây chung (nhánh giữa của Ranger)")] private List<SkillTreeNode> nodes = new List<SkillTreeNode>();
         [SerializeField, InspectorName("Nhánh riêng của từng hero"), Tooltip("Hero có tên ở đây dùng nhánh này thay cho nhánh Mưa Tên. Hero không có tên dùng cây chung.")]

@@ -7,10 +7,15 @@ namespace MrX.Armory
     [CreateAssetMenu(fileName = "Armory Database", menuName = "MrX Studio/Armory/Armory Database")]
     public class ArmoryDatabase : ScriptableObject
     {
+        [InspectorName("Tất cả trang bị")]
         [SerializeField] protected List<ItemData> items;
+        [InspectorName("Tất cả hero"), Tooltip("Thứ tự này cũng là thứ tự lướt ở trang Anh hùng.")]
         [SerializeField] protected List<HeroData> heroes;
+        [InspectorName("Màu và khung theo độ hiếm")]
         [SerializeField] protected List<ItemRarityData> itemRarities;
+        [InspectorName("Biểu tượng loại trang bị")]
         [SerializeField] protected List<ItemTypeData> itemTypes;
+        [InspectorName("Hoạt ảnh theo cặp hero và vũ khí"), Tooltip("Cặp nào thiếu ở đây thì hero không dùng được vũ khí đó.")]
         [SerializeField] protected WeaponAnimationSetDataList weaponAnimationSetData;
 
         public int ItemsCount => items.Count;
@@ -129,14 +134,19 @@ namespace MrX.Armory
     [System.Serializable]
     public class ItemRarityData
     {
+        [InspectorName("Độ hiếm")]
         [SerializeField] protected ItemRarityType rarityType;
 
+        [InspectorName("Màu chính")]
         [Space]
         [SerializeField] protected Color mainColor;
+        [InspectorName("Màu phụ")]
         [SerializeField] protected Color secondaryColor;
 
+        [InspectorName("Khung nền rộng")]
         [Space]
         [SerializeField] protected Sprite wideBorderBackground;
+        [InspectorName("Khung nền hẹp")]
         [SerializeField] protected Sprite narrowBorderBackground;
 
         public ItemRarityType RarityType => rarityType;
@@ -151,7 +161,9 @@ namespace MrX.Armory
     [System.Serializable]
     public class ItemTypeData
     {
+        [InspectorName("Loại trang bị")]
         [SerializeField] protected ItemType itemType;
+        [InspectorName("Biểu tượng")]
         [SerializeField] protected Sprite itemTypeIcon;
 
         public ItemType ItemType => itemType;

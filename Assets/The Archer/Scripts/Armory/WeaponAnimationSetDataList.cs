@@ -6,6 +6,7 @@ namespace MrX.Armory
     [System.Serializable]
     public class WeaponAnimationSetDataList
     {
+        [InspectorName("Các cặp hero và vũ khí")]
         [SerializeField] protected WeaponAnimationSetData[] weaponAnimationSets;
 
         public int SetsCount => weaponAnimationSets.Length;

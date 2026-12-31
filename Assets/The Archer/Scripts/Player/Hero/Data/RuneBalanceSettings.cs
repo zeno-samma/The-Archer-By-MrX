@@ -7,35 +7,47 @@ namespace MrX.Armory
     public sealed class RuneBalanceSettings : ScriptableObject
     {
         [Flags]
-        private enum Slots
+        internal enum Slots
         {
-            Weapon = 1 << (int)EquipmentSlot.Weapon,
-            Armor = 1 << (int)EquipmentSlot.Armor,
-            Helmet = 1 << (int)EquipmentSlot.Helmet,
-            Ring = 1 << (int)EquipmentSlot.Ring,
-            Necklace = 1 << (int)EquipmentSlot.Necklace,
-            Boots = 1 << (int)EquipmentSlot.Boots,
-            Talisman = 1 << (int)EquipmentSlot.Talisman,
-            Bracers = 1 << (int)EquipmentSlot.Bracers,
-            Charm = 1 << (int)EquipmentSlot.Charm,
-            Belt = 1 << (int)EquipmentSlot.Belt
+            [InspectorName("Weapon · Vũ khí")] Weapon = 1 << (int)EquipmentSlot.Weapon,
+            [InspectorName("Armor · Áo giáp")] Armor = 1 << (int)EquipmentSlot.Armor,
+            [InspectorName("Helmet · Mũ")] Helmet = 1 << (int)EquipmentSlot.Helmet,
+            [InspectorName("Ring · Nhẫn")] Ring = 1 << (int)EquipmentSlot.Ring,
+            [InspectorName("Necklace · Dây chuyền")] Necklace = 1 << (int)EquipmentSlot.Necklace,
+            [InspectorName("Boots · Giày")] Boots = 1 << (int)EquipmentSlot.Boots,
+            [InspectorName("Talisman · Phù")] Talisman = 1 << (int)EquipmentSlot.Talisman,
+            [InspectorName("Bracers · Giáp tay")] Bracers = 1 << (int)EquipmentSlot.Bracers,
+            [InspectorName("Charm · Bội")] Charm = 1 << (int)EquipmentSlot.Charm,
+            [InspectorName("Belt · Thắt lưng")] Belt = 1 << (int)EquipmentSlot.Belt
         }
 
         [Serializable]
-        private sealed class Rule
+        internal sealed class Rule
         {
-            [InspectorName("Cho phép (enabled)")] public bool enabled = true;
-            [InspectorName("Trọng số rơi (weight)"), Range(0, 10000)] public int weight;
-            [InspectorName("Vị trí khảm (slots)")] public Slots slots;
-            [InspectorName("Tối đa mỗi vị trí (perSlot)"), Range(1, 5)] public int perSlot = 1;
-            [InspectorName("Tối đa toàn nhân vật (maxCopies)"), Range(1, 50)] public int maxCopies = 6;
-            [InspectorName("Trần chỉ số % (limit)"), Min(0)] public float limit;
-            [InspectorName("Thường (Standard)"), Min(0)] public float standard;
-            [InspectorName("Tốt (Good)"), Min(0)] public float good;
-            [InspectorName("Hiếm (Rare)"), Min(0)] public float rare;
-            [InspectorName("Thần bí (Mystic)"), Min(0)] public float mystic;
-            [InspectorName("Huyền thoại (Legendary)"), Min(0)] public float legendary;
-            [InspectorName("Thần thoại (Mythic)"), Min(0)] public float mythic;
+            [InspectorName("Cho phép")]
+            public bool enabled = true;
+            [InspectorName("Trọng số rơi"), Tooltip("Tỉ lệ = trọng số này chia tổng trọng số các hiệu ứng đang cho phép.")]
+            [Range(0, 10000)] public int weight;
+            [InspectorName("Vị trí khảm được")]
+            public Slots slots;
+            [InspectorName("Tối đa mỗi vị trí (viên)")]
+            [Range(1, 5)] public int perSlot = 1;
+            [InspectorName("Tối đa toàn nhân vật (viên)")]
+            [Range(1, 50)] public int maxCopies = 6;
+            [InspectorName("Trần chỉ số (%)")]
+            [Min(0)] public float limit;
+            [InspectorName("Chỉ số phẩm Thường (%)")]
+            [Min(0)] public float standard;
+            [InspectorName("Chỉ số phẩm Tốt (%)")]
+            [Min(0)] public float good;
+            [InspectorName("Chỉ số phẩm Hiếm (%)")]
+            [Min(0)] public float rare;
+            [InspectorName("Chỉ số phẩm Thần bí (%)")]
+            [Min(0)] public float mystic;
+            [InspectorName("Chỉ số phẩm Huyền thoại (%)")]
+            [Min(0)] public float legendary;
+            [InspectorName("Chỉ số phẩm Thần thoại (%)")]
+            [Min(0)] public float mythic;
 
             public float Amount(RuneQuality quality) => quality switch
             {
@@ -49,30 +61,49 @@ namespace MrX.Armory
             };
         }
 
-        [Header("Thiết lập chung (General)")]
-        [SerializeField, InspectorName("Bật rune (Enable Runes)")] private bool enableRunes = true;
-        [SerializeField, Min(1), InspectorName("Cấp tài khoản để khảm (Required Account Level)")] private int requiredAccountLevel = 40;
-        [SerializeField, Range(1, 5), InspectorName("Số lỗ mỗi vị trí (Max Sockets)")] private int maxSockets = 5;
-        [SerializeField, Min(1), InspectorName("Màn bắt đầu nhận rune từ boss và thắng ải (First Boss Rune Stage)")] private int firstBossRuneStage = 7;
-        [SerializeField, InspectorName("Danh sách cấm (Rune Availability Settings)")] private RuneAvailabilitySettings availability;
+        [Header("General · Thiết lập chung")]
+        [InspectorName("Bật rune")]
+        [SerializeField] private bool enableRunes = true;
+        [InspectorName("Cấp tài khoản để khảm")]
+        [SerializeField, Min(1)] private int requiredAccountLevel = 40;
+        [InspectorName("Số lỗ mỗi vị trí")]
+        [SerializeField, Range(1, 5)] private int maxSockets = 5;
+        [InspectorName("Ải bắt đầu nhận rune từ boss và thắng ải")]
+        [SerializeField, Min(1)] private int firstBossRuneStage = 7;
+        [InspectorName("Danh sách rune bị cấm")]
+        [SerializeField] private RuneAvailabilitySettings availability;
 
-        [Header("Số viên cần ghép, gồm cả viên chính (Fusion Cost)")]
-        [SerializeField, Min(2), InspectorName("Thường → Tốt (Standard → Good)")] private int toGood = 3;
-        [SerializeField, Min(2), InspectorName("Tốt → Hiếm (Good → Rare)")] private int toRare = 3;
-        [SerializeField, Min(2), InspectorName("Hiếm → Thần bí (Rare → Mystic)")] private int toMystic = 4;
-        [SerializeField, Min(2), InspectorName("Thần bí → Huyền thoại (Mystic → Legendary)")] private int toLegendary = 4;
-        [SerializeField, Min(2), InspectorName("Huyền thoại → Thần thoại (Legendary → Mythic)")] private int toMythic = 5;
+        [Header("Fusion Cost · Số viên cần ghép, gồm cả viên chính")]
+        [InspectorName("Số viên ghép: Thường → Tốt"), Tooltip("Tính cả viên chính.")]
+        [SerializeField, Min(2)] private int toGood = 3;
+        [InspectorName("Số viên ghép: Tốt → Hiếm"), Tooltip("Tính cả viên chính.")]
+        [SerializeField, Min(2)] private int toRare = 3;
+        [InspectorName("Số viên ghép: Hiếm → Thần bí"), Tooltip("Tính cả viên chính.")]
+        [SerializeField, Min(2)] private int toMystic = 4;
+        [InspectorName("Số viên ghép: Thần bí → Huyền thoại"), Tooltip("Tính cả viên chính.")]
+        [SerializeField, Min(2)] private int toLegendary = 4;
+        [InspectorName("Số viên ghép: Huyền thoại → Thần thoại"), Tooltip("Tính cả viên chính.")]
+        [SerializeField, Min(2)] private int toMythic = 5;
 
-        [Header("Chỉ số và trọng số từng hiệu ứng (Rune Stats)")]
-        [SerializeField, InspectorName("Sát thương (AttackDamage)")] private Rule attackDamage;
-        [SerializeField, InspectorName("Tốc đánh (AttackSpeed)")] private Rule attackSpeed;
-        [SerializeField, InspectorName("Tỷ lệ chí mạng · điểm % (CriticalChance)")] private Rule criticalChance;
-        [SerializeField, InspectorName("Hệ số sát thương chí mạng (CriticalDamage)")] private Rule criticalDamage;
-        [SerializeField, InspectorName("Sinh lực tối đa (MaxHealth)")] private Rule maxHealth;
-        [SerializeField, InspectorName("Hồi % HP tối đa mỗi đợt (FlatHPRecovery)")] private Rule flatHPRecovery;
-        [SerializeField, InspectorName("Thời gian hiệu ứng xấu (DebuffDuration)")] private Rule debuffDuration;
-        [SerializeField, InspectorName("Vàng đợt quái (GoldGain)")] private Rule goldGain;
-        [SerializeField, InspectorName("Kinh nghiệm chiến đấu (CombatExperience)")] private Rule combatExperience;
+        [Header("Rune Stats · Chỉ số và trọng số từng hiệu ứng")]
+        [InspectorName("Sát thương")]
+        [SerializeField] private Rule attackDamage;
+        [InspectorName("Tốc đánh")]
+        [SerializeField] private Rule attackSpeed;
+        [InspectorName("Tỉ lệ chí mạng (điểm %)")]
+        [SerializeField] private Rule criticalChance;
+        [InspectorName("Hệ số sát thương chí mạng")]
+        [SerializeField] private Rule criticalDamage;
+        [InspectorName("Sinh lực tối đa")]
+        [SerializeField] private Rule maxHealth;
+        [InspectorName("Hồi % máu tối đa mỗi đợt")]
+        [SerializeField] private Rule flatHPRecovery;
+        [InspectorName("Thời gian hiệu ứng xấu")]
+        [SerializeField] private Rule debuffDuration;
+        [InspectorName("Vàng từ đợt quái")]
+        [SerializeField] private Rule goldGain;
+        [InspectorName("Kinh nghiệm chiến đấu")]
+        [SerializeField] private Rule combatExperience;
 
         private static RuneBalanceSettings settings;
         private static RuneBalanceSettings Current => settings != null ? settings :

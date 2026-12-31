@@ -6,6 +6,7 @@ namespace MrX
     [CreateAssetMenu(fileName = "Chests Database", menuName = "MrX Studio/Chests Database")]
     public class ChestsDatabase : ScriptableObject
     {
+        [InspectorName("Các loại rương trong trận")]
         [SerializeField] public List<ChestData> chests;
         public List<ChestData> Chests => chests;
 

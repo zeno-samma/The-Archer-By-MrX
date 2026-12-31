@@ -13,19 +13,32 @@ namespace MrX.Combat
         private const int PcSkillPointsPerLevel = 1;
         public const int UseDefaultLevelUpReward = -1;
 
+        [InspectorName("Sát thương khi khắc hệ (%)"), Tooltip("Phần trăm sát thương gây ra lên quái bị hệ của mình khắc.")]
         [SerializeField, Min(0f)] private float counteringDamagePercent = DefaultCounteringDamagePercent;
+        [InspectorName("Sát thương khi bị khắc hệ (%)"), Tooltip("Phần trăm sát thương gây ra lên quái có hệ khắc mình.")]
         [SerializeField, Range(-100f, 0f)] private float counteredDamagePercent = DefaultCounteredDamagePercent;
+        [InspectorName("Điểm tiềm năng tự cộng: Chưa gán lớp")]
         [SerializeField] private PotentialPreset unassignedPotential = new(2, 3, 3, 2);
+        [InspectorName("Điểm tiềm năng tự cộng: Cung thủ")]
         [SerializeField] private PotentialPreset rangerPotential = new(6, 2, 2, 0);
+        [InspectorName("Điểm tiềm năng tự cộng: Pháp sư")]
         [SerializeField] private PotentialPreset magePotential = new(0, 0, 1, 9);
+        [InspectorName("Điểm tiềm năng tự cộng: Đạo tặc")]
         [SerializeField] private PotentialPreset thiefPotential = new(4, 2, 4, 0);
+        [InspectorName("Điểm tiềm năng tự cộng: Hiệp sĩ")]
         [SerializeField] private PotentialPreset knightPotential = new(4, 1, 5, 0);
+        [InspectorName("Điểm tiềm năng tự cộng: Hộ pháp")]
         [SerializeField] private PotentialPreset guardianPotential = new(4, 2, 4, 0);
+        [InspectorName("Điểm tiềm năng mỗi cấp")]
         [SerializeField, Min(0)] private int potentialPointsPerLevel = PcPotentialPointsPerLevel;
+        [InspectorName("Điểm kỹ năng mỗi cấp")]
         [SerializeField, Min(0)] private int skillPointsPerLevel = PcSkillPointsPerLevel;
         // The skill tree opens late. Points handed out before that level would all land on the same day.
+        [InspectorName("Bắt đầu cộng điểm cây kỹ năng từ cấp"), Tooltip("Tính cả cấp này. Nên bằng cấp tài khoản cần để mở cây trong Skill Tree Database.")]
         [SerializeField, Min(2)] private int treeSkillPointsFromLevel = 50;
+        [InspectorName("Điểm cây kỹ năng mỗi cấp")]
         [SerializeField, Min(0)] private int treeSkillPointsPerLevel = 2;
+        [InspectorName("Chỉ số theo cấp tài khoản")]
         [SerializeField] private LevelStats[] levels = Array.Empty<LevelStats>();
 
         public float CounteringDamagePercent => counteringDamagePercent;
@@ -102,13 +115,18 @@ namespace MrX.Combat
         }
 
         [Serializable]
-        private struct PotentialPreset
+        internal struct PotentialPreset
         {
-            [SerializeField, Min(0), InspectorName("Sức (Strength)")] private int strength;
-            [SerializeField, Min(0), InspectorName("Thân (Dexterity)")] private int dexterity;
-            [SerializeField, Min(0), InspectorName("Ngoại (Vitality)")] private int vitality;
-            [SerializeField, Min(0), InspectorName("Nội (Energy)")] private int energy;
-            [SerializeField, Min(0), InspectorName("Vật công mỗi điểm Thân tự cộng (Physical ATK per allocated Dexterity)")]
+            [InspectorName("Sức")]
+            [SerializeField, Min(0)] private int strength;
+            [InspectorName("Thân pháp")]
+            [SerializeField, Min(0)] private int dexterity;
+            [InspectorName("Ngoại công")]
+            [SerializeField, Min(0)] private int vitality;
+            [InspectorName("Nội công")]
+            [SerializeField, Min(0)] private int energy;
+            [InspectorName("Vật công cộng cho mỗi điểm Thân tự cộng")]
+            [SerializeField, Min(0)]
             private int physicalAttackPerAllocatedDexterity;
 
             public PotentialPreset(int strength, int dexterity, int vitality, int energy,
@@ -157,7 +175,7 @@ namespace MrX.Combat
         {
             [HideInInspector] public int Level;
 
-            [Header("Thuộc tính và tài nguyên")]
+            [Header("Attributes · Thuộc tính và tài nguyên")]
             [InspectorName("Sức")]
             [Tooltip("Mỗi điểm cộng 1 Vật công ngoại, dùng cho hero đánh vật lý như Ranger.")]
             public int Strength;
@@ -174,15 +192,16 @@ namespace MrX.Combat
             [InspectorName("Nội lực")] public int Mana;
             [InspectorName("Thể lực")] public int Stamina;
 
-            [Header("Tiến trình")]
+            [Header("Progression · Tiến trình")]
             [InspectorName("XP theo bảng gốc")] public long ExperienceToNextLevel;
             [Min(0), InspectorName("Điểm tiềm năng")] public int PotentialPoints;
             [Min(0), InspectorName("Điểm kỹ năng")] public int SkillPoints;
             [InspectorName("XP thưởng cơ sở")] public int BaseAwardExperience;
 
-            [Header("Chiến đấu và tốc độ")]
+            [Header("Combat · Chiến đấu và tốc độ")]
             [InspectorName("Điểm đánh trúng")] public int Accuracy;
-            [InspectorName("Điểm né tránh (DEFENCE)")] public int Defence;
+            [InspectorName("Điểm né tránh")]
+            public int Defence;
             [InspectorName("Vật công")] public int PhysicalDamage;
             [InspectorName("Pháp công")] public int MagicDamage;
             [InspectorName("Tốc độ đánh")] public int AttackSpeed;
@@ -194,7 +213,7 @@ namespace MrX.Combat
             [Tooltip("BASE_ANGERATK là giá trị đầu vào liên quan đến sát thương chiêu Nộ khí của PC. Cấp 1 ghi 60. Lượng sinh lực thực tế bị trừ phụ thuộc công thức GameServer.")]
             public int BaseAngerAttack;
 
-            [Header("Kháng Ngũ Hành")]
+            [Header("Resistances · Kháng Ngũ Hành")]
             [InspectorName("Kháng Kim")] public int MetalResistance;
             [InspectorName("Kháng Mộc")] public int WoodResistance;
             [InspectorName("Kháng Thủy")] public int WaterResistance;
@@ -203,7 +222,7 @@ namespace MrX.Combat
             [HideInInspector] public float ResistConquer;
             [HideInInspector] public float ResistBeConquer;
 
-            [Header("Chỉ số khác")]
+            [Header("Other · Chỉ số khác")]
             [InspectorName("May mắn")] public int Luck;
             [InspectorName("Thu thập")] public int Gather;
             [InspectorName("Chế tạo")] public int Make;

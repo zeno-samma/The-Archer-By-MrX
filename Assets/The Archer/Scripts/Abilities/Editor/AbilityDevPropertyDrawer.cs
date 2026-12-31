@@ -1,3 +1,4 @@
+using MrX.EditorTools;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEditor;
@@ -17,12 +18,12 @@ namespace MrX
 
             var abilityPosition = new Rect(position);
             abilityPosition.height = EditorGUIUtility.singleLineHeight;
-            EditorGUI.PropertyField(abilityPosition, abilityProperty);
+            EditorGUI.PropertyField(abilityPosition, abilityProperty, BilingualFields.Label(abilityProperty));
 
             var levelPosition = new Rect(position);
             levelPosition.y += EditorGUIUtility.singleLineHeight + EditorGUIUtility.standardVerticalSpacing;
             levelPosition.height = EditorGUIUtility.singleLineHeight;
-            EditorGUI.PropertyField(levelPosition, levelProperty);
+            EditorGUI.PropertyField(levelPosition, levelProperty, BilingualFields.Label(levelProperty));
 
             EditorGUI.EndProperty();
         }

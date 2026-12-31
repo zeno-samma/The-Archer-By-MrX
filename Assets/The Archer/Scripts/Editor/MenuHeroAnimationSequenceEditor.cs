@@ -10,10 +10,10 @@ namespace MrX.EditorTools
     {
         private const float ColumnSpacing = 4f;
 
-        private static readonly GUIContent ClipHeader = new GUIContent("Clip", "Kéo clip hoạt ảnh từ cửa sổ Project vào đây.");
-        private static readonly GUIContent DurationHeader = new GUIContent("Giây", "Thời lượng phát bước này. Nhập 0 để dùng độ dài gốc của clip.");
-        private static readonly GUIContent RepeatHeader = new GUIContent("Lặp", "Phát lại clip trong thời lượng của bước.");
-        private static readonly GUIContent BlendHeader = new GUIContent("Chuyển (s)", "Số giây hòa trộn sang clip kế tiếp sau khi hết thời lượng của bước.");
+        private static readonly GUIContent ClipHeader = new GUIContent("Clip · Hoạt ảnh", "Kéo clip hoạt ảnh từ cửa sổ Project vào đây.");
+        private static readonly GUIContent DurationHeader = new GUIContent("Seconds · Giây", "Thời lượng phát bước này. Nhập 0 để dùng độ dài gốc của clip.");
+        private static readonly GUIContent RepeatHeader = new GUIContent("Repeat · Lặp", "Phát lại clip trong thời lượng của bước.");
+        private static readonly GUIContent BlendHeader = new GUIContent("Blend · Chuyển", "Số giây hòa trộn sang clip kế tiếp sau khi hết thời lượng của bước.");
 
         private ReorderableList stepList;
         private SerializedProperty steps;
@@ -23,6 +23,7 @@ namespace MrX.EditorTools
             steps = serializedObject.FindProperty("steps");
             stepList = new ReorderableList(serializedObject, steps, true, true, true, true)
             {
+                headerHeight = BilingualFields.ColumnHeaderHeight,
                 elementHeight = EditorGUIUtility.singleLineHeight + 4f,
                 drawHeaderCallback = DrawHeader,
                 drawElementCallback = DrawStep,
@@ -41,12 +42,13 @@ namespace MrX.EditorTools
 
         private static void DrawHeader(Rect rect)
         {
+            BilingualFields.HeaderBackground(rect);
             rect.xMin += 14f;
             GetColumns(rect, out Rect clip, out Rect duration, out Rect repeat, out Rect blend);
-            EditorGUI.LabelField(clip, ClipHeader);
-            EditorGUI.LabelField(duration, DurationHeader);
-            EditorGUI.LabelField(repeat, RepeatHeader);
-            EditorGUI.LabelField(blend, BlendHeader);
+            BilingualFields.ColumnHeader(clip, ClipHeader);
+            BilingualFields.ColumnHeader(duration, DurationHeader);
+            BilingualFields.ColumnHeader(repeat, RepeatHeader);
+            BilingualFields.ColumnHeader(blend, BlendHeader);
         }
 
         private void DrawStep(Rect rect, int index, bool isActive, bool isFocused)

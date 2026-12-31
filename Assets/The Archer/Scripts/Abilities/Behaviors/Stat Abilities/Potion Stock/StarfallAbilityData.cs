@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable]
     public class StarfallAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số thời gian chờ sao rơi (×)"), Tooltip("Nhỏ hơn 1 thì sao xuất hiện dày hơn.")]
         [SerializeField] protected float starsSpawnIntervalMultiplier = 0.75f;
         public float StarsSpawnIntervalMultiplier => starsSpawnIntervalMultiplier;
     }

@@ -35,6 +35,7 @@ namespace MrX.EditorTools
             {
                 EditorGUI.indentLevel++;
                 float lineStep = position.height + EditorGUIUtility.standardVerticalSpacing;
+                using var column = BilingualFields.LabelsFor(position, StatTypeLabel, MinLabel, MaxLabel, VisibleLabel);
                 position.y += lineStep;
                 EquipmentStatLabels.DrawType(position, StatTypeLabel, type, fixedStat: true);
 
@@ -154,6 +155,7 @@ namespace MrX.EditorTools
             if (property.isExpanded)
             {
                 using var indent = new EditorGUI.IndentLevelScope();
+                using var column = BilingualFields.LabelsFor(position, CountLabel, TypeLabel, AmountLabel);
                 position.y += EquipmentRecoveryIntervalDrawer.RowStep;
                 EditorGUI.PropertyField(position, property.FindPropertyRelative("requiredCount"), CountLabel);
                 position.y += EquipmentRecoveryIntervalDrawer.RowStep;

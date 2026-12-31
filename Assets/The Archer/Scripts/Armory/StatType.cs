@@ -1,101 +1,60 @@
+using UnityEngine;
+
 namespace MrX
 {
     public enum StatType
     {
-        Damage,
-        HP,
-        AttackSpeed,
-        MovementSpeed,
-        HPRecovery,
-        CriticalChance,
-        DamageReduction,
-        Accuracy,
-        LifeRegeneration,
-        [UnityEngine.InspectorName("Hồi thể lực mỗi 5 giây")]
-        StaminaRecoveryPerFiveSeconds = 9,
-        [UnityEngine.InspectorName("Vật công (%)")]
-        PhysicalAttackPercent = 10,
-        [UnityEngine.InspectorName("Tấn công ngoại")]
-        BasePhysicalAttack = 11,
-        [UnityEngine.InspectorName("Tấn công nội")]
-        BaseMagicAttack = 12,
-        [UnityEngine.InspectorName("Điểm né tránh")]
-        DodgeRating = 13,
-        [UnityEngine.InspectorName("Kháng hỏa")]
-        FireResistance = 14,
-        [UnityEngine.InspectorName("Kháng băng")]
-        ColdResistance = 15,
-        [UnityEngine.InspectorName("Kháng độc")]
-        PoisonResistance = 16,
-        [UnityEngine.InspectorName("Kháng lôi")]
-        LightningResistance = 17,
-        [UnityEngine.InspectorName("Kháng vật lý")]
-        PhysicalResistance = 18,
-        [UnityEngine.InspectorName("Nội lực tối đa (MaxMana)")]
-        MaxMana = 19,
-        [UnityEngine.InspectorName("Tấn công ngoại tối thiểu (BasePhysicalAttackMin)")]
-        BasePhysicalAttackMin = 20,
-        [UnityEngine.InspectorName("Tấn công ngoại tối đa (BasePhysicalAttackMax)")]
-        BasePhysicalAttackMax = 21,
-        [UnityEngine.InspectorName("Tấn công nội tối thiểu (BaseMagicAttackMin)")]
-        BaseMagicAttackMin = 22,
-        [UnityEngine.InspectorName("Tấn công nội tối đa (BaseMagicAttackMax)")]
-        BaseMagicAttackMax = 23,
-        [UnityEngine.InspectorName("Vật công ngoại (PhysicalAttack)")]
-        PhysicalAttack = 24,
-        [UnityEngine.InspectorName("Vật công nội (MagicAttack)")]
-        MagicAttack = 25,
-        [UnityEngine.InspectorName("Vật công nội (%) (MagicAttackPercent)")]
-        MagicAttackPercent = 26,
-        [UnityEngine.InspectorName("Phản đòn cận chiến (%) (MeleeReflectPercent)")]
-        MeleeReflectPercent = 27,
-        [UnityEngine.InspectorName("Hồi sinh lực theo chu kỳ (LifeRecoveryPerInterval)")]
-        LifeRecoveryPerInterval = 28,
-        [UnityEngine.InspectorName("Hồi nội lực theo chu kỳ (ManaRecoveryPerInterval)")]
-        ManaRecoveryPerInterval = 29,
-        [UnityEngine.InspectorName("Thể lực tối đa (MaxStamina)")]
-        MaxStamina = 30,
-        [UnityEngine.InspectorName("Tốc độ xuất chiêu hệ ngoại công (PhysicalAttackSpeedRating)")]
-        PhysicalAttackSpeedRating = 31,
-        [UnityEngine.InspectorName("Giảm thời gian bị bỏng (BurnDurationReduction)")]
-        BurnDurationReduction = 32,
-        [UnityEngine.InspectorName("Giảm thời gian bị suy yếu (WeakenDurationReduction)")]
-        WeakenDurationReduction = 33,
-        [UnityEngine.InspectorName("Giảm thời gian bị làm chậm (SlowDurationReduction)")]
-        SlowDurationReduction = 34,
-        [UnityEngine.InspectorName("Giảm thời gian bị thương (HurtDurationReduction)")]
-        HurtDurationReduction = 35,
-        [UnityEngine.InspectorName("Giảm thời gian bị choáng (StunDurationReduction)")]
-        StunDurationReduction = 36,
-        [UnityEngine.InspectorName("Kháng tất cả")]
-        AllResistance = 37,
-        [UnityEngine.InspectorName("Tỷ lệ sinh lực tối đa (%)")]
-        MaxLifePercent = 38,
-        [UnityEngine.InspectorName("Tỷ lệ nội lực tối đa (%)")]
-        MaxManaPercent = 39,
-        [UnityEngine.InspectorName("Sát thương nhận chuyển thành nội lực (%)")]
-        DamageTakenToManaPercent = 40,
-        [UnityEngine.InspectorName("Tấn công cơ bản của vũ khí")]
-        WeaponBaseAttack = 41,
-        [UnityEngine.InspectorName("Phát huy tấn công cơ bản của vũ khí (%)")]
-        WeaponBaseAttackPercent = 42,
-        [UnityEngine.InspectorName("Sát thương chí mạng (%)")]
-        CriticalDamageBonusPercent = 43,
-        [UnityEngine.InspectorName("Hiệu suất hồi phục sinh lực (%)")]
-        LifeRecoveryEfficiencyPercent = 44,
-        [UnityEngine.InspectorName("Hiệu suất hồi phục nội lực (%)")]
-        ManaRecoveryEfficiencyPercent = 45,
-        [UnityEngine.InspectorName("Giảm sát thương chí mạng nhận vào (%)")]
-        CriticalDamageTakenReductionPercent = 46,
-        [UnityEngine.InspectorName("Xác suất bị thương (HurtChanceReduction)")]
-        HurtChanceReduction = 47,
-        [UnityEngine.InspectorName("Xác suất bị làm chậm (SlowChanceReduction)")]
-        SlowChanceReduction = 48,
-        [UnityEngine.InspectorName("Xác suất bị bỏng (BurnChanceReduction)")]
-        BurnChanceReduction = 49,
-        [UnityEngine.InspectorName("Xác suất bị choáng (StunChanceReduction)")]
-        StunChanceReduction = 50,
-        [UnityEngine.InspectorName("Xác suất bị suy yếu (WeakenChanceReduction)")]
-        WeakenChanceReduction = 51,
+        [InspectorName("Damage · Sát thương chung")] Damage,
+        [InspectorName("HP · Sinh lực tối đa")] HP,
+        [InspectorName("AttackSpeed · Tốc độ đánh")] AttackSpeed,
+        [InspectorName("MovementSpeed · Tốc độ di chuyển")] MovementSpeed,
+        [InspectorName("HPRecovery · Hồi sinh lực mỗi đợt quái")] HPRecovery,
+        [InspectorName("CriticalChance · Tỉ lệ chí mạng")] CriticalChance,
+        [InspectorName("DamageReduction · Hệ số sát thương nhận")] DamageReduction,
+        [InspectorName("Accuracy · Điểm đánh trúng")] Accuracy,
+        [InspectorName("LifeRegeneration · Hồi sinh lực mỗi giây")] LifeRegeneration,
+        [InspectorName("StaminaRecoveryPerFiveSeconds · Hồi thể lực mỗi 5 giây")] StaminaRecoveryPerFiveSeconds = 9,
+        [InspectorName("PhysicalAttackPercent · Vật công (%)")] PhysicalAttackPercent = 10,
+        [InspectorName("BasePhysicalAttack · Tấn công ngoại")] BasePhysicalAttack = 11,
+        [InspectorName("BaseMagicAttack · Tấn công nội")] BaseMagicAttack = 12,
+        [InspectorName("DodgeRating · Điểm né tránh")] DodgeRating = 13,
+        [InspectorName("FireResistance · Kháng hỏa")] FireResistance = 14,
+        [InspectorName("ColdResistance · Kháng băng")] ColdResistance = 15,
+        [InspectorName("PoisonResistance · Kháng độc")] PoisonResistance = 16,
+        [InspectorName("LightningResistance · Kháng lôi")] LightningResistance = 17,
+        [InspectorName("PhysicalResistance · Kháng vật lý")] PhysicalResistance = 18,
+        [InspectorName("MaxMana · Nội lực tối đa")] MaxMana = 19,
+        [InspectorName("BasePhysicalAttackMin · Tấn công ngoại tối thiểu")] BasePhysicalAttackMin = 20,
+        [InspectorName("BasePhysicalAttackMax · Tấn công ngoại tối đa")] BasePhysicalAttackMax = 21,
+        [InspectorName("BaseMagicAttackMin · Tấn công nội tối thiểu")] BaseMagicAttackMin = 22,
+        [InspectorName("BaseMagicAttackMax · Tấn công nội tối đa")] BaseMagicAttackMax = 23,
+        [InspectorName("PhysicalAttack · Vật công ngoại")] PhysicalAttack = 24,
+        [InspectorName("MagicAttack · Vật công nội")] MagicAttack = 25,
+        [InspectorName("MagicAttackPercent · Vật công nội (%)")] MagicAttackPercent = 26,
+        [InspectorName("MeleeReflectPercent · Phản đòn cận chiến (%)")] MeleeReflectPercent = 27,
+        [InspectorName("LifeRecoveryPerInterval · Hồi sinh lực theo chu kỳ")] LifeRecoveryPerInterval = 28,
+        [InspectorName("ManaRecoveryPerInterval · Hồi nội lực theo chu kỳ")] ManaRecoveryPerInterval = 29,
+        [InspectorName("MaxStamina · Thể lực tối đa")] MaxStamina = 30,
+        [InspectorName("PhysicalAttackSpeedRating · Tốc độ xuất chiêu hệ ngoại công")] PhysicalAttackSpeedRating = 31,
+        [InspectorName("BurnDurationReduction · Giảm thời gian bị bỏng")] BurnDurationReduction = 32,
+        [InspectorName("WeakenDurationReduction · Giảm thời gian bị suy yếu")] WeakenDurationReduction = 33,
+        [InspectorName("SlowDurationReduction · Giảm thời gian bị làm chậm")] SlowDurationReduction = 34,
+        [InspectorName("HurtDurationReduction · Giảm thời gian bị thương")] HurtDurationReduction = 35,
+        [InspectorName("StunDurationReduction · Giảm thời gian bị choáng")] StunDurationReduction = 36,
+        [InspectorName("AllResistance · Kháng tất cả")] AllResistance = 37,
+        [InspectorName("MaxLifePercent · Tỉ lệ sinh lực tối đa (%)")] MaxLifePercent = 38,
+        [InspectorName("MaxManaPercent · Tỉ lệ nội lực tối đa (%)")] MaxManaPercent = 39,
+        [InspectorName("DamageTakenToManaPercent · Sát thương nhận chuyển thành nội lực (%)")] DamageTakenToManaPercent = 40,
+        [InspectorName("WeaponBaseAttack · Tấn công cơ bản của vũ khí")] WeaponBaseAttack = 41,
+        [InspectorName("WeaponBaseAttackPercent · Phát huy tấn công cơ bản của vũ khí (%)")] WeaponBaseAttackPercent = 42,
+        [InspectorName("CriticalDamageBonusPercent · Sát thương chí mạng (%)")] CriticalDamageBonusPercent = 43,
+        [InspectorName("LifeRecoveryEfficiencyPercent · Hiệu suất hồi phục sinh lực (%)")] LifeRecoveryEfficiencyPercent = 44,
+        [InspectorName("ManaRecoveryEfficiencyPercent · Hiệu suất hồi phục nội lực (%)")] ManaRecoveryEfficiencyPercent = 45,
+        [InspectorName("CriticalDamageTakenReductionPercent · Giảm sát thương chí mạng nhận vào (%)")] CriticalDamageTakenReductionPercent = 46,
+        [InspectorName("HurtChanceReduction · Giảm xác suất bị thương")] HurtChanceReduction = 47,
+        [InspectorName("SlowChanceReduction · Giảm xác suất bị làm chậm")] SlowChanceReduction = 48,
+        [InspectorName("BurnChanceReduction · Giảm xác suất bị bỏng")] BurnChanceReduction = 49,
+        [InspectorName("StunChanceReduction · Giảm xác suất bị choáng")] StunChanceReduction = 50,
+        [InspectorName("WeakenChanceReduction · Giảm xác suất bị suy yếu")] WeakenChanceReduction = 51,
     }
 }

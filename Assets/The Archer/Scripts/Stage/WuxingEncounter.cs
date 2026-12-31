@@ -8,18 +8,12 @@ namespace MrX
 {
     public enum WuxingElement
     {
-        [InspectorName("Không hệ (None)")]
-        None = 0,
-        [InspectorName("Kim (Metal)")]
-        Metal = 1,
-        [InspectorName("Mộc (Wood)")]
-        Wood = 2,
-        [InspectorName("Thổ (Earth)")]
-        Earth = 3,
-        [InspectorName("Thủy (Water)")]
-        Water = 4,
-        [InspectorName("Hỏa (Fire)")]
-        Fire = 5
+        [InspectorName("None · Không hệ")] None = 0,
+        [InspectorName("Metal · Kim")] Metal = 1,
+        [InspectorName("Wood · Mộc")] Wood = 2,
+        [InspectorName("Earth · Thổ")] Earth = 3,
+        [InspectorName("Water · Thủy")] Water = 4,
+        [InspectorName("Fire · Hỏa")] Fire = 5
     }
 
     [Serializable]

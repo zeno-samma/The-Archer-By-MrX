@@ -6,6 +6,7 @@ namespace MrX
     [CreateAssetMenu(fileName = "Experience Data", menuName = "MrX Studio/Experience Data")]
     public class ExperienceData: ScriptableObject 
     {
+        [InspectorName("Các mốc lên cấp trong trận")]
         public List<ExperienceDataLevel> levels;
 
         public virtual float GetXP(int levelId)
@@ -43,7 +44,9 @@ namespace MrX
     [System.Serializable]
     public struct ExperienceDataLevel
     {
+        [InspectorName("Hệ số so với mốc trước (×)"), Tooltip("Dùng khi tính lại bảng: XP mốc này = XP mốc trước × hệ số.")]
         public float multiplier;
+        [InspectorName("Kinh nghiệm cần để lên cấp")]
         public float xp;
     }
 }

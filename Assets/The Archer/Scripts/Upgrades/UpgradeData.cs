@@ -12,13 +12,21 @@ namespace MrX.Upgrades
         [SerializeField, HideInInspector] protected int dataVersion;
         public int DataVersion => dataVersion;
 
+        [InspectorName("Mã nâng cấp"), Tooltip("Được lưu trong hồ sơ người chơi nên không đổi sau khi phát hành.")]
         [SerializeField] protected UpgradeType upgradeType;
+        [InspectorName("Biểu tượng")]
         [SerializeField] protected Sprite icon;
+        [InspectorName("Tên nâng cấp"), Tooltip("Tên gốc tiếng Anh. Tên tiếng Việt lấy từ bảng dịch theo tên này.")]
         [SerializeField] protected string title;
+        [InspectorName("Mô tả")]
         [SerializeField, TextArea] protected string description;
+        [InspectorName("Mẫu chữ chỉ số"), Tooltip("{0} là giá trị hiện tại, {1} là giá trị sau khi nâng.")]
         [SerializeField] protected string statsText;
-        [SerializeField, Tooltip("What to show in the description as the value when upgraid isn't bought yet")] protected float initialValue = 0f;
+        [InspectorName("Giá trị khi chưa mua"), Tooltip("Chỉ để hiển thị trong mô tả khi người chơi chưa nâng lần nào.")]
+        [SerializeField] protected float initialValue = 0f;
+        [InspectorName("Vật thể chạy hiệu ứng")]
         [SerializeField] protected GameObject prefab;
+        [InspectorName("Cấp có sẵn cho hồ sơ"), Tooltip("-1 là chưa có, 0 là có sẵn cấp 1. Hồ sơ thấp hơn mức này được nâng lên khi vào game.")]
         [SerializeField] protected int devStartLevel = 0;
 
         public UpgradeType UpgradeType => upgradeType;
@@ -31,6 +39,7 @@ namespace MrX.Upgrades
 
         public int DevStartLevel => devStartLevel;
 
+        [InspectorName("Giá và chỉ số từng cấp")]
         [SerializeField] protected List<UpgradeLevel> levels;
 
         public int LevelsCount => levels.Count;
@@ -53,7 +62,9 @@ namespace MrX.Upgrades
     {
         [Obsolete("Migrating to Price")]
         [SerializeField, HideInInspector] protected int cost;
+        [InspectorName("Giá")]
         [SerializeField] protected Price price;
+        [InspectorName("Giá trị")]
         [SerializeField] float value;
 
         [Obsolete("Migrating to Price")]

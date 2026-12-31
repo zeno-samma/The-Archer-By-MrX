@@ -5,9 +5,10 @@ namespace MrX
     [System.Serializable]
     public class StatData
     {
-        [SerializeField] protected StatType statType;
-        [SerializeField] protected float value;
-        [SerializeField] protected bool isVisibleOnUI = false;
+        [SerializeField, InspectorName("Loại chỉ số")] protected StatType statType;
+        [SerializeField, InspectorName("Giá trị")] protected float value;
+        [Tooltip("Tắt thì chỉ số vẫn có tác dụng nhưng không hiện ở bảng nâng cấp hero.")]
+        [SerializeField, InspectorName("Hiện trong game")] protected bool isVisibleOnUI = false;
 
         public StatType StatType => statType;
         public float Value => value;

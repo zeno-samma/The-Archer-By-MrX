@@ -19,9 +19,11 @@ namespace MrX.Abilities
     [System.Serializable]
     public class SplitShotAbilityLevel : AbilityLevel
     {
+        [InspectorName("Số mảnh tách ra")]
         [SerializeField] protected int splitArrowsCount;
         public int SplitArrowsCount => splitArrowsCount;
 
+        [InspectorName("Hệ số sát thương mảnh tách (×)")]
         [SerializeField] protected float splitArrowDamageMultiplier;
         public float SplitArrowDamageMultiplier => splitArrowDamageMultiplier;
     }

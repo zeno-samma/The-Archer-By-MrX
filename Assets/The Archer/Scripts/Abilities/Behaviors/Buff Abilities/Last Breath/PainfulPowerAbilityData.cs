@@ -19,9 +19,11 @@ namespace MrX.Abilities
     [System.Serializable]
     public class PainfulPowerAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số Sức công (×)"), Tooltip("1 là giữ nguyên, 1.2 là tăng 20%, 0.8 là giảm 20%.")]
         [SerializeField] protected float attackDamageMultiplier;
         public float AttackDamageMultiplier => attackDamageMultiplier;
 
+        [InspectorName("Thời gian hiệu lực (giây)")]
         [SerializeField] protected float abilityDuration;
         public float AbilityDuration => abilityDuration;
     }

@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable]
     public class MinorAttackSpeedBoostAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số tốc độ đánh (×)"), Tooltip("1 là giữ nguyên, 1.2 là đánh nhanh hơn 20%.")]
         [SerializeField] protected float attackSpeedMultiplier;
         public float AttackSpeedMultiplier => attackSpeedMultiplier;
     }

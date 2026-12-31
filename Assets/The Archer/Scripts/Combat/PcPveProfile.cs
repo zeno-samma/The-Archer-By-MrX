@@ -7,12 +7,27 @@ namespace MrX.Combat
     [CreateAssetMenu(menuName = "MrX Studio/Combat/PC PvE Profile")]
     public sealed class PcPveProfile : ScriptableObject
     {
-        [SerializeField] private TextAsset playerLevels, playerRoutes, npcs, skills;
-        [SerializeField] private int faction, route;
+        [InspectorName("Bảng chỉ số người chơi theo cấp")]
+        [SerializeField] private TextAsset playerLevels;
+        [InspectorName("Bảng hệ phái")]
+        [SerializeField] private TextAsset playerRoutes;
+        [InspectorName("Bảng NPC")]
+        [SerializeField] private TextAsset npcs;
+        [InspectorName("Bảng kỹ năng")]
+        [SerializeField] private TextAsset skills;
+        [InspectorName("Mã môn phái")]
+        [SerializeField] private int faction;
+        [InspectorName("Mã hướng luyện")]
+        [SerializeField] private int route;
+        [InspectorName("Mã kỹ năng của hero")]
         [SerializeField, Min(1)] private int heroSkillId = 9;
+        [InspectorName("Mã NPC đối thủ")]
         [SerializeField, Min(1)] private int npcId = 668;
+        [InspectorName("Cấp NPC đối thủ")]
         [SerializeField, Min(1)] private int npcLevel = 10;
+        [InspectorName("Hệ Ngũ Hành của NPC")]
         [SerializeField] private WuxingElement npcSeries;
+        [InspectorName("Quái đại diện trong game")]
         [SerializeField] private EnemyType enemyPrefabType = EnemyType.Spike;
 
         public PcPveCombat CreateCombat()

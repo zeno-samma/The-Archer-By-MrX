@@ -16,27 +16,43 @@ namespace MrX.Combat
         private const int CampaignEnemyGrowthAnchor = 1;
         private const int CampaignBossGrowthAnchor = 6;
 
+        [InspectorName("Bảng chỉ số nguồn PC")]
         [SerializeField] private PcNpcTables tables = new();
+        [InspectorName("Máu nền của quái (cấp 10)")]
         [SerializeField, Min(1f)] private float enemyHealthAtReferenceLevel = 21f;
+        [InspectorName("Sát thương nền của quái (cấp 10)")]
         [SerializeField, Min(0f)] private float enemyDamageAtReferenceLevel = 4f;
+        [InspectorName("Máu nền của boss (cấp 10)")]
         [SerializeField, Min(1f)] private float bossHealthAtReferenceLevel = 1500f;
+        [InspectorName("Sát thương nền của boss (cấp 10)")]
         [SerializeField, Min(0f)] private float bossDamageAtReferenceLevel = 14f;
+        [InspectorName("Bảng tăng trưởng NPC theo cấp")]
         [SerializeField] private TextAsset npcGrowthTable;
+        [InspectorName("Mã NPC dùng cho boss Ác Mộng")]
         [SerializeField, Min(0)] private int nightmareBossNpcId;
+        [InspectorName("Ghép quái với NPC nguồn PC")]
         [SerializeField] private NpcBinding[] npcBindings = Array.Empty<NpcBinding>();
+        [InspectorName("Mã NPC boss làm chuẩn cho chiến dịch"), Tooltip("Chỉ số các boss chiến dịch được so với NPC này.")]
         [SerializeField, Min(0)] private int campaignReferenceBossNpcId;
+        [InspectorName("Ghép boss chiến dịch với NPC nguồn PC")]
         [SerializeField] private NpcBinding[] campaignBossBindings = Array.Empty<NpcBinding>();
+        [InspectorName("Máu nền của quái (cấp 1)"), Tooltip("Dùng khi quái theo cấp tài khoản.")]
         [SerializeField, Min(1f)] private float scaledEnemyHealthAtLevelOne = 75f;
+        [InspectorName("Sát thương nền của quái (cấp 1)"), Tooltip("Dùng khi quái theo cấp tài khoản.")]
         [SerializeField, Min(0f)] private float scaledEnemyAttackAtLevelOne = 4f;
+        [InspectorName("Máu nền của boss (cấp 1)"), Tooltip("Dùng khi boss theo cấp tài khoản.")]
         [SerializeField, Min(1f)] private float scaledBossHealthAtLevelOne = 1500f;
+        [InspectorName("Sát thương nền của boss (cấp 1)"), Tooltip("Dùng khi boss theo cấp tài khoản.")]
         [SerializeField, Min(0f)] private float scaledBossAttackAtLevelOne = 14f;
 
         private PcNpcGrowthReference npcGrowth;
 
         [Serializable]
-        private struct NpcBinding
+        internal struct NpcBinding
         {
+            [InspectorName("Loại quái")]
             public EnemyType enemyType;
+            [InspectorName("Mã NPC nguồn PC")]
             public int npcId;
         }
 

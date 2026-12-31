@@ -8,10 +8,12 @@ namespace MrX.Weapon
     [CreateAssetMenu(fileName = "Weapon Data 001", menuName = "MrX Studio/Armory/Weapon Data")]
     public class WeaponData : ItemData
     {
+        [InspectorName("Mô hình vũ khí")]
         [Space]
         [SerializeField] protected GameObject weaponPrefab;
         public GameObject WeaponPrefab => weaponPrefab;
 
+        [InspectorName("Cầm tay phải"), Tooltip("Tắt thì vũ khí nằm ở tay trái.")]
         [SerializeField] protected bool isRightHandWeapon = true;
         public bool IsRightHandWeapon => isRightHandWeapon;
 
@@ -33,6 +35,7 @@ namespace MrX.Weapon
             }
         }
 
+        [InspectorName("Chỉ số gốc riêng của vũ khí")]
         [SerializeField] private WeaponBaseStats baseStats = new WeaponBaseStats();
         public WeaponBaseStats BaseStats => baseStats;
         public bool UsesBaseStats => baseStats?.Enabled == true;
@@ -54,13 +57,20 @@ namespace MrX.Weapon
     [Serializable]
     public sealed class WeaponBaseStats
     {
+        [InspectorName("Dùng chỉ số riêng")]
         [SerializeField] private bool enabled;
+        [InspectorName("Dùng danh sách chỉ số"), Tooltip("Bật: đọc danh sách Stats bên dưới. Tắt: đọc các ô Vật công, Đánh trúng và Sinh lực.")]
         [SerializeField] private bool useStatList;
+        [InspectorName("Vật công tính theo %")]
         [SerializeField] private bool physicalAttackIsPercent;
+        [InspectorName("Vật công")]
         [SerializeField] private WeaponStatRange physicalAttack;
+        [InspectorName("Điểm đánh trúng")]
         [SerializeField] private WeaponStatRange hitRating;
+        [InspectorName("Sinh lực tối đa")]
         [SerializeField] private WeaponStatRange maximumLife;
         [SerializeField, HideInInspector] private List<EquipmentStatData> additionalStats;
+        [InspectorName("Danh sách chỉ số")]
         [SerializeField] private List<EquipmentStatData> stats = new List<EquipmentStatData>();
 
         public bool Enabled => enabled;
@@ -95,7 +105,9 @@ namespace MrX.Weapon
     [Serializable]
     public struct WeaponStatRange
     {
+        [InspectorName("Tối thiểu")]
         [SerializeField, Min(0)] private float min;
+        [InspectorName("Tối đa")]
         [SerializeField, Min(0)] private float max;
 
         public float Min => Mathf.Min(NonNegative(min), NonNegative(max));

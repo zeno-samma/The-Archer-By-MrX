@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable]
     public class SafetyBubbleAbilityLevel : AbilityLevel
     {
+        [InspectorName("Số đòn đỡ được trước khi vỡ")]
         [SerializeField] protected int hitsToDisableProtection = 1;
         public int HitsToDisableProtection => hitsToDisableProtection;
     }

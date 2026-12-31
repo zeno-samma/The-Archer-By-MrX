@@ -1,3 +1,4 @@
+using MrX.EditorTools;
 using System;
 using System.Collections.Generic;
 using UnityEditor;
@@ -11,20 +12,20 @@ namespace MrX.Combat
         private const int MinLevel = 1;
         private const int MaxLevel = 100;
 
-        private static readonly string[] ProfileNames = { "Quái thường", "Boss" };
+        private static readonly string[] ProfileNames = { "Enemy · Quái thường", "Boss" };
         private static readonly string[] ProfileKeys = { PcEnemyStatsData.EnemyProfileKey, PcEnemyStatsData.BossProfileKey };
-        private static readonly string[] ElementNames = { "Trung tính", "Kim", "Mộc", "Thủy", "Hỏa", "Thổ" };
+        private static readonly string[] ElementNames = { "Neutral · Trung tính", "Metal · Kim", "Wood · Mộc", "Water · Thủy", "Fire · Hỏa", "Earth · Thổ" };
         private static readonly WuxingElement[] Elements =
         {
             WuxingElement.None, WuxingElement.Metal, WuxingElement.Wood,
             WuxingElement.Water, WuxingElement.Fire, WuxingElement.Earth
         };
-        private static readonly string[] ChannelNames = { "Vật lý", "Độc", "Băng", "Hỏa", "Lôi" };
+        private static readonly string[] ChannelNames = { "Physical · Vật lý", "Poison · Độc", "Cold · Băng", "Fire · Hỏa", "Lightning · Lôi" };
         private static readonly DamageType[] Channels =
         {
             DamageType.Physical, DamageType.Poison, DamageType.Freezing, DamageType.Burning, DamageType.Shock
         };
-        private static readonly string[] CurveModes = { "Tuyến tính", "Bậc hai", "Căn bậc hai" };
+        private static readonly string[] CurveModes = { "Line · Đường thẳng", "Conic · Theo bình phương cấp", "Extrac · Theo căn bậc hai" };
 
         private int selectedProfile;
         private int selectedLevel = 10;
@@ -35,26 +36,25 @@ namespace MrX.Combat
 
         public override void OnInspectorGUI()
         {
+            using var labelColumn = BilingualFields.WideLabels();
             serializedObject.Update();
-            showAccountScaling = EditorGUILayout.Foldout(showAccountScaling, "Dữ liệu NPC theo cấp tài khoản", true);
+            showAccountScaling = EditorGUILayout.Foldout(showAccountScaling, "Account Scaling · Dữ liệu NPC theo cấp tài khoản", true);
             if (showAccountScaling)
             {
                 using var indent = new EditorGUI.IndentLevelScope();
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("npcGrowthTable"), new GUIContent("Bảng tăng trưởng NPC"));
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("scaledEnemyHealthAtLevelOne"), new GUIContent("HP nền quái cấp 1"));
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("scaledEnemyAttackAtLevelOne"), new GUIContent("ATK nền quái cấp 1"));
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("scaledBossHealthAtLevelOne"), new GUIContent("HP nền boss cấp 1"));
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("scaledBossAttackAtLevelOne"), new GUIContent("ATK nền boss cấp 1"));
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("nightmareBossNpcId"),
-                    new GUIContent("Mã NPC boss Ác Mộng (Nightmare Boss NPC ID)",
-                        "Dùng chung hồ sơ này cho boss ở độ khó Ác Mộng. Đặt 0 để dùng hồ sơ riêng của từng boss."));
-                EditorGUILayout.PropertyField(serializedObject.FindProperty("npcBindings"), new GUIContent("Ghép quái ArcBorn với NPC nguồn"), true);
+                BilingualFields.Field(serializedObject.FindProperty("npcGrowthTable"));
+                BilingualFields.Field(serializedObject.FindProperty("scaledEnemyHealthAtLevelOne"));
+                BilingualFields.Field(serializedObject.FindProperty("scaledEnemyAttackAtLevelOne"));
+                BilingualFields.Field(serializedObject.FindProperty("scaledBossHealthAtLevelOne"));
+                BilingualFields.Field(serializedObject.FindProperty("scaledBossAttackAtLevelOne"));
+                BilingualFields.Field(serializedObject.FindProperty("nightmareBossNpcId"));
+                BilingualFields.Field(serializedObject.FindProperty("npcBindings"));
             }
 
             selectedProfile = GUILayout.Toolbar(selectedProfile, ProfileNames);
             DrawReferenceStats();
-            selectedLevel = EditorGUILayout.IntSlider("Cấp xem trước", selectedLevel, MinLevel, MaxLevel);
-            selectedElement = EditorGUILayout.Popup("Hệ xem trước", selectedElement, ElementNames);
+            selectedLevel = EditorGUILayout.IntSlider("Preview Level · Cấp xem trước", selectedLevel, MinLevel, MaxLevel);
+            selectedElement = EditorGUILayout.Popup("Preview Element · Hệ xem trước", selectedElement, ElementNames);
 
             string profileKey = ProfileKeys[selectedProfile];
             var tables = serializedObject.FindProperty("tables");
@@ -68,41 +68,41 @@ namespace MrX.Combat
 
             DrawPreview(profileKey);
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Các mốc chỉ số theo cấp", EditorStyles.boldLabel);
-            DrawCurve(profile.FindPropertyRelative("life"), "Sinh lực");
-            DrawCurve(profile.FindPropertyRelative("lifeReplenish"), "Hồi sinh lực");
-            DrawCurve(profile.FindPropertyRelative("accuracy"), "Điểm đánh trúng");
-            DrawCurve(profile.FindPropertyRelative("defense"), "Điểm né tránh");
-            DrawCurve(profile.FindPropertyRelative("minDamage"), "Giới hạn sát thương thấp");
-            DrawCurve(profile.FindPropertyRelative("maxDamage"), "Giới hạn sát thương cao");
+            EditorGUILayout.LabelField("Stat Curves · Các mốc chỉ số theo cấp", EditorStyles.boldLabel);
+            DrawCurve(profile.FindPropertyRelative("life"), "Life · Sinh lực");
+            DrawCurve(profile.FindPropertyRelative("lifeReplenish"), "Life Replenish · Hồi sinh lực");
+            DrawCurve(profile.FindPropertyRelative("accuracy"), "Accuracy · Điểm đánh trúng");
+            DrawCurve(profile.FindPropertyRelative("defense"), "Defense · Điểm né tránh");
+            DrawCurve(profile.FindPropertyRelative("minDamage"), "Min Damage · Sát thương thấp nhất");
+            DrawCurve(profile.FindPropertyRelative("maxDamage"), "Max Damage · Sát thương cao nhất");
 
             EditorGUILayout.Space();
-            EditorGUILayout.LabelField("Chỉ số theo kênh sát thương", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Damage Channels · Chỉ số theo kênh sát thương", EditorStyles.boldLabel);
             var resistances = profile.FindPropertyRelative("resistance");
             var damage = profile.FindPropertyRelative("damageBase");
             var magic = profile.FindPropertyRelative("magicBase");
             var rankSets = tables.FindPropertyRelative("rankCurveSets");
-            DrawChannels(resistances, rankSets, "Kháng");
-            DrawChannels(damage, rankSets, "Sát thương cơ sở");
-            DrawChannels(magic, rankSets, "Sát thương phép cơ sở");
+            DrawChannels(resistances, rankSets, "Resistance · Kháng");
+            DrawChannels(damage, rankSets, "Damage Base · Sát thương cơ sở");
+            DrawChannels(magic, rankSets, "Magic Base · Sát thương phép cơ sở");
 
-            showRanks = EditorGUILayout.Foldout(showRanks, $"Bảng bậc hệ {ElementNames[selectedElement]}", true);
+            showRanks = EditorGUILayout.Foldout(showRanks, $"Ranks · Bảng bậc hệ {ElementNames[selectedElement]}", true);
             if (showRanks)
             {
                 using var indent = new EditorGUI.IndentLevelScope();
                 EditorGUILayout.HelpBox("Bậc 0 cho giá trị 0 khi kênh dùng bảng bậc. Các bậc của mỗi hệ áp dụng chung cho quái thường và boss.", MessageType.Info);
-                DrawRanks(tables.FindPropertyRelative("resistanceRanks"), "Bậc kháng", 3);
-                DrawRanks(tables.FindPropertyRelative("attackRanks"), "Bậc sát thương", 2);
+                DrawRanks(tables.FindPropertyRelative("resistanceRanks"), "Resistance Ranks · Bậc kháng", 3);
+                DrawRanks(tables.FindPropertyRelative("attackRanks"), "Attack Ranks · Bậc sát thương", 2);
             }
 
-            showRankCurves = EditorGUILayout.Foldout(showRankCurves, "Các bảng mốc theo bậc", true);
+            showRankCurves = EditorGUILayout.Foldout(showRankCurves, "Rank Curve Sets · Các bảng mốc theo bậc", true);
             if (showRankCurves)
             {
                 using var indent = new EditorGUI.IndentLevelScope();
                 var displayedKeys = new HashSet<string>();
-                DrawRankCurves(resistances, rankSets, displayedKeys, "Kháng");
-                DrawRankCurves(damage, rankSets, displayedKeys, "Sát thương");
-                DrawRankCurves(magic, rankSets, displayedKeys, "Sát thương phép");
+                DrawRankCurves(resistances, rankSets, displayedKeys, "Resistance · Kháng");
+                DrawRankCurves(damage, rankSets, displayedKeys, "Damage · Sát thương");
+                DrawRankCurves(magic, rankSets, displayedKeys, "Magic · Sát thương phép");
             }
 
             if (serializedObject.ApplyModifiedProperties()) Repaint();
@@ -115,9 +115,9 @@ namespace MrX.Combat
             var damage = serializedObject.FindProperty(isBoss ? "bossDamageAtReferenceLevel" : "enemyDamageAtReferenceLevel");
 
             using var section = new EditorGUILayout.VerticalScope(EditorStyles.helpBox);
-            EditorGUILayout.LabelField("Chỉ số nền Unity ở cấp 10", EditorStyles.boldLabel);
-            EditorGUILayout.PropertyField(health, new GUIContent("Sinh lực nền"));
-            EditorGUILayout.PropertyField(damage, new GUIContent("Sát thương nền"));
+            EditorGUILayout.LabelField("Unity Base · Chỉ số nền Unity ở cấp 10", EditorStyles.boldLabel);
+            BilingualFields.Field(health);
+            BilingualFields.Field(damage);
             EditorGUILayout.LabelField("Chỉ số riêng của từng quái và boss được cộng từ Enemies Database.",
                 EditorStyles.wordWrappedMiniLabel);
         }
@@ -134,16 +134,16 @@ namespace MrX.Combat
                 }
 
                 using var section = new EditorGUILayout.VerticalScope(EditorStyles.helpBox);
-                EditorGUILayout.LabelField("Chỉ số theo bảng PC", EditorStyles.boldLabel);
-                EditorGUILayout.LabelField("Sinh lực", stats.Life.ToString("N0"));
-                EditorGUILayout.LabelField("Hồi sinh lực", stats.LifeReplenish.ToString("N0"));
-                EditorGUILayout.LabelField("Điểm đánh trúng", stats.Accuracy.ToString("N0"));
-                EditorGUILayout.LabelField("Điểm né tránh", stats.Defense.ToString("N0"));
-                EditorGUILayout.LabelField("Biên sát thương", $"{stats.MinDamage:N0}–{stats.MaxDamage:N0}");
+                EditorGUILayout.LabelField("PC Table Stats · Chỉ số theo bảng PC", EditorStyles.boldLabel);
+                EditorGUILayout.LabelField("Life · Sinh lực", stats.Life.ToString("N0"));
+                EditorGUILayout.LabelField("Life Replenish · Hồi sinh lực", stats.LifeReplenish.ToString("N0"));
+                EditorGUILayout.LabelField("Accuracy · Điểm đánh trúng", stats.Accuracy.ToString("N0"));
+                EditorGUILayout.LabelField("Defense · Điểm né tránh", stats.Defense.ToString("N0"));
+                EditorGUILayout.LabelField("Damage Range · Khoảng sát thương", $"{stats.MinDamage:N0}–{stats.MaxDamage:N0}");
                 EditorGUILayout.LabelField("Bảng hiển thị chỉ số nguồn PC. Unity quy đổi sinh lực và sát thương theo nền cấp 10 của nhóm rồi áp hệ số ải.",
                     EditorStyles.wordWrappedMiniLabel);
 
-                DrawPreviewRow("Kênh sát thương", "Kháng", "Sát thương", "Sát thương phép");
+                DrawPreviewRow("Channel\nKênh", "Resistance\nKháng", "Damage\nSát thương", "Magic\nSát thương phép", 2);
                 for (int i = 0; i < Channels.Length; i++)
                 {
                     var channel = Channels[i];
@@ -158,13 +158,14 @@ namespace MrX.Combat
             }
         }
 
-        private static void DrawPreviewRow(string name, string resistance, string damage, string magic)
+        private static void DrawPreviewRow(string name, string resistance, string damage, string magic, int lines = 1)
         {
             using var row = new EditorGUILayout.HorizontalScope();
-            EditorGUILayout.LabelField(name, GUILayout.MinWidth(75));
-            EditorGUILayout.LabelField(resistance, GUILayout.MinWidth(43));
-            EditorGUILayout.LabelField(damage, GUILayout.MinWidth(65));
-            EditorGUILayout.LabelField(magic, GUILayout.MinWidth(90));
+            var height = GUILayout.Height(lines * EditorGUIUtility.singleLineHeight);
+            EditorGUILayout.LabelField(name, height, GUILayout.MinWidth(75));
+            EditorGUILayout.LabelField(resistance, height, GUILayout.MinWidth(43));
+            EditorGUILayout.LabelField(damage, height, GUILayout.MinWidth(65));
+            EditorGUILayout.LabelField(magic, height, GUILayout.MinWidth(90));
         }
 
         private static SerializedProperty FindByKey(SerializedProperty entries, string key)
@@ -202,8 +203,8 @@ namespace MrX.Combat
                 if (!channel.isExpanded) continue;
 
                 using var channelIndent = new EditorGUI.IndentLevelScope();
-                EditorGUILayout.LabelField("Bảng mốc theo bậc", rankSet);
-                DrawDouble(channel.FindPropertyRelative("rankMultiplier"), new GUIContent("Hệ số kênh"));
+                EditorGUILayout.LabelField("Rank Curve Set · Bảng mốc theo bậc", rankSet);
+                DrawDouble(channel.FindPropertyRelative("rankMultiplier"), new GUIContent("Rank Multiplier · Hệ số nhân (×)"));
                 if (FindByKey(rankSets, rankSet) == null)
                     EditorGUILayout.HelpBox("Không tìm thấy bảng mốc theo bậc của kênh này.", MessageType.Warning);
             }
@@ -258,7 +259,7 @@ namespace MrX.Combat
             if (points.arraySize == 0)
             {
                 var constant = curve.FindPropertyRelative("constant");
-                DrawDouble(constant, new GUIContent("Giá trị cố định"));
+                DrawDouble(constant, new GUIContent("Constant · Giá trị cố định"));
                 if (GUILayout.Button("Dùng mốc theo cấp"))
                 {
                     points.arraySize = 2;
@@ -275,9 +276,9 @@ namespace MrX.Combat
 
             using (new EditorGUILayout.HorizontalScope())
             {
-                GUILayout.Label("Cấp", GUILayout.Width(50));
-                GUILayout.Label("Giá trị");
-                GUILayout.Label("Nội suy từ mốc trước", GUILayout.Width(125));
+                GUILayout.Label("Level · Cấp", GUILayout.Width(70));
+                GUILayout.Label("Value · Giá trị");
+                GUILayout.Label("Mode · Cách tính", GUILayout.Width(170));
                 GUILayout.Space(24);
             }
 
@@ -292,7 +293,7 @@ namespace MrX.Combat
                 using (new EditorGUI.DisabledScope(min > max))
                 {
                     EditorGUI.BeginChangeCheck();
-                    int editedLevel = EditorGUILayout.DelayedIntField(level.intValue, GUILayout.Width(50));
+                    int editedLevel = EditorGUILayout.DelayedIntField(level.intValue, GUILayout.Width(70));
                     if (EditorGUI.EndChangeCheck()) level.intValue = Mathf.Clamp(editedLevel, min, max);
                 }
 
@@ -301,7 +302,7 @@ namespace MrX.Combat
                 using (new EditorGUI.DisabledScope(i == 0))
                 {
                     EditorGUI.BeginChangeCheck();
-                    int editedMode = EditorGUILayout.Popup(mode.enumValueIndex, CurveModes, GUILayout.Width(125));
+                    int editedMode = EditorGUILayout.Popup(mode.enumValueIndex, CurveModes, GUILayout.Width(170));
                     if (EditorGUI.EndChangeCheck()) mode.enumValueIndex = editedMode;
                 }
                 using (new EditorGUI.DisabledScope(points.arraySize <= 2))

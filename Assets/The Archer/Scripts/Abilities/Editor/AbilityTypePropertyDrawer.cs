@@ -16,10 +16,6 @@ namespace MrX.Abilities
             EditorGUI.BeginProperty(position, label, property);
 
             var buttonRect = EditorGUI.PrefixLabel(position, label);
-            var labelRect = new Rect(position);
-            labelRect.width -= buttonRect.width;
-            
-            GUI.Label(labelRect, label);
 
             var enumName = property.enumDisplayNames[property.enumValueIndex];
             if (enumName.Contains("_"))

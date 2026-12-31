@@ -19,9 +19,11 @@ namespace MrX.Abilities
     [System.Serializable]
     public class PoisonEnhancementAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số sát thương độc (×)")]
         [SerializeField] protected float poisonDamageMultiplier = 1f;
         public float PoisonDamageMultiplier => poisonDamageMultiplier;
 
+        [InspectorName("Hệ số tốc độ đạn (×)"), Tooltip("1 là giữ nguyên.")]
         [SerializeField] protected float arrowSpeedMultiplier = 1f;
         public float ArrowSpeedMultiplier => arrowSpeedMultiplier;
     }

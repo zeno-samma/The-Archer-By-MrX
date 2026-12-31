@@ -10,13 +10,17 @@ namespace MrX
     [System.Serializable]
     public class TestingPreset
     {
+        [InspectorName("Tên bộ")]
         [SerializeField] protected string name;
+        [InspectorName("Dùng khi chơi thử trong Unity")]
         [SerializeField] protected bool enabledInEditor = false;
+        [InspectorName("Dùng trong bản build"), Tooltip("Tắt trước khi phát hành, nếu không người chơi sẽ có sẵn các thẻ này.")]
         [SerializeField] protected bool enabledInBuild = false;
 
         public bool EnabledInEditor => enabledInEditor;
         public bool EnabledInBuild => enabledInBuild;
 
+        [InspectorName("Thẻ có sẵn")]
         [SerializeField] List<AbilityDev> abilities = new List<AbilityDev>();
         public List<AbilityDev> Abilities => abilities;
 
@@ -45,7 +49,9 @@ namespace MrX
     [System.Serializable]
     public class AbilityDev
     {
+        [InspectorName("Thẻ kỹ năng")]
         public AbilityType abilityType;
+        [InspectorName("Cấp thẻ"), Tooltip("Tính từ 0, nên 0 là cấp 1.")]
         public int level;
 
 #if UNITY_EDITOR

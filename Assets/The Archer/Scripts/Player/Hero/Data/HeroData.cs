@@ -14,12 +14,12 @@ namespace MrX.Armory
 {
     public enum HeroClass
     {
-        [InspectorName("Chưa gán")] Unassigned = 0,
-        [InspectorName("Cung thủ")] Ranger = 1,
-        [InspectorName("Pháp sư")] Mage = 2,
-        [InspectorName("Đạo tặc")] Thief = 3,
-        [InspectorName("Hiệp sĩ")] Knight = 4,
-        [InspectorName("Hộ pháp")] Guardian = 5
+        [InspectorName("Unassigned · Chưa gán")] Unassigned = 0,
+        [InspectorName("Ranger · Cung thủ")] Ranger = 1,
+        [InspectorName("Mage · Pháp sư")] Mage = 2,
+        [InspectorName("Thief · Đạo tặc")] Thief = 3,
+        [InspectorName("Knight · Hiệp sĩ")] Knight = 4,
+        [InspectorName("Guardian · Hộ pháp")] Guardian = 5
     }
 
     [CreateAssetMenu(fileName = "Hero Data 001", menuName = "MrX Studio/Armory/Hero Data")]
@@ -32,49 +32,60 @@ namespace MrX.Armory
 
         [SerializeField, HideInInspector] protected string guid;
 
-        [SerializeField] protected string heroName;
+        [Tooltip("Tên gốc trong dữ liệu. Tên tiếng Việt trong game lấy từ bảng dịch theo tên này, nên đổi tên thì phải thêm bản dịch mới.")]
+        [SerializeField, InspectorName("Tên hero")] protected string heroName;
+        [Tooltip("Quyết định hero mặc được trang bị và vũ khí nào, cùng chỉ số nền riêng của lớp theo cấp tài khoản.")]
         [SerializeField, InspectorName("Lớp hero")] private HeroClass heroClass;
-        [SerializeField] protected Sprite icon;
-        [SerializeField] protected HeroShardDefinition shard;
-        [SerializeField] protected GameObject prefab;
+        [Tooltip("Tranh hero ở trang Anh hùng, bảng nâng cấp và kho đồ.")]
+        [SerializeField, InspectorName("Tranh hero")] protected Sprite icon;
+        [Tooltip("Loại thẻ dùng để nâng cấp hero này.")]
+        [SerializeField, InspectorName("Thẻ nâng cấp")] protected HeroShardDefinition shard;
+        [Tooltip("Mô hình 3D của hero, dùng trong trận và ở sảnh.")]
+        [SerializeField, InspectorName("Mô hình nhân vật")] protected GameObject prefab;
         [FormerlySerializedAs("automaticSkill")]
-        [Tooltip("The hero's unique skill, cast through the combat HUD.")]
-        [SerializeField] private MrX.Player.HeroSkillData activeSkill;
+        [Tooltip("Kỹ năng riêng của hero, dùng nút của Cuồng Nộ trong trận.")]
+        [SerializeField, InspectorName("Kỹ năng thứ nhất")] private MrX.Player.HeroSkillData activeSkill;
         [Tooltip("Kỹ năng thứ hai, dùng nút của Mưa Tên. Để trống thì hero dùng Mưa Tên khi đã học trong cây kỹ năng.")]
         [SerializeField, InspectorName("Kỹ năng thứ hai")] private MrX.Player.HeroSkillData secondSkill;
-        [SerializeField, Min(0f), InspectorName("Tầm đánh (0 = tầm mặc định của cung)")] private float attackRange;
+        [Tooltip("Khoảng cách bắt đầu đánh quái, tính bằng mét. Để 0 thì dùng tầm mặc định của cung.")]
+        [SerializeField, Min(0f), InspectorName("Tầm đánh")] private float attackRange;
         [Tooltip("Tự cấp khi chọn hero mà trong túi chưa có vũ khí nào dùng được.")]
         [SerializeField, InspectorName("Vũ khí khởi đầu")] private MrX.Weapon.WeaponData starterWeapon;
         [Tooltip("Các thẻ không có tác dụng với hero này. Thẻ trong danh sách không xuất hiện khi chọn kỹ năng.")]
         [SerializeField, InspectorName("Thẻ kỹ năng bị loại")] private List<AbilityType> blockedAbilities = new List<AbilityType>();
         [Tooltip("Tên, mô tả và biểu tượng riêng của các thẻ mũi tên khi hero này đánh bằng cầu lửa hoặc lưỡi đao.")]
         [SerializeField, InspectorName("Thẻ kỹ năng bản riêng")] private List<HeroAbilityVariant> abilityVariants = new List<HeroAbilityVariant>();
-        [SerializeField, InspectorName("Dùng Pháp công")] private bool usesMagicAttack;
+        [Tooltip("Bật: sát thương là phép (nội công), tính theo Tấn công nội và kháng phép của quái. Tắt: sát thương vật lý (ngoại công).")]
+        [SerializeField, InspectorName("Đánh bằng nội công")] private bool usesMagicAttack;
+        [Tooltip("Số nội lực cộng thẳng vào mức tối đa của nhân vật khi dùng hero này.")]
         [SerializeField, Min(0f), InspectorName("Cộng nội lực tối đa")] private float maxManaBonus;
+        [Tooltip("Số thể lực cộng thẳng vào mức tối đa của nhân vật khi dùng hero này.")]
         [SerializeField, Min(0f), InspectorName("Cộng thể lực tối đa")] private float maxStaminaBonus;
-        [Tooltip("Ordered animation clips and timings for the Journey and Armory previews.")]
-        [SerializeField] private MenuHeroAnimationSequence menuAnimationSequence;
-        [Tooltip("Optional fallback controller if the menu animation sequence has no playable clips.")]
-        [SerializeField] private RuntimeAnimatorController menuAnimatorController;
+        [Tooltip("Chuỗi hoạt ảnh của hero ở sảnh Phiêu lưu và trang Trang bị. Không ảnh hưởng trong trận.")]
+        [SerializeField, InspectorName("Hoạt ảnh ngoài sảnh")] private MenuHeroAnimationSequence menuAnimationSequence;
+        [Tooltip("Chỉ dùng khi ô Hoạt ảnh ngoài sảnh trống. Có thể để trống.")]
+        [SerializeField, InspectorName("Hoạt ảnh sảnh dự phòng")] private RuntimeAnimatorController menuAnimatorController;
 
         [Space]
-        [Tooltip("Độ khó, số vạch, ưu điểm và nhược điểm hiển thị ở trang Anh hùng. Không ảnh hưởng chỉ số chiến đấu.")]
+        [Tooltip("Độ khó, số vạch, ưu điểm và nhược điểm hiển thị ở trang Anh hùng. Chỉ để hiển thị, không đổi sức mạnh.")]
         [SerializeField, InspectorName("Giới thiệu ở trang Anh hùng")] private HeroProfile profile = new HeroProfile();
 
         [Space]
-        [SerializeField] protected bool isDefaultHero;
-        [SerializeField] protected bool isUnlockedByDefault;
-        [SerializeField, Min(-1), InspectorName("Cấp tài khoản mở hero (unlockAccountLevel)")]
-        [Tooltip("-1 tạm khóa, 0 dùng quy tắc mở mặc định, từ 1 trở lên tự mở khi tài khoản đạt cấp này. Hero mặc định luôn khả dụng.")]
+        [Tooltip("Luôn mở và bỏ qua mọi ô khóa bên dưới. Game quay về hero này khi hero đang dùng bị khóa. Chỉ bật cho một hero, hiện là Cung thủ.")]
+        [SerializeField, InspectorName("Hero mặc định")] protected bool isDefaultHero;
+        [Tooltip("Tặng hero ngay từ đầu. Không có tác dụng khi Cấp tài khoản mở hero là -1.")]
+        [SerializeField, InspectorName("Có sẵn từ đầu")] protected bool isUnlockedByDefault;
+        [SerializeField, Min(-1), InspectorName("Cấp tài khoản mở hero")]
+        [Tooltip("-1: khóa với mọi người chơi. 0: theo hai ô ở trên. Từ 1 trở lên: tự mở khi tài khoản đạt cấp đó.")]
         private int unlockAccountLevel;
-        [Tooltip("Bật để chơi thử trong Unity Editor. Bản build luôn theo cấp mở hero ở trên.")]
-        [SerializeField, InspectorName("Mở thử trong Editor")] private bool openInEditor;
-        [Tooltip("Khi hero còn khóa, trang Anh hùng chỉ hiện bóng đen và ??? thay cho tên, chỉ số và kỹ năng.")]
+        [Tooltip("Chỉ mở hero khi bấm Play trong Unity để thử. Bản phát hành bỏ qua ô này và theo Cấp tài khoản mở hero.")]
+        [SerializeField, InspectorName("Mở thử trong Unity")] private bool openInEditor;
+        [Tooltip("Khi hero còn khóa, trang Anh hùng hiện bóng đen và ??? thay cho tên, chỉ số và kỹ năng. Chỉ là hình thức, không khóa hay mở hero.")]
         [SerializeField, InspectorName("Che khi còn khóa")] private bool hideWhileLocked;
 
         [Space]
-        [Tooltip("Authored levels override the automatic progression. Each later level adds 1% of the last authored level's base HP and damage.")]
-        [SerializeField] protected List<HeroLevel> heroLevels;
+        [Tooltip("Chỉ số tự nhập cho các cấp đầu. Từ cấp kế tiếp trở đi, mỗi cấp cộng thêm 1% Máu và Sức công của cấp cuối cùng trong danh sách.")]
+        [SerializeField, InspectorName("Chỉ số từng cấp")] protected List<HeroLevel> heroLevels;
 
         public string Id => guid;
 
@@ -145,13 +156,17 @@ namespace MrX.Armory
 
         [Obsolete("Migrating to Price")]
         [SerializeField, HideInInspector] protected int cost;
-        [SerializeField] protected Price price;
+        [Tooltip("Ở cấp 1 là giá mua hero khi hero chưa mở sẵn. Từ cấp 2 là số tiền trả thêm cùng thẻ hero để lên cấp này.")]
+        [SerializeField, InspectorName("Giá")] protected Price price;
 
         [Space]
         [FormerlySerializedAs("itemRarity")]
-        [SerializeField] protected ItemRarityType heroRarity;
-        [SerializeField] protected List<StatData> stats;
-        [SerializeField] protected List<AbilityType> attachedAbilities;
+        [Tooltip("Phẩm hiển thị của hero ở cấp này. Không đổi sức mạnh.")]
+        [SerializeField, InspectorName("Phẩm")] protected ItemRarityType heroRarity;
+        [Tooltip("Chỉ số gốc của hero ở cấp này, chưa tính trang bị và nâng cấp.")]
+        [SerializeField, InspectorName("Chỉ số")] protected List<StatData> stats;
+        [Tooltip("Thẻ kỹ năng hero có sẵn khi vào trận. Chỉ tính cấp hiện tại, không cộng dồn các cấp trước.")]
+        [SerializeField, InspectorName("Thẻ kỹ năng có sẵn")] protected List<AbilityType> attachedAbilities;
 
         [Obsolete("Migrating to Price")]
         public int Cost => cost;

@@ -19,9 +19,11 @@ namespace MrX.Abilities
     [System.Serializable]
     public class ShockEnhancementAbilityLevel : AbilityLevel
     {
+        [InspectorName("Hệ số sát thương điện giật (×)")]
         [SerializeField] protected float shockDamageMultiplier = 1f;
         public float ShockDamageMultiplier => shockDamageMultiplier;
 
+        [InspectorName("Hệ số tốc độ đạn (×)"), Tooltip("1 là giữ nguyên.")]
         [SerializeField] protected float arrowSpeedMultiplier = 1f;
         public float ArrowSpeedMultiplier => arrowSpeedMultiplier;
     }

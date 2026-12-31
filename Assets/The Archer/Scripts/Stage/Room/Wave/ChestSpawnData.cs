@@ -8,10 +8,12 @@ namespace MrX
     [System.Serializable]
     public class ChestSpawnData
     {
+        [InspectorName("Loại rương")]
         [SerializeField] protected ChestType chestType;
         // Keep the retired ID readable in old room layouts.
         public ChestType ChestType => chestType == ChestType.Health ? ChestType.Evil : chestType;
 
+        [InspectorName("Vị trí, góc xoay và tỉ lệ")]
         [SerializeField] protected TransformData transformData;
 
         public TransformData TransformData => transformData;

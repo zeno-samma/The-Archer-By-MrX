@@ -11,12 +11,16 @@ namespace MrX
     [System.Serializable]
     public class EnemyDropData
     {
+        [InspectorName("Loại vật phẩm rơi")]
         [SerializeField] protected DropType dropType;
+        [InspectorName("Trang bị rơi")]
         [SerializeField] protected ItemData itemData;
 
+        [InspectorName("Các vùng máu của người chơi"), Tooltip("Tỉ lệ và số lượng rơi thay đổi theo phần máu người chơi còn lại.")]
         [SerializeField] protected List<HPZone> hpZones;
 
 #if UNITY_EDITOR
+        [InspectorName("Vùng máu đang chọn"), Tooltip("Chỉ dùng để nhớ vùng đang mở trong Unity, không ảnh hưởng game.")]
         [SerializeField] protected int selectedZoneId;
 #endif
 
@@ -100,8 +104,11 @@ namespace MrX
         [System.Serializable]
         public class HPZone
         {
+            [InspectorName("Độ rộng vùng máu"), Tooltip("Phần thanh máu mà vùng này chiếm, từ 0 đến 1. Tổng các vùng bằng 1.")]
             [SerializeField] protected float hp;
+            [InspectorName("Số lượng rơi")]
             [SerializeField] protected Int dropAmount;
+            [InspectorName("Tỉ lệ rơi (%)")]
             [SerializeField, Range(0, 100)] protected float chance;
 
             public float HP => hp;

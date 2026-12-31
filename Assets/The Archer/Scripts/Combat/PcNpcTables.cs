@@ -1,15 +1,22 @@
 using System;
+using UnityEngine;
 
 namespace MrX.Combat
 {
     [Serializable]
     public sealed class PcNpcTables
     {
+        [InspectorName("Danh sách NPC")]
         public PcNpcRow[] npcs = Array.Empty<PcNpcRow>();
+        [InspectorName("Hồ sơ chỉ số")]
         public PcNpcProfile[] profiles = Array.Empty<PcNpcProfile>();
+        [InspectorName("Hồ sơ kỹ năng")]
         public PcNpcSkillProfile[] skillProfiles = Array.Empty<PcNpcSkillProfile>();
+        [InspectorName("Bậc kháng theo hệ")]
         public PcNpcRankRow[] resistanceRanks = Array.Empty<PcNpcRankRow>();
+        [InspectorName("Bậc sát thương theo hệ")]
         public PcNpcRankRow[] attackRanks = Array.Empty<PcNpcRankRow>();
+        [InspectorName("Bảng mốc theo bậc")]
         public PcNpcRankCurveSet[] rankCurveSets = Array.Empty<PcNpcRankCurveSet>();
 
         public bool TryEvaluate(int npcId, int level, WuxingElement series, out PcNpcStats stats)
@@ -54,46 +61,72 @@ namespace MrX.Combat
     [Serializable]
     public sealed class PcNpcRow
     {
+        [InspectorName("Mã NPC")]
         public int id;
+        [InspectorName("Tên NPC")]
         public string name;
+        [InspectorName("Phân loại")]
         public int kind;
+        [InspectorName("Hồ sơ hành vi"), Tooltip("Dữ liệu tham khảo từ bản PC, game chưa dùng.")]
         public string aiProfile;
+        [InspectorName("Hồ sơ kỹ năng")]
         public string skillProfile;
+        [InspectorName("Hồ sơ chỉ số")]
         public string propertyProfile;
+        [InspectorName("Hồ sơ kịch bản"), Tooltip("Dữ liệu tham khảo từ bản PC, game chưa dùng.")]
         public string scriptProfile;
+        [InspectorName("Tốc độ đi")]
         public int walkSpeed;
+        [InspectorName("Tốc độ chạy")]
         public int runSpeed;
+        [InspectorName("Tầm nhìn"), Tooltip("Dữ liệu tham khảo từ bản PC, game chưa dùng.")]
         public int visionRadius;
+        [InspectorName("Bán kính hoạt động"), Tooltip("Dữ liệu tham khảo từ bản PC, game chưa dùng.")]
         public int activeRadius;
+        [InspectorName("Số khung hình ra đòn"), Tooltip("Dữ liệu tham khảo từ bản PC, game chưa dùng.")]
         public int attackFrames;
     }
 
     [Serializable]
     public sealed class PcNpcRankRow
     {
+        [InspectorName("Giá trị theo hệ")]
         public int[] values = Array.Empty<int>();
     }
 
     [Serializable]
     public sealed class PcNpcProfile
     {
+        [InspectorName("Mã tra cứu")]
         public string key;
+        [InspectorName("Sinh lực")]
         public PcNpcCurve life;
+        [InspectorName("Hồi sinh lực")]
         public PcNpcCurve lifeReplenish;
+        [InspectorName("Điểm đánh trúng")]
         public PcNpcCurve accuracy;
+        [InspectorName("Điểm né tránh")]
         public PcNpcCurve defense;
+        [InspectorName("Sát thương thấp nhất")]
         public PcNpcCurve minDamage;
+        [InspectorName("Sát thương cao nhất")]
         public PcNpcCurve maxDamage;
+        [InspectorName("Kháng theo từng kênh")]
         public PcNpcElementValue[] resistance;
+        [InspectorName("Sát thương theo từng kênh")]
         public PcNpcElementValue[] damageBase;
+        [InspectorName("Sát thương phép theo từng kênh")]
         public PcNpcElementValue[] magicBase;
     }
 
     [Serializable]
     public sealed class PcNpcElementValue
     {
+        [InspectorName("Đường mốc riêng"), Tooltip("Dùng khi ô Rank Curve Set để trống.")]
         public PcNpcCurve direct;
+        [InspectorName("Mã bảng mốc theo bậc")]
         public string rankCurveSet;
+        [InspectorName("Hệ số nhân (×)")]
         public double rankMultiplier = 1;
 
         internal int Evaluate(int level, int rank, PcNpcRankCurveSet[] rankCurveSets)
@@ -108,23 +141,31 @@ namespace MrX.Combat
     [Serializable]
     public sealed class PcNpcRankCurveSet
     {
+        [InspectorName("Mã tra cứu")]
         public string key;
+        [InspectorName("Đường mốc của từng bậc")]
         public PcNpcCurve[] curves;
     }
 
     [Serializable]
     public sealed class PcNpcSkillProfile
     {
+        [InspectorName("Mã tra cứu")]
         public string key;
+        [InspectorName("Các kỹ năng")]
         public PcNpcSkillEntry[] entries = Array.Empty<PcNpcSkillEntry>();
     }
 
     [Serializable]
     public sealed class PcNpcSkillEntry
     {
+        [InspectorName("Ô kỹ năng")]
         public int slot;
+        [InspectorName("Mã kỹ năng cố định"), Tooltip("Dùng khi không phân theo hệ.")]
         public int fixedId;
+        [InspectorName("Mã kỹ năng theo hệ Ngũ Hành")]
         public int[] idsBySeries;
+        [InspectorName("Cấp kỹ năng")]
         public PcNpcCurve level;
 
         public int IdForSeries(int seriesIndex) => idsBySeries == null || idsBySeries.Length == 0
@@ -135,7 +176,9 @@ namespace MrX.Combat
     [Serializable]
     public sealed class PcNpcCurve
     {
+        [InspectorName("Giá trị cố định"), Tooltip("Dùng khi không có mốc nào.")]
         public double constant;
+        [InspectorName("Các mốc theo cấp")]
         public PcNpcCurvePoint[] points;
 
         public int Evaluate(int level) => checked((int)EvaluateValue(level));
@@ -185,12 +228,15 @@ namespace MrX.Combat
     [Serializable]
     public struct PcNpcCurvePoint
     {
+        [InspectorName("Cấp")]
         public int level;
+        [InspectorName("Giá trị")]
         public double value;
+        [InspectorName("Cách tính giữa hai mốc")]
         public PcNpcCurveMode mode;
     }
 
-    public enum PcNpcCurveMode { Line, Conic, Extrac }
+    public enum PcNpcCurveMode { [InspectorName("Line · Đường thẳng")] Line, [InspectorName("Conic · Theo bình phương cấp")] Conic, [InspectorName("Extrac · Theo căn bậc hai cấp")] Extrac }
 
     public sealed class PcNpcStats
     {

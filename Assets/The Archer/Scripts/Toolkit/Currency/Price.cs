@@ -8,7 +8,9 @@ namespace MrX.Currency
     [System.Serializable]
     public class Price
     {
+        [InspectorName("Mã loại tiền")]
         [SerializeField] protected string currencyId;
+        [InspectorName("Số tiền")]
         [SerializeField] protected int amount;
 
         public string CurrencyId => currencyId;

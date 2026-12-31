@@ -12,22 +12,30 @@ namespace MrX.Armory
         internal const int StoneGrades = 12;
 
         [Serializable]
-        private struct LevelValue
+        internal struct LevelValue
         {
+            [InspectorName("Giá trị cường hóa")]
             [Min(1)] public int enhanceValue;
+            [InspectorName("Giá trị gia cố")]
             [Min(0)] public int strengthenValue;
         }
 
         [Serializable]
-        private struct StoneValue
+        internal struct StoneValue
         {
+            [InspectorName("Đá thường")]
             [Min(1)] public int normal;
+            [InspectorName("Đá khóa")]
             [Min(1)] public int bound;
         }
 
+        [InspectorName("Bảng giá trị theo cấp cường hóa")]
         [SerializeField] private LevelValue[] levels = new LevelValue[16];
+        [InspectorName("Hệ số theo loại trang bị (%)")]
         [SerializeField] private int[] itemTypeRates = new int[10];
+        [InspectorName("Giá trị từng cấp Đá cường hóa")]
         [SerializeField] private StoneValue[] stoneValues = new StoneValue[StoneGrades];
+        [InspectorName("Cấp cường hóa tối đa theo bậc trang bị")]
         [SerializeField] private int[] tierCaps = new int[10];
 
         [SerializeField, Range(0, 99), InspectorName("Phần trăm tính phí")]

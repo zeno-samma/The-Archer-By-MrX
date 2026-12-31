@@ -42,14 +42,14 @@ namespace MrX.EditorTools
 
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                EditorGUILayout.LabelField("Chi phí lên cấp tối đa", EditorStyles.boldLabel);
-                ProgressionCostInspector.DrawValue($"Trang bị đã đăng ký ({items.Count})", equipment.Format());
-                ProgressionCostInspector.DrawValue($"Hero ({heroes.Length})", $"{heroTotal.Format()} + {heroes.Sum(hero => (long)hero.Shards):N0} thẻ hero");
+                EditorGUILayout.LabelField("Max Level Cost · Chi phí lên cấp tối đa", EditorStyles.boldLabel);
+                ProgressionCostInspector.DrawValue($"Registered Items · Trang bị đã đăng ký ({items.Count})", equipment.Format());
+                ProgressionCostInspector.DrawValue($"Heroes · Hero đã đăng ký ({heroes.Length})", $"{heroTotal.Format()} + {heroes.Sum(hero => (long)hero.Shards):N0} thẻ hero");
                 EditorGUILayout.HelpBox("Gán trang bị mới vào danh sách Items bên dưới để tự thêm dòng và cộng giá nâng từ cấp 1. Hero tính giá mở khóa ban đầu, các cấp nâng và thẻ yêu cầu.", MessageType.None);
                 if (emptySlots > 0 || duplicates > 0)
                     EditorGUILayout.HelpBox($"Danh sách Items có {emptySlots} ô trống hoặc thiếu asset và {duplicates} mục trùng.", MessageType.Warning);
 
-                showItems = EditorGUILayout.Foldout(showItems, $"Từng trang bị ({items.Count})", true);
+                showItems = EditorGUILayout.Foldout(showItems, $"Items · Từng trang bị ({items.Count})", true);
                 if (showItems)
                 {
                     var repeatedNames = items.GroupBy(item => item.Asset.ItemName)
@@ -62,14 +62,14 @@ namespace MrX.EditorTools
                     }
                 }
 
-                showHeroes = EditorGUILayout.Foldout(showHeroes, "Từng hero", true);
+                showHeroes = EditorGUILayout.Foldout(showHeroes, "Heroes · Từng hero", true);
                 if (showHeroes)
                     foreach (var hero in heroes)
                         ProgressionCostInspector.DrawAsset(hero.Asset, hero.Asset ? hero.Asset.Name : "Thiếu hero", hero.Asset ? hero.Asset.HeroLevelCount : 0,
                             $"{hero.Cost.Format()} + {hero.Shards:N0} thẻ hero");
             }
 
-            if (DrawDefaultInspector()) Repaint();
+            if (BilingualFields.DrawAll(serializedObject)) Repaint();
         }
 
         internal static (List<(ItemData Asset, Budget Cost)> Rows, Budget Total, int EmptySlots, int Duplicates)
@@ -112,14 +112,14 @@ namespace MrX.EditorTools
         private static readonly GUIContent WeaponBaseStatsEnabledLabel = WithCode("Dùng chỉ số riêng", "enabled");
         private static readonly GUIContent FixedStatsLabel = WithCode("Chỉ số cơ bản", "fixedStats",
             "Các chỉ số ở đây giữ nguyên khi cường hóa. Đánh dấu Quay để trang bị nhận một giá trị từ Min–Max khi mở khóa.");
-        private static readonly GUIContent FixedStatRollLabel = new("Quay",
+        private static readonly GUIContent FixedStatRollLabel = new("Roll · Quay",
             "Nhận một giá trị trong khoảng Min–Max khi nhận trang bị. Tấn công ngoại và nội luôn dùng khoảng.\nTên trong C# · hasRollRange");
         private static readonly GUIContent StatTypeColumn = WithCode("Chỉ số", "statType");
-        private static readonly GUIContent FixedMinColumn = WithCode("Giá trị / Min", "value / min");
-        private static readonly GUIContent FixedMaxColumn = WithCode("Max", "max");
-        private static readonly GUIContent InitialMinColumn = WithCode("Min", "minValue");
-        private static readonly GUIContent InitialMaxColumn = WithCode("Max", "maxValue");
-        private static readonly GUIContent VisibleColumn = new("UI", "Hiển thị trong game (isVisibleOnUI)");
+        private static readonly GUIContent FixedMinColumn = new("Value / Min · Giá trị");
+        private static readonly GUIContent FixedMaxColumn = new("Max · Tối đa");
+        private static readonly GUIContent InitialMinColumn = new("Min · Tối thiểu");
+        private static readonly GUIContent InitialMaxColumn = new("Max · Tối đa");
+        private static readonly GUIContent VisibleColumn = new("UI · Hiện", "Hiển thị trong game (isVisibleOnUI)");
         private static readonly GUIContent PerLevelEnabledLabel = WithCode("Dùng quy tắc tăng đều", "usePerLevelEnhancementStats");
         private static readonly GUIContent TierStatGrowthLabel = WithCode("Mức tăng theo cấp", "stats",
             "Mức thay đổi của hai đầu khoảng so với chỉ số ban đầu. Phần chỉ số cộng khi cường hóa bên dưới được tính thêm sau đó.");
@@ -153,7 +153,7 @@ namespace MrX.EditorTools
             ItemType.Belt => "Thắt lưng",
             _ => type.ToString()
         });
-        private static readonly GUIContent[] Rarities = EnumLabels<ItemRarityType>(rarity => rarity switch
+        internal static readonly GUIContent[] Rarities = EnumLabels<ItemRarityType>(rarity => rarity switch
         {
             ItemRarityType.Common => "Thường",
             ItemRarityType.Uncommon => "Tốt",
@@ -172,14 +172,15 @@ namespace MrX.EditorTools
 
         public override void OnInspectorGUI()
         {
+            using var labelColumn = BilingualFields.WideLabels();
             var item = (ItemData)target;
             serializedObject.UpdateIfRequiredOrScript();
             var baseStats = serializedObject.FindProperty("baseStats");
 
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                ProgressionCostInspector.DrawValue($"Chi phí cường hóa từ +0 đến tối đa ({nameof(ItemBudget)})", ItemBudget(item, 1).Format());
-                if (item.ItemLevelCount > 0) EditorGUILayout.LabelField($"Cường hóa tối đa +{EquipmentEnhancementRules.MaximumLevel(item)}");
+                ProgressionCostInspector.DrawValue("Item Budget · Chi phí cường hóa từ +0 đến tối đa", ItemBudget(item, 1).Format());
+                if (item.ItemLevelCount > 0) EditorGUILayout.LabelField($"Max Enhancement · Cường hóa tối đa +{EquipmentEnhancementRules.MaximumLevel(item)}");
             }
 
             EditorGUILayout.PropertyField(serializedObject.FindProperty("allowedHeroClasses"), AllowedHeroClassesLabel, true);
@@ -229,7 +230,7 @@ namespace MrX.EditorTools
                     useList.boolValue = true;
                 else
                 {
-                    if (!GUILayout.Button("Chuyển chỉ số cũ sang danh sách chỉnh sửa")) return;
+                    if (!GUILayout.Button("Convert · Chuyển chỉ số cũ sang danh sách chỉnh sửa")) return;
                     stats.arraySize = legacyStats.Count;
                     for (int i = 0; i < legacyStats.Count; i++)
                     {
@@ -254,9 +255,9 @@ namespace MrX.EditorTools
         private bool DrawPerLevelGrowth()
         {
             using var section = new EditorGUILayout.VerticalScope(EditorStyles.helpBox);
-            EditorGUILayout.LabelField("Tăng đều mỗi cấp", EditorStyles.boldLabel);
+            EditorGUILayout.LabelField("Per Level Growth · Tăng đều mỗi cấp", EditorStyles.boldLabel);
             var enabled = serializedObject.FindProperty("usePerLevelEnhancementStats");
-            EditorGUILayout.PropertyField(enabled, PerLevelEnabledLabel);
+            BilingualFields.Field(enabled, PerLevelEnabledLabel);
             if (enabled.boolValue)
             {
                 EditorGUILayout.LabelField("Dùng chỉ số gốc +0. Phần tăng theo % tính từ chỉ số gốc. Thưởng riêng được đặt ở mốc tương ứng bên dưới.",
@@ -272,7 +273,7 @@ namespace MrX.EditorTools
             showEnhancementPreview = EditorGUILayout.Foldout(showEnhancementPreview, PreviewLabel, true);
             if (!showEnhancementPreview) return;
 
-            previewLevel = EditorGUILayout.IntSlider("Cấp xem trước", Mathf.Clamp(previewLevel, 0, item.ItemLevelCount - 1),
+            previewLevel = EditorGUILayout.IntSlider("Preview Level · Cấp xem trước", Mathf.Clamp(previewLevel, 0, item.ItemLevelCount - 1),
                 0, item.ItemLevelCount - 1);
             var stats = item.GetItemLevel(previewLevel)?.Stats;
             if (stats == null) return;
@@ -293,15 +294,17 @@ namespace MrX.EditorTools
         {
             fixedStatsList ??= new ReorderableList(serializedObject, stats, true, true, true, true)
             {
+                headerHeight = BilingualFields.ColumnHeaderHeight,
                 elementHeightCallback = index => StatElementHeight(stats, index),
                 drawHeaderCallback = row =>
                 {
+                    BilingualFields.HeaderBackground(row);
                     var columns = new StatRangeColumns(row, leftPadding: 16f, rightPadding: 5f, withRoll: true);
-                    EditorGUI.LabelField(columns.Type, StatTypeColumn, EditorStyles.miniBoldLabel);
-                    EditorGUI.LabelField(columns.Roll, FixedStatRollLabel, EditorStyles.miniBoldLabel);
-                    EditorGUI.LabelField(columns.Min, FixedMinColumn, EditorStyles.miniBoldLabel);
-                    EditorGUI.LabelField(columns.Max, FixedMaxColumn, EditorStyles.miniBoldLabel);
-                    EditorGUI.LabelField(columns.Visible, VisibleColumn, EditorStyles.miniBoldLabel);
+                    BilingualFields.ColumnHeader(columns.Type, StatTypeColumn);
+                    BilingualFields.ColumnHeader(columns.Roll, FixedStatRollLabel);
+                    BilingualFields.ColumnHeader(columns.Min, FixedMinColumn);
+                    BilingualFields.ColumnHeader(columns.Max, FixedMaxColumn);
+                    BilingualFields.ColumnHeader(columns.Visible, VisibleColumn);
                 },
                 drawElementCallback = (row, index, _, _) =>
                 {
@@ -422,14 +425,16 @@ namespace MrX.EditorTools
                 initialStatsList = null;
             initialStatsList ??= new ReorderableList(serializedObject, stats, true, true, true, true)
             {
+                headerHeight = BilingualFields.ColumnHeaderHeight,
                 elementHeightCallback = index => StatElementHeight(stats, index),
                 drawHeaderCallback = row =>
                 {
+                    BilingualFields.HeaderBackground(row);
                     var columns = new StatRangeColumns(row, leftPadding: 16f, rightPadding: 5f);
-                    EditorGUI.LabelField(columns.Type, StatTypeColumn, EditorStyles.miniBoldLabel);
-                    EditorGUI.LabelField(columns.Min, InitialMinColumn, EditorStyles.miniBoldLabel);
-                    EditorGUI.LabelField(columns.Max, InitialMaxColumn, EditorStyles.miniBoldLabel);
-                    EditorGUI.LabelField(columns.Visible, VisibleColumn, EditorStyles.miniBoldLabel);
+                    BilingualFields.ColumnHeader(columns.Type, StatTypeColumn);
+                    BilingualFields.ColumnHeader(columns.Min, InitialMinColumn);
+                    BilingualFields.ColumnHeader(columns.Max, InitialMaxColumn);
+                    BilingualFields.ColumnHeader(columns.Visible, VisibleColumn);
                 },
                 drawElementCallback = (row, index, _, _) =>
                 {
@@ -566,12 +571,12 @@ namespace MrX.EditorTools
                         "isUnlockedByDefault" => "Mở khóa mặc định",
                         "weaponPrefab" => "Prefab vũ khí",
                         "isRightHandWeapon" => "Vũ khí tay phải",
-                        _ => property.displayName
+                        _ => BilingualFields.VietnameseName(target.GetType(), property.name) ?? property.displayName
                     }, property.name, property.tooltip);
 
                     if (property.name == "playerLevelThreshold") DrawRequiredAccountLevel(property);
                     else if (property.name == "itemType") DrawEnum(EditorGUILayout.GetControlRect(), property, label, ItemTypes);
-                    else EditorGUILayout.PropertyField(property, label, true);
+                    else BilingualFields.Field(property, label);
                 }
             }
         }
@@ -612,6 +617,7 @@ namespace MrX.EditorTools
             var row = EditorGUILayout.GetControlRect();
             var label = EditorGUI.BeginProperty(row, WithCode("Cấp tài khoản tối thiểu", threshold.name,
                 "Nhập đúng cấp có thể đeo trang bị. Dữ liệu lưu ngưỡng bằng cấp đó trừ 1."), threshold);
+            using var column = BilingualFields.LabelsFor(row, label);
             int required = Mathf.Clamp(threshold.intValue, 0, int.MaxValue - 1) + 1;
             EditorGUI.BeginChangeCheck();
             required = EditorGUI.DelayedIntField(row, label, required);
@@ -633,7 +639,7 @@ namespace MrX.EditorTools
                 for (int i = 0; i < levels.arraySize; i++)
                 {
                     var level = levels.GetArrayElementAtIndex(i);
-                    level.isExpanded = EditorGUILayout.Foldout(level.isExpanded, $"Cấp +{i}", true);
+                    level.isExpanded = EditorGUILayout.Foldout(level.isExpanded, $"Level +{i} · Cấp +{i}", true);
                     if (!level.isExpanded) continue;
 
                     using (new EditorGUI.IndentLevelScope())
@@ -641,7 +647,7 @@ namespace MrX.EditorTools
                         if (i > 0)
                         {
                             var fee = EquipmentEnhancementRules.GetPrice(item.ItemType, i);
-                            EditorGUILayout.LabelField("Phí theo bảng cường hóa", i <= EquipmentEnhancementRules.MaximumLevel(item)
+                            EditorGUILayout.LabelField("Enhancement Fee · Phí cường hóa", i <= EquipmentEnhancementRules.MaximumLevel(item)
                                 ? fee == null ? "Thiếu cấu hình phí" : $"{fee.Amount:N0} vàng"
                                 : "Vượt trần cường hóa");
                         }
@@ -670,7 +676,7 @@ namespace MrX.EditorTools
 
             using (new EditorGUI.IndentLevelScope())
             {
-                EditorGUILayout.LabelField("Chỉ số", "Thay đổi Min / Max", EditorStyles.miniBoldLabel);
+                EditorGUILayout.LabelField("Stat · Chỉ số", "Min / Max · Thay đổi", EditorStyles.miniBoldLabel);
                 for (int i = 0; i < stats.arraySize; i++)
                 {
                     var stat = stats.GetArrayElementAtIndex(i);
@@ -726,7 +732,7 @@ namespace MrX.EditorTools
     internal static class EquipmentInspectorLabels
     {
         internal static GUIContent WithCode(string vietnamese, string identifier, string tooltip = null) =>
-            new($"{vietnamese} ({identifier})", string.IsNullOrEmpty(tooltip)
+            new($"{BilingualFields.Nicify(identifier)} · {vietnamese}", string.IsNullOrEmpty(tooltip)
                 ? $"Tên trong C# · {identifier}" : $"{tooltip}\nTên trong C# · {identifier}");
 
         internal static GUIContent[] EnumLabels<T>(Func<T, string> vietnamese) where T : struct, Enum =>
@@ -745,7 +751,6 @@ namespace MrX.EditorTools
     [CustomPropertyDrawer(typeof(HeroClass))]
     internal sealed class EquipmentHeroClassDrawer : PropertyDrawer
     {
-        private static readonly GUIContent HeroClassLabel = WithCode("Lớp hero", "heroClass");
         private static readonly GUIContent[] Options = EnumLabels<HeroClass>(heroClass => heroClass switch
         {
             HeroClass.Ranger => "Cung thủ",
@@ -757,7 +762,7 @@ namespace MrX.EditorTools
         });
 
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label) =>
-            DrawEnum(position, property, property.name == "heroClass" ? HeroClassLabel : label, Options);
+            DrawEnum(position, property, label, Options);
     }
 
     internal static class EquipmentStatLabels
@@ -769,7 +774,7 @@ namespace MrX.EditorTools
         private static readonly int[] FixedValues = Array.ConvertAll(FixedTypes, type => (int)type);
         private static readonly int[] EnhancementValues = Array.ConvertAll(EnhancementTypes, type => (int)type);
 
-        internal static string WithCode(StatType type) => $"{Name(type)} ({type})";
+        internal static string WithCode(StatType type) => $"{type} · {Name(type)}";
 
         // These stats store percentage points directly. Multipliers store 1 as 100% instead.
         internal static bool UsesPercentagePoints(StatType type) =>
@@ -787,7 +792,7 @@ namespace MrX.EditorTools
             _ => $"StatType.{type}"
         });
 
-        private static string Name(StatType type) => type switch
+        internal static string Name(StatType type) => type switch
         {
             StatType.Damage => "Sát thương chung",
             StatType.HP => "Sinh lực tối đa",
@@ -894,6 +899,7 @@ namespace MrX.EditorTools
 
         private static void DrawFields(Rect row, SerializedProperty property)
         {
+            using var column = BilingualFields.LabelsFor(row, StatTypeLabel, ModeLabel, VisibleLabel, PercentagePointFlatLabel);
             var type = property.FindPropertyRelative("statType");
             var mode = property.FindPropertyRelative("mode");
             var amount = property.FindPropertyRelative("value");
@@ -959,6 +965,7 @@ namespace MrX.EditorTools
             int abilityIndex = ability.enumValueIndex;
             var names = ability.enumNames;
             string enumName = abilityIndex >= 0 && abilityIndex < names.Length ? $"AbilityType.{names[abilityIndex]}" : null;
+            using var column = BilingualFields.LabelsFor(position, LevelLabel);
             EditorGUI.PropertyField(position, ability, WithCode("Kỹ năng", "ability", enumName));
             position.y += position.height + EditorGUIUtility.standardVerticalSpacing;
             var level = property.FindPropertyRelative("level");
@@ -986,23 +993,23 @@ namespace MrX.EditorTools
 
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                ProgressionCostInspector.DrawValue($"Chi phí lên tối đa ({upgrades.Length})", total.Format());
+                ProgressionCostInspector.DrawValue($"Max Level Cost · Chi phí lên tối đa ({upgrades.Length})", total.Format());
                 if (upgrades.Any(upgrade => upgrade.Asset && upgrade.Asset.DevStartLevel >= 0))
                 {
                     var authoredTotal = new Budget();
                     foreach (var upgrade in upgrades) authoredTotal.Add(UpgradeBudget(upgrade.Asset, true));
-                    ProgressionCostInspector.DrawValue("Giá cấu hình của tất cả các cấp", authoredTotal.Format());
+                    ProgressionCostInspector.DrawValue("Configured Cost · Giá cấu hình của tất cả các cấp", authoredTotal.Format());
                 }
                 EditorGUILayout.HelpBox("Chi phí người chơi trả được tính từ cấp khởi đầu do Dev Start Level quy định.", MessageType.None);
 
-                showUpgrades = EditorGUILayout.Foldout(showUpgrades, "Từng nâng cấp", true);
+                showUpgrades = EditorGUILayout.Foldout(showUpgrades, "Upgrades · Từng nâng cấp", true);
                 if (showUpgrades)
                     foreach (var upgrade in upgrades)
                         ProgressionCostInspector.DrawAsset(upgrade.Asset, upgrade.Asset ? upgrade.Asset.Title : "Thiếu nâng cấp",
                             upgrade.Asset ? upgrade.Asset.LevelsCount : 0, upgrade.Cost.Format());
             }
 
-            if (DrawDefaultInspector()) Repaint();
+            if (BilingualFields.DrawAll(serializedObject)) Repaint();
         }
     }
 
@@ -1014,23 +1021,23 @@ namespace MrX.EditorTools
             var upgrade = (UpgradeData)target;
             using (new EditorGUILayout.VerticalScope(EditorStyles.helpBox))
             {
-                ProgressionCostInspector.DrawValue("Chi phí người chơi trả để lên tối đa", UpgradeBudget(upgrade).Format());
+                ProgressionCostInspector.DrawValue("Player Cost · Chi phí người chơi trả để lên tối đa", UpgradeBudget(upgrade).Format());
                 if (upgrade.DevStartLevel >= 0)
-                    ProgressionCostInspector.DrawValue("Giá cấu hình của tất cả các cấp", UpgradeBudget(upgrade, true).Format());
+                    ProgressionCostInspector.DrawValue("Configured Cost · Giá cấu hình của tất cả các cấp", UpgradeBudget(upgrade, true).Format());
                 if (upgrade.LevelsCount > 0)
                     EditorGUILayout.LabelField($"Cấp khởi đầu {Math.Max(0L, (long)upgrade.DevStartLevel + 1)} · Cấp tối đa {upgrade.LevelsCount}");
             }
 
-            if (DrawDefaultInspector()) Repaint();
+            if (BilingualFields.DrawAll(serializedObject)) Repaint();
         }
     }
 
     [CustomPropertyDrawer(typeof(EquipmentElementPerLevelEnhancement))]
     internal sealed class EquipmentElementPerLevelEnhancementDrawer : PropertyDrawer
     {
-        private static readonly GUIContent Amount = new("Mức cộng mỗi cấp (amount)",
+        private static readonly GUIContent Amount = WithCode("Mức cộng mỗi cấp", "amount",
             "Giá trị này nhân với số cấp được tính thưởng và cộng vào chỉ số đã quay ở +0. Với chỉ số theo %, nhập điểm phần trăm.");
-        private static readonly GUIContent MaximumLevel = new("Cấp cuối tính thưởng (maximumLevel)",
+        private static readonly GUIContent MaximumLevel = WithCode("Cấp cuối tính thưởng", "maximumLevel",
             "Nhập 0 để cộng đến trần cường hóa của món. Ví dụ nhập 4 để cộng đều từ +1 đến +4 và giữ phần đã cộng ở các cấp sau.");
 
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label) =>
@@ -1040,17 +1047,19 @@ namespace MrX.EditorTools
 
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label)
         {
-            var toggleLabel = new GUIContent($"Tăng đều mỗi cấp ({property.name})",
+            var toggleLabel = WithCode("Tăng đều mỗi cấp", property.name,
                 "Bật để cộng một mức cố định mỗi cấp. Có thể đặt thưởng riêng ở danh sách mốc bên dưới.");
             var enabled = property.FindPropertyRelative("enabled");
             bool showValues = enabled.boolValue;
             var row = new Rect(position.x, position.y, position.width, EditorGUIUtility.singleLineHeight);
             using (new EditorGUI.PropertyScope(position, label, property))
             {
-                EditorGUI.PropertyField(row, enabled, toggleLabel);
+                using (BilingualFields.LabelsFor(row, .92f, toggleLabel))
+                    EditorGUI.PropertyField(row, enabled, toggleLabel);
                 if (!showValues) return;
 
                 using (new EditorGUI.IndentLevelScope())
+                using (BilingualFields.LabelsFor(row, Amount, MaximumLevel))
                 {
                     float step = row.height + EditorGUIUtility.standardVerticalSpacing;
                     row.y += step;
@@ -1071,11 +1080,11 @@ namespace MrX.EditorTools
                 bool unlocked = hero.IsDefaultHero || hero.IsUnlockedByDefault;
                 var upgrade = HeroUpgradeBudget(hero);
                 int shards = HeroShardBudget(hero);
-                EditorGUILayout.LabelField("Chi phí hero lên cấp tối đa", EditorStyles.boldLabel);
-                DrawValue("Mở khóa ban đầu", unlocked ? "Đã mở sẵn" : HeroUnlockBudget(hero).Format());
-                DrawValue("Nâng từ cấp 1", $"{upgrade.Format()} + {shards:N0} thẻ hero");
-                if (!unlocked) DrawValue("Mở khóa và nâng tối đa", $"{HeroBudget(hero).Format()} + {shards:N0} thẻ hero");
-                if (hero.HeroLevelCount > 0) EditorGUILayout.LabelField($"Cấp tối đa {hero.HeroLevelCount}");
+                EditorGUILayout.LabelField("Max Level Cost · Chi phí hero lên cấp tối đa", EditorStyles.boldLabel);
+                DrawValue("Unlock Cost · Mở khóa ban đầu", unlocked ? "Đã mở sẵn" : HeroUnlockBudget(hero).Format());
+                DrawValue("Upgrade Cost · Nâng từ cấp 1", $"{upgrade.Format()} + {shards:N0} thẻ hero");
+                if (!unlocked) DrawValue("Unlock And Max · Mở khóa và nâng tối đa", $"{HeroBudget(hero).Format()} + {shards:N0} thẻ hero");
+                if (hero.HeroLevelCount > 0) EditorGUILayout.LabelField($"Max Level · Cấp tối đa {hero.HeroLevelCount}");
             }
         }
 
@@ -1093,7 +1102,7 @@ namespace MrX.EditorTools
                 {
                     if (asset && string.IsNullOrWhiteSpace(title)) title = asset.name;
                     EditorGUILayout.LabelField(maxLevel > 0 ? $"{title} · Cấp {maxLevel}" : title, EditorStyles.boldLabel);
-                    if (asset && GUILayout.Button("Mở", EditorStyles.miniButton, GUILayout.Width(42)))
+                    if (asset && GUILayout.Button("Open · Mở", EditorStyles.miniButton, GUILayout.Width(76)))
                         Selection.activeObject = asset;
                 }
                 if (assetName != null) EditorGUILayout.LabelField(assetName, EditorStyles.miniLabel);

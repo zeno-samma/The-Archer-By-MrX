@@ -30,28 +30,37 @@ namespace MrX.Armory
         public int DataVersion => dataVersion;
 
         [SerializeField, HideInInspector] protected string guid;
+        [InspectorName("Loại trang bị")]
         [SerializeField] protected ItemType itemType;
+        [InspectorName("Tên trang bị"), Tooltip("Tên gốc tiếng Anh. Tên tiếng Việt trong game lấy từ bảng dịch theo tên này.")]
         [SerializeField] protected string itemName;
+        [InspectorName("Biểu tượng")]
         [SerializeField] protected Sprite icon;
         [SerializeField, InspectorName("Màu tên và sao trang bị")]
         [Tooltip("Thiết lập hiển thị riêng của món đồ. Tổng số sao bằng 0 sẽ dùng hiển thị mặc định.")]
         private EquipmentQualityDisplay qualityDisplay;
-        [SerializeField, Min(0), InspectorName("Giá bán cửa hàng (vendorSellPrice)")] private int vendorSellPrice;
+        [InspectorName("Giá bán cho cửa hàng (vàng)")]
+        [SerializeField, Min(0)] private int vendorSellPrice;
 
+        [InspectorName("Cấp tài khoản tối thiểu")]
         [SerializeField, Min(0)]
         [Tooltip("Cấp tài khoản phải lớn hơn ngưỡng này mới được đeo. Ví dụ ngưỡng 10 cần cấp 11. Đặt 0 để mở từ cấp 1.")]
         private int playerLevelThreshold;
         [SerializeField, InspectorName("Lớp hero được sử dụng")]
         [Tooltip("Thêm các lớp được phép trang bị món này. Danh sách trống cho phép mọi lớp có animation tương thích với vũ khí.")]
         private List<HeroClass> allowedHeroClasses = new();
+        [InspectorName("Bộ trang bị")]
         [SerializeField] private EquipmentSetData equipmentSet;
         [SerializeField, InspectorName("Ngũ Hành trang bị")]
         private WuxingElement equipmentElement;
-        [SerializeField, InspectorName("Kích hoạt Ngũ Hành")]
+        [InspectorName("Kích hoạt Ngũ Hành")]
+        [SerializeField]
         private EquipmentElementActivation elementActivation;
 
+        [InspectorName("Trang bị mặc định"), Tooltip("Hồ sơ mới có sẵn món này.")]
         [Space]
         [SerializeField] protected bool isDefaultItem;
+        [InspectorName("Mở khóa mặc định"), Tooltip("Hồ sơ mới có sẵn món này.")]
         [SerializeField] protected bool isUnlockedByDefault;
 
         [SerializeField, HideInInspector] private bool useInitialEquipmentStats;
@@ -60,10 +69,12 @@ namespace MrX.Armory
         [SerializeField, HideInInspector] private List<EquipmentEnhancementStat> perLevelEnhancementStats;
         [SerializeField, HideInInspector] private List<FixedEquipmentStat> fixedStats = new();
 
+        [InspectorName("Các cấp cường hóa")]
         [Space]
         [SerializeField] protected List<ItemLevel> itemLevels;
 
-        [Header("Crafting — unlock equipment, independent of Item Levels")]
+        [Header("Crafting · Rèn mở khóa, không liên quan cấp cường hóa")]
+        [InspectorName("Công thức rèn")]
         [SerializeField] protected MrX.Crafting.CraftingRecipe crafting = new MrX.Crafting.CraftingRecipe();
         public MrX.Crafting.CraftingRecipe Crafting => crafting;
 
@@ -200,9 +211,13 @@ namespace MrX.Armory
     {
         public const int DefaultRecoveryIntervalSeconds = 5;
 
+        [InspectorName("Quay ngẫu nhiên"), Tooltip("Bật để mỗi món nhận một giá trị ngẫu nhiên trong khoảng tối thiểu và tối đa.")]
         [SerializeField] private bool hasRollRange;
+        [InspectorName("Tối thiểu")]
         [SerializeField] private float minValue;
+        [InspectorName("Tối đa")]
         [SerializeField] private float maxValue;
+        [InspectorName("Chu kỳ hồi (giây)"), Tooltip("Chỉ dùng cho chỉ số hồi theo chu kỳ.")]
         [SerializeField, Min(0)] private int recoveryIntervalSeconds;
 
         private bool HasValidRange => hasRollRange && !float.IsNaN(minValue) && !float.IsInfinity(minValue) &&
@@ -336,15 +351,17 @@ namespace MrX.Armory
     public enum EquipmentEnhancementMode
     {
         // Entries authored before enhancement modes retain their original units.
-        Legacy = 0,
-        Flat = 1,
-        Percent = 2
+        [InspectorName("Legacy · Thiết lập cũ")] Legacy = 0,
+        [InspectorName("Flat · Cộng số")] Flat = 1,
+        [InspectorName("Percent · Cộng %")] Percent = 2
     }
 
     [Serializable]
     public sealed class EquipmentEnhancementStat : StatData
     {
+        [InspectorName("Cách cộng")]
         [SerializeField] private EquipmentEnhancementMode mode;
+        [InspectorName("Chu kỳ hồi (giây)"), Tooltip("Chỉ dùng cho chỉ số hồi theo chu kỳ.")]
         [SerializeField, Min(0)] private int recoveryIntervalSeconds;
 
         public EquipmentEnhancementMode Mode => mode;
@@ -354,27 +371,37 @@ namespace MrX.Armory
     [Serializable]
     public sealed class EquipmentElementActivation
     {
-        [SerializeField, InspectorName("Dùng kích hoạt (enabled)")]
+        [InspectorName("Dùng kích hoạt")]
+        [SerializeField]
         private bool enabled;
-        [SerializeField, InspectorName("Hệ yêu cầu (requiredElement)")]
+        [InspectorName("Hệ yêu cầu")]
+        [SerializeField]
         [Tooltip("Cần hai trong ba nguồn cùng hệ: hai vị trí bên dưới và Ấn Ngũ Hành của nhân vật.")]
         private WuxingElement requiredElement;
-        [SerializeField, InspectorName("Vị trí thứ nhất (firstSlot)")]
+        [InspectorName("Vị trí thứ nhất")]
+        [SerializeField]
         private EquipmentSlot firstSlot;
-        [SerializeField, InspectorName("Vị trí thứ hai (secondSlot)")]
+        [InspectorName("Vị trí thứ hai")]
+        [SerializeField]
         private EquipmentSlot secondSlot;
-        [SerializeField, InspectorName("Chỉ số thưởng (bonusStatType)")]
+        [InspectorName("Chỉ số thưởng")]
+        [SerializeField]
         private StatType bonusStatType;
-        [SerializeField, InspectorName("Điểm tối thiểu (bonusMin)")]
+        [InspectorName("Điểm tối thiểu")]
+        [SerializeField]
         private int bonusMin;
-        [SerializeField, InspectorName("Điểm tối đa (bonusMax)")]
+        [InspectorName("Điểm tối đa")]
+        [SerializeField]
         private int bonusMax;
+        [InspectorName("Tăng đều mỗi cấp cường hóa")]
         [SerializeField]
         private EquipmentElementPerLevelEnhancement bonusPerLevelEnhancement;
-        [SerializeField, InspectorName("Mức tăng theo mốc (bonusEnhancementSteps)")]
+        [InspectorName("Mức tăng theo mốc cường hóa")]
+        [SerializeField]
         [Tooltip("Cộng vào giá trị đã quay khi đạt mốc. Số điểm đã cộng được giữ ở các cấp sau.")]
         private List<EquipmentElementEnhancementStep> bonusEnhancementSteps;
-        [SerializeField, InspectorName("Chỉ số thưởng bổ sung (additionalBonuses)")]
+        [InspectorName("Chỉ số thưởng bổ sung")]
+        [SerializeField]
         private List<EquipmentElementActivationBonus> additionalBonuses = new();
 
         public bool Enabled => enabled && WuxingEncounter.IsElement(requiredElement) && firstSlot != secondSlot;
@@ -419,15 +446,20 @@ namespace MrX.Armory
     [Serializable]
     public struct EquipmentElementActivationBonus
     {
-        [SerializeField, InspectorName("Chỉ số thưởng (statType)")]
+        [InspectorName("Chỉ số thưởng")]
+        [SerializeField]
         private StatType statType;
-        [SerializeField, InspectorName("Điểm tối thiểu (min)")]
+        [InspectorName("Điểm tối thiểu")]
+        [SerializeField]
         private int min;
-        [SerializeField, InspectorName("Điểm tối đa (max)")]
+        [InspectorName("Điểm tối đa")]
+        [SerializeField]
         private int max;
+        [InspectorName("Tăng đều mỗi cấp cường hóa")]
         [SerializeField]
         private EquipmentElementPerLevelEnhancement perLevelEnhancement;
-        [SerializeField, InspectorName("Mức tăng theo mốc (enhancementSteps)")]
+        [InspectorName("Mức tăng theo mốc cường hóa")]
+        [SerializeField]
         [Tooltip("Cộng vào giá trị đã quay khi đạt mốc. Số điểm đã cộng được giữ ở các cấp sau.")]
         private List<EquipmentElementEnhancementStep> enhancementSteps;
 
@@ -441,8 +473,11 @@ namespace MrX.Armory
     [Serializable]
     public struct EquipmentElementPerLevelEnhancement
     {
+        [InspectorName("Tăng đều mỗi cấp")]
         [SerializeField] private bool enabled;
+        [InspectorName("Số điểm cộng mỗi cấp")]
         [SerializeField] private int amount;
+        [InspectorName("Cấp cường hóa tối đa được tính")]
         [SerializeField, Min(0)] private int maximumLevel;
 
         internal float GetPoints(int level)
@@ -456,9 +491,11 @@ namespace MrX.Armory
     [Serializable]
     public struct EquipmentElementEnhancementStep
     {
-        [SerializeField, Min(1), InspectorName("Mốc cường hóa (level)")]
+        [InspectorName("Mốc cường hóa")]
+        [SerializeField, Min(1)]
         private int level;
-        [SerializeField, InspectorName("Số điểm cộng (amount)")]
+        [InspectorName("Số điểm cộng")]
+        [SerializeField]
         [Tooltip("Với chỉ số theo %, nhập số điểm phần trăm.")]
         private int amount;
 
@@ -469,13 +506,21 @@ namespace MrX.Armory
     [Serializable]
     public sealed class FixedEquipmentStat
     {
+        [InspectorName("Chỉ số")]
         [SerializeField] private StatType statType;
+        [InspectorName("Mã lần quay"), Tooltip("Phân biệt hai dòng cùng loại chỉ số trong dữ liệu lưu.")]
         [SerializeField] private string rollId;
+        [InspectorName("Quay ngẫu nhiên"), Tooltip("Bật để mỗi món nhận một giá trị ngẫu nhiên trong khoảng tối thiểu và tối đa.")]
         [SerializeField] private bool hasRollRange;
+        [InspectorName("Giá trị"), Tooltip("Dùng khi không quay ngẫu nhiên.")]
         [SerializeField] private float value;
+        [InspectorName("Tối thiểu")]
         [SerializeField] private float min;
+        [InspectorName("Tối đa")]
         [SerializeField] private float max;
+        [InspectorName("Chu kỳ hồi (giây)"), Tooltip("Chỉ dùng cho chỉ số hồi theo chu kỳ.")]
         [SerializeField, Min(0)] private int recoveryIntervalSeconds;
+        [InspectorName("Hiện trong game")]
         [SerializeField] private bool isVisibleOnUI = true;
         [NonSerialized] private float? resolvedValue;
 
@@ -537,15 +582,21 @@ namespace MrX.Armory
     {
         [Obsolete("Migrating to Price")]
         [SerializeField, HideInInspector] protected int cost;
+        [InspectorName("Giá nâng lên cấp này")]
         [SerializeField] protected Price price;
 
         [SerializeField, HideInInspector] private int runeSocketsUnlocked;
 
+        [InspectorName("Độ hiếm")]
         [Space]
         [SerializeField] protected ItemRarityType itemRarity;
+        [InspectorName("Chỉ số")]
         [SerializeField] protected List<EquipmentStatData> stats;
+        [InspectorName("Chỉ số cộng khi cường hóa")]
         [SerializeField] private List<EquipmentEnhancementStat> enhancementStats = new List<EquipmentEnhancementStat>();
+        [InspectorName("Kỹ năng đi kèm (kiểu cũ)"), Tooltip("Dữ liệu cũ. Nên dùng ô Attached Ability Levels.")]
         [SerializeField] protected List<AbilityType> attachedAbilities;
+        [InspectorName("Kỹ năng đi kèm"), Tooltip("Chỉ tính cấp hiện tại, không cộng dồn các cấp trước.")]
         [SerializeField] private List<EquipmentAttachedAbility> attachedAbilityLevels;
 
         [Obsolete("Migrating to Price")]
@@ -669,7 +720,9 @@ namespace MrX.Armory
     [Serializable]
     public struct EquipmentAttachedAbility
     {
+        [InspectorName("Kỹ năng")]
         [SerializeField] private AbilityType ability;
+        [InspectorName("Cấp kỹ năng"), Tooltip("Cấp 1 hiển thị +1, cấp 2 hiển thị +2.")]
         [SerializeField, Min(1)] private int level;
 
         public AbilityType Ability => ability;

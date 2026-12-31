@@ -10,8 +10,11 @@ namespace MrX
     [Serializable]
     public sealed class StageClearReward
     {
+        [InspectorName("Thẻ hero")]
         [SerializeField, Min(0)] private int heroCards;
+        [InspectorName("Búa đục lỗ")]
         [SerializeField, Min(0)] private int hammers;
+        [InspectorName("Rune phẩm Thường")]
         [SerializeField, Min(0)] private int commonRunes;
 
         public int HeroCards => Mathf.Max(0, heroCards);

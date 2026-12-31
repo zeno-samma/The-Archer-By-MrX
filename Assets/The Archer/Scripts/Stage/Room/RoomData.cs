@@ -10,9 +10,11 @@ namespace MrX
     [System.Serializable]
     public class RoomData
     {
+        [InspectorName("Vật thể môi trường")]
         [SerializeField] protected PrefabData[] prefabs;
         public PrefabData[] Prefabs => prefabs;
 
+        [InspectorName("Các đợt quái")]
         [SerializeField] protected WaveData[] waves;
         public WaveData[] Waves => waves;
 
@@ -23,27 +25,35 @@ namespace MrX
             waves = encounters;
         }
 
+        [InspectorName("Vị trí người chơi xuất hiện")]
         [SerializeField] protected Vector3 playerSpawnPoint;
         public Vector3 PlayerSpawnPoint => playerSpawnPoint;
 
+        [InspectorName("Nhóm xáo trộn phòng"), Tooltip("Các phòng cùng số được đổi chỗ ngẫu nhiên cho nhau. Đặt 0 để phòng đứng yên.")]
         [SerializeField] protected int groupId = 0;
         public int GroupId => groupId;
 
+        [InspectorName("Nhạc riêng của phòng"), Tooltip("Để trống thì dùng nhạc của ải.")]
         [SerializeField] protected AudioData roomMusic;
         public AudioData RoomMusic => roomMusic;
 
+        [InspectorName("Chờ trước đợt đầu (giây)")]
         [SerializeField] protected float firstWaveStartDelay;
         public float FirstWaveStartDelay => firstWaveStartDelay;
 
+        [InspectorName("Nghỉ giữa hai đợt (giây)")]
         [SerializeField] protected float delayBetweenWaves;
         public float DelayBetweenWaves => delayBetweenWaves;
 
+        [InspectorName("Chờ trước khi mở lối ra (giây)")]
         [SerializeField] protected float delayBeforeExitSpawn;
         public float DelayBeforeExitSpawn => delayBeforeExitSpawn;
 
+        [InspectorName("Cách camera di chuyển")]
         [SerializeField] protected CameraMovementType cameraMovementType;
         public CameraMovementType CameraMovementType => cameraMovementType;
 
+        [InspectorName("Giới hạn vùng camera"), Tooltip("Các điểm bao quanh vùng camera được phép di chuyển.")]
         [SerializeField] protected Vector2[] cameraConfinementPolygon;
         public Vector2[] CameraConfinementPolygon => cameraConfinementPolygon;
 
@@ -98,9 +108,11 @@ namespace MrX
     [System.Serializable]
     public class PrefabData
     {
+        [InspectorName("Vật thể")]
         [SerializeField] protected GameObject prefab;
         public GameObject Prefab => prefab;
 
+        [InspectorName("Vị trí, góc xoay và tỉ lệ")]
         [SerializeField] protected TransformData transformData;
         public TransformData TransformData => transformData;
 
@@ -134,12 +146,15 @@ namespace MrX
     [System.Serializable]
     public class TransformData
     {
+        [InspectorName("Vị trí")]
         [SerializeField] protected Vector3 position;
         public Vector3 Position => position;
 
+        [InspectorName("Góc xoay")]
         [SerializeField] protected Quaternion rotation;
         public Quaternion Rotation => rotation;
 
+        [InspectorName("Tỉ lệ kích thước")]
         [SerializeField] protected Vector3 localScale;
         public Vector3 LocalScale => localScale;
 

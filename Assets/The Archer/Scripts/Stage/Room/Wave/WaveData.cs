@@ -12,15 +12,19 @@ namespace MrX
     [System.Serializable]
     public class WaveData
     {
+        [InspectorName("Quái xuất hiện")]
         [SerializeField] protected List<EnemySpawnData> enemySpawns = new List<EnemySpawnData>();
         public List<EnemySpawnData> EnemySpawns => enemySpawns;
 
+        [InspectorName("Rương xuất hiện")]
         [SerializeField] protected List<ChestSpawnData> chestSpawns = new List<ChestSpawnData>();
         public List<ChestSpawnData> ChestSpawns => chestSpawns;
 
+        [InspectorName("Nhóm xáo trộn đợt"), Tooltip("Các đợt cùng số được đổi chỗ ngẫu nhiên cho nhau. Đặt 0 để đợt đứng yên.")]
         [SerializeField] protected int groupId = 0;
         public int GroupId => groupId;
 
+        [InspectorName("Kinh nghiệm cả đợt"), Tooltip("Tổng XP trong trận nhận được khi dọn xong đợt.")]
         [SerializeField] protected float waveDropExpericence;
         public float WaveDropExperience => waveDropExpericence;
 
@@ -29,18 +33,23 @@ namespace MrX
         [Obsolete("Migrating to Rewards")]
         public int WaveDropGold => waveDropGold;
 
+        [InspectorName("Tiền thưởng của đợt")]
         [SerializeField] protected List<Price> rewards = new List<Price>();
         public List<Price> Rewards => rewards;
 
+        [InspectorName("Nghỉ riêng sau đợt này (giây)"), Tooltip("Số âm thì dùng ô Delay Between Waves của phòng.")]
         [SerializeField] protected float customWaveEndDelay = -1;
         public float CustomWaveEndDelay => customWaveEndDelay;
 
+        [InspectorName("Biểu tượng đợt")]
         [SerializeField] protected Sprite icon;
         public Sprite Icon => icon;
 
+        [InspectorName("Nhạc riêng của đợt"), Tooltip("Để trống thì giữ nhạc đang phát.")]
         [SerializeField] protected AudioData waveMusic;
         public AudioData WaveMusic => waveMusic;
 
+        [InspectorName("Boss theo Ngũ Hành"), Tooltip("Bật để boss của đợt này có hệ Ngũ Hành ở các mức độ khó.")]
         [SerializeField] private bool useWuxingBoss;
         public bool UseWuxingBoss => useWuxingBoss;
 

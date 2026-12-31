@@ -19,6 +19,7 @@ namespace MrX.Abilities
     [System.Serializable]
     public class SniperAbilityLevel : AbilityLevel
     {
+        [InspectorName("Đường hệ số sát thương theo khoảng cách"), Tooltip("Trục ngang là khoảng cách tới quái, trục dọc là hệ số nhân sát thương.")]
         [SerializeField] protected AnimationCurve distanceDamageMultiplierCurve;
         public AnimationCurve DistanceDamageMultiplierCurve => distanceDamageMultiplierCurve;
     }
