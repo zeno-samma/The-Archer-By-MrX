@@ -44,6 +44,7 @@ namespace MrX.UI
                 showcase.Next.onClick.AddListener(PreviewNext);
                 showcase.Upgrade.onClick.AddListener(PreviewUpgrade);
                 showcase.Choose.onClick.AddListener(ChoosePreview);
+                showcase.Unlock.onClick.AddListener(UnlockPreview);
                 MenuLanguage.Changed += OnLanguageChanged;
             }
             if (upgradePopupRoot)
@@ -148,6 +149,14 @@ namespace MrX.UI
                 EventSystem.current.SetSelectedGameObject(showcase.Next.gameObject);
         }
 
+        private void UnlockPreview()
+        {
+            if (!CanUsePreview || !Armory.TryUnlockHeroWithCards(preview)) return;
+            RefreshPreview();
+            if (EventSystem.current)
+                EventSystem.current.SetSelectedGameObject((showcase.Choose.interactable ? showcase.Choose : showcase.Next).gameObject);
+        }
+
         private void OnDestroy()
         {
             MenuLanguage.Changed -= OnLanguageChanged;
@@ -158,6 +167,7 @@ namespace MrX.UI
                 showcase.Next.onClick.RemoveListener(PreviewNext);
                 showcase.Upgrade.onClick.RemoveListener(PreviewUpgrade);
                 showcase.Choose.onClick.RemoveListener(ChoosePreview);
+                showcase.Unlock.onClick.RemoveListener(UnlockPreview);
             }
             if (closeButton) closeButton.onClick.RemoveListener(Close);
             if (selectButton) selectButton.onClick.RemoveListener(SelectHero);

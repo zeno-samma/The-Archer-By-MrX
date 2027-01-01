@@ -21,18 +21,14 @@ namespace MrX.Quests
         [SerializeField] private List<string> claimedMilestones = new List<string>();
         public int ActiveDay => activeDay;
 
-        public bool EnsureDay(DateTime utcNow, int utcOffsetHours)
+        public bool EnsureDay(DateTime utcNow)
         {
-            var day = DailyResetClock.GetDay(utcNow, utcOffsetHours);
-            // A clock rollback must not reopen already claimed rewards.
-            if (day <= activeDay) return false;
-            activeDay = day;
-            Entries.Clear(); Milestones.Clear();
-            return true;
+            bool changed = DailyResetClock.Advance(ref activeDay, utcNow, out bool newDay);
+            if (newDay) { Entries.Clear(); Milestones.Clear(); }
+            return changed;
         }
 
-        public TimeSpan TimeUntilReset(DateTime utcNow, int utcOffsetHours) =>
-            DailyResetClock.TimeUntilReset(activeDay, utcNow, utcOffsetHours);
+        public TimeSpan TimeUntilReset(DateTime utcNow) => DailyResetClock.TimeUntilReset(activeDay, utcNow);
 
         private List<DailyQuestProgress> Entries => entries ?? (entries = new List<DailyQuestProgress>());
         private List<string> Milestones => claimedMilestones ?? (claimedMilestones = new List<string>());

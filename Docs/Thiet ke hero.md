@@ -1,6 +1,6 @@
 # Thiết kế ba hero: Hiệp sĩ, Hộ pháp, Pháp sư
 
-> Người dùng duyệt thiết kế và duyệt đưa vào game ngày 30/12/2026. **Từ ngày 31/12/2026, người chơi chỉ dùng được Cung thủ. Pháp sư, Hiệp sĩ và Hộ pháp mở trong Unity Editor để chơi thử, còn trong bản build thì khóa và bị che thành bóng đen.** Mở lại bằng cách đặt `unlockAccountLevel` từ 1 trở lên, hoặc bật `openInEditor` để chỉ chơi thử trong Editor. Các bảng chỉ số bên dưới là mục tiêu ở cấp 59 với bộ trang bị riêng sau này. Số đang chạy trong game nằm ở mục [Bản chơi thử](#bản-chơi-thử).
+> Người dùng duyệt thiết kế và duyệt đưa vào game ngày 30/12/2026. **Từ ngày 31/12/2026, chỉ Cung thủ mở sẵn. Pháp sư, Hiệp sĩ và Hộ pháp khóa, bị che thành bóng đen và mở bằng 10 thẻ của chính hero đó (`unlockCards`).** Muốn chơi thử trong Unity mà không cần thẻ thì bật `openInEditor`. Các bảng chỉ số bên dưới là mục tiêu ở cấp 59 với bộ trang bị riêng sau này. Số đang chạy trong game nằm ở mục [Bản chơi thử](#bản-chơi-thử).
 
 ![Thẻ chỉ số ba hero](Images/Heroes/Hero-chi-so.png)
 
@@ -233,6 +233,6 @@ Khi đưa vào game, tốc độ phát phải nhân theo tốc đánh để kh�
 
 1. Vũ khí đã có riêng cho từng hero. Làm chín vị trí còn lại theo mục tiêu ở bảng chỉ số, rồi đo lại ở ba mốc 3-3, 6-3, 9-3. Hiện chín vị trí còn lại dùng chung đồ của Cung thủ.
 2. Đã xong ngày 31/12/2026: mỗi hero có cây kỹ năng riêng, xem [Skill Tree](Skill%20Tree.md).
-3. Quyết định cách mở khóa và cấp tài khoản mở từng hero trước khi đưa vào bản build.
+3. Cách mở khóa đã chốt là 10 thẻ mỗi hero. Còn thiếu nguồn thẻ cho hero khóa, người dùng tự thiết kế. Trước khi phát hành phải có nguồn hoặc đặt `unlockCards` về 0.
 
 Sáu thẻ mũi tên đã có bản riêng cho ba hero này, xem mục **Thẻ mũi tên bản riêng**. Các thẻ còn lại chỉ có nghĩa với mũi tên vẫn bị loại khỏi lượt chọn (`blockedAbilities`). Kỹ năng Glacial Orb cũ của Pháp sư không còn dùng.

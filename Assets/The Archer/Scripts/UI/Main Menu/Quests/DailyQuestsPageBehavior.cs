@@ -101,7 +101,9 @@ namespace MrX.UI
                 energyLabel.text = $"{economy.Energy.Amount}/{economy.Settings.maximumEnergy}";
             }
             var remaining = manager.TimeUntilReset;
-            resetText.text = dailyLabel && MenuLanguage.Code == "vi"
+            if (!TrustedClock.IsConfirmed)
+                resetText.text = MenuLanguage.Code == "vi" ? "Có mạng để mở ngày mới" : "Go online to start a new day";
+            else resetText.text = dailyLabel && MenuLanguage.Code == "vi"
                 ? $"Làm mới sau {(int)remaining.TotalHours:00} giờ {remaining.Minutes:00} phút"
                 : $"Resets in {(int)remaining.TotalHours:00}h {remaining.Minutes:00}m";
         }

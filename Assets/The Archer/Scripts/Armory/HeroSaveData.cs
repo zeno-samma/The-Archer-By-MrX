@@ -13,6 +13,8 @@ namespace MrX
         [SerializeField] protected int level;
 
         [SerializeField, Min(0)] private int shards;
+        // Kept apart from isUlocked, which old saves and Editor testing also set.
+        [SerializeField] private bool unlockedWithCards;
         // Retains the old save field. Equipment sockets are now stored on each item.
         [SerializeField] private string[] equippedRuneIds;
 
@@ -22,6 +24,20 @@ namespace MrX
 
         public bool CanReceiveCardDrop(HeroData hero) =>
             hero != null && hero.Id == id && IsUnlocked && level >= 0 && level < hero.HeroLevelCount - 1;
+
+        public bool CanCollectUnlockCards(HeroData hero) =>
+            hero != null && hero.Id == id && !IsUnlocked && hero.UnlockCards > 0;
+
+        public bool CanUnlockWithCards(HeroData hero) => CanCollectUnlockCards(hero) && shards >= hero.UnlockCards;
+
+        internal bool TryUnlockWithCards(HeroData hero)
+        {
+            if (!CanUnlockWithCards(hero)) return false;
+            shards -= hero.UnlockCards;
+            unlockedWithCards = isUlocked = true;
+            IsAccessLocked = false;
+            return true;
+        }
 
         public static int GetUpgradeCardCost(int currentLevelIndex) =>
             currentLevelIndex >= HeroData.MaxLevel - 1 ? 0 : 75 * (Mathf.Max(0, currentLevelIndex) + 1);
@@ -58,8 +74,9 @@ namespace MrX
 
         internal void RefreshAccess(HeroData hero, int accountLevel)
         {
-            IsAccessLocked = hero.IsLockedForAccount(accountLevel);
-            if (!IsAccessLocked && (hero.IsDefaultHero || hero.IsUnlockedByDefault || hero.UnlockAccountLevel > 0 || hero.IsOpenForTesting))
+            bool openedWithCards = unlockedWithCards && hero.UnlockCards > 0;
+            IsAccessLocked = !openedWithCards && hero.IsLockedForAccount(accountLevel);
+            if (!IsAccessLocked && (openedWithCards || hero.IsDefaultHero || hero.IsUnlockedByDefault || hero.UnlockAccountLevel > 0 || hero.IsOpenForTesting))
                 isUlocked = true;
         }
         public int Level

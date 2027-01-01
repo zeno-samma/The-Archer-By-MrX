@@ -76,7 +76,7 @@ namespace MrX.Rewards
         void Grant(LuckyGrant grant);
         Sprite Icon(LuckyGrant grant);
     }
-    public enum LuckyPurchaseResult { Ready, Success, InsufficientGems, InvalidConfiguration, PendingReward, Busy, RewardUnavailable, NoAdSpinsRemaining, AdRequired }
+    public enum LuckyPurchaseResult { Ready, Success, InsufficientGems, InvalidConfiguration, PendingReward, Busy, RewardUnavailable, NoAdSpinsRemaining, AdRequired, TimeUnconfirmed }
     public sealed class LuckyRewardsService
     {
         public LuckyRewardsSave Save { get; }
@@ -87,7 +87,7 @@ namespace MrX.Rewards
         private readonly Func<DateTime> utcNow;
 
         public LuckyRewardsService(ICurrenciesManager wallets, ISaveManager persistence, ILuckyRewardDelivery delivery)
-            : this(wallets, persistence, delivery, () => DateTime.UtcNow) { }
+            : this(wallets, persistence, delivery, () => TrustedClock.UtcNow) { }
 
         internal LuckyRewardsService(ICurrenciesManager wallets, ISaveManager persistence, ILuckyRewardDelivery delivery,
             Func<DateTime> utcNow)
@@ -134,6 +134,7 @@ namespace MrX.Rewards
             var settings = GetEvent(table);
             if (usedAd && settings == null) return LuckyPurchaseResult.InvalidConfiguration;
             if (!usedAd && settings != null) return LuckyPurchaseResult.AdRequired;
+            if (settings != null && !TrustedClock.IsReal(now)) return LuckyPurchaseResult.TimeUnconfirmed;
             var progress = ProgressAt(table, settings, now);
             if (usedAd && progress.ads >= settings.adSpinsPerDay) return LuckyPurchaseResult.NoAdSpinsRemaining;
             if (settings != null && progress.spins < int.MaxValue) milestone = settings.AtSpin(progress.spins + 1);
@@ -252,10 +253,10 @@ namespace MrX.Rewards
         {
             if (settings == null) return default;
             int day = settings.DayAt(now);
-            var stored = Save.FindWheel(table.id);
-            day = stored?.CurrentDay(day) ?? day;
             int season = settings.SeasonAt(day);
-            season = stored?.CurrentSeason(season) ?? season;
+            var stored = Save.FindWheel(table.id);
+            if (stored != null && !TrustedClock.IsReal(now)) { day = stored.adDay; season = stored.season; }
+            else if (stored?.AlignWith(day, season) == true) persistence.Save(false);
             return (season, day, stored?.SpinsIn(season) ?? 0, stored?.AdsIn(day, settings.adSpinsPerDay) ?? 0);
         }
 

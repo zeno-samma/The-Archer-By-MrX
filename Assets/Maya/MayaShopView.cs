@@ -29,7 +29,7 @@ namespace MrX.UI
             clock.SetActive(timed);
             if(timed)
             {
-                var remain=end.Value-DateTime.UtcNow;
+                var remain=end.Value-TrustedClock.UtcNow;
                 header.text=L("Time left ","Còn ")+(remain.Days>0?remain.Days+L("d "," ngày "):"")+remain.ToString(@"hh\:mm\:ss");
             }
             else header.text=string.IsNullOrEmpty(message)?category switch{

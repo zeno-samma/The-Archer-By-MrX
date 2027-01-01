@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b77901c2f36355148968bdb2d987c09b, type: 3}
+  m_Name: Combat Power Database
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.Combat.CombatPowerDatabase
+  attackWeight: 1
+  toughnessWeight: 2
+  accuracyWeight: 1
+  dodgeWeight: 20
+  resistanceWeight: 4
+  heroLevelWeight: 20
+  skillPointWeight: 10
+  tiers:
+  - vietnameseName: "\u0110\u1ED3ng"
+    englishName: Bronze
+    minimumPower: 0
+    badge: {fileID: 21300000, guid: 3db2c6f946788a0428715be5cd281c5a, type: 3}
+    vietnameseHint: "M\u1EDBi b\u1EAFt \u0111\u1EA7u"
+    englishHint: Just getting started
+  - vietnameseName: "B\u1EA1c"
+    englishName: Silver
+    minimumPower: 5500
+    badge: {fileID: 21300000, guid: 3799f9c23be37ea4e95051ae1eb6a67a, type: 3}
+    vietnameseHint: "\u0110\u1EE7 s\u1EE9c qua m\xE0n 3-3"
+    englishHint: Strong enough for stage 3-3
+  - vietnameseName: "V\xE0ng"
+    englishName: Gold
+    minimumPower: 10000
+    badge: {fileID: 21300000, guid: 277c625725b8a3a449f891692ca32606, type: 3}
+    vietnameseHint: "\u0110\u1EE7 s\u1EE9c qua m\xE0n 6-3"
+    englishHint: Strong enough for stage 6-3
+  - vietnameseName: "B\u1EA1ch Kim"
+    englishName: Platinum
+    minimumPower: 17000
+    badge: {fileID: 21300000, guid: 94504ffb781f5c14ea6702912f8f9527, type: 3}
+    vietnameseHint: "\u0110\u1EE7 s\u1EE9c qua m\xE0n 9-3"
+    englishHint: Strong enough for stage 9-3
+  - vietnameseName: "Kim C\u01B0\u01A1ng"
+    englishName: Diamond
+    minimumPower: 30000
+    badge: {fileID: 21300000, guid: dd79a2aabbf435c4d904411e7abd02d6, type: 3}
+    vietnameseHint: "B\u1EADc cao nh\u1EA5t"
+    englishHint: The highest tier

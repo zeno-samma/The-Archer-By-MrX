@@ -37,11 +37,9 @@ namespace MrX.Achievements
     public sealed class DailyAchievementsSave : ISave
     {
         private const int GoalCount = 4;
-        private const int LegacyResetUtcOffsetHours = 7;
         [SerializeField] private int activeDay = -1;
         [SerializeField] private int[] progress = new int[GoalCount];
         [SerializeField] private int claimed;
-        [SerializeField] private bool usesUtcReset;
         [SerializeField] private AchievementsSave tierProgress;
 
         public int ActiveDay => activeDay;
@@ -57,28 +55,18 @@ namespace MrX.Achievements
 
         internal AchievementsSave TierProgress => tierProgress ??= new AchievementsSave();
 
-        internal TimeSpan TimeUntilReset(DateTime utcNow) => DailyResetClock.TimeUntilReset(activeDay, utcNow, 0);
+        internal TimeSpan TimeUntilReset(DateTime utcNow) => DailyResetClock.TimeUntilReset(activeDay, utcNow);
 
         internal bool EnsureDay(DateTime utcNow)
         {
-            int day = DailyResetClock.GetDay(utcNow, 0);
-            bool migrated = !usesUtcReset;
-            if (migrated)
+            bool changed = DailyResetClock.Advance(ref activeDay, utcNow, out bool newDay);
+            if (!newDay)
             {
-                // The old UTC+7 clock can be a day ahead. Keep its progress and claim flags until UTC midnight.
-                if (activeDay > day && activeDay == DailyResetClock.GetDay(utcNow, LegacyResetUtcOffsetHours))
-                    activeDay = day;
-                usesUtcReset = true;
-            }
-
-            if (day <= activeDay)
-            {
-                if (tierProgress != null) return migrated;
+                if (tierProgress != null) return changed;
                 tierProgress = new AchievementsSave();
                 return true;
             }
 
-            activeDay = day;
             progress = new int[GoalCount];
             claimed = 0;
             tierProgress = new AchievementsSave();

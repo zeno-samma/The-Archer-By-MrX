@@ -613,7 +613,7 @@ namespace MrX
             if (IsTowerRun)
             {
                 var entry = GameController.SaveManager.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey);
-                if (tower == null || !entry.TryEnter(System.DateTime.UtcNow))
+                if (tower == null || !entry.TryEnter(TrustedClock.UtcNow))
                 {
                     FinalizeRunRewards("Loss");
                     // Finish the loading transition before the return request.

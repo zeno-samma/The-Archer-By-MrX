@@ -16,7 +16,6 @@ namespace MrX.UI
     public sealed class StageGoldRewardAd : MonoBehaviour
     {
         private const string DailyUsageSaveKey = "Stage Reward Ad Daily Usage";
-        private const int DefaultResetUtcOffsetHours = 7;
 
         [SerializeField] private Button watchAdButton;
         [SerializeField] private TMP_Text watchAdLabel;
@@ -38,8 +37,6 @@ namespace MrX.UI
         private float nextDailyCheck;
 
         private int DailyLimit => Mathf.Max(1, dailyAdLimit);
-        private int ResetUtcOffsetHours => GameController.DailyQuestsManager?.Database?.resetUtcOffsetHours
-            ?? DefaultResetUtcOffsetHours;
         private static bool AllowsRewardAd => !StageController.IsTowerRun && StageController.CurrentDifficulty is
             (StageDifficulty.Basic or StageDifficulty.Intermediate or StageDifficulty.Hard);
         private bool CanOfferAd => AllowsRewardAd && isActiveAndEnabled && resultScreen.IsOpen && !rewardGranted
@@ -98,7 +95,7 @@ namespace MrX.UI
 
         private bool RefreshDailyUsage()
         {
-            if (!dailyUsage.EnsureDay(DateTime.UtcNow, ResetUtcOffsetHours)) return false;
+            if (!dailyUsage.EnsureDay(TrustedClock.UtcNow)) return false;
             UpdateDailyUsageDisplay();
             GameController.SaveManager.Save(false);
             return true;
@@ -177,7 +174,7 @@ namespace MrX.UI
         private void OnRewardEarned()
         {
             if (!AllowsRewardAd || rewardGranted || !resultScreen.IsOpen || dailyUsage == null) return;
-            dailyUsage.EnsureDay(DateTime.UtcNow, ResetUtcOffsetHours);
+            dailyUsage.EnsureDay(TrustedClock.UtcNow);
             if (dailyUsage.Remaining(DailyLimit) == 0) return;
             rewardGranted = true;
             RefreshAdButton();
@@ -260,7 +257,7 @@ namespace MrX.UI
             {
                 case LuckyRewardKind.HeroShard:
                     var hero = armory.GetHeroData(reward.heroId);
-                    return armory.CanDropHeroCards(hero, reward.amount) &&
+                    return armory.CanGrantHeroCards(hero, reward.amount) &&
                         armory.GetHeroSave(reward.heroId).TryAddShards(reward.amount) ? reward.amount : 0;
                 case LuckyRewardKind.Rune:
                     var rune = RuneInventory.Find(reward.runeId);
@@ -300,14 +297,11 @@ namespace MrX.UI
         [SerializeField] private int activeDay = -1;
         [SerializeField] private int rewardsGranted;
 
-        public bool EnsureDay(DateTime utcNow, int utcOffsetHours)
+        public bool EnsureDay(DateTime utcNow)
         {
-            int day = (int)(utcNow.AddHours(utcOffsetHours).Ticks / TimeSpan.TicksPerDay);
-            if (day <= activeDay) return false;
-
-            activeDay = day;
-            rewardsGranted = 0;
-            return true;
+            bool changed = Quests.DailyResetClock.Advance(ref activeDay, utcNow, out bool newDay);
+            if (newDay) rewardsGranted = 0;
+            return changed;
         }
 
         public int Remaining(int limit) => limit - Mathf.Clamp(rewardsGranted, 0, limit);

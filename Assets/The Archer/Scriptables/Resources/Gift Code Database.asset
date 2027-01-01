@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1b5f96de1a5fe5b43b17af7dd48263d6, type: 3}
+  m_Name: Gift Code Database
+  m_EditorClassIdentifier: Assembly-CSharp::MrX.GiftCodes.GiftCodeDatabase
+  open: 1
+  wrongTriesBeforeWait: 5
+  waitSeconds: 60
+  gemsPerUnusableCard: 1
+  codes:
+  - code: THUHERO7K
+    enabled: 1
+    note: "Th\u1EED k\xEDn n\u1ED9i b\u1ED9: 10 th\u1EBB m\u1ED7i hero \u0111\u1EC3 m\u1EDF kh\xF3a Ph\xE1p s\u01B0, Hi\u1EC7p s\u0129, H\u1ED9 ph\xE1p, k\xE8m g\u1EADy, ki\u1EBFm, r\xECu Th\u01B0\u1EDDng c\u1EE7a \u1EA3i 1"
+    hasStart: 0
+    startsAt:
+      day: 1
+      month: 1
+      year: 2027
+      hour: 0
+      minute: 0
+    hasEnd: 1
+    endsAt:
+      day: 1
+      month: 3
+      year: 2027
+      hour: 0
+      minute: 0
+    usesPerPlayer: 1
+    repeat: 0
+    group: 
+    minimumAccountLevel: 0
+    maximumAccountLevel: 0
+    versions: []
+    rewards:
+    - kind: 4
+      currencyId: gem
+      material: 5
+      item: {fileID: 0}
+      matchEquippedHero: 1
+      rune: {fileID: 0}
+      hero: {fileID: 11400000, guid: 39cb5180b7c56484d88b22b09c25a639, type: 2}
+      amount: 10
+    - kind: 4
+      currencyId: gem
+      material: 5
+      item: {fileID: 0}
+      matchEquippedHero: 1
+      rune: {fileID: 0}
+      hero: {fileID: 11400000, guid: d0a5032bcc0d6174996b2c709a2c5277, type: 2}
+      amount: 10
+    - kind: 4
+      currencyId: gem
+      material: 5
+      item: {fileID: 0}
+      matchEquippedHero: 1
+      rune: {fileID: 0}
+      hero: {fileID: 11400000, guid: 3991bd1fe24a1734183052aad0cd657e, type: 2}
+      amount: 10
+    - kind: 2
+      currencyId: gem
+      material: 5
+      item: {fileID: 11400000, guid: 710e6c12afbae3e438ca43d6bfa14580, type: 2}
+      matchEquippedHero: 0
+      rune: {fileID: 0}
+      hero: {fileID: 0}
+      amount: 1
+    - kind: 2
+      currencyId: gem
+      material: 5
+      item: {fileID: 11400000, guid: 082ed4faeab7ddb4eb80e2c0a7007180, type: 2}
+      matchEquippedHero: 0
+      rune: {fileID: 0}
+      hero: {fileID: 0}
+      amount: 1
+    - kind: 2
+      currencyId: gem
+      material: 5
+      item: {fileID: 11400000, guid: 3535e266e4beee54b81127c542357f17, type: 2}
+      matchEquippedHero: 0
+      rune: {fileID: 0}
+      hero: {fileID: 0}
+      amount: 1
+    messageVietnamese: "M\u1EDF kh\xF3a hero \u1EDF trang Anh h\xF9ng.\nV\u0169 kh\xED \u0111\xE3 c\xF3 trong t\xFAi \u0111\u1ED3."
+    messageEnglish: 'Unlock them on the Heroes page.
+
+      Their weapons are in your bag.'

@@ -41,7 +41,7 @@ namespace MrX.Currency
         private void EnsurePurchaseDay()
         {
             if (Settings == null) return;
-            long day = (long)Math.Floor((utc() + Settings.purchaseResetUtcOffsetHours * 3600d) / 86400d);
+            long day = (long)Math.Floor(utc() / 86400d);
             if (day <= recovery.purchaseDay) return;
             recovery.purchaseDay = day; recovery.energyPurchases = 0;
         }

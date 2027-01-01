@@ -49,7 +49,7 @@ namespace MrX.Quests
         public void RefreshDay()
         {
             if (Save == null) return;
-            var changed = Save.EnsureDay(DateTime.UtcNow, Database.resetUtcOffsetHours);
+            var changed = Save.EnsureDay(TrustedClock.UtcNow);
             foreach (var quest in Database.quests)
                 if (quest.type == DailyQuestType.Login && Save.GetProgress(quest) == 0) changed |= Save.AddProgress(quest, 1);
             if (changed) PersistAndNotify();
@@ -65,7 +65,7 @@ namespace MrX.Quests
             if (changed) PersistAndNotify();
         }
 
-        public TimeSpan TimeUntilReset => Save.TimeUntilReset(DateTime.UtcNow, Database.resetUtcOffsetHours);
+        public TimeSpan TimeUntilReset => Save.TimeUntilReset(TrustedClock.UtcNow);
         public int CompletedCount => Save.CompletedCount(Database.quests);
 
         public bool TryClaimQuest(string id)

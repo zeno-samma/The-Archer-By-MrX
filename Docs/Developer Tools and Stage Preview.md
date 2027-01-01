@@ -31,7 +31,7 @@ Chọn `Assets/The Archer/Scriptables/Developer Tools Settings.asset` trong Insp
 
 ## Thiên Tầng Tháp
 
-Mỗi ngày có một lượt, làm mới lúc 00:00 UTC (07:00 giờ Việt Nam). Xem trước ở sảnh không trừ lượt. Khi phòng Tháp đã tải xong, lượt bắt đầu ở tầng 1. Thắng mới mở tầng kế tiếp. Hết giờ, chết hoặc bỏ cuộc sẽ kết thúc lượt. Không hồi sinh và không nhân đôi thưởng Tháp bằng quảng cáo.
+Mỗi ngày có một lượt, làm mới lúc 00:00 UTC (07:00 giờ Việt Nam). Ngày lấy từ máy chủ Google, nên chỉnh ngày trên điện thoại không có thêm lượt. Nếu chưa xác nhận được giờ thì phải có mạng mới vào được Tháp. Xem trước ở sảnh không trừ lượt. Khi phòng Tháp đã tải xong, lượt bắt đầu ở tầng 1. Thắng mới mở tầng kế tiếp. Hết giờ, chết hoặc bỏ cuộc sẽ kết thúc lượt. Không hồi sinh và không nhân đôi thưởng Tháp bằng quảng cáo.
 
 Hai chế độ Alpha Test và Open dùng chung `Assets/The Archer/Scriptables/Stages/Thien Tang Thap.asset`. Hai ô `showHeavenlyTower` và `openShowHeavenlyTower` quyết định lối vào. Giữ ba đợt, mỗi đợt một boss và `groupId = 0`. Chỉnh cân bằng tại `Assets/The Archer/Scriptables/Stages/Heavenly Tower Balance Settings.asset` qua trường `towerBalance`. Máu và công trong bảng dưới là giá trị mẫu ở cấp 1 với 170 sát thương kỳ vọng mỗi giây và 500 máu hiệu dụng.
 

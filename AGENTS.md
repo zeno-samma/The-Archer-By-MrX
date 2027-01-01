@@ -10,6 +10,13 @@ Tài liệu này là bản đồ để hiểu dự án, chọn đúng nơi thay 
 
 - Yêu cầu trực tiếp của người dùng quyết định mục tiêu và phạm vi công việc. Nếu khác tài liệu này, thực hiện theo yêu cầu đó và cập nhật tài liệu khi phù hợp.
 - **Đánh giá trước khi làm (từ 28/12/2026).** Sau khi nhận nhiệm vụ, trợ lý AI ước tính lượng token và dung lượng cần dùng, so với phần còn lại rồi báo cáo là đủ hay không. Chỉ thực hiện khi người dùng duyệt. Nếu không được duyệt, giữ nguyên dự án và chờ nhiệm vụ khác. Trước khi được duyệt, chỉ đọc ở mức cần để ước tính. Báo cáo gồm hạn mức 5 giờ và hạn mức tuần của tài khoản, phần ngữ cảnh còn lại của phiên, cùng dung lượng ổ đĩa khi nhiệm vụ cần đến, ví dụ build. Ghi rõ số nào là ước tính. Câu hỏi trả lời được ngay thì trả lời luôn.
+- **Dung lượng hình (từ 01/01/2027).** Khi thiết kế, vẽ lại hoặc nhập hình mới, kể cả hình người dùng gửi, trợ lý AI phải báo cáo dung lượng và đề xuất phương án nhẹ nhất mà vẫn đủ nét, cho cả APK và AAB. Chỉ đưa vào dự án khi người dùng duyệt. Áp dụng cho biểu tượng, giao diện, hiệu ứng và hình phủ mô hình 3D.
+  - Báo cáo gồm: số hình, cỡ hiển thị lớn nhất trên màn hình, cỡ xuất, kiểu nén, dung lượng trước đóng gói và phần tăng của file tải APK, AAB. Ghi rõ số nào là ước tính. Nếu có bản nhẹ hơn nhưng kém nét, gửi ảnh so sánh.
+  - Trước khi vẽ mới, xem có dùng lại, đổi màu hoặc kéo giãn (`Sliced`) được hình đang có không.
+  - Cỡ xuất vừa với cỡ hiển thị lớn nhất, không lớn hơn cho chắc. Hình phủ quái, vũ khí, vật phẩm và nền đặt `Max Size` 1024 vì camera trong trận ở xa.
+  - Hình cho Android phải nén ASTC. Hình có mipmap phải có cạnh 256, 512 hoặc 1024. Cạnh khác, như 392, không nén được và Unity đóng gói bản chưa nén mà không báo.
+  - Mốc tham khảo trước đóng gói, tính cả mipmap: 256 ASTC 5×5 khoảng 0,06 MB, 512 khoảng 0,23 MB, 1024 khoảng 0,9 MB. Hình 1024 ASTC 6×6 khoảng 0,63 MB. Hình 512 chưa nén khoảng 1,4 MB.
+  - Sau khi nhập, đọc lại cỡ và định dạng thật trong Unity với nền tảng Android rồi báo kết quả. Lần build sau đối chiếu với số ước tính.
 - Với mỗi công việc, cập nhật phần trăm đã hoàn thành và phần trăm còn lại trong quá trình thực hiện, kèm bước đang làm. Khi chưa biết chính xác khối lượng, ghi rõ đây là ước tính và nêu mốc đã kiểm chứng. Chỉ báo 100% khi hoàn thành cả phần kiểm tra và bàn giao theo yêu cầu.
 - Trước khi sửa, đọc thay đổi đang có và các file liên quan. Giữ công việc của người dùng; không hoàn tác thay đổi ngoài phạm vi.
 - Khi nhiệm vụ đã được duyệt, chủ động hoàn thành các bước cần thiết trong phạm vi đó. Không đặt thêm bước xin xác nhận cho thao tác đọc, sửa hoặc kiểm tra thông thường đã được cho phép.
@@ -54,6 +61,8 @@ URP asset đang được Graphics Settings tham chiếu nằm trong `Assets/The 
 
 **Phiên bản phát hành nằm trong hồ sơ build.** Mỗi hồ sơ giữ bản Player Settings riêng, gồm số phiên bản, mã gói và khóa ký. Ngày 30/12/2026, hồ sơ Google Play ghi `1.0.6` (mã 6), còn `ProjectSettings.asset` ghi `1.0.1` (mã 2). Khi phát hành, tăng số trong hồ sơ Google Play. `Assets/Editor/ArcBornAndroidBuild.cs` dừng build khi hồ sơ, loại gói, mã gói hoặc khóa ký không khớp. Không ghi mật khẩu khóa vào dự án.
 
+**Dung lượng APK thử.** Gradle ghi đè lên APK của lần build trước và không thu nhỏ file, nên nội dung giảm thì APK vẫn nặng như cũ. Trước khi so dung lượng, xóa `Library/Bee/Android/Prj/IL2CPP/Gradle/launcher/build/outputs/apk/debug/launcher-debug.apk` rồi build lại. AAB không bị ảnh hưởng.
+
 ### 3.2. Bản đồ thư mục
 
 | Đường dẫn | Vai trò |
@@ -74,7 +83,7 @@ URP asset đang được Graphics Settings tham chiếu nằm trong `Assets/The 
 | `Library`, `Temp`, `Logs`, `obj`, các file project IDE sinh tự động | Dữ liệu phát sinh; không chỉnh trực tiếp để sửa gameplay |
 | `UserSettings` | Trạng thái cá nhân của Editor; tránh đưa vào thay đổi tính năng nếu không liên quan |
 
-Source gameplay được chia thành `Abilities`, `Achievements`, `Armory`, `Chest`, `Combat`, `Crafting`, `Development`, `Drop`, `Enemy`, `Experience`, `Localization`, `Lucky Rewards`, `Pets`, `Player`, `Progression`, `Projectiles`, `Quests`, `Skill Tree`, `Stage`, `Stats`, `Status Effects`, `UI`, `Upgrades`, cùng `Other`, `Particles`, `Toolkit` và `Editor`.
+Source gameplay được chia thành `Abilities`, `Achievements`, `Armory`, `Chest`, `Combat`, `Crafting`, `Development`, `Drop`, `Enemy`, `Experience`, `Gift Codes`, `Localization`, `Login Gift`, `Lucky Rewards`, `Pets`, `Player`, `Progression`, `Projectiles`, `Quests`, `Skill Tree`, `Stage`, `Stats`, `Status Effects`, `UI`, `Upgrades`, cùng `Other`, `Particles`, `Toolkit` và `Editor`.
 
 ## 4. Nội dung đang được sử dụng
 
@@ -88,7 +97,7 @@ Các số dưới đây là ảnh chụp tại ngày khảo sát, không phải 
 | Ability | 80 |
 | Rarity ability | Common, Rare, Mystic, Legendary; trọng số hiện tại `50 / 30 / 15 / 5` |
 | Item | 390: 10 bộ ải, mỗi bộ ba phẩm. Chín vị trí có 30 món mỗi vị trí, riêng vũ khí có 120 món vì mỗi hero có 30 món riêng |
-| Hero | 4: người chơi chỉ dùng được Ranger. Mage, Knight và Guardian chỉ mở trong Editor để chơi thử, bản build khóa |
+| Hero | 4: Ranger mở sẵn. Mage, Knight và Guardian khóa, mở bằng 10 thẻ của chính hero đó |
 | Permanent upgrade | 9 trong dữ liệu, 7 đang mở. `UpgradesDatabase.IsAvailable` loại HPRecovery và Revive |
 | Cây kỹ năng | Mỗi hero một cây 16 ô, 99 điểm. Nhánh Lướt và Bị động dùng chung, nhánh giữa riêng từng hero |
 | Chest trong trận | 2 loại trong Chests Database: Good, Evil. Health còn trong enum và source |
@@ -255,6 +264,8 @@ XP đi qua `ExperienceManager`; khi đủ ngưỡng, UI chờ drop/thông báo c
 | `Crafting Inventory` | Mảnh riêng theo ItemData ID và bốn nguyên liệu rèn lâu dài |
 | `Daily Quests` | Tiến độ nhiệm vụ, ngày reset và cờ nhận thưởng nhiệm vụ/mốc hằng ngày |
 | `Daily Achievements` | Tiến độ và cờ nhận thưởng của toàn bộ trang Thành tựu theo ngày UTC |
+| `Login Gift` | Số ô quà 7 ngày đã nhận, ngày nhận gần nhất và ngày bảng quà tự mở gần nhất |
+| `Gift Codes` | Mã quà đã dùng, nhóm mã, tổng số lần và số lần trong ngày gần nhất |
 | Currency ID, ví dụ `gold` | Ví lâu dài |
 | Currency ID + `:___GAMEPLAY___` | Ví tạm của lượt chơi |
 
@@ -377,7 +388,7 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 - Menu dùng prefab có sẵn; nếu chưa có prefab thì tạo view từ cấu hình. Dock thay ô hình cuộn giấy `ui_5` bằng tab QUESTS có chức năng; không thêm một hàng dock mới.
 - Năm nhiệm vụ mặc định là hoàn thành stage 3 lần, hạ 50 quái, nhặt 3 item, đăng nhập và nâng hero một lần. Source chưa có resource node; không trình bày nó như tài nguyên đã được triển khai. Phần thưởng hiện dùng ví gold lâu dài.
 - Hook tiến độ nằm trong `StageController.OnExitReached`, `RoomBehavior.ProcessDefeatedEnemy`, `DropManager.OnDropPickedUp` và setter `HeroSaveData.Level`. Không cộng lại các sự kiện này khi chỉ phục hồi save.
-- Ngày reset mặc định là 00:00 UTC+7, đổi được trong database. Đồng hồ và tiến độ dùng cùng ranh giới ngày; ngày lùi không được mở lại thưởng đã nhận. Chưa có thời gian máy chủ để chống người dùng chỉnh đồng hồ tiến lên.
+- Ngày reset là 00:00 UTC. Đồng hồ và tiến độ dùng cùng ranh giới ngày; ngày lùi không được mở lại thưởng đã nhận. Ngày lấy từ `TrustedClock`, xem mục **Đồng hồ cho quà theo ngày**.
 - Mốc rương mở theo số nhiệm vụ hoàn thành, không đợi nhận thưởng từng nhiệm vụ. Cả thưởng nhiệm vụ và thưởng rương đều nhận một lần trong ngày. Reward được manager đọc từ database, kiểm tra ví trước khi đánh dấu đã nhận.
 - GO của nhiệm vụ chiến đấu/nhặt item đưa về trang stage; GO nâng hero mở Armory với tab Heroes. CLAIM chuyển thành CLAIMED và khóa nút sau khi nhận. Cấu hình và save dùng ID chuỗi ổn định; đổi ID sẽ tạo danh tính nhiệm vụ mới.
 - Nền sheet, hàng nhiệm vụ và vùng phụ dùng `ui_slot` với `Image.Type.Sliced`. Placeholder art thay được trong database; cần rebuild prefab để cập nhật các reference/typography đã được tạo trong hierarchy.
@@ -396,7 +407,7 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 - Trang dùng pool bằng số hàng của nhóm lớn nhất (mặc định 12) thay vì tạo 48 hàng. Chỉ cập nhật nội dung khi dirty; không tạo lại UI khi đổi nhóm. Nhóm mới mở xếp thưởng nhận được trước, chưa đạt tiếp theo, đã nhận cuối cùng. Giữ nguyên vị trí hàng trong lúc nhận thưởng để nhấp đúp không vô tình nhận hàng khác. Bàn phím/gamepad có điều hướng rõ ràng, tự cuộn tới hàng nhận thưởng được chọn.
 - Sheet, hàng, ô nhóm và nền phụ dùng `ui_slot` Sliced với material dùng chung `Resources/Achievements Slot.mat` (shader UI/Default, bù sắc ấm của sprite gốc để đạt tông trắng/xanh). Hình minh họa/icon là tài nguyên sẵn có có thể thay trong database hoặc prefab. `Tools/MrX Studio/Achievements/Create Database If Missing` chỉ tạo khi chưa tồn tại. `Build Editable Page Prefab` thay hierarchy theo builder, vì vậy cần đưa chỉnh sửa tay quan trọng trở lại builder trước khi dựng lại. Thay số định nghĩa, category hoặc reference art cần dựng lại prefab tương ứng.
 - `Tools/MrX Studio/Achievements/Run Logic Checks` và `AchievementsVerification.VerifyLiveButtons()` dùng save/ví tạm; không xóa hoặc cấp vàng vào dữ liệu người chơi để kiểm thử. Xác minh runtime và build player là hai mức kiểm tra riêng.
-- Mỗi tab có một hàng `Daily Achievement Row.prefab` ở trên danh sách. Tiến độ và đồng hồ của `Daily Achievements` dùng mốc 00:00 UTC. Khi đọc save cũ theo UTC+7 vào khoảng 17:00–23:59 UTC, nếu ngày lưu đi trước ngày UTC một ngày thì quy về ngày UTC hiện tại và giữ tiến độ cùng cờ nhận đến mốc reset. Các điều kiện lần lượt là chơi đến màn kết quả của một ải Cơ bản (20 ngọc), hạ 500 quái (40 ngọc), xem đủ ba quảng cáo thưởng (150 ngọc) và nâng cấp trang bị một lần trong Forge (30 ngọc). Mỗi thưởng nhận một lần trong ngày. Khi tiếp tục wave, bộ đếm nhiệm vụ ngày bỏ qua số quái đã được tính trước đó trong wave.
+- Mỗi tab có một hàng `Daily Achievement Row.prefab` ở trên danh sách. Tiến độ và đồng hồ của `Daily Achievements` dùng mốc 00:00 UTC. Ngày lưu đi trước ngày thật, do save cũ theo UTC+7 hoặc do chỉnh đồng hồ, được quy về ngày hiện tại và giữ tiến độ cùng cờ nhận đến mốc reset. Các điều kiện lần lượt là chơi đến màn kết quả của một ải Cơ bản (20 ngọc), hạ 500 quái (40 ngọc), xem đủ ba quảng cáo thưởng (150 ngọc) và nâng cấp trang bị một lần trong Forge (30 ngọc). Mỗi thưởng nhận một lần trong ngày. Khi tiếp tục wave, bộ đếm nhiệm vụ ngày bỏ qua số quái đã được tính trước đó trong wave.
 
 ### Thông báo trên thanh menu
 
@@ -424,7 +435,7 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 
 - Các mục UI tự dựng hoặc rebuild theo builder ở phần 14–16 mô tả cách triển khai trước đây. Quy trình hiện tại ưu tiên prefab chỉnh trực tiếp; xem `Docs/Menu UI Prefabs.md`. Không rebuild để cập nhật chỉnh tay.
 - Năm trang và dock nằm trong `Assets/The Archer/Prefabs/UI/Menu Pages`. Scene Main Menu tham chiếu instance trực tiếp trong danh sách pages/dockItems. Không còn runtime Install/fallback dựng UI. Ba prefab chuyển từ Resources giữ nguyên GUID. Canvas asset bật để xem trong Prefab Mode; visibility runtime được MainMenuScreenBehavior thiết lập.
-- Upgrades dùng UpgradeDashboardPage và PermanentUpgradeService: giữ 9 UpgradeData/ID/mốc giá, trong đó 7 nhánh đang mở; chọn hàng xem trước hiệu ứng và chỉ số sau một cấp; kiểm tra ví, giá, stale level, maximum và reentry trước khi mua, lưu ngay sau commit. Không thêm Combat Power hoặc upgrade không tồn tại trong database.
+- Upgrades dùng UpgradeDashboardPage và PermanentUpgradeService: giữ 9 UpgradeData/ID/mốc giá, trong đó 7 nhánh đang mở; chọn hàng xem trước hiệu ứng và chỉ số sau một cấp; kiểm tra ví, giá, stale level, maximum và reentry trước khi mua, lưu ngay sau commit. Không thêm upgrade không tồn tại trong database.
 - ArmoryStatsSnapshot sử dụng overload PlayerStatsHandler.Init(heroLevel, itemLevels) dùng chung với gameplay, rồi áp 9 permanent upgrades theo đơn vị behavior hiện có. Đây là chỉ số loadout giữa các lượt, chưa áp ability/buff trong trận. Crit/dodge theo 0–100; DamageReduction là hệ số nhận damage. Không thay công thức crit damage cũ ngoài phạm vi.
 - ArmorySave bổ sung sức chứa mặc định 40 và pendingEquipment; không đổi ID/key cũ. Túi tính toàn bộ ItemData đã sở hữu gồm đồ đang mặc. Mua thêm 10 ô bằng vàng, giá Inspector mặc định 100, giới hạn mặc định 200 tại Resources/Armory Dashboard Database. Save cũ quá 40 giữ nguyên đồ. Trang bị nhận khi đầy được lưu chờ, rèn chặn trước khi tiêu tài nguyên.
 - Armory dùng ô inventory đã vẽ trong prefab, tái sử dụng theo vùng cuộn; hộp thoại và footer hero cũng có sẵn trong prefab. Compact stats của HeroPanel chỉ tắt riêng tại Armory để tránh hiển thị đồng thời hai bộ số khác cách tổng hợp; Stage giữ thiết lập cũ.
@@ -434,7 +445,7 @@ Bàn giao ngắn gọn bằng tiếng Việt: nêu điều đã thay đổi, m�
 ## 18. Vòng quay, rương gem — bổ sung 19/10/2026
 
 - Currency mới `gem` được nối sau `gold` trong Currencies Database, dùng manager/save/indicator cũ, không đổi gold/default currency. Gem mới mặc định 0, không tự cấp tiền để test.
-- Scripts/Lucky Rewards có LuckyRewardTable, LuckyRewardsService và delivery sang currency/Armory/kho crafting. Các bảng tại Scriptables/Lucky Rewards; tất cả quà/quantity/weights chỉnh Inspector. Vòng quay dùng video có thưởng, tối đa 3 lượt/ngày theo UTC+7, mùa 7 ngày. Rương ở sảnh là Warrior (50 gem hoặc chìa bạc) và Glory (250 gem hoặc chìa vàng) qua `EquipmentChestService`. `Gem Chest.asset` là cấu hình cũ. Weight chuẩn hóa theo tổng, không hardcode 100. Equipment quantity 1. Mỗi món vào túi thành một bản riêng, túi đầy dùng pendingEquipment.
+- Scripts/Lucky Rewards có LuckyRewardTable, LuckyRewardsService và delivery sang currency/Armory/kho crafting. Các bảng tại Scriptables/Lucky Rewards; tất cả quà/quantity/weights chỉnh Inspector. Vòng quay dùng video có thưởng, tối đa 3 lượt/ngày, mùa 7 ngày kết thúc sáng thứ Hai, đều theo 00:00 UTC. Rương ở sảnh là Warrior (50 gem hoặc chìa bạc) và Glory (250 gem hoặc chìa vàng) qua `EquipmentChestService`. `Gem Chest.asset` là cấu hình cũ. Weight chuẩn hóa theo tổng, không hardcode 100. Equipment quantity 1. Mỗi món vào túi thành một bản riêng, túi đầy dùng pendingEquipment.
 - Stage Lucky Rewards prefab đặt trực tiếp vào Stage Page. Popup, row và wheel slice đều là prefab trong Prefabs/UI/Lucky Rewards; runtime chỉ binding và instance prefab view khi tăng reward entries, không dựng component/UI. Hai ảnh đính kèm đã import Sprite. Wheel sector/icon chia đều theo số quà đang bật; weight chỉ quyết định chọn thưởng và phần trăm bên phải. Kim dừng đúng midpoint ô của prize đã chọn, không suy xác suất từ diện tích ô.
 - Save `Lucky Rewards` giữ sequence/receipt ID và giá trị. Trừ gem và cấp/lưu quà trước animation. Chưa xác nhận receipt thì không mua tiếp. Đóng/thoát giữa animation, mở lại chỉ hiển thị receipt, Continue không grant lại. Không đồng nhất receipt với hàng đợi grant; quà đã được cấp. Giữ save key/ID.
 - Service từ chối cấu hình/ví/quà không hợp lệ, overflow và số dư thiếu trước thanh toán; có guard reentry. Popup khóa dock, hỗ trợ Cancel và unscaled animation. Chỉ là kinh tế offline theo save hiện có, không phải giao dịch máy chủ.
@@ -493,7 +504,7 @@ Stage có Language Picker prefab, save riêng Language Settings. `MenuLanguage.C
 - Sáu trang và dock có ResponsiveMenuLayout lưu profile ngang/dọc trong prefab; ResponsiveMenuSurface chỉ chọn profile và fit đồng nhất vào safe area bằng UnityEngine.Device.Screen để hỗ trợ Device Simulator. Ngang 3840×2160, dọc 1080×2160; không dựng UI runtime. Preview/Capture trong Inspector hỗ trợ chỉnh trực tiếp; giữ profile khi chạy lại installer.
 - UI/ScrollWheel đã nối InputSystemUIInputModule, viewport nhận raycast. Inventory 6 cột ngang/4 cột dọc, tiếp tục tái sử dụng view. Touch drag vẫn giữ.
 - Menu chọn ải cao nhất đã mở mỗi lần tải scene (`SelectHighestUnlockedEntry`). Khi có run dở tiếp tục được, menu chọn ải của run đó. ContinuePlayingSave.stageContentId giữ stage của run và migration từ lựa chọn cũ; StageController khôi phục index gameplay để DropManager vẫn đọc đúng stage.
-- Mua năng lượng đang tắt: `dailyEnergyPurchaseLimit = 0` ẩn nút mua và chặn giao dịch. Đặt số lớn hơn 0 để mở lại; hạn mức reset 00:00 UTC+7 cấu hình Inspector và chỉ thành công mới tính lượt. Save Energy Recovery giữ purchaseDay/energyPurchases; gold không giới hạn theo quota này.
+- Mua năng lượng đang tắt: `dailyEnergyPurchaseLimit = 0` ẩn nút mua và chặn giao dịch. Đặt số lớn hơn 0 để mở lại; hạn mức reset 00:00 UTC và chỉ thành công mới tính lượt. Save Energy Recovery giữ purchaseDay/energyPurchases; gold không giới hạn theo quota này.
 - Bảng dịch gồm cả Quest. Xem Docs/Responsive Menu and Daily Updates.md để sửa profile, cấu hình và tra đường dẫn.
 
 ## Trang Anh hùng — 29/12/2026
@@ -504,10 +515,20 @@ Stage có Language Picker prefab, save riêng Language Settings. `MenuLanguage.C
 - Hero có hai kỹ năng riêng dùng cụm `Hero skills` gồm hai dòng, hero một kỹ năng dùng `Hero skill`. Script chỉ bật đúng cụm.
 - Mép dưới của nút chọn đặt ở 13% chiều cao màn hình để thanh menu không che trên máy tính bảng.
 
+## Lực chiến — 31/12/2026
+
+- Lực chiến cho người chơi biết mình mạnh tới đâu, và dự kiến dùng cho bảng xếp hạng sau này. Con số chỉ để hiển thị, không tác động ngược lên sát thương, độ khó hoặc phần thưởng.
+- Trọng số và năm bậc nằm ở `Scriptables/Resources/Combat Power Database.asset`. `CombatPower` là nơi duy nhất tính số, từ `ArmoryStatsSnapshot` của hero đang dùng. Công thức: sức đánh mỗi giây + 2 × độ trâu + chính xác + 20 × né tránh + 4 × kháng trung bình + 20 × cấp hero + 10 × điểm kỹ năng đã dùng. Sức đánh và độ trâu dùng chung phép tính với `PcEnemyCombatStats.CalculateCampaignEquipmentScale`.
+- Bậc Bạc, Vàng, Bạch Kim ứng với sức cần có ở ba mốc chặn 3-3, 6-3, 9-3. Khi đổi trang bị, cường hóa, rune hoặc lộ trình độ khó, đo lại và sửa ba mốc này. Người chơi có thể tụt bậc nếu tăng mốc.
+- `CombatPowerBadge` là ô nhỏ ở sảnh (`Stage Character HUD/Combat Power`) và trang Trang bị (`Hero Panel/Combat Power`). Trang đưa chỉ số đã tính sẵn vào `Show`, ô không tự tính theo khung hình. Ô ở trang Trang bị hiện thêm số tăng giảm, số này gộp lại khi còn bảng đang mở. Chạm ô để mở `Popup_Container/Combat Power Popup`.
+- Bảng chi tiết vẽ sẵn năm hàng `Combat Power Tier Row.prefab`, mỗi hàng có đủ ba trạng thái: đã qua, đang ở, chưa tới. Thêm bậc thì thêm hàng trong prefab. Năm huy hiệu nằm ở `Sprites/UI/Combat Power`.
+
 ## Ba hero mới: Pháp sư, Hiệp sĩ, Hộ pháp — 30/12/2026
 
-- Thiết kế, chỉ số mục tiêu và số đo nằm ở [Thiết kế hero](Docs/Thiet%20ke%20hero.md). Từ ngày 31/12/2026, theo yêu cầu của người dùng, chỉ Ranger mở cho người chơi vì tiến trình sức mạnh mới kiểm tra với Ranger. Ba hero kia có `unlockAccountLevel = -1` nên bản build khóa, và `openInEditor` bật để người dùng chơi thử trong Editor. Hồ sơ đang dùng hero bị khóa tự về Ranger với cây cung cũ, giữ nguyên cấp, thẻ và vũ khí của hero đó. Thẻ hero chỉ rơi cho hero đang mở, nên bản build dồn hết cho Ranger, còn trong Editor vẫn chia cho cả bốn hero.
-- Mở lại một hero cho người chơi: đặt `unlockAccountLevel` từ 1 trở lên. Chỉ chơi thử trong Unity Editor: bật `openInEditor`, bản build vẫn khóa. Trong Editor, hero mở thử có cấp bằng hero cao cấp nhất đang sở hữu.
+- Thiết kế, chỉ số mục tiêu và số đo nằm ở [Thiết kế hero](Docs/Thiet%20ke%20hero.md). Từ ngày 31/12/2026, theo yêu cầu của người dùng, chỉ Ranger mở sẵn. Ba hero kia có `unlockAccountLevel = -1`, `unlockCards = 10` và khóa cả trong Editor. Tiến trình sức mạnh mới kiểm tra với Ranger. Hồ sơ đang dùng hero bị khóa tự về Ranger với cây cung cũ, giữ nguyên cấp, thẻ và vũ khí của hero đó. Thẻ ngẫu nhiên từ thưởng qua ải, thưởng sao và vòng quay chỉ chia cho các hero đang mở.
+- **Mở hero bằng thẻ.** Gom đủ `unlockCards` thẻ của đúng hero đó thì nút Mở khóa ở trang Anh hùng sáng lên và tab có dấu đỏ. `ArmoryManager.TryUnlockHeroWithCards` trừ số thẻ này, thẻ dư giữ lại để nâng cấp. Save giữ cờ riêng `unlockedWithCards`, không dùng `isUlocked` vì hồ sơ cũ đã có cờ này từ lúc chơi thử. Đặt `unlockCards` về 0 thì không mở được bằng thẻ và hero đã mở bằng thẻ cũng khóa lại.
+- **Nguồn thẻ của hero khóa do người dùng tự thiết kế, hiện chưa có.** Người thử kín nhận thẻ bằng mã quà, xem mục **Giftcode**. Riêng hai bố cục cũ của Ancient Temple, chỉ dùng để tiếp tục lượt dở, còn ghi 1–3 thẻ Mage. Nguồn mới phải ghi rõ tên hero: `heroShardDrop` trên boss trong Stage Creator, hoặc `LuckyRewardKind.HeroShard` kèm `heroShard` trong code. `GetHeroCardTargets` và `CanGrantHeroCards` cho phép hero khóa nhận thẻ ở hai đường này. Trước khi phát hành phải có nguồn, nếu chưa có thì đặt `unlockCards` về 0 để trang Anh hùng không hứa điều chưa làm được.
+- Mở một hero theo cấp tài khoản: đặt `unlockAccountLevel` từ 1 trở lên. Chỉ chơi thử trong Unity Editor: bật `openInEditor`, bản build vẫn khóa. Trong Editor, hero mở thử có cấp bằng hero cao cấp nhất đang sở hữu.
 - Trang dữ liệu hero hiện nhãn hai thứ tiếng như mọi ScriptableObject khác. Khi thêm ô mới, làm theo quy tắc ở mục 10.
 - `hideWhileLocked` trên HeroData che hero khi còn khóa: ảnh và biểu tượng kỹ năng thành bóng đen, tên, cấp, chỉ số và kỹ năng hiện `???`, không mở được trang chi tiết. Hero mở khóa thì tự hiện lại. Bóng đen là các đối tượng `Character silhouette` và `Icon silhouette` trong `MainMenu_Android.prefab`, chỉnh màu và viền tại đó.
 - **Đòn thường** nằm ở `StrikeWeaponBehavior` trên prefab vũ khí: mỗi đòn có hệ số sát thương, góc trúng, lực đẩy và hồi máu. Có `spellPrefab` thì đòn rơi xuống đầu quái và không trượt. Có `bladePrefab` thì đòn phóng lưỡi đao về trước. Để trống cả hai là chém tại chỗ. Sự kiện `Strike` trong hoạt ảnh quyết định đòn nào và lúc nào trúng. Sát thương đi qua `HeroStrikes.Hit`. Tham số `Attack Step` trong Animator nhớ nhát kế tiếp trong 2 giây, nên nhích chân hoặc dùng kỹ năng không làm chuỗi đòn bắt đầu lại.
@@ -562,6 +583,39 @@ Stage có Language Picker prefab, save riêng Language Settings. `MenuLanguage.C
 - Khi thua, vị trí được giữ ở `ResultProgress` vì chỉ số trong save đã bị xóa lúc kết toán. Màn thua của Ác Mộng vẫn dùng cách ghi riêng.
 - Hoạt cảnh hiện rồi ẩn của `WavePanelBehavior` chỉ còn chạy ở lượt không dùng thanh này.
 - Cách sửa giao diện: [Menu UI Prefabs](Docs/Menu%20UI%20Prefabs.md).
+
+## Đồng hồ cho quà theo ngày — 01/01/2027
+
+- **Mọi mốc đặt lại theo thời gian đều là 00:00 UTC, tức 07:00 sáng giờ Việt Nam (từ 01/01/2027).** `DailyResetClock` là nơi duy nhất quyết định lúc nào sang ngày mới. Tính năng mới phải gọi `DailyResetClock.GetDay`, `TimeUntilReset` hoặc `Advance`, không thêm ô chọn múi giờ và không tự cộng giờ. Khi ghi giờ cho người chơi, viết "00:00 UTC" hoặc dùng đồng hồ đếm ngược.
+- Bản 1.0.8 trở về trước đặt lại nhiều tính năng theo UTC+7, nên save cũ có thể đi trước một ngày. `Advance`, `AlignWith` và `LoginGiftSave.GetState` đã xử lý trường hợp này, không bỏ.
+- `Scripts/Other/TrustedClock.cs` là nguồn ngày giờ duy nhất của mọi phần thưởng theo ngày: trang Thành tựu, Thiên Tầng Tháp, vòng quay, quà 7 ngày, giftcode, quảng cáo nhân đôi thưởng ải, Daily Quests và Cửa hàng. Tính năng theo ngày mới phải dùng `TrustedClock.UtcNow`, không dùng `DateTime.UtcNow`.
+- Giờ lấy từ tiêu đề `Date` của máy chủ Google lúc vào game, sau đó đếm theo thời gian máy đã bật. Chỉnh ngày trên điện thoại không có tác dụng. Giờ đã xác nhận còn dùng được khi mất mạng cho tới khi khởi động lại điện thoại, lưu ở `PlayerPrefs` với khóa `Trusted Clock`. Trong Unity Editor phải lấy lại mỗi lần Play.
+- Khi chưa xác nhận, `IsConfirmed` là `false` và `UtcNow` trả về một ngày trước mọi ngày thật, nên không tính năng nào mở được ngày mới. Ngày đang dở vẫn làm và nhận quà bình thường. Tháp và vòng quay báo cần mạng. Game tự thử lại, lâu nhất 60 giây một lần.
+- Save có ngày ở tương lai là do từng chỉnh đồng hồ. `DailyResetClock.Advance` và các hàm `AlignWith` đưa ngày đó về hôm nay, giữ nguyên phần đã nhận và không cấp lại.
+- Hồi năng lượng vẫn theo đồng hồ của máy vì vào ải đang tốn 0 năng lượng. Khi đặt lại giá năng lượng, chuyển `MenuEconomyService` sang `TrustedClock`.
+- Kiểm tra: `DailyQuestsVerification` và `LuckyRewardsVerification`.
+
+## Quà đăng nhập 7 ngày — 01/01/2027
+
+- Mỗi ngày vào game nhận một ô, sang ngày lúc 00:00 UTC. Bỏ lỡ một ngày không mất chuỗi, lần vào sau nhận ô kế tiếp. Mỗi người chơi nhận cả chuỗi một lần, kể cả người chơi cũ. Nhận đủ thì nút ở sảnh tự ẩn.
+- Quà và luật nằm ở `Scriptables/Resources/Login Gift Database.asset`. Mỗi ô vẽ sẵn hai món, bảng vẽ sẵn bảy ô. Thêm ngày sẽ mở lại nút cho người đã nhận đủ. Tắt ô `Open` để ẩn cả tính năng mà vẫn giữ tiến độ.
+- Ngày 3, 5, 7 phát trang bị Hiếm của bộ ải 1: Sunstep Helm, Jade Rays Pendant và Jadecarved Bow. Mục đích là giúp người chơi cày ải không may vẫn có ba món đồ tốt. Vũ khí đổi theo hero đang dùng qua `ArmoryManager.ForEquippedHero`. Mỗi món có chỉ số ngẫu nhiên, túi đầy thì vào hàng chờ. Đổi món tại ô `Item` của ngày đó.
+- Ngày có trang bị chỉ để một món vì hình chiếm cả ô. Phần này là đối tượng `Equipment` trong prefab ô ngày và ô ngày 7. Khung, màu chữ phẩm chất lấy từ `itemRarities` trong Armory Database.
+- `LoginGift` là nơi duy nhất quyết định trạng thái và phát quà. Ngày chỉ được đánh dấu khi mọi món đều phát được, sau đó lưu ngay. Thẻ hero chia qua `StageStarRewards.TryRollHeroCards` cho các hero đã mở. Khi mọi hero đã mở đều tối đa cấp, thẻ đổi thành ngọc theo `Gems Per Unusable Card`, và bảng quà cũng hiện ngọc.
+- `LoginGiftPopup` nằm ở `Popup_Container/Login Gift Popup` trong `MainMenu_Android.prefab`, điều khiển cả nút `Stage Lucky Rewards/Login Gift`. Bảng tự mở một lần mỗi ngày khi sảnh trống, sau hướng dẫn Dấu bánh xe. Ô ngày 1–6 dùng `Login Gift Day Card.prefab`, ô ngày 7 vẽ riêng trong bảng. Mỗi trạng thái có đối tượng riêng, màu và khung chỉnh trong Inspector.
+- Chưa xác nhận được giờ thì bảng báo cần mạng và không phát quà.
+- Kiểm tra: **Tools → MrX Studio → Login Gift → Run Logic Checks**.
+
+## Giftcode — 01/01/2027
+
+- Người chơi nhập mã ở **Cài đặt → Nhập mã quà**. Mã và luật nằm ở `Scriptables/Resources/Gift Code Database.asset`: thời gian dùng, số lần mỗi người, làm mới theo ngày, nhóm mã, cấp tài khoản, phiên bản game, tối đa sáu món quà và lời nhắn hai thứ tiếng. Tắt ô `Open` để ẩn nút. Đầu Inspector liệt kê tình trạng từng mã và các lỗi nhập liệu.
+- Ngày bắt đầu và hết hạn nhập theo giờ UTC, 00:00 UTC là 07:00 sáng Việt Nam. Người chơi thấy giờ theo múi giờ trên máy của họ.
+- `GiftCodeRedeemer` là nơi duy nhất kiểm tra mã và phát quà. Mỗi lần bấm nhận đều hỏi lại giờ trên mạng qua `TrustedClock.CheckNow`, không có mạng thì không nhận được. Mã chỉ bị tính là đã dùng khi mọi món đều phát được. Gõ sai nhiều lần phải chờ.
+- **Vũ khí trong mã quà.** Ô `Match Equipped Hero` bật thì vũ khí đổi sang loại của hero đang dùng, giống rương boss. Tắt thì phát đúng món đã chọn, kể cả vũ khí của hero khác.
+- **Mã thử kín `THUHERO7K`** phát 10 thẻ cho mỗi hero Pháp sư, Hiệp sĩ, Hộ pháp, kèm gậy, kiếm, rìu Thường của ải 1 (Sunwood), cùng bậc với cây cung mặc định của Cung thủ theo yêu cầu của người dùng. Mỗi người dùng một lần, hết hạn 00:00 UTC ngày 01/02/2027. Bản thử kín và bản mở dùng chung một bản build, nên ai biết mã đều nhập được. Trước khi mở rộng rãi, tắt mã hoặc chỉnh ngày hết hạn. Hero đã mở bằng thẻ vẫn mở sau khi mã hết hạn.
+- Mã nằm trong bản game, không có máy chủ. Thêm hoặc sửa mã phải phát hành bản mới. Người chơi xóa dữ liệu thì nhập lại được, và người mở gói cài đặt có thể đọc được mã. Không dùng cho quà có giá trị lớn.
+- Giao diện là `Popup_Setting/Gift Code Panel` trong `MainMenu_Android.prefab`, script `GiftCodePanel`. Mỗi trạng thái nhắc, đang kiểm tra và báo lỗi có chữ riêng để chỉnh màu trong Inspector.
+- Kiểm tra: **Tools → MrX Studio → Gift Code → Run Logic Checks**.
 
 ## Hướng dẫn đầu game Dấu bánh xe
 

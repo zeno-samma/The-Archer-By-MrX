@@ -188,8 +188,9 @@ namespace MrX.EditorTools
 
             now = now.AddSeconds(-1);
             reloaded.RefreshDaily();
-            check(reloaded.CurrentDay == firstDay + 1 && reloaded.IsClaimed("stage_clears_1"),
-                "an earlier clock reading does not reopen previously paid rewards");
+            check(reloaded.CurrentDay == firstDay && reloaded.IsClaimed("stage_clears_1") &&
+                reloaded.GetDailyAchievement(DailyAchievementType.BasicRunsPlayed).IsClaimed,
+                "a day saved ahead of the real one becomes today without reopening paid rewards");
 
             now = new DateTime(2026, 10, 20, 18, 0, 0, DateTimeKind.Utc);
             int legacyDay = (int)(now.AddHours(7).Date.Ticks / TimeSpan.TicksPerDay);

@@ -46,7 +46,7 @@ namespace MrX.Achievements
             enabled = false;
             if (database == null || !database.IsValid(out _)) { Debug.LogError("Achievements: invalid database."); return; }
             Database = database; saveManager = saves ?? GameController.SaveManager; currencies = wallets ?? GameController.CurrenciesManager;
-            utcNow = clock ?? (() => DateTime.UtcNow);
+            utcNow = clock ?? (() => TrustedClock.UtcNow);
             Save = saveManager.GetSave<AchievementsSave>("Achievements");
             daily = saveManager.GetSave<DailyAchievementsSave>("Daily Achievements");
             bool existingDailySave = daily.ActiveDay >= 0;

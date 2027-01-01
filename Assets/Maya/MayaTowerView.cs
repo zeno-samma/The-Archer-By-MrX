@@ -133,17 +133,18 @@ namespace MrX.UI
         void Refresh()
         {
             refresh=Time.unscaledTime+1;
-            var now=DateTime.UtcNow;
+            var now=TrustedClock.UtcNow;
             var status=GameController.GetTowerEntryStatus(stage);
             if (status == TowerEntryStatus.Available && preview == null) status=TowerEntryStatus.Unavailable;
             bool available=status==TowerEntryStatus.Available;
             start.interactable=available&&!GameController.IsChangingScene;
             normal.SetActive(available);disabled.SetActive(!available);
-            turns.text=L("Entries  ","Lượt hôm nay  ")+(GameController.SaveManager.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey).CanEnter(now)?"1/1":"0/1");
+            turns.text=L("Entries  ","Lượt hôm nay  ")+(!TrustedClock.IsConfirmed?"--":GameController.SaveManager.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey).CanEnter(now)?"1/1":"0/1");
             timer.text=L("Reset in  ","Làm mới sau  ")+TowerEntryButton.FormatResetCountdown(now);
             why.text=status switch{
                 TowerEntryStatus.NoWeapon=>L("EQUIP A WEAPON","CẦN TRANG BỊ VŨ KHÍ"),
                 TowerEntryStatus.UnfinishedRun=>L("FINISH CURRENT RUN","HOÀN TẤT LƯỢT ĐANG CHƠI"),
+                TowerEntryStatus.TimeUnconfirmed=>L("GO ONLINE TO ENTER","CẦN MẠNG ĐỂ VÀO THÁP"),
                 TowerEntryStatus.DailyLimitReached=>L("NO ENTRIES LEFT","HẾT LƯỢT"),
                 _=>L("UNAVAILABLE","CHƯA MỞ")};
         }

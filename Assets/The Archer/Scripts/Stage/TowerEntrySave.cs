@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MrX.Quests;
 using MrX.Save;
 using UnityEngine;
 
@@ -11,7 +12,8 @@ namespace MrX
         DailyLimitReached,
         UnfinishedRun,
         NoWeapon,
-        Unavailable
+        Unavailable,
+        TimeUnconfirmed
     }
 
     public sealed class TowerEntrySave : ISave
@@ -39,12 +41,21 @@ namespace MrX
             else peak.power = Vector2.Max(peak.power, power);
         }
 
-        public bool CanEnter(DateTime utcNow) => utcNow.Date.Ticks / TimeSpan.TicksPerDay > lastEntryUtcDay;
+        /// <summary>An entry dated in the future came from a changed device clock. It counts as today's entry.</summary>
+        internal bool AlignWith(DateTime utcNow)
+        {
+            long today = DailyResetClock.GetDay(utcNow);
+            if (lastEntryUtcDay <= today) return false;
+            lastEntryUtcDay = today;
+            return true;
+        }
+
+        public bool CanEnter(DateTime utcNow) => DailyResetClock.GetDay(utcNow) > lastEntryUtcDay;
 
         internal bool TryEnter(DateTime utcNow)
         {
             if (!CanEnter(utcNow)) return false;
-            lastEntryUtcDay = utcNow.Date.Ticks / TimeSpan.TicksPerDay;
+            lastEntryUtcDay = DailyResetClock.GetDay(utcNow);
             return true;
         }
 

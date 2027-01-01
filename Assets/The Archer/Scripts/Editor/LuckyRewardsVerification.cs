@@ -98,9 +98,9 @@ namespace MrX.EditorTools
             }
             goldSelection /= 100;
             Check(table.prizes[table.Pick(goldSelection)].id == "gold", "deterministic test draw selects large gold prize");
-            var initialTime = new DateTime(2026, 12, 1, 16, 55, 0, DateTimeKind.Utc);
-            var nextDay = new DateTime(2026, 12, 1, 17, 0, 0, DateTimeKind.Utc);
-            var nextSeason = new DateTime(2026, 12, 6, 17, 0, 0, DateTimeKind.Utc);
+            var initialTime = new DateTime(2026, 12, 1, 23, 55, 0, DateTimeKind.Utc);
+            var nextDay = new DateTime(2026, 12, 2, 0, 0, 0, DateTimeKind.Utc);
+            var nextSeason = new DateTime(2026, 12, 7, 0, 0, 0, DateTimeKind.Utc);
             var now = initialTime;
             Func<DateTime> clock = () => now;
             var wallets = new Wallets();
@@ -149,9 +149,17 @@ namespace MrX.EditorTools
             Check(service.TryPurchase(table, goldSelection, 0, out receipt) == LuckyPurchaseResult.AdRequired &&
                 service.WheelProgress(table).Spins == 3 && wallets.Gems.Amount == 300,
                 "the wheel refuses a paid spin without charging the wallet");
+            now = TrustedClock.Unconfirmed;
+            Check(EarnAd(out _) == LuckyPurchaseResult.TimeUnconfirmed && service.WheelProgress(table).Spins == 3 &&
+                service.WheelProgress(table).AdSpinsRemaining == 0, "an unconfirmed date keeps the stored wheel progress and quota");
+            now = initialTime;
+            var wheel = service.Save.GetWheel(table.id);
+            wheel.adDay += 30;
+            Check(service.WheelProgress(table).AdSpinsRemaining == 0 && service.WheelProgress(table).Spins == 3,
+                "a quota saved 30 days ahead counts as today's quota");
             now = nextDay;
             Check(service.WheelProgress(table).AdSpinsRemaining == 3 && service.WheelProgress(table).Spins == 3,
-                "midnight UTC+7 refreshes ads while preserving season progress");
+                "midnight UTC refreshes ads while preserving season progress");
 
             for (int spin = 4; spin <= 18; spin++)
             {
@@ -281,7 +289,7 @@ namespace MrX.EditorTools
             owned.Level = ranger.HeroLevelCount - 1;
             owned.IsUnlocked = true;
             var wallets = new Wallets();
-            var service = new LuckyRewardsService(wallets, new MemorySaves(), new LuckyRewardDelivery(armory, wallets));
+            var service = new LuckyRewardsService(wallets, new MemorySaves(), new LuckyRewardDelivery(armory, wallets), () => DateTime.UtcNow);
             var table = ScriptableObject.CreateInstance<LuckyRewardTable>();
             try
             {

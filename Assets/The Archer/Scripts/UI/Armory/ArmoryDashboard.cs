@@ -28,6 +28,7 @@ namespace MrX.UI
         internal ScrollRect InventoryScroll => scroll;
         [SerializeField] private Button expand, details, confirm, firstHero, filterButton;
         [SerializeField] private InventoryTypeFilters inventoryTypeFilters;
+        [SerializeField] private CombatPowerBadge combatPower;
         [SerializeField] private TMP_Text fullCapacity;
         [SerializeField] private TMP_Text pendingLabel;
         [SerializeField] private GameObject fullBagAction;
@@ -369,6 +370,7 @@ namespace MrX.UI
                 string unit = i == 2 ? "%" : ""; statValues[i].text = values[i].ToString("0.##") + unit;
                 bonuses[i].text = "(" + (values[i] >= basic[i] ? "+" : "") + (values[i] - basic[i]).ToString("0.##") + unit + ")";
             }
+            if (combatPower != null) combatPower.Show(t);
             RefreshInventory();
             enabled = false;
         }

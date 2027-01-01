@@ -76,9 +76,11 @@ namespace MrX.Armory
         [Tooltip("Tặng hero ngay từ đầu. Không có tác dụng khi Cấp tài khoản mở hero là -1.")]
         [SerializeField, InspectorName("Có sẵn từ đầu")] protected bool isUnlockedByDefault;
         [SerializeField, Min(-1), InspectorName("Cấp tài khoản mở hero")]
-        [Tooltip("-1: khóa với mọi người chơi. 0: theo hai ô ở trên. Từ 1 trở lên: tự mở khi tài khoản đạt cấp đó.")]
+        [Tooltip("-1: không mở theo cấp tài khoản, chỉ mở được bằng thẻ ở ô bên dưới. 0: theo hai ô ở trên. Từ 1 trở lên: tự mở khi tài khoản đạt cấp đó.")]
         private int unlockAccountLevel;
-        [Tooltip("Chỉ mở hero khi bấm Play trong Unity để thử. Bản phát hành bỏ qua ô này và theo Cấp tài khoản mở hero.")]
+        [Tooltip("Số thẻ của chính hero này cần gom để bấm Mở khóa ở trang Anh hùng. Mở xong thì trừ số thẻ này, thẻ dư giữ lại để nâng cấp. 0: không mở được bằng thẻ, và hero từng mở bằng thẻ cũng khóa lại.")]
+        [SerializeField, Min(0), InspectorName("Số thẻ để mở khóa")] private int unlockCards;
+        [Tooltip("Chỉ mở hero khi bấm Play trong Unity để thử. Bản phát hành bỏ qua ô này và theo hai ô mở khóa ở trên.")]
         [SerializeField, InspectorName("Mở thử trong Unity")] private bool openInEditor;
         [Tooltip("Khi hero còn khóa, trang Anh hùng hiện bóng đen và ??? thay cho tên, chỉ số và kỹ năng. Chỉ là hình thức, không khóa hay mở hero.")]
         [SerializeField, InspectorName("Che khi còn khóa")] private bool hideWhileLocked;
@@ -110,6 +112,7 @@ namespace MrX.Armory
         public bool IsDefaultHero => isDefaultHero;
         public bool IsUnlockedByDefault => isUnlockedByDefault;
         public int UnlockAccountLevel => unlockAccountLevel;
+        public int UnlockCards => Mathf.Max(0, unlockCards);
         public bool HideWhileLocked => hideWhileLocked;
         public bool IsOpenForTesting => Application.isEditor && openInEditor;
         public bool IsLockedForAccount(int level) =>

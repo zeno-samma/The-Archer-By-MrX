@@ -2,9 +2,11 @@
 
 ## Sửa bố cục
 
-Trên Android, chỉnh **Main Menu → MainMenu_Android → Responsive Frame** trong scene. Khung điều khiển bám vùng an toàn. **Full Screen Backdrop** giữ nền Phiêu lưu, **Page Backdrops** quản lý nền các trang còn lại trừ Trang bị. Tỉ lệ dương giữ tỉ lệ ảnh và cắt phần dư theo pivot. Giá trị 0 cho nền giãn phủ màn hình. Tránh gắn thêm Aspect Ratio Fitter vào cùng một nền. Trang bị dùng `ArmoryResponsiveLayout` riêng.
+Trên Android, chỉnh **Main Menu → MainMenu_Android → Responsive Frame** trong scene. Khung điều khiển bám vùng an toàn. **Full Screen Backdrop** giữ nền Phiêu lưu, **Page Backdrops** quản lý nền các trang còn lại trừ Trang bị. Tỉ lệ dương giữ tỉ lệ ảnh và cắt phần dư theo pivot. Giá trị 0 cho nền giãn phủ màn hình. Tránh gắn thêm Aspect Ratio Fitter vào cùng một nền. Trang bị dùng `ArmoryResponsiveLayout` riêng: khi màn hình rộng hơn khung điều khiển, cả nền `Bg` cùng ảnh bên trong được phóng theo tỉ lệ để phủ hết hai mép.
 
-Để kiểm tra, chạy `MrX.EditorTools.ResponsivePlaytest.VerifyMenuCoverage()` trong Edit Mode. Bài kiểm tra mở bản xem trước của scene và đo 9 lớp nền ở 6 cấu hình, gồm màn 720 × 1604 có vùng khuyết 65 px phía trên.
+**Pins** giữ khoảng cách từ đáy khung. Nút Thiên Tầng Tháp đặt ở 52% chiều cao, nhưng không thấp hơn 1123,2 để không chồng lên nút Thưởng boss trên màn hình thấp như máy tính bảng.
+
+Để kiểm tra, chạy `MrX.EditorTools.ResponsivePlaytest.VerifyMenuCoverage()` trong Edit Mode. Bài kiểm tra mở bản xem trước của scene và đo 10 lớp nền ở 7 cấu hình, gồm màn 720 × 1604 có vùng khuyết 65 px phía trên và máy tính bảng 3:4.
 
 Menu có hai bố cục lưu trong prefab: ngang **3840 × 2160**, dọc **1080 × 2160**. Khi đổi hướng, script áp vị trí/kích thước đã lưu; không tạo cây UI runtime. Khung thiết kế thu phóng đồng nhất trong vùng an toàn, hình nền phủ màn hình và giữ tỉ lệ. Tablet/màn hình rộng có thể có thêm khoảng nền quanh khung để giữ tỉ lệ các phần tử.
 

@@ -487,6 +487,7 @@ namespace MrX.EditorTools
             var restored = JsonUtility.FromJson<HeroSaveData>(JsonUtility.ToJson(save));
             check(restored.Level == 59 && restored.Shards == 0 && restored.IsUnlocked,
                 "The existing save fields retain level 60 and the card balance");
+            VerifyHeroCardUnlock(check, hero);
 
             foreach (var registered in database.Heroes)
             {
@@ -517,6 +518,47 @@ namespace MrX.EditorTools
                     "Account level grants up to level-five stats, while purchased level 60 applies its own stats");
             }
             finally { saveManager.SetValue(null, previous); }
+        }
+
+        private static void VerifyHeroCardUnlock(Action<bool, string> check, HeroData source)
+        {
+            var hero = UnityEngine.Object.Instantiate(source);
+            try
+            {
+                var data = new SerializedObject(hero);
+                void Configure(int accountLevel, int cards)
+                {
+                    data.FindProperty("isDefaultHero").boolValue = false;
+                    data.FindProperty("isUnlockedByDefault").boolValue = false;
+                    data.FindProperty("openInEditor").boolValue = false;
+                    data.FindProperty("unlockAccountLevel").intValue = accountLevel;
+                    data.FindProperty("unlockCards").intValue = cards;
+                    data.ApplyModifiedPropertiesWithoutUndo();
+                }
+
+                // Old saves already carry the plain unlock flag, from Editor testing or an earlier account level rule.
+                Configure(-1, 10);
+                var save = new HeroSaveData(hero.Id) { IsUnlocked = true };
+                save.RefreshAccess(hero, 99);
+                save.TryAddShards(9);
+                check(!save.IsUnlocked && save.CanCollectUnlockCards(hero) && !save.CanReceiveCardDrop(hero) &&
+                    !save.TryUnlockWithCards(hero) && save.Shards == 9,
+                    "A locked hero stays out of random card drops and does not open with 9 of 10 cards");
+
+                save.TryAddShards(3);
+                check(save.TryUnlockWithCards(hero) && save.IsUnlocked && save.Shards == 2 && save.CanReceiveCardDrop(hero) &&
+                    !save.TryUnlockWithCards(hero) && save.Shards == 2,
+                    "Ten cards open the hero once and leave the extra cards");
+
+                var restored = JsonUtility.FromJson<HeroSaveData>(JsonUtility.ToJson(save));
+                restored.RefreshAccess(hero, 1);
+                check(restored.IsUnlocked && restored.Shards == 2, "A hero opened with cards stays open after loading");
+
+                Configure(-1, 0);
+                restored.RefreshAccess(hero, 99);
+                check(!restored.IsUnlocked && !restored.CanCollectUnlockCards(hero), "Setting the card count to 0 locks the hero again");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(hero); }
         }
 
         private static void VerifyRetiredUpgrades(Action<bool, string> check)

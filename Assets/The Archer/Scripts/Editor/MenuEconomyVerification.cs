@@ -80,7 +80,7 @@ namespace MrX.EditorTools
                 check(reloaded.Buy("gem")==ExchangeResult.InvalidConfiguration,"Unsupported exchange rejected");
                 config.energyPerHour=0;check(!reloaded.TrySpendForNewRun(1)&&!reloaded.Refresh(),"Invalid recovery config fails closed");
                 config.energyPerHour=5;
-                var limitedWallets=new Wallets();var limitedSaves=new Saves();long dayTime=new DateTimeOffset(2026,10,20,16,0,0,TimeSpan.Zero).ToUnixTimeSeconds();
+                var limitedWallets=new Wallets();var limitedSaves=new Saves();long dayTime=new DateTimeOffset(2026,10,20,23,0,0,TimeSpan.Zero).ToUnixTimeSeconds();
                 var limited=new MenuEconomyService(config,limitedWallets,limitedSaves,()=>dayTime);limitedWallets.Gems.Deposit(1000);limited.TrySpendForNewRun(30);
                 for(int i=0;i<5;i++)
                 {
@@ -90,7 +90,7 @@ namespace MrX.EditorTools
                 }
                 int gems=limitedWallets.Gems.Amount;check(limited.Buy("energy")==ExchangeResult.DailyLimit&&limitedWallets.Gems.Amount==gems,"Sixth purchase rejected without charge");
                 check(limited.Buy("gold")==ExchangeResult.Success,"Gold is not limited by energy quota");
-                dayTime+=3600;check(limited.RemainingEnergyPurchases==5,"Midnight UTC+7 quota reset");
+                dayTime+=3600;check(limited.RemainingEnergyPurchases==5,"Midnight UTC quota reset");
                 check(limited.Buy("energy")==ExchangeResult.Success&&limited.RemainingEnergyPurchases==4,"First purchase after reset");
                 dayTime-=86400;check(limited.RemainingEnergyPurchases==4,"Rollback cannot reset quota");
                 var table=Resources.Load<MenuTranslations>("Menu Translations");

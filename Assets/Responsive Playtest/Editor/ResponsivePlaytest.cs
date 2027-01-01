@@ -68,7 +68,8 @@ namespace MrX.EditorTools
                 {
                     "Stages Page/Journey Encounter/Stage Map", "Stages Page/Journey Encounter/Fighters",
                     "Upgrades Page/Dimed", "Achievements Page/Backgroud", "Character_List/Background",
-                    "Pet Page/Maya vista", "Daily Quests Page/Maya vista", "Forge Page/Popup Backdrop", "Shop Page/Popup Backdrop"
+                    "Pet Page/Maya vista", "Daily Quests Page/Maya vista", "Forge Page/Popup Backdrop", "Shop Page/Popup Backdrop",
+                    "Popup_Container/Combat Power Popup/Panel/Dimed"
                 };
                 var corners = new Vector3[4];
                 const float tolerance = .05f;
@@ -102,6 +103,7 @@ namespace MrX.EditorTools
                 Measure(1080, 2400, new Rect(0, 96, 1080, 2214));
                 Measure(1080, 1920, new Rect(0, 80, 1080, 1840));
                 Measure(1200, 1800, new Rect(17, 48, 1155, 1680));
+                Measure(1323, 1764, new Rect(0, 0, 1323, 1764)); // 3:4 tablet, wider than the control frame.
                 return checks;
             }
             finally { EditorSceneManager.ClosePreviewScene(scene); }

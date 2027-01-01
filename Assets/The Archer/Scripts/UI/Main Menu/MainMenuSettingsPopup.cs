@@ -28,6 +28,10 @@ namespace MrX.UI
         [SerializeField] protected Button quitButton;
         [SerializeField] private PrivacySettingsPanel privacy;
 
+        [Header("Gift Code")]
+        [SerializeField] private Button giftCodeButton;
+        [SerializeField] private GiftCodePanel giftCodes;
+
         [Header("Reset Data")]
         [SerializeField] private Button resetDataButton;
         [SerializeField] private CanvasGroup settingsControls;
@@ -104,6 +108,11 @@ namespace MrX.UI
                 cancelResetButton.onClick.AddListener(CancelReset);
                 confirmResetButton.onClick.AddListener(ConfirmReset);
             }
+            if (giftCodeButton)
+            {
+                giftCodeButton.gameObject.SetActive(GiftCodes.GiftCodeRedeemer.IsOpen);
+                giftCodeButton.onClick.AddListener(OpenGiftCodes);
+            }
             if (graphicsToggle != null)
             {
                 graphicsToggle.SetToggleWithoutNotify(GraphicsEffectsSettings.ReduceEffects);
@@ -131,6 +140,7 @@ namespace MrX.UI
                 if (!resetCommitted) cancelResetButton.Select();
                 return;
             }
+            if (giftCodes && giftCodes.IsShowing) return;
             if (newInput == InputType.Gamepad && (privacy == null || !privacy.Reading))
             {
                 EventSystem.current.SetSelectedGameObject(musicToggle.gameObject);
@@ -156,6 +166,11 @@ namespace MrX.UI
                 cancelResetButton.onClick.RemoveListener(CancelReset);
                 confirmResetButton.onClick.RemoveListener(ConfirmReset);
                 if (ResetOpen && !resetCommitted) SetResetOpen(false);
+            }
+            if (giftCodeButton)
+            {
+                giftCodeButton.onClick.RemoveListener(OpenGiftCodes);
+                if (giftCodes.IsShowing) giftCodes.gameObject.SetActive(false);
             }
             if (graphicsToggle != null)
                 graphicsToggle.onChanged -= GraphicsEffectsSettings.SetReduceEffects;
@@ -183,8 +198,25 @@ namespace MrX.UI
             GameController.VibrationManager.IsVibrationEnabled = value;
         }
 
+        private void OpenGiftCodes()
+        {
+            if (ResetOpen || !quitButton.enabled || (privacy && privacy.Reading) || GameController.IsChangingScene) return;
+            GameController.AudioManager.PlayButtonClick();
+            settingsControls.interactable = settingsControls.blocksRaycasts = false;
+            giftCodes.Open(() =>
+            {
+                settingsControls.interactable = settingsControls.blocksRaycasts = true;
+                if (isActiveAndEnabled) giftCodeButton.Select();
+            });
+        }
+
         protected virtual void OnCloseButtonClicked()
         {
+            if (giftCodes && giftCodes.IsShowing)
+            {
+                giftCodes.Close();
+                return;
+            }
             GameController.AudioManager.PlayButtonClick();
 
             if (ResetOpen)

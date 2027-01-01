@@ -222,7 +222,9 @@ namespace MrX.UI
                     ? Translate("Reward configuration unavailable.") : "";
             if (!blocked && !canWatch && string.IsNullOrEmpty(status.text))
             {
-                if (HasWheelEvent)
+                if (state == LuckyPurchaseResult.TimeUnconfirmed)
+                    status.text = Translate("Go online to confirm today's date.");
+                else if (HasWheelEvent)
                     status.text = Translate(service.WheelProgress(table).AdSpinsRemaining <= 0
                         ? "No ad spins left today." : "Ad not available yet.");
                 if (state == LuckyPurchaseResult.InsufficientGems)
@@ -238,8 +240,7 @@ namespace MrX.UI
         {
             var progress = service.WheelProgress(table);
             var settings = table.wheelEvent;
-            var remaining = progress.SeasonEndsAtUtc - DateTime.UtcNow;
-            if (timeText) timeText.text = RemainingLabel(remaining);
+            if (timeText) timeText.text = TrustedClock.IsConfirmed ? RemainingLabel(progress.SeasonEndsAtUtc - TrustedClock.UtcNow) : "";
             if (spinCountText) spinCountText.text = Format("Event spins: {0}", progress.Spins);
             if (adLabel)
             {
@@ -310,10 +311,8 @@ namespace MrX.UI
             if (rulesText)
             {
                 var settings = table.wheelEvent;
-                int offset = HasWheelEvent ? settings.resetUtcOffsetHours : 0;
-                string zone = offset == 0 ? "UTC" : "UTC" + (offset > 0 ? "+" : "−") + Mathf.Abs(offset);
                 rulesText.text = (HasWheelEvent
-                    ? Format("Watch a rewarded ad for one spin. Up to {0} ad spins refresh at midnight ({1}).", settings.adSpinsPerDay, zone) + "\n\n"
+                    ? Format("Watch a rewarded ad for one spin. Up to {0} ad spins refresh at midnight ({1}).", settings.adSpinsPerDay, "UTC") + "\n\n"
                     : "") +
                     (HasWheelEvent
                         ? Format("Milestone rewards are delivered automatically. Spin progress resets every {0} days.", settings.seasonDays) + "\n\n"

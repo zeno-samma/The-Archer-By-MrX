@@ -73,6 +73,14 @@ namespace MrX.UI
         [SerializeField] private TMP_Text shardName, progress, requirement, upgradeLabel;
         [SerializeField] private Button upgrade;
 
+        [Header("Mở khóa bằng thẻ")]
+        [Tooltip("Hiện thay khối Khóa khi hero còn khóa và mở được bằng thẻ.")]
+        [SerializeField] private GameObject unlockCards;
+        [SerializeField] private Image unlockIcon, hiddenUnlockIcon, unlockFill;
+        [SerializeField] private TMP_Text unlockCaption, unlockProgress, unlockLabel;
+        [Tooltip("Chỉ hiện khi đã đủ thẻ.")]
+        [SerializeField] private Button unlock;
+
         [Header("Nút chọn hero")]
         [SerializeField] private Button choose;
         [SerializeField] private GameObject usingState, lockedState;
@@ -83,6 +91,7 @@ namespace MrX.UI
         public Button Details => details;
         public Button Upgrade => upgrade;
         public Button Choose => choose;
+        public Button Unlock => unlock;
 
         private static readonly StatType[] Stats =
         {
@@ -97,7 +106,11 @@ namespace MrX.UI
         private static string Level(int index) => Word("Level","Cấp","Nivel","Nível","Niv.")+" "+index;
         internal static string LockInfo(HeroData h) => h.UnlockAccountLevel > 0
             ? Word("Account level ","Cấp tài khoản ","Nivel de cuenta ","Nível de conta ","Niveau de compte ")+h.UnlockAccountLevel
+            : h.UnlockCards>0 ? CardGoal(h)
             : h.UnlockAccountLevel<0 ? Word("Currently unavailable","Chưa thể mở khóa","No disponible","Indisponível","Indisponible") : MenuLanguage.Text("Locked");
+
+        private static string CardGoal(HeroData h) => string.Format(Word("Collect {0} cards to unlock","Gom đủ {0} thẻ để mở khóa",
+            "Reúne {0} cartas para desbloquear","Reúna {0} cartas para desbloquear","Réunis {0} cartes pour débloquer"),h.UnlockCards);
 
         internal void Bind(ArmoryManager armory, HeroData hero)
         {
@@ -127,7 +140,8 @@ namespace MrX.UI
             else BindTraits(hero.Profile);
             BindSkills(hero,hidden);
             BindCards(hero,save,index,owned);
-            BindChoice(armory,hero,owned);
+            BindUnlock(hero,save,hidden);
+            BindChoice(armory,hero,save,owned);
         }
 
         private static void ShowImage(Image normal, Image silhouette, Sprite sprite, bool hidden)
@@ -244,7 +258,7 @@ namespace MrX.UI
 
         private void BindCards(HeroData hero, HeroSaveData save, int index, bool owned)
         {
-            locked.SetActive(!owned);
+            locked.SetActive(!owned && !save.CanCollectUnlockCards(hero));
             shard.SetActive(owned);
             bool max=index>=hero.HeroLevelCount-1;
             upgrade.gameObject.SetActive(owned && !max);
@@ -260,17 +274,33 @@ namespace MrX.UI
             upgradeLabel.text=Word("Upgrade","Nâng cấp","Mejorar","Melhorar","Améliorer");
         }
 
-        private void BindChoice(ArmoryManager armory, HeroData hero, bool owned)
+        private void BindUnlock(HeroData hero, HeroSaveData save, bool hidden)
         {
+            bool collecting=save.CanCollectUnlockCards(hero);
+            unlockCards.SetActive(collecting);
+            if(!collecting) return;
+            ShowImage(unlockIcon,hiddenUnlockIcon,!hidden && hero.Shard && hero.Shard.Icon ? hero.Shard.Icon : hero.Icon,hidden);
+            unlockCaption.text=CardGoal(hero);
+            unlockProgress.text=$"{save.Shards} / {hero.UnlockCards}";
+            unlockFill.fillAmount=Mathf.Clamp01((float)save.Shards/hero.UnlockCards);
+        }
+
+        private void BindChoice(ArmoryManager armory, HeroData hero, HeroSaveData save, bool owned)
+        {
+            bool ready=save.CanUnlockWithCards(hero);
             bool equipped=armory.EquippedHero==hero;
             bool available=owned && !equipped;
             string blocked=available ? armory.GetHeroSelectionBlockReason(hero.Id) : null;
             usingState.SetActive(equipped);
-            lockedState.SetActive(!equipped && !owned);
+            lockedState.SetActive(!equipped && !owned && !ready);
+            unlock.gameObject.SetActive(ready);
+            unlockLabel.text=Word("Unlock","Mở khóa","Desbloquear","Desbloquear","Débloquer");
             choose.gameObject.SetActive(available);
             choose.interactable=available && blocked==null;
             usingLabel.text=Word("In use","Đang dùng","En uso","Em uso","Équipé");
-            lockedLabel.text=hero.UnlockAccountLevel<0 ? Word("Unavailable","Tạm khóa","Bloqueado","Bloqueado","Bloqué") : LockInfo(hero);
+            lockedLabel.text=save.CanCollectUnlockCards(hero) ? string.Format(Word("{0} more cards needed","Cần thêm {0} thẻ",
+                "Faltan {0} cartas","Faltam {0} cartas","Encore {0} cartes"),hero.UnlockCards-save.Shards) :
+                hero.UnlockAccountLevel<0 ? Word("Unavailable","Tạm khóa","Bloqueado","Bloqueado","Bloqué") : LockInfo(hero);
             chooseLabel.text=blocked!=null ? MenuLanguage.Text(blocked) :
                 string.Format(Word("Choose {0}","Chọn {0}","Elegir {0}","Escolher {0}","Choisir {0}"),MenuLanguage.Text(hero.Name));
         }

@@ -61,6 +61,23 @@ Tính ngày 31/12/2026, sau khi kỹ năng tốn nhiều nội lực hơn. Bản
 - Cung cường hóa tới +8 mạnh hơn mức chuẩn nhiều lần, nên các mốc sẽ dễ trở lại. Chưa đo người chơi kiếm được bao nhiêu đá cường hóa ở mỗi mốc.
 - Qua 9-3 người chơi khoảng cấp 68–69. Mặc đủ bộ ải 8 cần cấp 79, đủ bộ ải 9 cần cấp 89.
 
+## Lực chiến
+
+Đo ngày 31/12/2026 với hero Ranger và trang bị có chỉ số trung bình. Công thức và cách sửa: mục **Lực chiến** trong [AGENTS.md](../AGENTS.md).
+
+| Mức tiến trình | Lực chiến | Bậc |
+| --- | ---: | --- |
+| Hồ sơ mới | khoảng 1.400 | Đồng |
+| Đúng sức ở 3-3 | khoảng 5.900 | Bạc, từ 5.500 |
+| Đúng sức ở 6-3 | khoảng 10.600 | Vàng, từ 10.000 |
+| Đúng sức ở 9-3 | khoảng 17.500 | Bạch Kim, từ 17.000 |
+| Đúng sức ở 10-3 | khoảng 20.300 | Bạch Kim |
+| Tối đa mọi thứ | khoảng 101.000 | Kim Cương, từ 30.000 |
+
+- Cường hóa cung từ +7 lên +8 cộng 65% chí mạng, nên lực chiến tăng khoảng 39% chỉ sau một lần.
+- Cấp hero gần như không làm tăng sức đánh. Tốc độ di chuyển không được tính vào lực chiến.
+- Mức tối đa ở trên là chỉ số trung bình. Đo thêm mức cao nhất có thể ra trước khi mở bảng xếp hạng.
+
 ## Các điểm mất cân bằng và cách xử lý
 
 | Trước khi chỉnh | Tác động | Thay đổi |

@@ -47,14 +47,14 @@ namespace MrX.UI
         private void Refresh()
         {
             nextRefresh = Time.unscaledTime + 1f;
-            var utcNow = DateTime.UtcNow;
+            var utcNow = TrustedClock.UtcNow;
             var stage = stagesPage.StageDatabase.TowerStage;
             var availability = GameController.GetTowerEntryStatus(stage);
             if(map)
             {
                 entryButton.interactable = availability!=TowerEntryStatus.Unavailable && !GameController.IsChangingScene;
                 title.text=MayaCaption.L("Heavenly\nTower","Thiên Tầng\nTháp");
-                status.text=GameController.SaveManager?.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey)?.CanEnter(utcNow)==true?"1/1":"0/1";
+                status.text=!TrustedClock.IsConfirmed?"--":GameController.SaveManager?.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey)?.CanEnter(utcNow)==true?"1/1":"0/1";
                 return;
             }
             entryButton.interactable = availability == TowerEntryStatus.Available && !GameController.IsChangingScene;
@@ -66,19 +66,21 @@ namespace MrX.UI
                     FormatResetCountdown(utcNow)),
                 TowerEntryStatus.UnfinishedRun => MenuLanguage.Text("Finish your current run first"),
                 TowerEntryStatus.NoWeapon => MenuLanguage.Text("Equip a weapon to enter"),
+                TowerEntryStatus.TimeUnconfirmed => MenuLanguage.Text("Go online to confirm today's date."),
                 _ => MenuLanguage.Text("Tower unavailable")
             };
 
             if (countdownRoot == null || countdown == null) return;
 
             var towerEntry = GameController.SaveManager?.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey);
-            bool showCountdown = !GameController.IsChangingScene && towerEntry?.CanEnter(utcNow) == true;
+            bool showCountdown = TrustedClock.IsConfirmed && !GameController.IsChangingScene && towerEntry?.CanEnter(utcNow) == true;
             if (showCountdown) countdown.text = FormatResetCountdown(utcNow);
             countdownRoot.SetActive(showCountdown);
         }
 
         internal static string FormatResetCountdown(DateTime utcNow)
         {
+            if (!TrustedClock.IsReal(utcNow)) return "--:--:--";
             int seconds = (int)Math.Ceiling(TowerEntrySave.TimeUntilReset(utcNow).TotalSeconds);
             return $"{seconds / 3600:00}:{seconds / 60 % 60:00}:{seconds % 60:00}";
         }

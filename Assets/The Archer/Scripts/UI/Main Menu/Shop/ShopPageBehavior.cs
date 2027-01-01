@@ -207,7 +207,7 @@ namespace MrX.UI
 
         private static string FormatTimeLeft(DateTime end)
         {
-            var remaining = end - DateTime.UtcNow;
+            var remaining = end - TrustedClock.UtcNow;
             if (remaining < TimeSpan.Zero) remaining = TimeSpan.Zero;
             if (remaining.Days > 0)
                 return string.Format(MenuLanguage.Text("Time left: {0}d {1}"), remaining.Days, remaining.ToString(@"hh\:mm\:ss"));

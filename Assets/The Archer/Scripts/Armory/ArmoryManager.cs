@@ -975,10 +975,26 @@ namespace MrX
             return owned != null && owned.CanReceiveCardDrop(hero) && owned.Shards <= int.MaxValue - amount;
         }
 
+        /// <summary>For cards of one chosen hero, which may still be locked. Random cards use <see cref="CanDropHeroCards"/>.</summary>
+        internal bool CanGrantHeroCards(HeroData hero, int amount = 1)
+        {
+            if (CanDropHeroCards(hero, amount)) return true;
+            if (!hero || amount <= 0 || GetHeroData(hero.Id) != hero) return false;
+            var owned = GetHeroSave(hero.Id);
+            return owned != null && owned.CanCollectUnlockCards(hero) && owned.Shards <= int.MaxValue - amount;
+        }
+
+        public bool TryUnlockHeroWithCards(HeroData hero)
+        {
+            if (!hero || GetHeroData(hero.Id) != hero || GetHeroSave(hero.Id)?.TryUnlockWithCards(hero) != true) return false;
+            GameController.SaveManager.Save(false);
+            return true;
+        }
+
         internal List<HeroData> GetHeroCardTargets(HeroData preferred, int amount)
         {
             var targets = new List<HeroData>();
-            if (CanDropHeroCards(preferred, amount))
+            if (CanGrantHeroCards(preferred, amount))
             {
                 targets.Add(preferred);
                 return targets;
@@ -1058,12 +1074,15 @@ namespace MrX
             return EquippedItems != null && EquippedItems.TryGetValue(slot, out var item) ? item : null;
         }
 
+        /// <summary>True when any hero has enough cards for an upgrade or an unlock.</summary>
         internal bool HasHeroUpgradeCards()
         {
             if (save?.IsInitialized != true) return false;
             foreach (var hero in database.Heroes)
             {
-                if (hero && save.GetHeroSave(hero.Id).CanUpgradeWithShards(hero.HeroLevelCount)) return true;
+                if (!hero) continue;
+                var owned = save.GetHeroSave(hero.Id);
+                if (owned.CanUpgradeWithShards(hero.HeroLevelCount) || owned.CanUnlockWithCards(hero)) return true;
             }
             return false;
         }

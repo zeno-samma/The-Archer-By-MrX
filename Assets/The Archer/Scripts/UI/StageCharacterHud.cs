@@ -46,6 +46,7 @@ namespace MrX
         [SerializeField] private ResourceBar stamina;
         [SerializeField] private bool showLiveRun;
         [SerializeField] private GameObject walkingIndicator;
+        [SerializeField] private UI.CombatPowerBadge combatPower;
         private ArmoryManager boundArmory;
 
         private void OnEnable()
@@ -104,6 +105,7 @@ namespace MrX
 
             var save = GameController.SaveManager.GetSave<ContinuePlayingSave>("Continue Playing");
             var stats = UI.ArmoryStatsSnapshot.Current().Total;
+            if (combatPower != null) combatPower.Show(stats);
             float maxHealth = save.HasUnfinishedStageData && save.HeroMaxHP > 0f
                 ? save.HeroMaxHP : stats.MaxHPStat.Value;
             float currentHealth = save.HasUnfinishedStageData ? save.HP : maxHealth;

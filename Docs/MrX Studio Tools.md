@@ -17,6 +17,8 @@ Các đường dẫn cũ vẫn dùng được. **Tools → MrX Studio → Tools 
 | Chỉnh bố cục một trang menu | Mở prefab trong `Assets/The Archer/Prefabs/UI/Menu Pages` hoặc `UI/Stage`, chỉnh trong Prefab Mode |
 | Đổi chủ đề Maya hoặc trở lại giao diện thường | **Giao diện sự kiện → Mặc định / Noel / Tết Nguyên đán / Halloween** |
 | Chỉnh nhiệm vụ, thưởng, ngày reset | **Daily Quests → Select Database** |
+| Chỉnh quà đăng nhập 7 ngày | Inspector của `Scriptables/Resources/Login Gift Database.asset`. Kiểm tra lại bằng **Login Gift → Run Logic Checks** |
+| Thêm, sửa hoặc tắt giftcode | Inspector của `Scriptables/Resources/Gift Code Database.asset`. Kiểm tra lại bằng **Gift Code → Run Logic Checks** |
 | Chỉnh phần quà/xác suất vòng quay và rương | Inspector của `Scriptables/Lucky Rewards/Lucky Wheel.asset` hoặc `Gem Chest.asset` |
 | Chỉnh mốc level và giá trang bị | Inspector của ItemData trong `Scriptables/Armory/Items` |
 | Ước tính thời gian nâng trang bị và đối chiếu độ khó boss | **Progression Balance** |

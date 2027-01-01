@@ -22,7 +22,7 @@ namespace MrX.Shop
         private bool purchasing;
 
         public ShopPurchaseService(ShopCatalog catalog, ArmoryManager armory, ICurrenciesManager wallets, ISaveManager saves)
-            : this(catalog, armory, wallets, saves, new LuckyRewardDelivery(armory, wallets), () => DateTime.UtcNow) { }
+            : this(catalog, armory, wallets, saves, new LuckyRewardDelivery(armory, wallets), () => TrustedClock.UtcNow) { }
 
         internal ShopPurchaseService(ShopCatalog catalog, ArmoryManager armory, ICurrenciesManager wallets,
             ISaveManager saves, ILuckyRewardDelivery delivery, Func<DateTime> utcNow)

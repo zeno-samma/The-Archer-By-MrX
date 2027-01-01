@@ -36,6 +36,7 @@ namespace MrX.UI
         private bool rebind = true;
         private bool layoutDirty = true;
         private float nextDailyRefresh;
+        private const long UnconfirmedReset = -2;
         private long shownResetSeconds = -1;
         private int lastCompleted = -1;
         private int lastTotal = -1;
@@ -155,11 +156,15 @@ namespace MrX.UI
         {
             if (dailyResetCountdown == null) return;
 
-            long seconds = Math.Max(0L, (long)Math.Ceiling(manager.TimeUntilDailyReset.TotalSeconds));
+            long seconds = TrustedClock.IsConfirmed
+                ? Math.Max(0L, (long)Math.Ceiling(manager.TimeUntilDailyReset.TotalSeconds)) : UnconfirmedReset;
             if (seconds == shownResetSeconds) return;
 
             shownResetSeconds = seconds;
-            if (!dailyPanel) dailyResetCountdown.text = FormatDailyResetCountdown(seconds);
+            if (seconds == UnconfirmedReset)
+                dailyResetCountdown.text = MrX.Localization.MenuLanguage.Code == "vi"
+                    ? "Có mạng để mở ngày mới" : "Go online to start a new day";
+            else if (!dailyPanel) dailyResetCountdown.text = FormatDailyResetCountdown(seconds);
             else
             {
                 var hours = seconds / 3600;

@@ -171,6 +171,7 @@ namespace MrX
 
         private void Start()
         {
+            StartCoroutine(TrustedClock.Synchronize());
             GraphicsEffectsSettings.Initialize(SaveManager);
             AutoSkillSettings.Initialize(SaveManager);
             var stageProgress = SaveManager.GetSave<StageSave>("Stage");
@@ -208,6 +209,11 @@ namespace MrX
 #endif
         }
 
+        private void OnApplicationPause(bool paused)
+        {
+            if (!paused) TrustedClock.Resume();
+        }
+
         internal static void ApplyConfiguredStarterProfile() =>
             StarterProfile.Apply(DeveloperSettings, ArmoryManager, CurrenciesManager, SaveManager);
 
@@ -242,16 +248,16 @@ namespace MrX
 
         public static bool TryStartNewRun(StageData stage) => TryStartNewRun(stage, StageDifficulty.Basic);
 
-        public static System.TimeSpan TowerResetsIn => TowerEntrySave.TimeUntilReset(System.DateTime.UtcNow);
-
         public static TowerEntryStatus GetTowerEntryStatus(StageData stage)
         {
             if (!IsTowerEnabled || SaveManager == null || !StageDatabase.IsValidTowerLayout(stage))
                 return TowerEntryStatus.Unavailable;
             if (SaveManager.GetSave<ContinuePlayingSave>("Continue Playing").HasUnfinishedStageData)
                 return TowerEntryStatus.UnfinishedRun;
-            if (!SaveManager.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey).CanEnter(System.DateTime.UtcNow))
-                return TowerEntryStatus.DailyLimitReached;
+            if (!TrustedClock.IsConfirmed) return TowerEntryStatus.TimeUnconfirmed;
+            var entry = SaveManager.GetSave<TowerEntrySave>(TowerEntrySave.SaveKey);
+            if (entry.AlignWith(TrustedClock.UtcNow)) SaveManager.Save(false);
+            if (!entry.CanEnter(TrustedClock.UtcNow)) return TowerEntryStatus.DailyLimitReached;
             return ArmoryManager?.HasEquippedWeapon == true ? TowerEntryStatus.Available : TowerEntryStatus.NoWeapon;
         }
 

@@ -31,10 +31,8 @@ namespace MrX.Combat
             float expectedDamageRate = expectedAttackPower > 0f
                 ? expectedAttackPower : 170f + 100f * step + 11f * step * step;
             float expectedHealth = 500f + 160f * step;
-            float criticalChance = Mathf.Clamp01(stats.CriticalChance / 100f);
-            float hitMultiplier = Mathf.Lerp(1f, stats.CritDamageMultiplierStat.Value, criticalChance);
-            float damageRate = stats.AttackDamageStat.Value * stats.AttackSpeedStat.Value * hitMultiplier;
-            float effectiveHealth = stats.MaxHPStat.Value / Mathf.Clamp(stats.DamageReduction.Value, 0.5f, 1f);
+            float damageRate = CombatPower.DamagePerSecond(stats);
+            float effectiveHealth = CombatPower.EffectiveHealth(stats);
             float offenseRatio = float.IsFinite(damageRate) ? Mathf.Max(1f, damageRate / expectedDamageRate) : 1f;
             float healthRatio = float.IsFinite(effectiveHealth) ? Mathf.Max(1f, effectiveHealth / expectedHealth) : 1f;
 

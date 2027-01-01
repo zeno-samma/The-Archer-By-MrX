@@ -53,9 +53,6 @@ namespace MrX.Quests
     public class DailyQuestsDatabase : ScriptableObject
     {
         public const string ResourcePath = "Daily Quests Database";
-        internal const int DefaultResetUtcOffsetHours = 7;
-        [InspectorName("Múi giờ tính ngày mới (UTC +)"), Tooltip("7 là giờ Việt Nam.")]
-        [Range(-12, 14)] public int resetUtcOffsetHours = DefaultResetUtcOffsetHours;
         [Header("Art · Hình ảnh thay được")]
         [InspectorName("Hình ô")]
         public Sprite slotSprite;

@@ -940,6 +940,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e1e4f5fb946997645ba0d51994bb4392, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!224 &782589867 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 1235330412853464472, guid: 7ee1876f53c8e26458d3dc267c6089e6, type: 3}
+  m_PrefabInstance: {fileID: 117091043651229937}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &806826088
 GameObject:
   m_ObjectHideFlags: 0
@@ -1117,6 +1122,8 @@ MonoBehaviour:
       aspectRatio: 0
     - target: {fileID: 989130086}
       aspectRatio: 0
+    - target: {fileID: 1867366868}
+      aspectRatio: 0
   pins:
   - target: {fileID: 1251176344}
     frame: {fileID: 989130072}
@@ -1129,6 +1136,12 @@ MonoBehaviour:
     heightFraction: 0
     minimum: 256
     maximum: 256
+    offset: 0
+  - target: {fileID: 782589867}
+    frame: {fileID: 989130072}
+    heightFraction: 0.52
+    minimum: 1123.2
+    maximum: 4000
     offset: 0
 --- !u!1 &818006145
 GameObject:
@@ -2934,6 +2947,11 @@ MonoBehaviour:
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 6143574916930596405, guid: fb62f6918c4d2b04e91005f45c6ca4bf, type: 3}
   m_PrefabInstance: {fileID: 1855212790}
+  m_PrefabAsset: {fileID: 0}
+--- !u!224 &1867366868 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 5172627114571392640, guid: 7ee1876f53c8e26458d3dc267c6089e6, type: 3}
+  m_PrefabInstance: {fileID: 117091043651229937}
   m_PrefabAsset: {fileID: 0}
 --- !u!114 &1893073586 stripped
 MonoBehaviour:

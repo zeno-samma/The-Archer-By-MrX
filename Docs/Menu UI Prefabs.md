@@ -27,8 +27,16 @@ Các công cụ authoring cũ chỉ dùng để dựng dữ liệu ban đầu tr
 - Chọn một hàng để xem mô tả, cấp hiện tại → cấp kế tiếp và hiệu ứng. Nút mua ở hàng và nút lớn bên trái dùng chung dịch vụ giao dịch.
 - Bảng Stats hiển thị ATK, HP, CRIT, tốc độ di chuyển và ASPD (hệ số tốc độ tấn công), so sánh bộ trang bị hiện tại với trạng thái sau đúng một lần nâng cấp đã chọn. Preview không sửa save hoặc stat đang dùng trong trận.
 - HP/damage cộng từ hero và trang bị, các hệ số tốc độ nhân theo công thức `PlayerStatsHandler`. Sau đó áp nâng cấp lâu dài. Ability và buff của lượt chơi được giải quyết trong trận; đây là bảng chuẩn bị giữa các lượt.
-- Không tạo chỉ số Combat Power khi dự án chưa có công thức được xác định. Shield, hồi máu cuối wave và revive thể hiện hiệu ứng tại khung nâng cấp đã chọn; không giả lập chúng thành ATK/HP.
+- Lực chiến không hiện ở trang này. Shield, hồi máu cuối wave và revive thể hiện hiệu ứng tại khung nâng cấp đã chọn; không giả lập chúng thành ATK/HP.
 - Mua kiểm tra giá của level kế tiếp, ví lâu dài, số dư, cấp tối đa và cấp đang được hiển thị. Chặn lời gọi lồng nhau, commit cấp trước callback ví và lưu sau giao dịch.
+
+## Lực chiến
+
+- Ô ở sảnh là `Stages Page/Stage Character HUD/Combat Power`, ô ở trang Trang bị là `Armory Page/Hero Panel/Combat Power`. Kéo, đổi cỡ và đổi màu trực tiếp tại đó.
+- Số tăng giảm là hai đối tượng `Increase` và `Decrease` nằm trong ô của trang Trang bị. Thời gian hiện chỉnh ở `Thời gian hiện (giây)`.
+- Bảng chi tiết là `Popup_Container/Combat Power Popup`. Bật `Panel` để xem khi chỉnh, xong thì tắt lại. `Chừa trên dưới khi màn hình thấp` quyết định bảng co lại bao nhiêu trên máy tính bảng.
+- Hàng của mỗi bậc là `Combat Power Tier Row.prefab`, sửa một lần là cả năm hàng đổi theo.
+- Tên bậc, mốc điểm, huy hiệu và dòng giải thích sửa tại `Scriptables/Resources/Combat Power Database.asset`.
 
 ## Túi trang bị
 

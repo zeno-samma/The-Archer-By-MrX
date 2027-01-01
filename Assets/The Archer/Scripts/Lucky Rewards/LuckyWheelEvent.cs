@@ -24,8 +24,6 @@ namespace MrX.Rewards
         [Range(1, 10)] public int adSpinsPerDay = 3;
         [InspectorName("Số ngày mỗi mùa")]
         [Range(1, 28)] public int seasonDays = 7;
-        [InspectorName("Múi giờ tính ngày mới (UTC +)"), Tooltip("7 là giờ Việt Nam.")]
-        [Range(-12, 14)] public int resetUtcOffsetHours = 7;
         [InspectorName("Mã quảng cáo có thưởng trên Android"), Tooltip("Mã thật cho bản phát hành. Unity và bản Development luôn dùng mã mẫu của Google.")]
         public string androidRewardedAdUnitId;
         [InspectorName("Mốc thưởng theo số lượt quay")]
@@ -34,7 +32,7 @@ namespace MrX.Rewards
         internal bool IsValid()
         {
             if (adSpinsPerDay < 1 || adSpinsPerDay > 10 || seasonDays < 1 || seasonDays > 28 ||
-                resetUtcOffsetHours < -12 || resetUtcOffsetHours > 14 || milestones == null) return false;
+                milestones == null) return false;
 
             int previous = 0;
             foreach (var milestone in milestones)
@@ -51,16 +49,13 @@ namespace MrX.Rewards
             return true;
         }
 
-        internal int DayAt(DateTime utcNow)
-        {
-            return (int)Math.Floor((utcNow.AddHours(resetUtcOffsetHours).Date - SeasonEpoch).TotalDays);
-        }
+        internal int DayAt(DateTime utcNow) =>
+            Quests.DailyResetClock.GetDay(utcNow) - Quests.DailyResetClock.GetDay(SeasonEpoch);
 
         internal int SeasonAt(int day) => (int)Math.Floor((double)day / seasonDays);
 
         internal DateTime EndOfSeason(int season) =>
-            DateTime.SpecifyKind(SeasonEpoch.AddDays(((long)season + 1) * seasonDays)
-                .AddHours(-resetUtcOffsetHours), DateTimeKind.Utc);
+            DateTime.SpecifyKind(SeasonEpoch.AddDays(((long)season + 1) * seasonDays), DateTimeKind.Utc);
 
         internal LuckyWheelMilestone AtSpin(int spins) => milestones.Find(value => value.spins == spins);
     }
@@ -90,8 +85,15 @@ namespace MrX.Rewards
         public int adDay = int.MinValue;
         public int adSpins;
 
-        internal int CurrentDay(int day) => Math.Max(adDay, day);
-        internal int CurrentSeason(int activeSeason) => Math.Max(season, activeSeason);
+        /// <summary>A future day or season came from a changed device clock. It counts as the current one.</summary>
+        internal bool AlignWith(int day, int activeSeason)
+        {
+            if (adDay <= day && season <= activeSeason) return false;
+            adDay = Math.Min(adDay, day);
+            season = Math.Min(season, activeSeason);
+            return true;
+        }
+
         internal int SpinsIn(int activeSeason) => season == activeSeason ? Math.Max(0, spins) : 0;
         internal int AdsIn(int activeDay, int limit) => adDay == activeDay ? Mathf.Clamp(adSpins, 0, limit) : 0;
 

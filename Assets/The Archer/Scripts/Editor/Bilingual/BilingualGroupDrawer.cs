@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using MrX.Abilities;
 using MrX.Armory;
+using MrX.GiftCodes;
 using UnityEditor;
 using UnityEngine;
 
@@ -28,6 +29,8 @@ namespace MrX.EditorTools
     [CustomPropertyDrawer(typeof(MrX.Armory.HeroProfileLine))]
     [CustomPropertyDrawer(typeof(MrX.Armory.ItemLevel))]
     [CustomPropertyDrawer(typeof(MrX.Armory.ItemRarityData))]
+    [CustomPropertyDrawer(typeof(MrX.GiftCodes.GiftCode))]
+    [CustomPropertyDrawer(typeof(MrX.GiftCodes.GiftCodeReward))]
     [CustomPropertyDrawer(typeof(MrX.Armory.ItemTypeData))]
     [CustomPropertyDrawer(typeof(MrX.Armory.RuneBalanceSettings.Rule))]
     [CustomPropertyDrawer(typeof(MrX.Armory.WeaponAnimation))]
@@ -36,6 +39,7 @@ namespace MrX.EditorTools
     [CustomPropertyDrawer(typeof(MrX.CampaignPacingSettings.StageFactors))]
     [CustomPropertyDrawer(typeof(MrX.ChestData))]
     [CustomPropertyDrawer(typeof(MrX.ChestSpawnData))]
+    [CustomPropertyDrawer(typeof(MrX.Combat.CombatPowerTier))]
     [CustomPropertyDrawer(typeof(MrX.Combat.PcCharacterBaseStats.LevelStats))]
     [CustomPropertyDrawer(typeof(MrX.Combat.PcCharacterBaseStats.PotentialPreset))]
     [CustomPropertyDrawer(typeof(MrX.Combat.PcEnemyStatsData.NpcBinding))]
@@ -66,6 +70,8 @@ namespace MrX.EditorTools
     [CustomPropertyDrawer(typeof(MrX.HeavenlyTowerBalanceSettings.RewardBand))]
     [CustomPropertyDrawer(typeof(MrX.HeroShardDrop))]
     [CustomPropertyDrawer(typeof(MrX.Localization.TranslationEntry))]
+    [CustomPropertyDrawer(typeof(MrX.LoginGifts.LoginGiftDay))]
+    [CustomPropertyDrawer(typeof(MrX.LoginGifts.LoginGiftReward))]
     [CustomPropertyDrawer(typeof(MrX.PrefabData))]
     [CustomPropertyDrawer(typeof(MrX.Progression.AccountProgressionConfig.Level))]
     [CustomPropertyDrawer(typeof(MrX.Quests.DailyQuestDefinition))]
@@ -222,6 +228,7 @@ namespace MrX.EditorTools
             if (group == typeof(StageUnlockCondition)) return label;
 
             // Unity titles a row by its first text field. Rows without one show their type instead of a bare number.
+            if (group == typeof(GiftCodeReward)) return new GUIContent($"Element {index} · {EnumText(property, "kind")}", label.tooltip);
             foreach (string key in new[] { "enemyType", "chestType", "dropType", "itemType", "rarityType", "rarity", "category" })
                 if (label.text.StartsWith("Element ") && property.FindPropertyRelative(key)?.propertyType == SerializedPropertyType.Enum)
                     return new GUIContent($"{label.text} · {EnumText(property, key)}", label.tooltip);
@@ -274,7 +281,30 @@ namespace MrX.EditorTools
             var child = property.Copy();
             var end = property.GetEndProperty();
             for (bool enter = true; child.NextVisible(enter) && !SerializedProperty.EqualContents(child, end); enter = false)
-                yield return child.Copy();
+                if (IsUsed(property, child)) yield return child.Copy();
+        }
+
+        // A gift code has many options. Only the boxes that do something right now are shown.
+        private static bool IsUsed(SerializedProperty property, SerializedProperty child)
+        {
+            if (property.type == nameof(GiftCode))
+                return child.name switch
+                {
+                    "startsAt" => property.FindPropertyRelative("hasStart").boolValue,
+                    "endsAt" => property.FindPropertyRelative("hasEnd").boolValue,
+                    _ => true
+                };
+            if (property.type != nameof(GiftCodeReward)) return true;
+            var kind = (GiftCodeRewardKind)property.FindPropertyRelative("kind").intValue;
+            return child.name switch
+            {
+                "currencyId" => kind == GiftCodeRewardKind.Currency,
+                "material" => kind == GiftCodeRewardKind.Material,
+                "item" or "matchEquippedHero" => kind == GiftCodeRewardKind.Equipment,
+                "rune" => kind == GiftCodeRewardKind.Rune,
+                "hero" => kind == GiftCodeRewardKind.HeroCards,
+                _ => true
+            };
         }
     }
 }
