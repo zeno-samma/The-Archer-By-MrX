@@ -45,7 +45,7 @@ namespace MrX.Armory
         [FormerlySerializedAs("automaticSkill")]
         [Tooltip("Kỹ năng riêng của hero, dùng nút của Cuồng Nộ trong trận.")]
         [SerializeField, InspectorName("Kỹ năng thứ nhất")] private MrX.Player.HeroSkillData activeSkill;
-        [Tooltip("Kỹ năng thứ hai, dùng nút của Mưa Tên. Để trống thì hero dùng Mưa Tên khi đã học trong cây kỹ năng.")]
+        [Tooltip("Kỹ năng thứ hai, dùng nút của Mưa Tên. Chỉ dùng được sau khi bảng Nâng cấp kỹ năng mở. Để trống thì hero dùng Mưa Tên khi đã học trong cây kỹ năng.")]
         [SerializeField, InspectorName("Kỹ năng thứ hai")] private MrX.Player.HeroSkillData secondSkill;
         [Tooltip("Khoảng cách bắt đầu đánh quái, tính bằng mét. Để 0 thì dùng tầm mặc định của cung.")]
         [SerializeField, Min(0f), InspectorName("Tầm đánh")] private float attackRange;

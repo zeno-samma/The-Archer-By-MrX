@@ -33,6 +33,9 @@ namespace MrX.UI
         {
             public Image icon, hiddenIcon;
             public TMP_Text name, effect, cost;
+            // Shown while the hero cannot use this skill yet. Empty on a row that is never locked.
+            public Image lockedIcon;
+            public TMP_Text lockedCost;
         }
 
         [Header("Duyệt hero")]
@@ -227,13 +230,26 @@ namespace MrX.UI
                 cooldown.text=hidden ? Unknown : Cooldown(active);
                 return;
             }
-            BindSkillRow(skillRows[0],active,Mana(hero,Skills.HeroSkillSlot.First),hidden);
-            BindSkillRow(skillRows[1],second,Mana(hero,Skills.HeroSkillSlot.Second),hidden);
+            BindSkillRow(skillRows[0],active,Mana(hero,Skills.HeroSkillSlot.First),hidden,false);
+            BindSkillRow(skillRows[1],second,Mana(hero,Skills.HeroSkillSlot.Second),hidden,!hidden && !Skills.SkillTree.IsSecondSkillOpen(hero));
         }
 
-        private static void BindSkillRow(SkillRow row, HeroSkillData data, string mana, bool hidden)
+        private static void BindSkillRow(SkillRow row, HeroSkillData data, string mana, bool hidden, bool locked)
         {
             ShowImage(row.icon,row.hiddenIcon,data.Icon,hidden);
+            if(row.lockedIcon)
+            {
+                row.icon.enabled=!hidden && !locked;
+                row.lockedIcon.sprite=data.Icon;
+                row.lockedIcon.gameObject.SetActive(locked);
+            }
+            if(row.lockedCost)
+            {
+                row.cost.gameObject.SetActive(!locked);
+                row.lockedCost.gameObject.SetActive(locked);
+                if(locked) row.lockedCost.text=Word("Opens with Skill Upgrades","Mở cùng Nâng cấp kỹ năng","Se abre con Mejoras de habilidad",
+                    "Abre com Melhorias de habilidade","S'ouvre avec Améliorations");
+            }
             row.name.text=hidden ? Unknown : data.DisplayName;
             row.effect.text=hidden ? "" : Effect(data);
             row.cost.text=hidden ? "" : mana+"  ·  "+Cooldown(data);

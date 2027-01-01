@@ -193,6 +193,9 @@ namespace MrX.Skills
 
         private static bool HasOwnSecondSkill(HeroData hero) => hero != null && hero.SecondSkill != null;
 
+        /// <summary>A hero's own second skill comes with the tree and costs no point. The Ranger learns Arrow Rain instead.</summary>
+        public static bool IsSecondSkillOpen(HeroData hero) => HasOwnSecondSkill(hero) && IsUnlocked;
+
         public static bool HasArrowRain => GetBonus(SkillNodeEffect.ArrowRainUnlock) > 0f;
         public static float SkillCooldownMultiplier => 1f - Mathf.Clamp(GetBonus(SkillNodeEffect.SkillCooldown), 0f, 0.9f);
         public static float SkillDamageMultiplier => 1f + GetBonus(SkillNodeEffect.SkillDamage);

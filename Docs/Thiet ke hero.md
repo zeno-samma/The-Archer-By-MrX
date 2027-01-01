@@ -88,7 +88,7 @@ Máu, công, đánh trúng và phòng thủ theo tiềm năng lấy từ `PcChar
 | | Tiếng hét | 14 giây | 100 | Hất văng và choáng quái thường 1 giây, 250%. Tăng 30% công, 30% tốc đánh, 20% thủ trong 8 giây |
 | | Hồi phục | 20 giây | 100 | Hồi 15% máu tối đa |
 
-Kỹ năng thứ nhất dùng nút của Cuồng Nộ, kỹ năng thứ hai dùng nút của Mưa Tên. Lướt giữ nguyên cho mọi hero.
+Kỹ năng thứ nhất dùng nút của Cuồng Nộ, kỹ năng thứ hai dùng nút của Mưa Tên. Từ ngày 01/01/2027, kỹ năng thứ hai (Thiên thạch, Khiên hộ thể, Hồi phục) chỉ mở cùng bảng Nâng cấp kỹ năng và không tốn điểm. Các số đo sức mạnh trong tài liệu này tính với đủ hai kỹ năng. Lướt giữ nguyên cho mọi hero.
 
 ### Lưỡi đao của hai hero cận chiến (31/12/2026)
 

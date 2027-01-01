@@ -73,7 +73,8 @@ namespace MrX.Player
             heroId = hero.Id;
             sharedSkills = shared;
             Prepare(slots[0], HeroSkillSlot.First, hero.ActiveSkill as HeroKitSkillData, firstView);
-            Prepare(slots[1], HeroSkillSlot.Second, hero.SecondSkill as HeroKitSkillData, secondView);
+            // Without data the slot has no button, and Auto neither casts nor names it.
+            Prepare(slots[1], HeroSkillSlot.Second, SkillTree.IsSecondSkillOpen(hero) ? hero.SecondSkill as HeroKitSkillData : null, secondView);
             player.SubscribeOnDefeat(OnPlayerDefeated);
 
             if (checkpoint.HasUnfinishedStageData && checkpoint.HeroSkill.heroId == heroId)

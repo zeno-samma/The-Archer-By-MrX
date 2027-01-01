@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Globalization;
 using MrX.Easing;
 using MrX.GiftCodes;
@@ -39,8 +40,18 @@ namespace MrX.UI
         [SerializeField] private GameObject secondRow;
         [SerializeField] private RewardView[] rewards;
 
+        private enum Connection { Checking, Offline, Online }
+
+        private const float OnlineRecheckSeconds = 10f;
+        private const float OfflineRecheckSeconds = 3f;
+
         private Action onClosed;
         private IEasingCoroutine opening;
+        private Coroutine networkWatch;
+        private Connection connection;
+        private float nextNetworkCheck;
+        private bool redeeming;
+        private string problem;
 
         private static bool Vietnamese => MenuLanguage.Code == "vi";
 
@@ -54,7 +65,7 @@ namespace MrX.UI
             paste.onClick.AddListener(Paste);
             redeem.onClick.AddListener(Redeem);
             input.onSubmit.AddListener(_ => Redeem());
-            input.onValueChanged.AddListener(_ => { if (!checking.gameObject.activeSelf) ShowHint(); });
+            input.onValueChanged.AddListener(_ => ShowProblem(null));
         }
 
         public void Open(Action closed)
@@ -89,10 +100,46 @@ namespace MrX.UI
             pasteLabel.text = vi ? "Dán" : "Paste";
             redeemLabel.text = vi ? "NHẬN QUÀ" : "CLAIM GIFT";
             input.SetTextWithoutNotify("");
-            SetChecking(false);
-            ShowHint();
+            if (EventSystem.current) EventSystem.current.SetSelectedGameObject(null);
+            redeeming = false;
+            connection = Connection.Checking;
+            ShowProblem(null);
             Show(entry, received);
-            if (EventSystem.current) EventSystem.current.SetSelectedGameObject(redeem.gameObject);
+            StopNetworkWatch();
+            networkWatch = StartCoroutine(WatchNetwork());
+        }
+
+        private void StopNetworkWatch()
+        {
+            if (networkWatch != null) StopCoroutine(networkWatch);
+            networkWatch = null;
+        }
+
+        // A lost signal locks the button at once. Wi-Fi without internet is only found by asking a server.
+        private IEnumerator WatchNetwork()
+        {
+            var pause = new WaitForSecondsRealtime(0.25f);
+            while (true)
+            {
+                bool signal = Application.internetReachability != NetworkReachability.NotReachable;
+                if (!signal) SetConnection(Connection.Offline);
+                else if (!redeeming)
+                {
+                    bool answered = false;
+                    yield return TrustedClock.CheckNow(answer => answered = answer);
+                    if (!redeeming) SetConnection(answered ? Connection.Online : Connection.Offline);
+                }
+                do yield return pause;
+                while (Time.realtimeSinceStartup < nextNetworkCheck &&
+                    signal == (Application.internetReachability != NetworkReachability.NotReachable));
+            }
+        }
+
+        private void SetConnection(Connection value)
+        {
+            connection = value;
+            nextNetworkCheck = Time.realtimeSinceStartup + (value == Connection.Online ? OnlineRecheckSeconds : OfflineRecheckSeconds);
+            Refresh();
         }
 
         private void Show(RectTransform dialog, RectTransform other)
@@ -110,7 +157,7 @@ namespace MrX.UI
             string copied = GiftCodeDatabase.Normalize(GUIUtility.systemCopyBuffer);
             if (copied.Length == 0)
             {
-                ShowError(Vietnamese ? "Bạn chưa sao chép mã nào." : "You have not copied a code yet.");
+                ShowProblem(Vietnamese ? "Bạn chưa sao chép mã nào." : "You have not copied a code yet.");
                 return;
             }
             input.text = copied.Length > input.characterLimit ? copied.Substring(0, input.characterLimit) : copied;
@@ -120,43 +167,49 @@ namespace MrX.UI
         {
             if (!redeem.interactable) return;
             GameController.AudioManager.PlayButtonClick();
-            SetChecking(true);
+            redeeming = true;
+            ShowProblem(null);
             StartCoroutine(GiftCodeRedeemer.Redeem(input.text, OnAnswer));
         }
 
         private void OnAnswer(GiftCodeResult result)
         {
-            SetChecking(false);
+            redeeming = false;
             if (result.Status == GiftCodeStatus.Success) ShowReceived(result);
-            else ShowError(Explain(result, Vietnamese));
+            else if (result.Status == GiftCodeStatus.NoNetwork) SetConnection(Connection.Offline);
+            else ShowProblem(Explain(result, Vietnamese));
         }
 
-        private void SetChecking(bool busy)
+        private void ShowProblem(string text)
         {
-            input.interactable = paste.interactable = redeem.interactable = !busy;
-            hint.gameObject.SetActive(false);
-            error.gameObject.SetActive(false);
-            checking.gameObject.SetActive(busy);
-            checking.text = Vietnamese ? "Đang kiểm tra ngày giờ qua mạng..." : "Checking the date online...";
+            problem = text;
+            Refresh();
         }
 
-        private void ShowHint()
+        private void Refresh()
         {
-            hint.text = Vietnamese ? "Cần có mạng để kiểm tra ngày giờ của mã." : "You need to be online to check the code's date.";
-            error.gameObject.SetActive(false);
-            hint.gameObject.SetActive(true);
-        }
+            bool vi = Vietnamese, waiting = redeeming || connection == Connection.Checking;
+            string warning = connection == Connection.Offline ? Explain(new GiftCodeResult(GiftCodeStatus.NoNetwork), vi) : problem;
+            input.interactable = paste.interactable = !redeeming;
+            redeem.interactable = !redeeming && connection == Connection.Online;
 
-        private void ShowError(string text)
-        {
-            error.text = text;
-            hint.gameObject.SetActive(false);
-            error.gameObject.SetActive(true);
+            checking.gameObject.SetActive(waiting);
+            error.gameObject.SetActive(!waiting && warning != null);
+            hint.gameObject.SetActive(!waiting && warning == null);
+            checking.text = redeeming ? vi ? "Đang kiểm tra ngày giờ qua mạng..." : "Checking the date online..."
+                : vi ? "Đang kiểm tra mạng..." : "Checking the connection...";
+            error.text = warning;
+            hint.text = vi ? "Cần có mạng để kiểm tra ngày giờ của mã." : "You need to be online to check the code's date.";
+
+            // A button that gets locked also loses the gamepad focus.
+            if (!waiting && EventSystem.current && !EventSystem.current.currentSelectedGameObject)
+                EventSystem.current.SetSelectedGameObject((redeem.interactable ? redeem : paste).gameObject);
         }
 
         private void ShowReceived(GiftCodeResult result)
         {
             bool vi = Vietnamese;
+            StopNetworkWatch();
             receivedTitle.text = vi ? "ĐÃ NHẬN QUÀ" : "GIFT RECEIVED";
             againLabel.text = vi ? "Mã khác" : "Another";
             doneLabel.text = vi ? "XONG" : "DONE";
@@ -191,7 +244,7 @@ namespace MrX.UI
             return result.Status switch
             {
                 GiftCodeStatus.Empty => vi ? "Hãy nhập mã trước." : "Enter a code first.",
-                GiftCodeStatus.NoNetwork => vi ? "Chưa có mạng. Hãy bật mạng rồi bấm lại." : "You are offline. Connect and try again.",
+                GiftCodeStatus.NoNetwork => vi ? "Chưa có mạng. Hãy bật mạng để nhận quà." : "You are offline. Connect to claim a gift.",
                 GiftCodeStatus.MustWait => vi ? $"Bạn gõ sai nhiều lần. Thử lại sau {number} giây." : $"Too many wrong codes. Try again in {number} seconds.",
                 GiftCodeStatus.NotStarted => vi ? $"Mã dùng được từ {time}." : $"This code opens at {time}.",
                 GiftCodeStatus.Expired => vi ? $"Mã đã hết hạn lúc {time}." : $"This code expired at {time}.",

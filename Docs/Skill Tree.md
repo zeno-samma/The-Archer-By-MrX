@@ -18,6 +18,8 @@ Muốn thêm hero mới: thêm một mục trong `Hero Branches`, gán hero, đ�
 
 Trang Nâng cấp chuyển thành **Nâng cấp kỹ năng** khi tài khoản đạt cấp 50 (`Required Account Level`) và cả 7 nâng cấp vĩnh viễn đang mở đều tối đa. Khi đã mở thì giữ mở. Các nâng cấp vĩnh viễn vẫn có tác dụng.
 
+Lúc này Pháp sư, Hiệp sĩ và Hộ pháp dùng được luôn kỹ năng thứ hai, không tốn điểm. Cung thủ học Mưa Tên bằng điểm như cũ.
+
 Người chơi thấy mục tiêu này từ đầu:
 
 - **Thẻ mục tiêu** trên trang Nâng cấp ghi hai điều kiện, tiến độ và việc cần làm tiếp. Số lần nâng đếm trên 35, tức 7 chỉ số × 5 cấp.

@@ -15,6 +15,7 @@ namespace MrX.EditorTools
         private const string GooglePlay = "a03869a07624b384aa5489975c86bb32";
         private const string Package = "com.mrx.arcborn";
         private const string Alias = "arcborn-upload";
+        private const string PreviousApk = "Library/Bee/Android/Prj/IL2CPP/Gradle/launcher/build/outputs/apk/debug/launcher-debug.apk";
 
         public int callbackOrder => -100;
 
@@ -46,13 +47,31 @@ namespace MrX.EditorTools
                     ? "ArcBorn Dev cần APK, Development Build, mã gói com.mrx.arcborn.dev và khóa debug."
                     : "ArcBorn Google Play cần AAB, tắt Development Build, mã gói com.mrx.arcborn và khóa tải lên.");
             }
-            if (dev) return;
+            if (dev)
+            {
+                DeletePreviousApk();
+                return;
+            }
 
             if ((info.options & (BuildOptions.AllowDebugging | BuildOptions.ConnectWithProfiler |
                                  BuildOptions.EnableDeepProfilingSupport)) != 0)
                 throw new BuildFailedException("Tắt Script Debugging, Autoconnect Profiler và Deep Profiling cho bản Google Play.");
 
             PrepareUploadKey();
+        }
+
+        // Gradle writes into the APK of the last build and never shrinks it, so old data would stay inside as empty space.
+        private static void DeletePreviousApk()
+        {
+            try
+            {
+                if (File.Exists(PreviousApk)) File.Delete(PreviousApk);
+            }
+            catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
+            {
+                // The new APK still works, it is only larger than it needs to be.
+                UnityEngine.Debug.LogWarning("ArcBorn · Không xóa được APK tạm của lần build trước nên APK mới có thể nặng hơn thực tế. " + error.Message);
+            }
         }
 
         private static void PrepareUploadKey()
